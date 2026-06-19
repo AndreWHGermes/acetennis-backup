@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Холст</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body,#root{width:100%;height:100%;overflow:hidden;font-family:sans-serif;background:#f0f2f5}
+#lock{display:flex;position:fixed;inset:0;z-index:999;background:#f0f2f5;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+#lock input{border:1px solid #ccc;border-radius:10px;padding:10px 16px;font-size:16px;width:200px;text-align:center;outline:none}
+#lock button{background:#1E88E5;color:#fff;border:none;border-radius:10px;padding:10px 24px;font-size:15px;cursor:pointer}
+#lock .err{color:#c62828;font-size:13px;display:none}
+.loading{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#999;font-size:14px}
+</style>
+<link rel="stylesheet" href="https://esm.sh/tldraw@2.4.1/tldraw.css">
+</head>
+<body>
+<div id="lock">
+  <p style="font-size:15px;color:#555">🔒 Пароль</p>
+  <input type="password" id="pw" placeholder="•••••" autofocus>
+  <button id="lbtn">Войти</button>
+  <p class="err" id="err">Неверный пароль</p>
+</div>
+<div class="loading" id="loading" style="display:none"><p>Загрузка холста...</p></div>
+<div id="root"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19.0.0",
+    "react-dom": "https://esm.sh/react-dom@19.0.0",
+    "react-dom/": "https://esm.sh/react-dom@19.0.0/",
+    "react/": "https://esm.sh/react@19.0.0/",
+    "tldraw": "https://esm.sh/tldraw@2.4.1?external=react,react-dom,react/jsx-runtime,react-dom/client"
+  }
+}
+</script>
+
+<script type="module">
+// Password gate
+(function(){
+  var lock=document.getElementById('lock'),pw=document.getElementById('pw'),err=document.getElementById('err');
+  if(localStorage.getItem('sa')==='1'){lock.remove();init();return;}
+  document.getElementById('lbtn').onclick=function(){
+    if(pw.value==='12345'){localStorage.setItem('sa','1');lock.remove();init();}
+    else{err.style.display='block';pw.value='';pw.focus();}
+  };
+  pw.onkeydown=function(e){if(e.key==='Enter')document.getElementById('lbtn').click();};
+})();
+
+async function init(){
+  document.getElementById('loading').style.display='flex';
+  try {
+    const [React, ReactDOM, TldrawMod] = await Promise.all([
+      import('react'),
+      import('react-dom/client'),
+      import('tldraw')
+    ]);
+    document.getElementById('loading').style.display='none';
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(TldrawMod.Tldraw, {
+      persistenceKey: 'tldraw-canvas',
+      inferDarkMode: false
+    }));
+  } catch(e) {
+    document.getElementById('loading').innerHTML = '<p style="color:#c62828">Ошибка</p><small>'+e.message+'</small>';
+    console.error(e);
+  }
+}
+</script>
+</body>
+</html>

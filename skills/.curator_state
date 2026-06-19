@@ -1,0 +1,9 @@
+{
+  "last_report_path": "/opt/data/logs/curator/20260614-025944",
+  "last_run_at": "2026-06-14T02:59:44.175303+00:00",
+  "last_run_duration_seconds": 184.502626,
+  "last_run_summary": "auto: no changes; llm: ## Structured summary (required)\n```yaml\nconsolidations:\n  - from: word-documents\n    into: document-generation\n    reason: Both skills cover python-docx business document generation — word-documents (commercial proposals/КП) and document-g…\narchived 2 skill(s):\n  • discount-data-pipeline → development-workflow\n  • word-documents → document-generation\nfull report: hermes curator status\nkeep an umbrella stable: hermes curator pin development-workflow",
+  "last_run_summary_shown_at": null,
+  "paused": false,
+  "run_count": 2
+}

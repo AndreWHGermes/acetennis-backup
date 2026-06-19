@@ -1,0 +1,8 @@
+{
+  "id": "1",
+  "subject": "Full code audit of Hermes Voice App",
+  "description": "Complete audit: flutter analyze, pubspec.yaml, gradle config, config.dart, main.dart, imports, and all related files",
+  "status": "in_progress",
+  "blocks": [],
+  "blockedBy": []
+}

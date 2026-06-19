@@ -1,0 +1,62 @@
+# Hermes Business Machine - Backup exclusions
+# Secrets and tokens
+vault/keys.json
+_gh_token.tmp
+_git_askpass.sh
+_extract_token.py
+_setup_git.py
+_push_git.py
+_gh_check.py
+.env
+auth.json
+auth_main.py
+auth.lock
+
+# Large binary/cache
+*.session
+*.session.bak
+audio_cache/
+cache/
+.android/
+.java/
+.npm/
+.venv/
+
+# Logs and temp
+*.log
+logs/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Docker (permission denied anyway)
+docker/
+
+# Personal configs with secrets
+.anydesk/
+.claude.json
+.ssh/
+.config/
+
+# Node modules
+node_modules/
+
+# State files that change constantly
+state.db
+channel_directory.json
+gateway_state.json
+gateway.lock
+.restart_last_processed.json
+.update_check
+.last_phone_code_hash
+.main_phone_code_hash
+.install_method
+
+# Phone/data files
+test_ds.py
+admin-*.html
+
+# Exclude from backup - contain secrets or sensitive data
+sessions/
+memories/MEMORY.md
+skills/autonomous-ai-agents/claude-code/references/deepseek-auth-server-notes.md

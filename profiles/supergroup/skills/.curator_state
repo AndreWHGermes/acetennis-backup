@@ -1,0 +1,9 @@
+{
+  "last_report_path": "/opt/data/logs/curator/20260607-010958",
+  "last_run_at": "2026-06-07T01:09:58.437474+00:00",
+  "last_run_duration_seconds": 147.258416,
+  "last_run_summary": "auto: no changes; llm: ## Summary of Consolidation Pass\n\n### Clusters Processed (4 umbrellas, 8 archives from original 12 skills)\n\n**1. Flutter Cluster — `flutter-android-build` absorbed `flutter-voice-companion`**\n- Rationale: `flutter-android-build` already exp…\narchived 4 skill(s):\n  • flutter-voice-companion → flutter-android-build\n  • secure-vault-management → hermes-sidecar-services\n  • stair-bot-visualization → telegram-bot-aiogram\n  • tts-voice-ru → piper-tts\nfull report: hermes curator status\nkeep an umbrella stable: hermes curator pin flutter-android-build",
+  "last_run_summary_shown_at": null,
+  "paused": false,
+  "run_count": 1
+}

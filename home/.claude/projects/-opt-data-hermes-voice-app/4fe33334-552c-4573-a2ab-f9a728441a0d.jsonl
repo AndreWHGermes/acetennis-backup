@@ -1,0 +1,4 @@
+{"type":"queue-operation","operation":"enqueue","timestamp":"2026-06-06T14:32:11.358Z","sessionId":"4fe33334-552c-4573-a2ab-f9a728441a0d","content":"просто напиши 'ok'"}
+{"type":"queue-operation","operation":"dequeue","timestamp":"2026-06-06T14:32:11.359Z","sessionId":"4fe33334-552c-4573-a2ab-f9a728441a0d"}
+{"parentUuid":null,"isSidechain":false,"promptId":"11ddebd0-147c-43e5-ae47-528be7f5c974","type":"user","message":{"role":"user","content":"просто напиши 'ok'"},"uuid":"8f918184-e97b-4917-85b8-028fe2da4ea1","timestamp":"2026-06-06T14:32:11.368Z","permissionMode":"default","promptSource":"sdk","userType":"external","entrypoint":"sdk-cli","cwd":"/opt/data/hermes_voice_app","sessionId":"4fe33334-552c-4573-a2ab-f9a728441a0d","version":"2.1.167","gitBranch":"HEAD"}
+{"type":"last-prompt","lastPrompt":"просто напиши 'ok'","leafUuid":"8f918184-e97b-4917-85b8-028fe2da4ea1","sessionId":"4fe33334-552c-4573-a2ab-f9a728441a0d"}

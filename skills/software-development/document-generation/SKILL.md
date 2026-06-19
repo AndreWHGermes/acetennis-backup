@@ -1,0 +1,516 @@
+---
+name: document-generation
+description: "Generate and edit .docx business documents — contracts, payment appendices, delivery acts, installation acts, additional agreements, commercial proposals (КП), invoices, reports. Covers template extraction from PDFs, logo/signature embedding, styled tables, and inline DOCX value editing."
+version: 2.0.0
+author: Hermes Agent
+license: MIT
+platforms: [linux]
+---
+
+# Document Generation (.docx)
+
+## Overview
+
+Generate professional `.docx` documents for contractors/ИП: payment appendices, delivery acts, installation acts, additional agreements — all with:
+
+- Logo extracted from a reference template PDF
+- Full contractor bank details (INN, OGRNIP, bank account, BIK, phone, email)
+- Client details
+- Signature table with signature lines ("_____________ / Имя /")
+- Contract reference (number + date)
+- Matching the visual style of a provided template PDF
+
+## Prerequisites
+
+```bash
+uv pip install python-docx pymupdf
+```
+
+## Workflow
+
+### Step 1: Extract Template Properties from PDF
+
+Use `pymupdf` to extract the text and images from the reference template:
+
+```python
+import fitz
+doc = fitz.open("template.pdf")
+page = doc[0]
+
+# Get full text
+text = page.get_text()
+
+# Get images (logo, stamps)
+images = page.get_images(full=True)
+for idx, img in enumerate(images):
+    xref = img[0]
+    base = doc.extract_image(xref)
+    ext = base['ext']
+    with open(f'logo.{ext}', 'wb') as f:
+        f.write(base['image'])
+    print(f'Image {idx}: {ext}, {base["width"]}x{base["height"]}')
+```
+
+The first image (index 0) is typically the stamp/seal — the last one is typically the logo. Check with `vision_analyze` to confirm which is which.
+
+### Step 2: Identify Key Visual Elements
+
+From the reference template, document:
+- **Logo position** (top-left, typically 3.5-4.5cm wide)
+- **Contractor info position** (top-right: city, INN, company short name)
+- **Title format** (centered, bold, 14pt)
+- **Body text** (Calibri or similar sans-serif, 10-11pt)
+- **Itemization format** (tables with specific column widths)
+- **Signature table** (2-column grid: Client left, Contractor right)
+- **Bank details format** (r/s, bank name, k/s, BIK)
+- **Signature line format** ("_____________ / Initials.Surname /")
+
+### Step 3: Build Document with python-docx
+
+```python
+from docx import Document
+from docx.shared import Pt, Cm
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT
+
+def add_header_table(doc, logo_path, contractor_data):
+    """Add logo + contractor info header matching template."""
+    table = doc.add_table(rows=1, cols=2)
+    table.alignment = WD_TABLE_ALIGNMENT.LEFT
+
+    # Left cell: logo
+    left_cell = table.cell(0, 0)
+    p = left_cell.paragraphs[0]
+    run = p.add_run()
+    run.add_picture(logo_path, width=Cm(4.5))
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+
+    # Right cell: contractor info (city, INN, company name)
+    right_cell = table.cell(0, 1)
+    p = right_cell.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    run = p.add_run(f"г. Санкт-Петербург\nИНН: {contractor['inn']}\n{contractor['short_name']}")
+    run.font.size = Pt(10)
+    run.font.name = "Calibri"
+
+
+def set_signature_table(doc, client_name, contractor):
+    """Add 2-column signature table matching template format."""
+    table = doc.add_table(rows=1, cols=2)
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.style = 'Table Grid'
+
+    # Left column: Client
+    left = table.cell(0, 0)
+    set_cell(left, "ЗАКАЗЧИК:", bold=True)
+    set_cell(left, f"\n{client_name}\nТелефон: ...\n\n\n_____________ / ... /")
+
+    # Right column: Contractor
+    right = table.cell(0, 1)
+    set_cell(right, "ПОДРЯДЧИК:", bold=True)
+    text = (
+        f"\n{contractor['full_name']}"
+        f"\nИНН: {contractor['inn']}"
+        f"\nОГРНИП: {contractor['ogrnip']}"
+        f"\nр/с: {contractor['rs']}"
+        f"\nв {contractor['bank_name']}"
+        f"\nк/с: {contractor['ks']}"
+        f"\nБИК: {contractor['bik']}"
+        f"\nТел: {contractor['phone']}"
+        f"\nEmail: {contractor['email']}"
+        f"\n\n\n_____________ / {contractor['director']} /"
+    )
+    for line in text.split('\n'):
+        p = right.paragraphs[0]
+        run = p.add_run(line + "\n")
+        run.font.size = Pt(9)
+        run.font.name = "Calibri"
+
+
+def set_cell(cell, text, bold=False, size=10, alignment=WD_ALIGN_PARAGRAPH.LEFT):
+    cell.text = ""
+    p = cell.paragraphs[0]
+    run = p.add_run(text)
+    run.font.size = Pt(size)
+    run.font.bold = bold
+    run.font.name = "Calibri"
+    p.alignment = alignment
+```
+
+### Step 4: Build Items Table
+
+For documents that need a line-item breakdown:
+
+```python
+items = [
+    ("№", "Наименование работ/изделий", "Сумма (руб.)"),
+    ("1", "Остаток за лестницы по договору №167 от 14.04.2025 г.", "40 000"),
+    ("2", "Лестница 1-2 (подсветка)", "38 400"),
+    ("", "ИТОГО к оплате:", "78 400"),
+]
+
+table = doc.add_table(rows=len(items), cols=3)
+table.style = 'Table Grid'
+for i, row_data in enumerate(items):
+    for j, cell_text in enumerate(row_data):
+        cell = table.cell(i, j)
+        bold = (i == 0 or i == len(items) - 1)
+        align = WD_ALIGN_PARAGRAPH.CENTER if j in (0, len(row_data)-1) else WD_ALIGN_PARAGRAPH.LEFT
+        set_cell(cell, cell_text, bold=bold, size=10, alignment=align)
+```
+
+### Editing Existing .docx Documents (Paragraph Text Replacement)
+
+When the user asks to change words throughout a document (e.g., "топорики" → "плинтуса"):
+
+```python
+from docx import Document
+doc = Document('file.docx')
+for p in doc.paragraphs:
+    for run in p.runs:
+        if 'old_word' in run.text.lower():
+            run.text = run.text.replace('old_word', 'new_word')
+            run.text = run.text.replace('Old_Word', 'New_Word')
+# Also check tables
+for table in doc.tables:
+    for row in table.rows:
+        for cell in row.cells:
+            for p in cell.paragraphs:
+                for run in p.runs:
+                    if 'old_word' in run.text.lower():
+                        run.text = run.text.replace(...)
+doc.save('file.docx')
+```
+
+**Critical**: python-docx splits text into runs. A single word might be split across multiple runs. For simple replacements, iterating all runs works. For complex replacements, rebuild the paragraph text.
+
+### Additional Agreement (Дополнительное соглашение) — two subtypes
+
+**Subtype A: Additional Work Order (доп. работы / комплектация)**
+
+Used when adding extra services to an existing contract. This is the most common subtype for Андрей's business.
+
+Structure:
+- Title: "Дополнительное соглашение" (centered, 14pt bold)
+- Subtitle: "К договору № X от ДД.ММ.ГГГГ г."
+- Date: "Дата подписания: «ДД» ММ ГГГГ г."
+- Parties: Исполнитель + Заказчик — full passport data inline
+- Subject header: bold, 12pt (e.g., "Комплектация — плинтуса дубовые, нащельники дубовые, обшивка столбов:")
+- **Flexible items list**:
+  - Regular lines → `1)`, `2)`, ... auto-numbered
+  - Empty strings `""` → blank separator line
+  - Lines starting with `—` or `Итого` → bold, no number (section headers and subtotals)
+- Total: "Итого с учетом скидки: XXX XXX руб. (сумма прописью рублей)"
+- Payment schedule: labels + amounts + amounts in words. Can be split into stages (1-й этап, 2-й этап, Обшивка столбов, etc.)
+- Signature table: 2-column (Заказчик / Исполнитель), grid borders
+
+**Consolidated agreements**: Multiple work items can be combined into one document with separate sections and subtotals. Each section gets its own `— Заголовок —` and `Итого по разделу:`. Payment stages can reference specific sections.
+
+**Generator**: `scripts/make_dopsogl.py`. Usage:
+```bash
+uv run python3 make_dopsogl.py [data.json]
+```
+Or fill the DATA dict directly and run. See script header for item formatting rules.
+
+```python
+from docx import Document
+
+doc = Document('input.docx')
+
+# Find the correct table and cell
+table = doc.tables[1]  # 0-indexed: 0 = header table, 1 = items table
+cell = table.rows[1].cells[2]  # row=index 1 (item 1), cell=index 2 (price column)
+
+# Clear existing content and set new value
+for p in cell.paragraphs:
+    for run in p.runs:
+        run.text = ''
+p = cell.paragraphs[0]
+p.clear()
+run = p.add_run('23 000')
+run.font.size = Pt(11)
+
+# Recalculate totals if needed
+new_rows = []
+for ri, row in enumerate(table.rows):
+    if ri == 0: continue  # skip header
+    cells = [c.text for c in row.cells]
+    if 'ИТОГО' in cells[1]:
+        # Recalculate: sum all other rows, update last cell
+        total = sum(...)
+        cell_total = row.cells[2]
+        # clear and set new total
+        ...
+        break
+
+doc.save('output.docx')
+```
+
+**Critical notes for table editing:**
+- `doc.tables` is 0-indexed — enumerate to find the right one
+- Each row is `table.rows[ri]`, cells are `row.cells[ci]`
+- To clear a cell: iterate `cell.paragraphs` and clear each run, then `p.clear()` on the first paragraph
+- After editing, always recalculate totals and update the summary row
+- Thousand separator format: Russian uses space `105 400`, not comma
+- Date format: Russian `12.06.2026 г.` with period separators and `г.` suffix
+
+### Step 5: Common Document Types
+
+#### Payment Appendix (Приложение на оплату)
+- Title: "ПРИЛОЖЕНИЕ НА ОПЛАТУ"
+- Subtitle: "к договору №X от ДАТА г."
+- Intro: definition of parties
+- Items table with amounts
+- Total line (bold)
+- Statement: "Настоящая сумма является оставшейся частью оплаты по договору..."
+- Date line on right
+- Signature table
+
+#### Delivery Act (Акт доставки готовых изделий)
+- Title: "АКТ ДОСТАВКИ ГОТОВЫХ ИЗДЕЛИЙ"
+- Location + date on right
+- Intro: parties + delivery statement
+- Items table (№, Наименование изделия, Кол-во, Примечание)
+- Acceptance statement: "Изделия доставлены в полном объёме, без видимых повреждений..."
+- Signature table
+
+#### Installation Act (Акт выполненных монтажных работ)
+- Title: "АКТ ВЫПОЛНЕННЫХ МОНТАЖНЫХ РАБОТ"
+- Same format as delivery act
+- Items table with amounts
+- Statement: "Монтажные работы выполнены в полном объёме..."
+- Signature table
+- "М.П." at bottom
+
+#### Additional Agreement (Дополнительное соглашение) — two subtypes
+
+**Subtype A: Additional Work Order (доп. работы)**
+
+Used when adding extra services to an existing contract (e.g., glass railings added to a staircase contract). This is the most common subtype for Андрей's business.
+
+Structure:
+- Title: "Дополнительное соглашение" (centered, 14pt bold)
+- Subtitle: "К договору № X от ДД.ММ.ГГГГ г."
+- Date: "Дата подписания: «ДД» ММ ГГГГ г."
+- Parties: Исполнитель + Заказчик — full passport data inline (ФИО, дата рождения, паспорт, кем выдан, телефон)
+- Subject header: bold, 12pt (e.g., "Ограждение стекло триплекс 6+6 прозрачное отбеленное:")
+- Numbered items: `1)`, `2)`, ... `9)` — simple paragraphs, no table, no prices
+- Total: "Итого с учетом скидки: XXX XXX руб. (сумма прописью рублей)"
+- Payment schedule: labels + amounts + amounts in words
+- Signature table: 2-column (Заказчик / Исполнитель), grid borders, "_____________ / Фамилия И.О. /"
+
+Generator script: `scripts/make_dopsogl.py` — fill DATA dict, run with `uv run python3`.
+
+**Subtype B: Legal Amendment (изменение условий)**
+#### Additional Agreement (Дополнительное соглашение)
+- Title: "Дополнительное соглашение к договору №X от ДАТА г."
+- Preambule: definition of parties
+- "1. Изменить пункт договора ... и читать его в следующей редакции:"
+- Items with Roman numerals (I, II, III, IV)
+- Pricing: subtotal → discount → total with discount
+- "2. Остальные условия Договора..."
+- "3. Настоящее Дополнительное соглашение составлено в 2-х экземплярах..."
+- Signature table with full passport data for client
+
+**Reusable generator**: `scripts/make_dopsogl.py` — fill DATA dict (or pass JSON), run `uv run python3`. Handles flexible item numbering (regular/header/separator/subtotal), multi-stage payments, blank client fields by default. For one-off additions (payment notes, bank details), edit the generated .docx directly with the pattern above.
+
+## PDF Conversion (without LibreOffice)
+
+When the user asks to convert a .docx to PDF and LibreOffice is not installed:
+
+```bash
+uv run --with python-docx --with fpdf2 python3 \
+  /opt/data/skills/software-development/document-generation/scripts/docx_to_pdf.py \
+  input.docx [output.pdf]
+```
+
+The script uses `fpdf2` + DejaVu fonts. It preserves bold, centering, font sizing, blank-line separators, and adds a 2-column signature table. Requires `fonts-dejavu-core` package (usually pre-installed on Debian/Ubuntu).
+
+### Manual PDF approach
+
+For one-off documents, build with `fpdf2` directly — see `scripts/docx_to_pdf.py` for the pattern. Key requirements:
+- `fpdf2` with `add_font()` for DejaVu (Cyrillic support)
+- `multi_cell()` for auto-wrapping Russian text
+- Signature table built with `cell()` + borders
+
+## Pitfalls
+
+- **python-docx uses Cm() for column widths** — set on each row's cells after creating the table: `row.cells[0].width = Cm(1.5)`
+- **Logo image index** — `page.get_images()` returns images in bottom-to-top Z-order. The logo is usually the LAST image, not the first. Verify with `vision_analyze`.
+- **Thousand separators** — Russian formatting uses space: `122 400` or comma: `38,400`. Match the template's convention (use non-breaking thin space or regular space).
+- **Table borders** — `table.style = 'Table Grid'` gives full borders. For header-only rows, use a different approach.
+- **Line items with NO price** — if an item is free ("в подарок"), write it as `0` or `"—"`.
+- **Discount logic in additional agreements** — show subtotal → discount percentage → total after discount. Format: `Скидка 10% (13,244₽)`, `Итого с учётом скидки: 119,000₽`.
+- **Accumulated phone + Σ discount** — when building payment appendices, show each line separately with its price, then sum to total. The total goes in the last row as "ИТОГО к оплате".
+- **Date format** — use Russian format: `14.04.2025 г.` (with period separators and the г. suffix).
+- **Today's date** for current documents: `date.today().strftime("%d.%m.%Y")`
+- **Multiple documents per project** — name consistently: `1_Prilozhenie_na_oplatu.docx`, `2_Akt_dostavki.docx`, `3_Akt_montazhnykh_rabot.docx`
+- **Empty address fields** — leave as `_____________` if the user hasn't provided the address, let them fill it in.
+- **Blank client fields in допсоглашения** — user preference: ALL client fields should be blanks (`_____________`) by default. Only fill in if the user explicitly provides the data. The generator's default DATA reflects this.
+- **No intermediary's personal data** — do NOT add Андрей's phone, bank details, or personal info to допсоглашения unless the user explicitly includes them in the source document/PDF they share. The document is between Исполнитель and Заказчик, not Андрей.
+- **Text replacement across runs** — when replacing words docx-wide, iterate ALL runs in ALL paragraphs AND ALL table cells. python-docx splits text into runs arbitrarily; `old_word` may span multiple runs.
+- **Data persistence for допсоглашения** — ALWAYS save the data JSON alongside the generated .docx (e.g., `Dopsogl_obshiy.json` next to `Dopsogl_obshiy.docx`). The generator overwrites the docx but the JSON preserves the original data. Without it, future modifications require fragile extraction from the .docx. When modifying an existing document, prefer: load the saved JSON → edit → re-run generator. Fallback if JSON is lost: extract data from .docx with python-docx (see `references/dopsogl-modify-regenerate.md`).
+- **Payment status annotations** — append `— ОПЛАЧЕНО` (or `— ЧАСТИЧНО ОПЛАЧЕНО`, `— НЕ ОПЛАЧЕНО`) to the `amount_text` field of individual payment stages. The generator writes it inline: `1-й этап: 15 000 руб. (пятнадцать тысяч рублей 00 коп — ОПЛАЧЕНО)`.
+- **No HTML in .docx** — `python-docx` is NOT HTML-to-docx. Build paragraphs and runs programmatically.
+- **`M.P.` (Место Печати)** — add a centered paragraph at the end for documents that need a stamp area: only in installation act typically, not in payment appendix.
+
+## File Structure Convention
+
+```
+/opt/data/<project>/docs/
+├── generate_docs.py    ← script that runs all generation
+├── 1_Prilozhenie_na_oplatu.docx
+├── 2_Akt_dostavki.docx
+└── 3_Akt_montazhnykh_rabot.docx
+```
+
+Deliver via `MEDIA:/path/to/file` in Telegram — files under 50MB send natively.
+
+---
+
+## Commercial Proposals (КП) — Staircase Business (Андрей)
+
+### When to Use
+
+Generate a commercial proposal (коммерческое предложение) for metal staircases. This is a **one A4 page** document with photos, styled tables, and contact info — NO legal details (ИНН, ОГРНИП), NO logo (for КП — they go in contracts/acts only).
+
+### User Preferences (Андрей — stair builder)
+
+These are hard-won corrections. Follow for EVERY КП document:
+
+**Content rules:**
+- **NO logo/brand** — only raw data from the user's screen
+- **NO signature, stamp, or ИП реквизиты** (ИНН, ОГРНИП, банк)
+- **Only contact info**: name + phone number (typically `8 921 408-99-90`), no legal entity details
+- **Phone format**: `8 XXX XXX-XX-XX` in large orange/amber text (14pt+), with a small grey label like `консультации и замер`
+- **Remove zero-cost items** — lines with `— ₽` / 0 value should be omitted entirely
+
+**Layout rules:**
+- **One A4 page** — compact layout: tight margins (1-1.5cm), 8-9pt table fonts, photos scaled to fit
+- **FLAT layout, NO wrapper tables** — content goes directly into `doc` (flat paragraphs + tables). Do NOT place content inside a wrapper table cell.
+- **Photo sizes**: keep small enough to leave room for tables on same page. 2-photo strip: ~6.8-7.5cm each. Main photo: ~6.8-7.5cm.
+- **Color palette**: dark slate `#2C3E50` (headers, bars), amber `#E67E22` (headings, phone), white `#FFFFFF` (text on dark)
+- **Variants**: use gold badge (single-cell table with `#B8860B` shading) for `Вариант №1 — Металл`
+- **Grand total**: dark navy `#1A1A3A` background with gold `#FFC832` text, 13-14pt
+- **Bottom contact bar**: single-cell borderless table with `#2C3E50` shading, light grey `#C8C8C8` text
+
+### КП Document Structure (top-to-bottom)
+
+```
+1. Title: "КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ" — 20-22pt bold, centered
+2. Subtitle: 10pt grey italic, "Металлокаркас лестницы по индивидуальному проекту"
+3. ID: 8pt grey, "ID комплектации: 137.32.20"
+4. Client + Photo row (2-col table):
+   - Left: client info block + contact (name 11pt bold, phone 14pt amber E67E22)
+   - Right: main photo ~6.8-7.5cm
+5. Photo strip (2-col table): two more photos ~6.8cm each
+6. Section label: "Вариант №1 — Металл" — 11pt amber bold
+7. Items table (3-col: № / Наименование / Сумма):
+   - Header: dark slate bg, white text
+   - Data rows: zebra striping, amber-tinted price column
+   - Remove zero-cost items
+8. Subtotal + Additional rows
+9. Discounts section: separate table with green-tinted price column
+10. Grand total: dark navy bg, gold text
+11. Footer: dark slate bg, light grey contact text
+```
+
+### КП Helper Functions
+
+```python
+from docx import Document
+from docx.shared import Pt, Cm, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.ns import nsdecls as nd
+from docx.oxml import parse_xml
+
+def shade(cell, color_hex):
+    cell._tc.get_or_add_tcPr().append(
+        parse_xml(f'<w:shd {nd("w")} w:fill="{color_hex}"/>'))
+
+def noborder(cell):
+    tc = cell._tc
+    tcPr = tc.get_or_add_tcPr()
+    b = parse_xml(f'<w:tcBorders {nd("w")}></w:tcBorders>')
+    for e in ['top', 'left', 'bottom', 'right']:
+        b.append(parse_xml(f'<w:{e} {nd("w")} w:val="nil"/>'))
+    tcPr.append(b)
+
+def txt(cell, text, size=10, bold=False, color=None, align=None):
+    p = cell.paragraphs[0] if cell.paragraphs[0].text == '' else cell.add_paragraph()
+    r = p.add_run(text)
+    r.font.size = Pt(size)
+    r.font.name = 'Calibri'
+    r.bold = bold
+    if color:
+        r.font.color.rgb = RGBColor(*color)
+    if align is not None:
+        p.alignment = align
+    p.paragraph_format.space_before = Pt(1)
+    p.paragraph_format.space_after = Pt(1)
+```
+
+### КП Photo Paths (stairs project)
+
+- Main photo (construction site): `/opt/data/stairs-miniapp/docs/photo_3.jpg`
+- Close-up stringer: `/opt/data/stairs-miniapp/docs/photo_2.jpg`
+- 3D/frame section: `/opt/data/stairs-miniapp/docs/photo_1.jpg`
+- Phone contact: `8 921 408-99-90` (store in Vault as `andrey_phone`)
+
+### КП Iteration Pattern
+
+КП typically needs 3-5 correction rounds. Save generation scripts as `make_kpN.py` in the project docs folder:
+```python
+# Save script, patch + rerun (not rewrite from scratch)
+uv run python3 /opt/data/stairs-miniapp/docs/make_kp4.py
+```
+
+### Editing Existing DOCX Documents
+
+When the user sends an existing DOCX and asks to change values:
+
+**Step 1: Read the document first:**
+```python
+from docx import Document
+doc = Document('path/to/file.docx')
+for i, p in enumerate(doc.paragraphs):
+    if p.text.strip():
+        print(f'{i}|{p.text}')
+for ti, table in enumerate(doc.tables):
+    print(f'Table {ti}:')
+    for ri, row in enumerate(table.rows):
+        cells = [cell.text for cell in row.cells]
+        print(f'  Row {ri}: {cells}')
+```
+
+**Step 2: Modify table cell values:**
+```python
+cell = doc.tables[table_idx].rows[row_idx].cells[col_idx]
+p = cell.paragraphs[0]
+p.clear()
+run = p.add_run('23 000')
+run.font.size = Pt(11)
+```
+
+**Step 3: ALWAYS recalculate totals:**
+After changing any numeric value:
+1. Sum all affected rows manually in Python
+2. Update the ИТОГО/Total cell with the new sum
+3. Both changes required — user expects both
+
+**Paragraph index trap:** When reading a DOCX, paragraph indices may be surprising (empty paragraphs between content). Match by content, not position:
+```python
+for i, p in enumerate(doc.paragraphs):
+    if p.text.strip() == '10.06.2026 г.':
+        p.runs[0].text = '12.06.2026 г.'
+        break
+```
+
+### КП Pitfalls (in addition to main pitfalls list)
+
+- **`nsdecls("w")` NameError** — if you import nsdecls, alias it to `nd` to avoid name collision in f-strings.
+- **Cell first paragraph reuse** — newly created table cells already have one empty paragraph. Check for it and reuse instead of calling `add_paragraph`.
+- **Image too large** — photos > 16cm break within A4 margins. Scale to `Cm(16)` max.
+- **Gradient/shading on paragraphs** — use single-cell table with `shade()` as workaround.
+- **ModuleNotFoundError: No module named 'docx'** — system python3 doesn't have it. Always use `uv run python3`.
+- **Multiple iteration rounds expected** — КП typically needs 3-5 correction rounds. Save script as .py file for reusable patching.

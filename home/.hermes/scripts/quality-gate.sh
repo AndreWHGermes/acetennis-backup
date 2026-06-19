@@ -1,0 +1,1 @@
+/opt/data/scripts/quality-gate.sh

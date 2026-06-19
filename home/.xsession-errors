@@ -1,0 +1,7 @@
+Xsession: X session started for  at Thu Jun  4 22:59:16 UTC 2026
+dbus-update-activation-environment: error: unable to connect to D-Bus: /usr/bin/dbus-launch terminated abnormally without any error message
+localuser:hermes being added to access control list
+/usr/bin/x-session-manager: X server already running on display :1
+dbus-update-activation-environment: error: unable to connect to D-Bus: /usr/bin/dbus-launch terminated abnormally without any error message
+
+(process:7867): xfce4-session-CRITICAL **: 22:59:16.272: dbus-launch not found, the desktop will not work properly!
