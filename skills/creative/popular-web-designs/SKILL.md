@@ -14,8 +14,14 @@ triggers:
   - create a UI
   - web design
   - landing page
+  - service landing page
+  - rental page
+  - one-off site
+  - temporary site
   - dashboard design
   - website styled like
+  - event info page
+  - информационный сайт
 ---
 
 # Popular Web Designs
@@ -33,6 +39,33 @@ system, shadows, responsive behavior, and practical agent prompts with exact CSS
   the visual vocabulary.
 - **`design-md`** — use when the deliverable is a formal DESIGN.md token spec
   file, not a rendered artifact.
+
+## Custom Palettes & Patterns (references/)
+
+- **`references/neon-lab-palette.md`** — Light palette (coral+violet+cyan) for Russian-language event sites. CSS custom properties, typography, component patterns, and extraction workflow.
+- **`references/dark-cyberpunk-palette.md`** — Dark palette (cyan+magenta+gold) for tech/robot/service landing pages. Inverted counterpart to neon-lab-palette.md — same structure, dark mode. Includes nature variant adaption guide.
+- **`references/yandex-maps-iframe.md`** — Yandex Maps widget embedding: single/multi-point
+  iframe URL format, marker styles, **⚠️ `?ll=` pitfall** (org pages give map center, not
+  coordinates), Overpass API alternative.
+- **`references/leaflet-osm-map.md`** — Leaflet.js + OpenStreetMap interactive map:
+  numbered markers, popups, connecting route lines, legend. Full control without API keys.
+  Use when Yandex iframes are unreliable or you need numbered markers.
+- **`references/wikimedia-photo-search.md`** — Finding free-license photos on Wikimedia
+  Commons with Cyrillic titles. Python encoding for Unicode file names, rate limiting,
+  fallback via Yandex Images.
+- **`references/rapid-event-landing.md`** — Layout pattern for temporary event info sites
+  (group trips, hikes, parties): clickable modals, 2-col schedule grids, map with markers,
+  participants list, photo gallery with zoom.
+- **`references/service-landing-pattern.md`** — Layout pattern for service/rental landing
+  pages (robot rental, event services, consultancies): tariff cards with hit tag,
+  features grid, FAQ accordion, contact block, gallery strip.
+- **`references/light-event-design-patterns.md`** — Light-theme design patterns for
+  entertainment/event landing pages. User's color preferences, rejected palette patterns,
+  design iteration flow (research → rebuild → UX/UI review), font pairing for light sites.
+- **`references/competitor-driven-design.md`** — ⚠️ CRITICAL: Methodology for avoiding
+  same-template-different-colors. Research competitors FIRST via Scout, create DESIGN.md
+  with non-template structural decisions, THEN build. Never reuse the same HTML skeleton
+  across projects.
 
 ## How to Use
 
@@ -84,6 +117,32 @@ Each template includes a **Hermes Implementation Notes** block at the top with:
 
 Write the file with `write_file`, serve with the `generative-widgets` workflow (cloudflared tunnel),
 and verify the result with `browser_vision` to confirm visual accuracy.
+
+## Deployment (Port Serving)
+
+For temporary/one-off sites that don't need a domain, serve on a port:
+
+**Option A — Inside container:**
+```bash
+cd /opt/data
+python3 -m http.server 8761 --bind 0.0.0.0
+```
+Then access at `http://<server-ip>:8761/<filename>.html`
+
+**Option B — On the host (SSH) — use when container ports aren't published:**
+```bash
+# Copy file to host
+sshpass -p '<pass>' scp file.html root@<host>:/root/
+# Start server on host
+sshpass -p '<pass>' ssh root@<host> "cd /root && nohup python3 -m http.server <port> --bind 0.0.0.0 > /dev/null 2>&1 &"
+```
+
+**Option C — Via Caddy with nip.io:**
+If the host's Caddy proxies `*.nip.io` to the container, serve from container and
+access via `http://<name>.<server-ip>.nip.io:<port>/` (e.g. `hermes.91.132.57.16.nip.io:8085`).
+
+Pick a free port (check with `ss -tlnp | grep :PORT`). Avoid ports already mapped
+by Docker containers (`docker ps --format '{{.Ports}}'`).
 
 ## Font Substitution Reference
 
@@ -209,6 +268,49 @@ Match the design to the content:
 - **Dark mode UIs:** Linear, Cursor, ElevenLabs, Warp, Superhuman
 - **Light / clean UIs:** Vercel, Stripe, Notion, Cal.com, Replicate
 - **Playful / friendly:** PostHog, Figma, Lovable, Zapier, Miro
-- **Premium / luxury:** Apple, BMW, Stripe, Superhuman, Revolut
-- **Data-dense / dashboards:** Sentry, Kraken, Cohere, ClickHouse
-- **Monospace / terminal aesthetic:** Ollama, OpenCode, x.ai, VoltAgent
+- Premium / luxury: Apple, BMW, Stripe, Superhuman, Revolut
+- Data-dense / dashboards: Sentry, Kraken, Cohere, ClickHouse
+- Monospace / terminal aesthetic: Ollama, OpenCode, x.ai, VoltAgent
+
+## ⚠️ Critical Pitfall: Don't Reuse the Same DOM Template
+
+When building multiple sites for the same user, **never reuse the same HTML skeleton** (header→hero→cards→footer). The user WILL notice and call it out. This is the single most common design rejection reason.
+
+**Symptoms of template reuse:**
+- Same section ordering across different projects
+- Same grid patterns (3 cards, 2×2 grid, accordion)
+- Same nav structure (sticky header, logo left, links right)
+- Only colors and text changed between sites
+
+**How to avoid:**
+1. **Change the DOM tree structure** — different nesting, different section order
+2. **Change the layout pattern** — if last site used a 3-column grid, use an asymmetric cascade this time
+3. **Change the hero layout** — if last was text-left/image-right, try centered, or full-bleed, or split-screen
+4. **Use competitor research** — study real competitor sites (not design-system templates) for structural inspiration
+5. **Vary navigation** — pill-shaped, centered, sticky, non-sticky, sidebar — never the same type twice in a row
+
+**Example from this session:** User rejected a site because it used the same DOM tree as the previous site (саблинские пещеры). The fix was to study 10 real competitor sites via the Scout agent, then build a fundamentally different structure (centered hero with glass backdrop, waterfall pricing, diagonal event cards, deck-of-cards advantages).
+
+## ⚠️ CRITICAL: Template Repetition Anti-Pattern
+
+**DO NOT reuse the same structural skeleton with different colors.** The user expects each
+new site to have a DIFFERENT composition — not the same header→hero→cards→footer layout
+with swapped palettes. This is the #1 design complaint.
+
+**Signs you're doing it wrong:**
+- Same block ordering across sites (header → hero → stats → cards → gallery → about → FAQ → CTA → footer)
+- Only CSS variables changed between sites
+- User says "это один и тот же шаблон" / "ты только цвета меняешь"
+
+**How to avoid it:**
+1. Study real competitor sites first (use Скаут agent) — see how THEY structure THEIR pages
+2. Choose a DIFFERENT layout paradigm for each site: editorial vs bento-grid vs waterfall vs cinematic
+3. Move the hero image position (centered vs right vs full-bleed vs absent)
+4. Vary block ordering — events before pricing, or trust-bar before hero, or video-first
+5. Mix card layouts: cascade vs deck vs diagonal vs horizontal-scroll vs 3D-stack
+6. If you can map blocks 1:1 between two sites, you've failed
+
+**For quick one-off sites — use the reference patterns:**
+- **Trip / event info:** `references/rapid-event-landing.md` + `references/neon-lab-palette.md` (light) or a nature variant
+- **Service / rental page:** `references/service-landing-pattern.md` + `references/dark-cyberpunk-palette.md` (dark tech) or `references/neon-lab-palette.md` (light)
+- **Map needed:** `references/leaflet-osm-map.md` (Leaflet) or `references/yandex-maps-iframe.md` (Yandex iframe)

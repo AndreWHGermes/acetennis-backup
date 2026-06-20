@@ -1,7 +1,7 @@
 ---
 name: requesting-code-review
 description: "Pre-commit review: security scan, quality gates, auto-fix."
-version: 2.0.0
+version: 2.1.0
 author: Hermes Agent (adapted from obra/superpowers + MorAlekss)
 license: MIT
 platforms: [linux, macos, windows]
@@ -65,7 +65,10 @@ git diff --cached | grep "^+" | grep -E "\beval\(|\bexec\("
 git diff --cached | grep "^+" | grep -E "pickle\.loads?\("
 
 # SQL injection (string formatting in queries)
-git diff --cached | grep "^+" | grep -E "execute\(f\"|\.format\(.*SELECT|\.format\(.*INSERT"
+git diff --cached | grep "^+" | grep -E "execute\(f\\"|\.format\(.*SELECT|\.format\(.*INSERT"
+
+# Optional: bandit deeper Python security scan (run only if installed)
+which bandit && bandit -r . -q -f json 2>&1 | tail -10
 ```
 
 ## Step 3 — Baseline tests and linting
@@ -104,6 +107,15 @@ cargo clippy -- -D warnings 2>&1 | tail -10
 
 # Go
 which go && go vet ./... 2>&1 | tail -10
+
+# Shell scripts
+which shellcheck && shellcheck scripts/*.sh 2>&1 | tail -10
+
+# Dockerfile
+which hadolint && hadolint Dockerfile 2>/dev/null | tail -10
+
+# Broken links in Markdown/HTML (pre-commit level)
+which lychee && lychee --no-ignore . 2>&1 | tail -10
 ```
 
 **Baseline comparison:** If baseline was clean and your changes introduce failures,
@@ -278,3 +290,15 @@ tests exist, tests pass, no regressions.
 - **No test framework found** — skip regression check, reviewer verdict still runs
 - **Lint tools not installed** — skip that check silently, don't fail
 - **Auto-fix introduces new issues** — counts as a new failure, cycle continues
+- **Tool availability (Business Machine as of 19.06.2026):** All tools are INSTALLED and available:
+  - `ruff` — Python lint (PEP8/isort/pyflakes)
+  - `bandit` — Python security scanner (HIGH/CRITICAL)
+  - `mypy` — Python type checker
+  - `eslint` — JS/TS linting (system-level, /usr/bin/eslint)
+  - `shellcheck` — bash/sh analysis (/tmp/shellcheck)
+  - `hadolint` — Dockerfile linting (/tmp/hadolint v2.14.0)
+  - `pre-commit` — git hook framework
+  - `pytest` — Python tests
+  These are installed and bypass `which` guard. They no longer need a setup step.
+  See `code-quality-review` skill for the complete quality pipeline.
+  See `business-machine` reference `quality-gate-tool-inventory.md` for inventory.

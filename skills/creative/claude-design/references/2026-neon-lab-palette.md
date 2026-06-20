@@ -86,3 +86,75 @@ body { font-family: 'Manrope', system-ui, sans-serif; }
 - [ ] SEO: title, description, keywords, canonical, OG tags
 - [ ] Mobile responsive (grid→stack on <768px)
 - [ ] Verified: 200 OK, no console errors, all images load
+
+---
+
+# Sablino Earth Palette — Warm Organic Design System
+
+Saved after the Sablino Caves trip landing page (June 2026). User rejected neon/violet/cyan ("убери синие красно-фиолетовые цвета") for a nature/cave trip. The replacement palette was derived from the project CONTEXT — not another abstract aesthetic.
+
+## When to use
+
+- Nature trips, hiking, outdoor events, camping, eco-tourism
+- Cave exploration, national parks, waterfalls, mountain tours
+- User says "убери синие/фиолетовые цвета" or "слишком синтетически"
+- The MOOD should be warm, organic, earthy — not tech/synth/futuristic
+
+## Design thinking rule
+
+**When the user rejects a palette, derive the replacement from what the project IS.** This palette came from: caves = terracotta walls, forest = green, sun = amber. Other context-to-palette mappings: health/fitness → fresh greens + white, finance → navy + gold, kids → bright primaries, luxury → black + cream + gold, food → warm reds + browns.
+
+## Color Palette
+
+```
+Background:    #FDF8F2  (warm cream — not sterile white, a touch of sand)
+Surface:       #FFFFFF  (cards — clean but not cold)
+Primary:       #C75B39  (terracotta/rust — cave walls, fired clay, warm earth)
+Secondary:     #3D7A3D  (forest green — nature, trees, life)
+Accent:        #E8A840  (golden amber — sunlight, warmth, highlights)
+Text:          #2C2218  (dark warm brown — never pure black)
+Subtext:       #7A7065  (warm gray — readable but soft)
+Border:        #E8DDD0  (light sand — subtle definition)
+```
+
+## Gradients
+
+```
+Hero Gradient:  linear-gradient(135deg, #C75B39 0%, #E8A840 50%, #3D7A3D 100%)
+Button:         linear-gradient(135deg, #C75B39, #E8A840)
+Card Glow:      radial-gradient(circle, rgba(232,168,64,.18), rgba(199,91,57,.1), transparent 70%)
+```
+
+## Typography
+
+Same as Neon Lab — Manrope + Space Grotesk. These fonts work across both systems. The personality comes from the palette, not font changes.
+
+## Key differences from Neon Lab
+
+| Aspect | Neon Lab | Sablino Earth |
+|--------|----------|---------------|
+| Mood | Tech, future, synth | Nature, warm, organic |
+| Primary | Coral/pink (#FF3E6C) | Terracotta (#C75B39) |
+| Secondary | Violet (#7C4DFF) | Forest green (#3D7A3D) |
+| Accent | Cyan (#00E5FF) | Amber (#E8A840) |
+| BG | Near-white (#FAFAFA) | Warm cream (#FDF8F2) |
+| Best for | SaaS, robots, tech | Nature, travel, outdoors |
+| Photo policy | Product photos from official site | Wikimedia Commons + real location photos |
+
+## Photo sourcing for location-specific sites
+
+- **Primary source:** Wikimedia Commons — stable URLs, CC-licensed, high resolution
+- **Fallback:** Yandex.Maps / Google Maps photos of the location
+- **NEVER:** AI-generated images of real locations, monuments, or landmarks. User WILL notice.
+- **Gallery:** 10 photos in a horizontal scroll strip, `scroll-snap-type: x mandatory`
+- **Label:** Always title the gallery section "Галерея фото" — don't leave it unlabeled
+
+## Event site patterns
+
+For informational trip/event sites (not product landing pages). Full architecture in `references/event-site-patterns.md`. Quick summary:
+
+- **Functional nav buttons** in hero: "Navigate to point 1 / point 2" → Yandex.Navigator deep links. NOT internal anchors like "see map" / "what to see"
+- **Compact spacing:** `section { padding: 30px 0; }` — information density over airiness
+- **Legend under map:** CSS Grid `repeat(3, 1fr)` for clean symmetry with numbered colored dots
+- **Clickable cards:** 6 items in 3×2 grid, each opens a modal with 3 paragraphs + photo
+- **Map:** Leaflet.js + OpenStreetMap topographic tiles, numbered `L.divIcon` markers with colored dots, dashed polyline route

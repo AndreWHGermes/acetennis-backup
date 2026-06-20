@@ -146,6 +146,23 @@ cat index.html | sshpass -p 'PASS' ssh root@HOST "cat > /var/www/dashboard/index
 curl -s http://HOST/ | head -5
 ```
 
+## Список демонов/сервисов: CSS от переполнения описания
+
+В flex-строке с именем (flex:1), портом, описанием и статусом длинное описание (30+ символов) расталкивает соседние элементы — порт наезжает на имя, описание перекрывает статус.
+
+```css
+/* Исправление: */
+.server-demon-name { flex:1; min-width:0; }          /* имя может сжиматься */
+.server-demon-port { flex-shrink:0; }                /* порт фиксирован */
+.server-demon-desc { max-width:260px; overflow:hidden; 
+                     text-overflow:ellipsis; white-space:nowrap; 
+                     flex-shrink:1; }                /* описание обрезается */
+.server-demon-status { display:flex; flex-direction:column; 
+                       align-items:center; min-width:50px; }  /* статус в колонку */
+```
+
+Статус: кружочек ● сверху, «active» снизу по центру — все демоны по одной вертикальной линии.
+
 ## Pitfalls
 1. **Cloud Code + template literals** — НИКОГДА не использовать \`...${...}...\` для onclick. Только конкатенация строк.
 2. **Мобильная навигация сверху** — Андрей предпочитает навигацию ВВЕРХУ (не снизу). Тень должна быть направлена вниз.

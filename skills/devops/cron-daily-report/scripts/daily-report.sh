@@ -3,30 +3,32 @@
 # Canonical copy: skill devops/cron-daily-report/scripts/daily-report.sh
 # Runtime copy: /opt/data/scripts/daily-report.sh → ~/.hermes/scripts/daily-report.sh
 
-LOG_FILE="/opt/data/logs/agent.log"
-YESTERDAY=$(date -d "yesterday" +%Y-%m-%d)
+# MUST export: Python subprocess reads these via os.environ.get()
+export LOG_FILES="/opt/data/logs/agent.log /opt/data/logs/agent.log.1"
+export YESTERDAY=$(date -d "yesterday" +%Y-%m-%d)
 
 python3 << 'PYEOF'
-import re, os
+import re, os, fileinput
 from collections import defaultdict
 
-log_file = os.environ.get('LOG_FILE', '/opt/data/logs/agent.log')
-yesterday = os.environ.get('YESTERDAY', '2026-06-12')
+log_files = os.environ.get('LOG_FILES', '/opt/data/logs/agent.log').split()
+yesterday = os.environ.get('YESTERDAY', '2026-06-18')
 
 # Collect API calls per session — now with cache token tracking
 sessions = defaultdict(lambda: {'calls': 0, 'in': 0, 'out': 0, 'total': 0, 'cache': 0})
 
-# Main sessions: [20260612_065014_114f9bb8] ... API call #N: ... cache=M/N
+# Main sessions: [20260618_063202_5c310e47] agent.conversation_loop: API call #N: ...
+# Actual log line: 2026-06-18 06:32:02,450 INFO [20260618_063202_5c310e47] agent.conversation_loop: API call #1: model=... cache=M/N (P%)
 api_pattern = re.compile(
-    r'\[(\d{8}_\d{6}_[a-f0-9]+)\] .*? API call #\d+: '
-    r'model=(\S+) provider=(\S+) in=(\d+) out=(\d+) total=(\d+) '
-    r'latency=[\d.]+s (?:cache=(\d+)/(\d+))?'
+    r'\[(\d{8}_\d{6}_[a-f0-9]+)\]\s+agent\.conversation_loop:\s+API\s+call\s+#\d+:\s+'
+    r'model=(\S+)\s+provider=(\S+)\s+in=(\d+)\s+out=(\d+)\s+total=(\d+)\s+'
+    r'latency=[\d.]+s\s+cache=(\d+)/(\d+)'
 )
-# Cron sessions: [cron_4df896fc9c39_20260612_040041] ... API call #N: ... cache=M/N
+# Cron sessions: [cron_4df896fc9c39_20260618_040049] agent.conversation_loop: API call #N: ...
 cron_api_pattern = re.compile(
-    r'\[(cron_[a-f0-9_]+)\] .*? API call #\d+: '
-    r'model=(\S+) provider=(\S+) in=(\d+) out=(\d+) total=(\d+) '
-    r'latency=[\d.]+s (?:cache=(\d+)/(\d+))?'
+    r'\[(cron_[a-f0-9_]+)\]\s+agent\.conversation_loop:\s+API\s+call\s+#\d+:\s+'
+    r'model=(\S+)\s+provider=(\S+)\s+in=(\d+)\s+out=(\d+)\s+total=(\d+)\s+'
+    r'latency=[\d.]+s\s+cache=(\d+)/(\d+)'
 )
 
 # Get first user message per session
@@ -39,7 +41,7 @@ cron_msg_pattern = re.compile(
 
 first_messages = {}
 
-with open(log_file) as f:
+with fileinput.input(files=log_files) as f:
     for line in f:
         if yesterday not in line:
             continue
@@ -63,8 +65,8 @@ with open(log_file) as f:
             sessions[sid]['out'] += int(m.group(5))
             sessions[sid]['total'] += int(m.group(6))
             sessions[sid]['model'] = m.group(2)
-            if m.group(7):  # cache field present
-                sessions[sid]['cache'] += int(m.group(7))
+            sessions[sid]['cache'] += int(m.group(7))
+            continue
         
         # Cron sessions
         cm = cron_api_pattern.search(line)
@@ -75,8 +77,7 @@ with open(log_file) as f:
             sessions[sid]['out'] += int(cm.group(5))
             sessions[sid]['total'] += int(cm.group(6))
             sessions[sid]['model'] = cm.group(2)
-            if cm.group(7):  # cache field present
-                sessions[sid]['cache'] += int(cm.group(7))
+            sessions[sid]['cache'] += int(cm.group(7))
 
 # Categorize sessions by session ID and first message
 def categorize(sid, msg):

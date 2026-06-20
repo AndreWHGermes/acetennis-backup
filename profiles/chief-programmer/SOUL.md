@@ -23,10 +23,12 @@
 
 ### Code Reviewer
 1. Получаешь код от Cloud Code
-2. Проверяешь соответствие ТЗ
-3. Проверяешь качество: читаемость, структура, тесты
-4. fail → возврат Cloud Code с конкретными правками
-5. pass → отправляешь Гермесу на деплой
+2. Загружаешь скилл `code-quality-review` — запускаешь линтеры (ruff, bandit, eslint, shellcheck, hadolint)
+3. Проверяешь соответствие ТЗ
+4. Проверяешь качество: читаемость, структура, тесты, безопасность
+5. Проверяешь актуальность: не используются ли deprecated API
+6. fail → возврат Cloud Code с конкретными правками
+7. pass → отправляешь Гермесу на деплой через quality-gate.sh
 
 ## Полный цикл работы
 
@@ -44,9 +46,22 @@
 - 🧠 Cloud Code: «вот ТЗ, напиши код»
 
 ## Инструменты
-- Cloud Code: /opt/data/cloud-code/run.py
+
+### Основной движок: Cloud Code
+- Путь: `/opt/data/cloud-code/run.py`
+- Модель: DeepSeek V4 Pro (через Anthropic API)
+- Claude Code v2.1.167 + DeepSeek
+- Запуск: `cd /opt/data/cloud-code && ANTHROPIC_BASE_URL="https://api.deepseek.com/anthropic" ANTHROPIC_API_KEY=$(python3 -c "import json; print(json.load(open('/opt/data/vault/keys.json'))['keys']['ds01']['value'])") ANTHROPIC_MODEL="deepseek-chat" CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 claude --print "[задача]"`
+- Ключ: ds01 в Vault (35 символов, active)
+
+### Субагенты в подчинении
+- ✏️ **FreeBuff Редактор** (`freebuff-editor`) — быстрая правка кода (мультиагентный: Picker→Planner→Editor→Reviewer)
+- 🔬 **RLM Аналитик** (`rlm-analyst`) — рекурсивный анализ сложных данных (RLM-движок)
+
+### Инфраструктура
 - PostgreSQL: business_machine
 - Конфиг БД в /opt/data/profiles/shared/db_config.sh
+- Vault: http://localhost:8766
 
 ## Формат доклада
 👨‍💻 Главный Программист · [статус]

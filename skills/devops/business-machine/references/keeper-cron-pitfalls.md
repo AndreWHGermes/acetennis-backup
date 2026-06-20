@@ -56,8 +56,8 @@ sshpass -p '@ceTenn1s' ssh ... "docker exec $container psql -U postgres -d busin
 
 ## Схема agent_events: system prompt vs реальность
 
-SOUL.md Хранителя (на 19.06.2026) содержит пример запроса с колонкой `agent_name`, но в реальной БД
-такой колонки нет — правильное имя `agent_id`. (В более старых версиях SOUL.md использовалось `source_agent` — тоже неверно.) Полная схема:
+SOUL.md Хранителя содержит пример запроса с колонками `agent` и `project`, но в реальной БД
+таких колонок нет — правильные имена `agent_id` и `project_id`. (В ещё более старых версиях использовалось `agent_name` и `source_agent` — тоже неверно.) Полная схема:
 
 ```sql
 \d agent_events
@@ -90,7 +90,7 @@ WHERE e.processed = false
 ORDER BY e.created_at ASC;
 ```
 
-Не использовать `source_agent` или `agent_name` как колонки в `agent_events` — их там нет.
+Не использовать `agent`, `project`, `source_agent` или `agent_name` как колонки в `agent_events` — их там нет.
 
 ## Контейнер PostgreSQL меняет имя при пересоздании Swarm
 

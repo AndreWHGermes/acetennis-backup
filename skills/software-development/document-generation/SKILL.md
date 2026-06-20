@@ -1,6 +1,6 @@
 ---
 name: document-generation
-description: "Generate and edit .docx business documents — contracts, payment appendices, delivery acts, installation acts, additional agreements, commercial proposals (КП), invoices, reports. Covers template extraction from PDFs, logo/signature embedding, styled tables, and inline DOCX value editing."
+description: "Generate and edit .docx business documents and design-forward PDF commercial proposals. Covers contracts, payment appendices, delivery/installation acts, additional agreements, commercial proposals (КП), invoices, reports, and multi-page visual PDFs with material swatches and infographics. Includes logo extraction and background removal."
 version: 2.0.0
 author: Hermes Agent
 license: MIT
@@ -326,15 +326,152 @@ uv run --with python-docx --with fpdf2 python3 \
 
 The script uses `fpdf2` + DejaVu fonts. It preserves bold, centering, font sizing, blank-line separators, and adds a 2-column signature table. Requires `fonts-dejavu-core` package (usually pre-installed on Debian/Ubuntu).
 
-### Manual PDF approach
+### Manual PDF approach — fpdf2 (⚠️ may fail on long Cyrillic texts)
 
-For one-off documents, build with `fpdf2` directly — see `scripts/docx_to_pdf.py` for the pattern. Key requirements:
+For one-off documents, build with `fpdf2` — see `scripts/docx_to_pdf.py` for the pattern. Key requirements:
 - `fpdf2` with `add_font()` for DejaVu (Cyrillic support)
 - `multi_cell()` for auto-wrapping Russian text
 - Signature table built with `cell()` + borders
 
+**⚠️ fpdf2 bug:** `multi_cell` with DejaVu on Russian texts longer than ~200 characters throws `FPDFException: Not enough horizontal space`. Observed on fpdf2 v2.7.9 through v2.8.1. Do NOT debug font config — switch to reportlab (below).
+
+## LOFT BRO Design System — v2.1 Final (user-approved, June 2026)
+
+Full design system, color palette, table rules, anti-patterns, and Scout+Designer collaboration pattern documented in `references/loftbro-cp-design-system.md`. Key lessons:
+
+- **Border rule is user-driven:** default horizontal-only 0.5px. When user says «добавь линии/обведи границы» → switch to 1px #D5D5D5 full grid on every cell. Do not argue.
+- **Single A4 page is mandatory** unless user explicitly asks for multi-page. Remove features section, compress paddings, kill page-breaks.
+- **Scout+Designer pipeline** (research 5-7 premium brands → structured report → full rewrite, not patch) produces «пятёрки». Skipping it yields «четвёрки».
+- **Cryptic abbreviations in circles** (Ц,Р,К,М,Л) are banned — user called them «нелогичные». Use text labels with accent dots or remove section entirely.
+
+## Design-Forward PDF: Typst (⭐ RECOMMENDED)
+
+**Typst** (typst/typst, ⭐54k) — современный язык разметки для вёрстки. Даёт издательское качество PDF: кернинг, переносы, таблицы без наложений. Проще LaTeX, быстрее компиляция. Идеален для коммерческих предложений и прайс-листов.
+
+### Установка (portable, без прав root)
+
+```bash
+curl -fsSL https://github.com/typst/typst/releases/latest/download/typst-x86_64-unknown-linux-musl.tar.xz -o /tmp/typst.tar.xz
+cd /tmp && tar xf typst.tar.xz
+# Бинарник: /tmp/typst-x86_64-unknown-linux-musl/typst
+```
+
+### Компиляция
+
+```bash
+/путь/typst compile шаблон.typ выход.pdf --font-path /usr/share/fonts/truetype/dejavu
+```
+
+Кириллица требует DejaVu шрифтов. Изображения — относительно .typ файла.
+
+### Базовый шаблон
+
+```typst
+#set page(paper: "a4", margin: (top: 1.5cm, bottom: 1.5cm, left: 1.8cm, right: 1.8cm))
+#set text(font: "DejaVu Sans", size: 10pt, lang: "ru")
+
+#let dark = rgb("#3D2B1F")
+#let amber = rgb("#C4956A")
+#let hdr(v) = table.cell(fill: dark)[#text(fill: white, weight: "bold", v)]
+
+#table(
+  columns: (auto, 2cm, 3cm),
+  stroke: 0.5pt + rgb("#EDE5DA"),
+  inset: 7pt,
+  hdr[*Порода*], hdr[*Толщина*], hdr[*Цена*],
+  [Дуб], [40 мм], [4 100 – 7 500 ₽],
+  [Ясень], [40 мм], [3 000 – 5 200 ₽],
+)
+```
+
+### Когда Typst, когда WeasyPrint
+
+| Критерий | Typst | WeasyPrint |
+|---|---|---|
+| Таблицы, прайс-листы, КП | ✅ Идеально | ✅ Хорошо |
+| Сложные сетки, карточки, гриды | 🟡 Ограничено | ✅ CSS Grid/Flexbox |
+| Качество типографики | ✅ Издательское | 🟡 Браузерное |
+| Простота шаблона | ✅ 4 КБ, читаемый | 🟡 HTML+CSS |
+| Изображения, фото | ✅ | ✅ |
+
+**Правило:** для документов, где главное — таблицы и текст (прайс-листы, КП, счета) → Typst. Для сложных визуальных макетов с карточками и сетками → WeasyPrint.
+
+Готовый шаблон КП на Typst: `templates/podokonniki-cp.typ`. Готовый HTML-шаблон: `templates/catalog-weasyprint.html`.
+
+When the user asks for a visually rich, client-facing commercial proposal (not a contract, not a one-page КП) — e.g. a product catalog with materials, finishes, and pricing — use reportlab to build a multi-page A4 PDF.
+
+Full recipe + patterns in `references/design-cp-reportlab.md`. Quick start:
+
+```bash
+uv run --with reportlab python3 make_cp.py
+```
+
+Key patterns: wood/material swatch cards, paint-type info cards, color-coded price tables, numbered step circles, CTA boxes with logo. See reference for code snippets and design rules. Never use fpdf2 for this — it fails on Cyrillic texts >200 chars (see Pitfalls).
+
+### HTML+WeasyPrint Alternative (recommended for complex layouts)
+
+For PDFs with >3 layout elements (cards, grids, images, colored sections), use HTML+CSS → WeasyPrint instead of reportlab. Full recipe in `references/html-weasyprint-catalog.md`. Stack:
+
+```
+Data (dict) → Jinja2 (optional) → HTML+CSS → WeasyPrint → PDF
+```
+
+**Best HTML starting point:** `sparksuite/simple-html-invoice-template` (⭐1718) — adapt for CP use. See `references/github-templates-research.md` for full list of templates and Python PDF libraries.
+
+### Logo preparation for PDF
+
+When the user provides a logo image, remove white background before embedding:
+
+```bash
+uv run --with Pillow python3 -c "
+from PIL import Image
+img = Image.open('logo.jpg').convert('RGBA')
+data = img.getdata()
+new = [(r,g,b,0) if r>240 and g>240 and b>240 else (r,g,b,a) for r,g,b,a in data]
+img.putdata(new)
+img.save('logo.png','PNG')
+"
+```
+
+Embed with `c.drawImage('logo.png', x, y, w, h, mask='auto')`.
+
+### Wood/product photos
+
+For real wood texture photos, use Wikimedia Commons (free, high-res). URLs for all five major species (pine, larch, beech, ash, oak) are in `references/wood-photo-sources.md`. Wikimedia rate-limits — download one image per 5-10s with `sleep` between curl calls.
+
+As fallback, Pollinations.ai can generate wood-like textures at 512×512 (see pitfall below).
+
 ## Pitfalls
 
+- **python-docx uses Cm() for column widths** — set on each row's cells after creating the table: `row.cells[0].width = Cm(1.5)`
+
+[... rest of existing pitfalls kept ...]
+- **M.P. (Место Печати)** — add a centered paragraph at the end for documents that need a stamp area: only in installation act typically, not in payment appendix.
+
+### PDF Design Pitfalls (from podokonniki CP project, June 2026)
+
+For commercial proposals matching LOFT BRO style, load `references/loftbro-cp-design-system.md` for the full beige-palette design system, pricing rules (rubles only, no percentages), and anti-patterns.
+
+- **"Добавь границы таблицы" = полные границы всех ячеек.** Когда пользователь после минималистичного дизайна (только горизонтальные линии) говорит «добавь границы» или «обведи таблицу» — он хочет ВИДИМЫЕ рамки у каждой ячейки: border: 1px solid #D5D5D5 на table + thead th + tbody td. Не 0.5px (слишком тонко), не только горизонтальные. Проверять browser_vision что границы реально видны.
+- **"Дырка в середине" = убрать page-break и сжать в 1 лист.** Если PDF на 2 страницах и в середине пустота — удалить page-break-before, сжать все отступы (section-title, table-wrap, header, footer), уменьшить шрифты на 0.5-1px, убрать декоративные блоки (features). Проверить через weasyprint что стало 1 pages.
+- **fpdf2 + DejaVu = broken multi_cell on long Cyrillic text.** `FPDFException: Not enough horizontal space` across fpdf2 versions 2.7.9–2.8.1. Do not use fpdf2 for Cyrillic PDFs with multi-line text — use reportlab or HTML→weasyprint instead.5 на table + thead th + tbody td. Не 0.5px (слишком тонко), не только горизонтальные. Проверять browser_vision что границы реально видны.
+- **"Дырка в середине" = убрать page-break и сжать в 1 лист.** Если PDF на 2 страницах и в середине пустота — удалить page-break-before, сжать все отступы (section-title, table-wrap, header, footer), уменьшить шрифты на 0.5-1px, убрать декоративные блоки (features). Проверить через weasyprint что стало 1 pages.
+- **fpdf2 + DejaVu = broken multi_cell on long Cyrillic text.** `FPDFException: Not enough horizontal space` across fpdf2 versions 2.7.9–2.8.1. Do not use fpdf2 for Cyrillic PDFs with multi-line text — use reportlab or HTML→weasyprint instead.
+- **reportlab text overlap** — `drawString` with manual y-tracking can cause text rows to collide if spacing is miscalculated. Prefer weasyprint (HTML→PDF) for any layout more complex than a single table.
+- **weasyprint is the reliable path** for Cyrillic PDFs with images, tables, and multi-column layouts. Write clean HTML with @page { size: A4; margin: 0 }, use DejaVu Sans, convert with `HTML('file.html').write_pdf('out.pdf')`.
+- **Pollinations.ai wood texture images** — usable for product catalogs. Generate at 512×512, sequential curl calls (30s gap). Five species: pine/larch/beech/ash/oak with specific prompts for each grain pattern.
+- **User rejects percentage-based pricing** in commercial proposals. Always show absolute ruble amounts — clients must be able to multiply values themselves. "Цены ТОЛЬКО в рублях, не %."
+- **User rejects dense tables** — one page with airy layout beats three pages of detailed line items. "Перегруженные таблицы — отказ."
+- **Design quality bar is high** — reference is the user's existing LOFT BRO staircase CP (beige #F8F4EE, dark brown #3D2B1F text, round photos, icon features, clean grid). "Троечка — плохо." If the user has shown a reference document, match its design language exactly.
+- **reportlab has no multi_cell** — wrap text manually using `stringWidth()` to measure, split by words into lines, draw with `drawString()`. See `references/pdf-reportlab-cyrillic.md`.
+- **reportlab manual layout breaks under iterative edits** — `draw_flow_text()` functions that do manual word-wrapping easily corrupt during editing (missing `text` argument on `drawString()`, broken line-drawing loops). For PDFs with >3 layout elements (cards, grids, images, colored sections), switch to **HTML+weasyprint** instead of continuing to patch reportlab. See `references/html-weasyprint-catalog.md`.
+- **client-facing visual documents need reference study FIRST** — before building any catalog, price list, or design-forward CP, study 3-7 real references (Behance: furniture catalog, competitor sites). User rejects untested-first-drafts. See `references/html-weasyprint-catalog.md` for reference sources and workflow. **Upgraded June 2026:** use Scout agent to research 5-7 real premium brands (Poliform, Minotti, B&B Italia, Great Dane Furniture, Dribbble/Behance top catalogs), produce a structured report with hex codes and typography, then Designer applies findings. Without this, result rated "твёрдая четвёрочка" — see `references/loftbro-cp-design-system.md` v2.0.
+- **Features section with cryptic abbreviations (Ц,Р,К,М,Л) → rejected June 2026.** User found single-letter abbreviations in circles illogical for a woodworking catalog. Replace with text labels + accent dots, or remove entirely for minimalist designs.
+- **Full table borders (grid, vertical lines, outer frame) → rejected for premium price lists.** User perceives "Excel look." Top furniture brands use only thin horizontal lines (0.5px #E8E8E8), no verticals, no outer frame. See `references/loftbro-cp-design-system.md` v2.0.
+- **Bold/accent-colored prices → rejected for premium catalogs.** Luxury furniture brands treat prices as "part of the design" — regular weight, body text color, right-aligned. Prices inform, don't scream.
+- **Single design pass is rarely enough for CP/pricelists.** Expect 2-3 rounds: (1) structural draft, (2) designer polish, (3) Scout-informed full rewrite based on real premium-brand references.
+- **Two-page document with "дырка в середине" → compress to one page.** User rejects mid-page empty space and page breaks in price lists. Recipe: (a) remove page-break CSS and HTML div, (b) reduce section-title padding 18→10px, (c) reduce table-wrap padding-bottom 12→6px, (d) shrink body font-size 9→8.5px, (e) tighten cell padding 4→3px, (f) compress service cards 10→8px, (g) remove decorative features section, (h) shrink footer 14→10px. Verify with `fitz.open()` page count after each weasyprint conversion.
+- **Premium price list design system v2.0 (June 2026).** Scout research of Poliform, Minotti, B&B Italia, Great Dane Furniture, and top Dribbble/Behance catalogs established: тёплый кремовый фон #F5F2ED (not #F8F4EE), только горизонтальные линии 0.5px #E8E8E8 в таблицах, цены 8.5px regular-weight right-aligned, Serif-логотип + Sans-Serif-данные, тёмный футер #1A1A1A, широкая разрядка заголовков категорий (letter-spacing: 4px, font-weight: 300). See `references/premium-brand-price-list-research.md` for the full 7-brand analysis.
 - **python-docx uses Cm() for column widths** — set on each row's cells after creating the table: `row.cells[0].width = Cm(1.5)`
 - **Logo image index** — `page.get_images()` returns images in bottom-to-top Z-order. The logo is usually the LAST image, not the first. Verify with `vision_analyze`.
 - **Thousand separators** — Russian formatting uses space: `122 400` or comma: `38,400`. Match the template's convention (use non-breaking thin space or regular space).
@@ -353,6 +490,9 @@ For one-off documents, build with `fpdf2` directly — see `scripts/docx_to_pdf.
 - **Payment status annotations** — append `— ОПЛАЧЕНО` (or `— ЧАСТИЧНО ОПЛАЧЕНО`, `— НЕ ОПЛАЧЕНО`) to the `amount_text` field of individual payment stages. The generator writes it inline: `1-й этап: 15 000 руб. (пятнадцать тысяч рублей 00 коп — ОПЛАЧЕНО)`.
 - **No HTML in .docx** — `python-docx` is NOT HTML-to-docx. Build paragraphs and runs programmatically.
 - **`M.P.` (Место Печати)** — add a centered paragraph at the end for documents that need a stamp area: only in installation act typically, not in payment appendix.
+- **Page-break creating "holes" in single-page PDFs** — when user says "дырка", "пустое место", "всё на один лист", remove ALL `page-break-before` divs and page2-header blocks. Compress padding, reduce fonts, remove decorative sections. Full recipe in `references/loftbro-pricelist-recipe.md`.
+- **0.5px #E8E8E8 borders invisible in PDF** — bump to 1px minimum, use `#D5D5D5` or darker. Apply `border` (not `border-bottom` only) to th, td, and the table element. User requires VISIBLE grid lines.
+- **Single-letter abbreviations in circles (Ц,Р,К,М,Л) rejected** — users find them meaningless. Replace with full-word labels or remove section entirely.
 
 ## File Structure Convention
 

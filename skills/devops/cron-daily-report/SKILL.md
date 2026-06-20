@@ -234,19 +234,24 @@ Cron sessions are identified by the `cron_` prefix in their session ID and match
 
 Only store the first occurrence per session ID. The message text is then keyword-matched against topic names.
 
-### Session API Call Regex (Two Formats — with Cache Tokens)
+### Session API Call Regex (Actual Log Format — June 2026)
 
-The agent.log API call lines now include a `cache=M/N (P%)` field that is CRITICAL for correct cost calculation.
+The agent.log API call lines have this format (timestamp + INFO + session_id in brackets):
+```
+2026-06-18 04:00:51,949 INFO [cron_4df896fc9c39_20260618_040049] agent.conversation_loop: API call #1: model=deepseek-v4-pro provider=deepseek in=23275 out=80 total=23355 latency=2.6s cache=23168/23275 (99%)
+```
 
 **Main sessions** (human Telegram dialogs):
 ```
-\[(\d{8}_\d{6}_[a-f0-9]+)\] .*? API call #\d+: model=(\S+) provider=(\S+) in=(\d+) out=(\d+) total=(\d+) latency=[\d.]+s cache=(\d+)/(\d+)
+\[(\d{8}_\d{6}_[a-f0-9]+)\]\s+agent\.conversation_loop:\s+API\s+call\s+#\d+:\s+model=(\S+)\s+provider=(\S+)\s+in=(\d+)\s+out=(\d+)\s+total=(\d+)\s+latency=[\d.]+s\s+cache=(\d+)/(\d+)
 ```
 
 **Cron sessions** (scheduled jobs):
 ```
-\[(cron_[a-f0-9_]+)\] .*? API call #\d+: model=(\S+) provider=(\S+) in=(\d+) out=(\d+) total=(\d+) latency=[\d.]+s cache=(\d+)/(\d+)
+\[(cron_[a-f0-9_]+)\]\s+agent\.conversation_loop:\s+API\s+call\s+#\d+:\s+model=(\S+)\s+provider=(\S+)\s+in=(\d+)\s+out=(\d+)\s+total=(\d+)\s+latency=[\d.]+s\s+cache=(\d+)/(\d+)
 ```
+
+Key differences from earlier versions: (1) `agent\.conversation_loop:` separator between session_id and "API call" — explicit match instead of `.*?`; (2) `\s+` between all fields — the log uses single spaces but `\s+` is more robust; (3) cache field is always present (no `?` optional) — all API calls since mid-June 2026 include `cache=M/N`.
 
 Both must be matched separately — they use different ID formats.
 
@@ -376,7 +381,7 @@ Without the single quotes around PYEOF, bash will error on any f-string containi
 - **FTS5 cannot search raw date strings.** `session_search(query="20260615")` returns zero results because FTS5 tokenizes the date as a number, not a string. Use topic keywords (e.g. `crm OR stairs OR замер OR yonote`) to find sessions instead of date patterns.
 - **Multi-gateway session fragmentation.** `session_search` only indexes sessions from the MAIN gateway (`default` profile). Sessions from secondary gateways (e.g. `gateway-office`) are stored in separate session DBs at `/opt/data/gateway-office/sessions/sessions.json` and are NOT discoverable via `session_search`. This affects cron jobs that run on secondary gateways — notably Yonote wiki updates (`4c88b5c5d6d2`) and server cleanup (`4df896fc9c39`). When the activity summary comes up empty for these jobs, fall back to `grep` on `/opt/data/logs/agent.log` to find their outcomes. The agent.log records completion status and errors for ALL gateways in a unified stream. See [Cron Job ID Reference](references/cron-job-ids.md) for the full mapping of ID prefixes → gateways → recovery commands.
 - **Script path is RELATIVE ONLY.** The `script` parameter accepts ONLY a bare filename — no paths, no `../`, no `~`. Files MUST be in `~/.hermes/scripts/`. If your script lives elsewhere, symlink it: `ln -sf /opt/data/scripts/daily-report.sh ~/.hermes/scripts/daily-report.sh`. Absolute paths in the script field cause an immediate error at cron creation time.
-- **Runtime script may be a STALE STUB.** The canonical copy lives at `/opt/data/skills/devops/cron-daily-report/scripts/daily-report.sh`. The runtime symlink `~/.hermes/scripts/daily-report.sh` may point to an older placeholder. Verify with `diff` and update the symlink if the runtime copy is outdated.
+- **Runtime script may be a STALE STUB.** The canonical copy lives at `/opt/data/skills/devops/cron-daily-report/scripts/daily-report.sh`. The runtime symlink `~/.hermes/scripts/daily-report.sh` may point to an older placeholder. Verify with `diff` and update the symlink if the runtime copy is outdated. **Deploy command:** `cp /opt/data/skills/devops/cron-daily-report/scripts/daily-report.sh /opt/data/scripts/daily-report.sh && ln -sf /opt/data/scripts/daily-report.sh ~/.hermes/scripts/daily-report.sh`. Run this after every canonical script update.
 - **Agent.log location** — the real path is `/opt/data/logs/agent.log` (HERMES_HOME/logs/agent.log), NOT `HERMES_HOME/agent.log`. The script stub at `~/.hermes/scripts/daily-report.sh` references the wrong path — ensure the canonical copy is deployed to the runtime location.
 - **Cache tokens dominate cost in cron sessions.** DeepSeek caches the system prompt aggressively — typical cron sessions see 95-99% cache-hit rates. The cost formula MUST separate cache-hit tokens (billed at ~¥0.25/M) from fresh input tokens (billed at ¥1/M) or the cost will be overestimated by 3-4x.
 - **Pricing changes over time** — update the PRICES dict when providers change rates.
@@ -385,3 +390,7 @@ Without the single quotes around PYEOF, bash will error on any f-string containi
 - **User-confirmed report format:** Cost breakdown with per-task RUB values FIRST (from script), then activity summary (from agent's session_search). The agent must NOT duplicate or overwrite the cost data the script already produced.
 - **Two separate regex patterns are needed** for API call extraction: one for main sessions (`\d{8}_\d{6}_[a-f0-9]+`) and one for cron sessions (`cron_[a-f0-9_]+`). These have different ID formats and appear in different line contexts.
 - **Bash heredoc trap** — f-strings with slice notation (`{sid[:25]}`) break under unquoted heredoc delimiters. Always use `python3 << 'PYEOF'` (single-quoted delimiter) to suppress bash expansion.
+- **CRITICAL: Shell variables must be EXPORTED for Python subprocess.** The script sets `YESTERDAY=$(date ...)` and `LOG_FILE=...` as bash variables, but the embedded Python reads them via `os.environ.get()`. Bash variables are NOT inherited by the Python subprocess without `export`. This causes `os.environ.get('YESTERDAY')` to return `None` (defaulting to `'2026-06-12'`) and the script always reports 0 API calls. Always use `export YESTERDAY=...` and `export LOG_FILE=...` BEFORE the `python3 << 'PYEOF'` heredoc.
+- **Agent log rotates daily.** Hermes rotates `agent.log` → `agent.log.1` at midnight. When the daily report runs at 04:15, the current `agent.log` only has today's data — yesterday's is in `agent.log.1`. The script must check rotated logs. Pass all candidate files: `LOG_FILES="/opt/data/logs/agent.log /opt/data/logs/agent.log.1"` and iterate in Python. Use `fileinput.input(log_files.split())` for transparent multi-file reading.
+- **Cron first-message regex mismatch.** The `cron_msg_pattern` expects `msg='...'` on the same line, but cron session first messages may appear in a different format. The `first_msg_pattern` (`conversation turn: .*? msg=`) works for human sessions; cron sessions need the pattern tested against actual log format. If first-message extraction fails, categorization falls back to session ID only.
+- **API call regex: prefer explicit `agent.conversation_loop:` separator.** The actual log line format is `2026-06-18 04:00:51,949 INFO [session_id] agent.conversation_loop: API call #N: model=...`. While `.*?` between `]` and `API call` should work, explicitly matching `\s+agent\.conversation_loop:\s+API\s+call\s+#` is more robust and avoids false matches on lines that contain "API call" in other contexts.

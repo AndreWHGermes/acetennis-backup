@@ -183,6 +183,20 @@ current.
   falls back between mirrors (overpass-api.de → overpass.kumi.systems)
 - `distance` and `directions` use `--to` flag for the destination (not positional)
 - If a zip code alone gives ambiguous results globally, include country/state
+- **Яндекс.Карты `?ll=` parameter is NOT the organization's coordinates.**
+  When users share Yandex.Maps URLs for specific places (organizations, caves,
+  landmarks), the `?ll=` parameter is the map viewport CENTER, not the pin
+  location. Never use it for marker placement. Always source coordinates from
+  OSM/Overpass API instead — they match the visual tile labels exactly.
+- **Nominatim often fails from server IPs** (rate-limiting, blocking). When
+  `search` returns empty, fall back to Overpass API with a direct curl:
+  ```bash
+  curl -s -H "User-Agent: HermesAgent/1.0" \
+    -X POST "https://overpass-api.de/api/interpreter" \
+    --data-urlencode 'data=[out:json];(node["name"~"Place Name"](lat1,lon1,lat2,lon2);way["name"~"Place Name"](lat1,lon1,lat2,lon2););out center;'
+  ```
+  This is also the correct source when building interactive maps (Leaflet + OSM
+  tiles), because Overpass coordinates match the rendered tile labels exactly.
 
 ## Verification
 

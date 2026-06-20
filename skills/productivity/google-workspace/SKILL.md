@@ -24,6 +24,7 @@ Gmail, Calendar, Drive, Contacts, Sheets, and Docs — through Hermes-managed OA
 ## References
 
 - `references/gmail-search-syntax.md` — Gmail search operators (is:unread, from:, newer_than:, etc.)
+- `references/headless-oauth.md` — Headless OAuth setup when agent is on server and user is on mobile phone
 
 ## Scripts
 
@@ -327,6 +328,8 @@ All commands return JSON. Parse with `jq` or read directly. Key fields:
 | `HttpError 403: Access Not Configured` | API not enabled — user needs to enable it in Google Cloud Console |
 | `ModuleNotFoundError` | Run `$GSETUP --install-deps` |
 | Advanced Protection blocks auth | Workspace admin must allowlist the OAuth client ID |
+| Google blocks headless browser login | Use headless-oauth.md approach with HTTP server + Caddy proxy instead of browser_navigate |
+| App Password works for Gmail but not Drive | App Passwords support SMTP/IMAP only. Google Drive REST API requires OAuth 2.0 tokens. |
 
 ## Revoking Access
 

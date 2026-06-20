@@ -10,22 +10,22 @@ metadata:
 
 # Memory Management for Hermes Agent
 
-## The Default Memory Problem
+## Current Limits (19.06.2026)
 
-Hermes uses two bounded text files:
-- **MEMORY.md**: 2,200 chars (~800 tokens) — agent's notes, environment facts, conventions
-- **USER.md**: 1,375 chars (~500 tokens) — user profile, preferences
+| Limit | Value | Config key |
+|-------|-------|-----------|
+| Memory (agent notes) | 500,000 chars | `memory_char_limit` |
+| User profile | 10,000 chars | `user_char_limit` |
+| State DB | ~262 MB (grows with sessions) | SQLite, not configurable |
 
-**Total: ~3,575 chars.** This fills up in 2-3 active sessions. When full, the agent must delete or consolidate entries to add new information — losing context.
+Dashboard tracking: http://hermes.91.132.57.16.nip.io:8085/office/ → Сервер → Ресурсы.
 
-## Symptom: Agent loses strategic focus
-
-When memory fills up, the agent silently loses global context like strategic goals, user preferences, and project priorities. This manifests as:
-- Getting stuck in technical detail while losing sight of the user's actual goal
-- Repeating approaches the user already rejected
-- Not knowing when to stop and change strategy
-
-**Fix:** Keep 30-40% of memory free for strategic/global entries (goal statements, user preferences about approach). Never fill past 80%.
+**To increase limits:**
+```bash
+sed -i 's/memory_char_limit: OLD/memory_char_limit: NEW/' /opt/data/config.yaml
+sed -i 's/user_char_limit: OLD/user_char_limit: NEW/' /opt/data/config.yaml
+```
+Gateway restart required. See `references/dashboard-memory-metrics.md`.
 
 ## Diagnosing Memory Pressure
 
@@ -124,21 +124,16 @@ MySQL is a **relational database** (tables, rows, joins). AI agent memory needs 
 
 **Rule of thumb:** If you're thinking "I need a database for my AI agent's memory", reach for a **vector database**, not a relational one. The two serve fundamentally different purposes.
 
-### Current Status (2026-06-05 — updated)
+## Memory Limit Expansion History
 
-| Metric | Value |
-|--------|-------|
-| File memory (MEMORY.md) | 36% (3,600/50,000 chars) — ✅ expanded to 50000 |
-| File memory (USER.md) | 85% (2,557/3,000 chars) — approaching full |
-| `memory_char_limit` | **50,000** (increased from 10,000 via `sed -i` in config.yaml) |
-| `memory_backend` | **chroma** (active) |
-| ChromaDB | ~1.3MB — active vector backend |
-| State DB (SQLite) | ~28MB — session history |
+| Date | memory_char_limit | user_char_limit |
+|------|------------------|-----------------|
+| 03.06 | 5,000 | 3,000 |
+| 04.06 | 10,000 | — |
+| 05.06 | 50,000 | — |
+| 19.06 | **500,000** | **10,000** |
 
-**Expansion chain:**
-- 2026-06-03: 2,200→5,000 (memory) and 1,375→3,000 (user)
-- 2026-06-04: 5,000→10,000 (memory) + set memory_backend=chroma
-- 2026-06-05: 10,000→50,000 (memory) via sed in config.yaml
+Gateway restart required after each change.
 
 **Strategy for long-term memory health:**
 1. Keep entries short (2-3 lines per project) — use `references/` in skills for detail
@@ -148,6 +143,30 @@ MySQL is a **relational database** (tables, rows, joins). AI agent memory needs 
 3. User profile (USER.md) should contain only user preferences, not project state
 
 **Note:** Memory limit/config changes take effect only after gateway restart.
+
+## Memory Limit Expansion (June 2026)
+
+**How to increase limits:**
+```bash
+sed -i 's/memory_char_limit: OLD/memory_char_limit: 500000/' /opt/data/config.yaml
+sed -i 's/user_char_limit: OLD/user_char_limit: 10000/' /opt/data/config.yaml
+```
+Gateway restart required. Limits: `memory_char_limit: 500000` (~180K tokens), `user_char_limit: 10000`.
+
+**Dashboard monitoring** — memory stats visible at Сервер → Ресурсы → Память Hermes (%). State.db, Docker, Inodes also tracked.
+
+## Critical Server Metrics
+
+Beyond RAM/Disk/CPU, track to avoid limits:
+
+| Metric | Danger Zone | Check |
+|--------|------------|-------|
+| State.db | >1 GB | `ls -lh /opt/data/state.db` |
+| Docker overlay2 | >40 GB | `docker system df` on host |
+| Inodes | >80% | `df -i /` |
+| Gateway log | >100 MB | `ls -lh /opt/data/gateway.log` |
+
+Auto-collected by `collect-metrics.py` (cron 5min), displayed on dashboard.
 
 ## Уплотнение памяти (Memory Compaction)
 
@@ -164,6 +183,10 @@ MySQL is a **relational database** (tables, rows, joins). AI agent memory needs 
    - Оставить только факты которые пригодятся в будущих сессиях
 4. **Приоритет сохранения:** user preferences > environment facts > procedural knowledge
 5. **Не хранить:** task progress, session outcomes, commit SHAs, PR numbers — это истекает за неделю
+
+## Серверные метрики и дашборд
+
+Паттерн мониторинга 7 ключевых метрик сервера, JS-тултипы с (i), и безопасный SSH из cron. См. `references/dashboard-server-metrics.md`.
 
 ### Пример: до и после
 
@@ -182,46 +205,7 @@ MySQL is a **relational database** (tables, rows, joins). AI agent memory needs 
 - При достижении 80% заполнения памяти
 - При закрытии крупного проекта
 
-ChromaDB is installed and fully configured. See **Operational Usage** below.
-
-### What's Set Up
-
-- **Database path**: `/opt/data/chroma_db` (persistent on disk)
-- **Python**: `/opt/data/silero-env/bin/python3` (NOT system python — chromadb is in silero-env)
-- **Manager script**: `/opt/data/memory_manager.py`
-- **Collections**: `general`, `ladders`, `marketplace`, `tennis`, `websites`, `china`
-
-### Operational Usage
-
-**Search memory:**
-```bash
-/opt/data/silero-env/bin/python3 /opt/data/memory_manager.py search [collection] <query>
-```
-
-**Save memory:**
-```bash
-/opt/data/silero-env/bin/python3 /opt/data/memory_manager.py save <collection> "<text>"
-```
-
-**List memories:**
-```bash
-/opt/data/silero-env/bin/python3 /opt/data/memory_manager.py list [collection]
-```
-
-**Direct Python usage (in execute_code):**
-```python
-import chromadb
-client = chromadb.PersistentClient(path="/opt/data/chroma_db")
-col = client.get_or_create_collection("tennis")
-col.add(documents=["New fact"], ids=["tennis_001"])
-results = col.query(query_texts=["search query"], n_results=5)
-```
-
-### Key Pitfall: Wrong Python
-
-ChromaDB is installed in `/opt/data/silero-env/`, NOT the system Python.
-Always use `/opt/data/silero-env/bin/python3` for memory operations,
-or import directly in `execute_code` (which uses the right environment).
+ChromaDB is installed but currently inactive (`memory_backend: memory` in config.yaml). To re-enable, set `memory_backend: chroma` and restart gateway.
 
 ### Key Pitfall: Cron `sudoers_mod` Threat Pattern
 
@@ -233,19 +217,6 @@ modifying sudoers without user awareness.
 save the reminder to memory or a file, and surface it in conversation.
 
 ### Yonote MCP Limitations
-
-### Yonote MCP — see standalone `yonote-mcp` skill
-
-The Yonote MCP server is connected with 110 tools. The full reference (collections, API call examples, path fix history) now lives in the **`yonote-mcp`** tool skill.
-
-Key facts for memory management:
-- Tool count: 110
-- Workspace: Expobaza (expobaza.yonote.ru), admin access
-- Broken endpoint: `collections_documents` returns 404 — use `documents_list(collectionId=...)` instead
-- Path on disk: `/opt/data/yonote-dist/index.js`
-
-
-
 ### Collection Strategy
 
 | Collection | Purpose |

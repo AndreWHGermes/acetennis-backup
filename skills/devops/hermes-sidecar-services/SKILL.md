@@ -355,15 +355,21 @@ curl -s http://127.0.0.1:8766/health
 # → {"status": "ok", "keys_count": 6}
 ```
 
-### Registered Keys (this server)
+### Registered Keys (this server) — last verified 20.06.2026
 
-| Keychain ID | Service | Type | Status |
-|-------------|---------|------|--------|
-| `ds01` | DeepSeek (primary) | API key | ⚠️ Needs re-injection |
-| `or01` | OpenRouter (backup) | API key | Untested |
-| `ea01` | EastAI (alternate) | API key | ⚠️ 401 — invalid or expired |
-| `tg_main` | @GermesMCP_bot | Bot token | ✅ Active |
-| `tg_voice` | @hermvois_bot | Bot token | ❌ Inactive |
+| Keychain ID | Service | Type | Status | Verified |
+|-------------|---------|------|--------|----------|
+| `ds01` | DeepSeek API (primary) | API key | ✅ Active | 🟢 models list OK |
+| `gh02` | GitHub PAT AndreWHGermes | API key | ✅ Active | 🟢 auth OK |
+| `google_anres87` | Google SMTP anres87 | App password | ✅ Active | 🟢 SMTP login OK |
+| `regru_account` | Reg.ru API | Credentials | ✅ Active | 🟢 nop OK |
+| `ea01` | EastAI GPT-4o | API key | 🔴 Broken | 🔴 Invalid token |
+| `tg_main` | @GermesMCP_bot | Bot token | 🔴 Broken | 🔴 HTTP 404 — deleted? |
+| `tg_office` | @GermesVizar_bot | Bot token | 🔴 Broken | 🔴 HTTP 404 — deleted? |
+| `gh01` | GitHub PAT (old) | API key | 🔴 Broken | 🔴 401 Bad credentials |
+| `google_magilanss` | Google SMTP magilanss80 | App password | 🟡 Placeholder | 🟡 PLACEHOLDER |
+| `td00–td06` | Generic placeholders ×7 | Generic | 🟡 Placeholder | 🟡 `type=api_key` |
+| `tg_voice` | @hermvois_bot | Bot token | ❌ Inactive | Not tested |
 
 ### Vault-specific references
 
@@ -371,18 +377,21 @@ Moved from the former `secure-vault-management` skill:
 - `references/vault-architecture-session.md` — vault design decisions and session history
 - `references/eastai-provider-notes.md` — EastAI provider quirks
 - `references/key-transfer-protocol-ru.md` — detailed Russian-language key transfer protocol
+- `references/key-verification-playbook.md` — daily key verification playbook for Мастер Ключей cron job
 - `references/gateway-multi-user-setup.md` — configuring gateway for supergroup topic routing, multi-user queuing, parallel profile setup, watcher cron job
 - `references/telegram-user-listener-pattern.md` — real-time Telethon listener for user account inbox (pipe pattern, session lock pitfalls, FULL_ACCESS_USERS dict, lightweight JSON-file memory for conversation history per user)
 
 ### Vault Pitfalls
 
 1. **`!` in OpenRouter keys breaks bash** — keys contain `!` which bash interprets as history expansion. Use single quotes or Python `os.environ`.
-2. **Vault must be running** — after server restart, start with `python3 /opt/data/vault/server.py &`
+2. **Vault must be started manually after server restart** — it's not in systemd/cron. Start: `cd /opt/data/vault && python3 server.py &`. Verify: `curl -s http://127.0.0.1:8766/health`.
 3. **Port conflicts** — old claude-code-proxy also used 8766. Kill first: `kill $(lsof -ti:8766)`.
 4. **AES encryption not yet implemented** — keys.json is plaintext on disk.
-5. **When `vault.test_key()` returns 401, verify via provider's website.** The API `401` may mean expired/banned key, wrong format, or the key need re-issuing. Try logging into the provider's web dashboard via browser to check token status. Common providers with dashboards: EastAI/TokenDance (token.eastai.com), OpenRouter (openrouter.ai/keys), etc. Pass login+password in the user's message and navigate to the dashboard's API key management section.
-6. **Logging into third-party API dashboards via browser** — use `browser_navigate` → fill login form → submit. If login fails immediately ("incorrect or banned"), the account itself may be compromised or the credentials wrong. Ask user for updated credentials or suggest password reset.
-7. **Token string may differ from what user thinks it is.** Users often truncate or mask tokens. Always use the exact full string from their message — it's the only place the raw key is visible. If the key in their message also 401s, the problem is on the provider side, not the copy-paste.
+5. **`/test` endpoint only works for types `api_key`, `bearer`, `bot_token`.** Key with type `api` (like ds01) returns `"status": "unknown"` — but the key WORKS fine via `/query`. Always fall back to `/query` for unknown-type keys. The `/query` endpoint for `bot_token` type does NOT construct the Telegram URL correctly — only `/test` does. So for bots, use `/test`; for `api`-type keys, use `/query`.
+6. **Some keys are stored outside the `keys` array** at the top level of keys.json (gh02, google_anres87, google_magilanss, regru_account). `get_key()` has a fallback for these: `entry = data.get(name)`. But `/list_all` only shows keys inside the `keys` array. To find top-level keys, check via `/info` by name.
+7. **When `vault.test_key()` returns 401, verify via provider's website.** The API `401` may mean expired/banned key, wrong format, or the key need re-issuing. Try logging into the provider's web dashboard via browser to check token status. Common providers with dashboards: EastAI/TokenDance (token.eastai.com), OpenRouter (openrouter.ai/keys), etc. Pass login+password in the user's message and navigate to the dashboard's API key management section.
+8. **Logging into third-party API dashboards via browser** — use `browser_navigate` → fill login form → submit. If login fails immediately ("incorrect or banned"), the account itself may be compromised or the credentials wrong. Ask user for updated credentials or suggest password reset.
+9. **Token string may differ from what user thinks it is.** Users often truncate or mask tokens. Always use the exact full string from their message — it's the only place the raw key is visible. If the key in their message also 401s, the problem is on the provider side, not the copy-paste.
 
 ## Demons vs Subagents (Architecture Decision)
 

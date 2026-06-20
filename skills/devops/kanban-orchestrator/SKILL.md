@@ -6,7 +6,7 @@ platforms: [linux, macos, windows]
 metadata:
   hermes:
     tags: [kanban, multi-agent, orchestration, routing]
-    related_skills: [kanban-worker]
+    related_skills: [kanban-worker, rapid-landing]
 ---
 
 # Kanban Orchestrator — Decomposition Playbook
@@ -178,7 +178,51 @@ Tell them what you created in plain prose, naming the actual profiles you used:
 
 **Tenant inheritance.** If `HERMES_TENANT` is set in your env, pass `tenant=os.environ.get("HERMES_TENANT")` on every `kanban_create` call so child tasks stay in the same namespace.
 
-## Recovering stuck workers
+## Setup & Configuration
+
+### First-time Kanban setup
+
+```bash
+# 1. Initialize the Kanban database
+hermes kanban init
+# This discovers all profiles in ~/.hermes/profiles/ and lists them.
+
+# 2. Ensure worker profiles have models configured
+# Each profile needs a config.yaml with model section:
+#   model:
+#     default: deepseek-v4-pro
+#     provider: deepseek
+# Worker profiles inherit providers/api_keys from the system config.
+
+# 3. Verify profiles are discoverable
+hermes profile list
+# Workers must show a model (not '—') to be spawnable.
+
+# 4. Set orchestrator profile in system config
+hermes config set kanban.orchestrator_profile default
+```
+
+### Manual dispatch (debugging)
+
+```bash
+# Gateway dispatches automatically every 60s. For testing:
+hermes kanban dispatch
+# Shows: Spawned, Crashed, Reclaimed, Timed out counts per pass.
+```
+
+### Worker auto-retry
+
+Workers get `max-retries: 2` by default. On crash, the dispatcher auto-spawns a new run. Heartbeats every ~60s keep the claim alive. After 2 crashes, the task goes to `blocked` — use `kanban unblock` to retry manually after fixing the root cause.
+
+### Model configuration for profiles
+
+Worker profiles do NOT need their own gateway or providers section. A minimal config.yaml:
+```yaml
+model:
+  default: deepseek-v4-pro
+  provider: deepseek
+```
+Save to `~/.hermes/profiles/<name>/config.yaml`. The profile inherits API keys from the system config.
 
 When a worker profile keeps crashing, hallucinating, or getting blocked by its own mistakes (usually: wrong model, missing skill, broken credential), the kanban dashboard flags the task with a ⚠ badge and opens a **Recovery** section in the drawer. Three primary actions:
 

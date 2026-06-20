@@ -1,0 +1,1 @@
+@reboot hermes sleep 20 && /opt/data/scripts/start-office-gateway.sh >> /opt/data/gateway-office/logs/startup.log 2>&1

@@ -81,6 +81,10 @@
       1780153458000000000,
       7023
     ],
+    "creative/event-landing-page/SKILL.md": [
+      1781862799102717192,
+      5158
+    ],
     "creative/excalidraw/SKILL.md": [
       1780153458000000000,
       7300
@@ -88,6 +92,10 @@
     "creative/humanizer/SKILL.md": [
       1780153458000000000,
       30025
+    ],
+    "creative/landing-page-builder/SKILL.md": [
+      1781864691881463924,
+      3576
     ],
     "creative/manim-video/SKILL.md": [
       1780153458000000000,
@@ -121,9 +129,17 @@
       1780153458000000000,
       15429
     ],
+    "daily-backup/SKILL.md": [
+      1781842230394679633,
+      2430
+    ],
     "data-science/jupyter-live-kernel/SKILL.md": [
       1780153458000000000,
       5285
+    ],
+    "devops/daily-backup/SKILL.md": [
+      1781885326542194355,
+      3709
     ],
     "devops/kanban-orchestrator/SKILL.md": [
       1780153458000000000,
@@ -132,6 +148,14 @@
     "devops/kanban-worker/SKILL.md": [
       1780153458000000000,
       10956
+    ],
+    "devops/keeper-db-operations/SKILL.md": [
+      1781898390679088032,
+      6785
+    ],
+    "devops/server-cleanup/SKILL.md": [
+      1781842247246975426,
+      2704
     ],
     "devops/webhook-subscriptions/SKILL.md": [
       1780153458000000000,
@@ -200,6 +224,10 @@
     "media/youtube-content/SKILL.md": [
       1780153458000000000,
       3218
+    ],
+    "meta/ux-ui-review/SKILL.md": [
+      1781905884708217343,
+      4369
     ],
     "mlops/evaluation/lm-evaluation-harness/SKILL.md": [
       1780153458000000000,
@@ -277,6 +305,14 @@
       1780153458000000000,
       6867
     ],
+    "quality/code-quality-review/SKILL.md": [
+      1781903514592459242,
+      2282
+    ],
+    "quality/ux-ui-review/SKILL.md": [
+      1781903497971879309,
+      3771
+    ],
     "red-teaming/godmode/SKILL.md": [
       1780153458000000000,
       20059
@@ -288,6 +324,10 @@
     "research/blogwatcher/SKILL.md": [
       1780153458000000000,
       5111
+    ],
+    "research/innovation-watch/SKILL.md": [
+      1781894522818136597,
+      3530
     ],
     "research/llm-wiki/SKILL.md": [
       1780153458000000000,
@@ -301,6 +341,10 @@
       1780153458000000000,
       103375
     ],
+    "single-page-site/SKILL.md": [
+      1781867922594427253,
+      3910
+    ],
     "smart-home/openhue/SKILL.md": [
       1780153458000000000,
       2713
@@ -313,6 +357,14 @@
       1780153458000000000,
       7910
     ],
+    "software-development/design-brief/SKILL.md": [
+      1781874384720671757,
+      3230
+    ],
+    "software-development/event-landing-page/SKILL.md": [
+      1781863099391573337,
+      1876
+    ],
     "software-development/hermes-agent-skill-authoring/SKILL.md": [
       1780153458000000000,
       7618
@@ -321,9 +373,17 @@
       1780153458000000000,
       11474
     ],
+    "software-development/landing-page-builder/SKILL.md": [
+      1781860486692985024,
+      4535
+    ],
     "software-development/node-inspect-debugger/SKILL.md": [
       1780153458000000000,
       10929
+    ],
+    "software-development/pdf-price-list/SKILL.md": [
+      1781882401236120390,
+      6460
     ],
     "software-development/plan/SKILL.md": [
       1780153458000000000,
@@ -333,9 +393,21 @@
       1780153458000000000,
       13172
     ],
+    "software-development/rapid-info-site/SKILL.md": [
+      1781857851117937734,
+      4277
+    ],
+    "software-development/rapid-landing/SKILL.md": [
+      1781874409401064786,
+      3008
+    ],
     "software-development/requesting-code-review/SKILL.md": [
       1780153458000000000,
       8483
+    ],
+    "software-development/single-page-site/SKILL.md": [
+      1781867859923522825,
+      5071
     ],
     "software-development/spike/SKILL.md": [
       1780153458000000000,
@@ -349,6 +421,10 @@
       1780153458000000000,
       10480
     ],
+    "software-development/temporary-info-site/SKILL.md": [
+      1781859597782451809,
+      5554
+    ],
     "software-development/test-driven-development/SKILL.md": [
       1780153458000000000,
       9573
@@ -356,6 +432,10 @@
     "software-development/writing-plans/SKILL.md": [
       1780153458000000000,
       7229
+    ],
+    "ux-ui-review/SKILL.md": [
+      1781905949704778330,
+      3246
     ],
     "vault-key-verification/SKILL.md": [
       1781838316102467532,
@@ -798,6 +878,19 @@
       }
     },
     {
+      "skill_name": "event-landing-page",
+      "category": "creative",
+      "frontmatter_name": "event-landing-page",
+      "description": "Build compact single-page informational sites for events,...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "excalidraw",
       "category": "creative",
       "frontmatter_name": "excalidraw",
@@ -824,6 +917,19 @@
         "macos",
         "windows"
       ],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "landing-page-builder",
+      "category": "creative",
+      "frontmatter_name": "landing-page-builder",
+      "description": "Build compact mobile-first single-page informational site...",
+      "platforms": [],
       "conditions": {
         "fallback_for_toolsets": [],
         "requires_toolsets": [],
@@ -968,6 +1074,19 @@
       }
     },
     {
+      "skill_name": "daily-backup",
+      "category": "daily-backup",
+      "frontmatter_name": "daily-backup",
+      "description": "Daily GitHub + PostgreSQL backup for the Keeper agent.",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "jupyter-live-kernel",
       "category": "data-science",
       "frontmatter_name": "jupyter-live-kernel",
@@ -977,6 +1096,19 @@
         "macos",
         "windows"
       ],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "daily-backup",
+      "category": "devops",
+      "frontmatter_name": "daily-backup",
+      "description": "Daily GitHub + PostgreSQL backup for the Keeper agent. Co...",
+      "platforms": [],
       "conditions": {
         "fallback_for_toolsets": [],
         "requires_toolsets": [],
@@ -1011,6 +1143,32 @@
         "macos",
         "windows"
       ],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "keeper-db-operations",
+      "category": "devops",
+      "frontmatter_name": "keeper-db-operations",
+      "description": "Query and manage the Business Machine PostgreSQL database...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "server-cleanup",
+      "category": "devops",
+      "frontmatter_name": "server-cleanup",
+      "description": "Automated server disk cleanup — /tmp, caches, logs, journ...",
+      "platforms": [],
       "conditions": {
         "fallback_for_toolsets": [],
         "requires_toolsets": [],
@@ -1299,6 +1457,19 @@
         "macos",
         "windows"
       ],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "ux-ui-review",
+      "category": "meta",
+      "frontmatter_name": "ux-ui-review",
+      "description": "UX/UI review checklist for landing pages and web artifact...",
+      "platforms": [],
       "conditions": {
         "fallback_for_toolsets": [],
         "requires_toolsets": [],
@@ -1624,6 +1795,32 @@
       }
     },
     {
+      "skill_name": "code-quality-review",
+      "category": "quality",
+      "frontmatter_name": "code-quality-review",
+      "description": "Проверка кода на качество: линтинг, безопасность, типизац...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "ux-ui-review",
+      "category": "quality",
+      "frontmatter_name": "ux-ui-review",
+      "description": "Проверка готового продукта (сайт, приложение, документ) н...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "godmode",
       "category": "red-teaming",
       "frontmatter_name": "godmode",
@@ -1667,6 +1864,19 @@
         "macos",
         "windows"
       ],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "innovation-watch",
+      "category": "research",
+      "frontmatter_name": "innovation-watch",
+      "description": "Monitor external Telegram channels/bots for AI/automation...",
+      "platforms": [],
       "conditions": {
         "fallback_for_toolsets": [],
         "requires_toolsets": [],
@@ -1728,6 +1938,19 @@
       }
     },
     {
+      "skill_name": "single-page-site",
+      "category": "single-page-site",
+      "frontmatter_name": "single-page-site",
+      "description": "Build and deploy rapid single-page informational sites — ...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "openhue",
       "category": "smart-home",
       "frontmatter_name": "openhue",
@@ -1778,6 +2001,32 @@
       }
     },
     {
+      "skill_name": "design-brief",
+      "category": "software-development",
+      "frontmatter_name": "design-brief",
+      "description": "Превращает референсы от Скаута в техническое задание на д...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "event-landing-page",
+      "category": "software-development",
+      "frontmatter_name": "event-landing-page",
+      "description": "Build compact single-page sites for events/trips with Lea...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "hermes-agent-skill-authoring",
       "category": "software-development",
       "frontmatter_name": "hermes-agent-skill-authoring",
@@ -1808,6 +2057,19 @@
       }
     },
     {
+      "skill_name": "landing-page-builder",
+      "category": "software-development",
+      "frontmatter_name": "landing-page-builder",
+      "description": "Build compact, mobile-first informational landing pages (...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "node-inspect-debugger",
       "category": "software-development",
       "frontmatter_name": "node-inspect-debugger",
@@ -1817,6 +2079,19 @@
         "macos",
         "windows"
       ],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "pdf-price-list",
+      "category": "software-development",
+      "frontmatter_name": "pdf-price-list",
+      "description": "Генерация дизайнерских PDF-прайсов и каталогов продукции....",
+      "platforms": [],
       "conditions": {
         "fallback_for_toolsets": [],
         "requires_toolsets": [],
@@ -1858,6 +2133,32 @@
       }
     },
     {
+      "skill_name": "rapid-info-site",
+      "category": "software-development",
+      "frontmatter_name": "rapid-info-site",
+      "description": "Build and deploy temporary single-page informational site...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "rapid-landing",
+      "category": "software-development",
+      "frontmatter_name": "rapid-landing",
+      "description": "Быстрая сборка лендинга за 4 фазы: бриф → параллельные аг...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "requesting-code-review",
       "category": "software-development",
       "frontmatter_name": "requesting-code-review",
@@ -1867,6 +2168,19 @@
         "macos",
         "windows"
       ],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "single-page-site",
+      "category": "software-development",
+      "frontmatter_name": "single-page-site",
+      "description": "Build and deploy rapid single-page informational sites — ...",
+      "platforms": [],
       "conditions": {
         "fallback_for_toolsets": [],
         "requires_toolsets": [],
@@ -1926,6 +2240,19 @@
       }
     },
     {
+      "skill_name": "temporary-info-site",
+      "category": "software-development",
+      "frontmatter_name": "temporary-info-site",
+      "description": "Build and deploy a single-page informational microsite fo...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "test-driven-development",
       "category": "software-development",
       "frontmatter_name": "test-driven-development",
@@ -1952,6 +2279,19 @@
         "macos",
         "windows"
       ],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "ux-ui-review",
+      "category": "ux-ui-review",
+      "frontmatter_name": "ux-ui-review",
+      "description": "UX/UI review checklist for landing pages and web artifact...",
+      "platforms": [],
       "conditions": {
         "fallback_for_toolsets": [],
         "requires_toolsets": [],

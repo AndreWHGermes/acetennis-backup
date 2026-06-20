@@ -18,6 +18,7 @@ Operate a Telegram user account alongside your Hermes bot. User accounts have mo
 | Initiate calls | ❌ | ✅ (via MTProto raw calls) |
 | Manage BotFather | ❌ | ✅ |
 | Create groups/topics | ⚠️ (limited) | ✅ |
+| Generate invite links | ❌ | ✅ |
 | Monitor incoming DMs | ✅ (gateway) | ✅ (via watcher script) |
 
 ## Setup
@@ -519,3 +520,5 @@ Spam is silently dropped: `print("🚫 SPAM blocked")` then `return`. No notific
 - **Bash heredoc trap** — use `python3 << 'PYEOF'` with single-quoted delimiter to prevent bash from interpreting Python f-strings containing `{:slicing}`.
 - **Voice file format** — Telegram accepts OGG/Opus (`.oga` or `.ogg`). Piper outputs raw WAV if you don't specify format; add `--output_file /tmp/x.oga` and it auto-converts. Silero outputs WAV → convert with ffmpeg.
 - **No parallel runs** — watcher creates state file at end. If two cron ticks overlap, the second one might read stale state. Use `lockfile` or keep tick interval > script runtime (5 min is safe).
+- **Creating groups and invite links** — `CreateChatRequest` needs at least one other user entity. Result is `InvitedUsers.updates` (iterable of updates). Extract `chat_id` from `UpdateChatParticipants.participants.chat_id`. For `ExportChatInviteRequest`, use **negative** chat_id (`-5489016410`). See `references/creating-groups-and-invites.md`.
+- **Channel feed collection** — subscribe to channels/bots, collect messages into a feed file, delegate analysis to Scout agent. See `references/channel-feed-collection.md`.
