@@ -163,8 +163,39 @@ curl -s http://HOST/ | head -5
 
 Статус: кружочек ● сверху, «active» снизу по центру — все демоны по одной вертикальной линии.
 
+## Info-(i) подсказки на всех значениях
+
+Каждое числовое значение на дашборде должно иметь поясняющую подсказку:
+
+```html
+<!-- CSS -->
+.info-dot { display:inline-flex; align-items:center; justify-content:center;
+  width:16px; height:16px; border-radius:50%; background:var(--border);
+  color:var(--text-muted); font-size:10px; font-weight:700;
+  font-style:italic; font-family:serif; cursor:help; margin-left:6px;
+  position:relative; flex-shrink:0; }
+.info-dot:hover { background:var(--blue); color:#fff; }
+```
+
+```javascript
+// JS — data-tip рендерится через tooltip при hover/touch
+statLabel + ' <span class="info-dot" data-tip="' + tipText + '">i</span>'
+```
+
+Где применять:
+- Стат-карточки Главной (6 шт.)
+- Имена агентов в Офисе (desc агента = tip)
+- Продукты (desc продукта = tip)
+- Схемы в Рисовалке (desc схемы = tip)
+- Метрики Сервера (RAM, диск, CPU, память, State.db, Docker, Inodes) — уже есть
+- Карточки финансов (Вчера, За месяц, Всего, Дней учёта)
+
+**Важно:** не добавлять пустые data-tip (будет пустой tooltip). Если нет осмысленного текста — не добавлять info-dot вообще.
+
 ## Pitfalls
 1. **Cloud Code + template literals** — НИКОГДА не использовать \`...${...}...\` для onclick. Только конкатенация строк.
 2. **Мобильная навигация сверху** — Андрей предпочитает навигацию ВВЕРХУ (не снизу). Тень должна быть направлена вниз.
 3. **Не показывать всё сразу** — группировать в раскрывающиеся блоки. Пользователь НЕ хочет видеть все данные на одном экране.
 4. **Единый шаблон** — формат «Этап N: ...» используется во всех проектах, не придумывать новый под каждый.
+5. **JS: `pct !== undefined` ловит 0** — при рендере иконок статуса (`⚪ 🟡 ✅`) выражение `pt.pct !== undefined ? '🟡' : '⚪'` даёт 🟡 для задач с `pct: 0`. Использовать `pt.pct && pt.pct > 0`. Ошибка затрагивает ВСЕ места с иконками: renderDashboard, showGlobalPlan, renderProjectDetail — исправлять сразу везде.
+6. **Сущность → все вкладки** — при добавлении агента/продукта обновить data.json во всех секциях: agents, products, connectionGroups, kanban, projects.events, server.demons, stats. Чек-лист: `references/new-entity-checklist.md`.

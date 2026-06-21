@@ -12,18 +12,32 @@ Automated daily digest that combines LLM API cost tracking with a human-readable
 ## Architecture
 
 ```
-┌─ cron every 24h ─────────────────────────────┐
-│ daily-report.sh (script)                      │
-│   → greps agent.log for yesterday's API calls │
-│   → sums tokens per model                     │
-│   → calculates cost (¥ → ₽)                  │
-│   → prints JSON/text summary                  │
-│                                               │
-│ cronjob tool injects script output → agent    │
-│ agent runs session_search for activity        │
-│ agent composes final report                   │
-│ delivers to origin channel                    │
-└───────────────────────────────────────────────┘
+┌─ cron every 24h ─────────────────────────────────────┐
+│ daily-report.sh (script)                              │
+│   → greps agent.log for yesterday's API calls         │
+│   → sums tokens per model + per topic                 │
+│   → fetches live USD→RUB rate from open.er-api.com    │
+│   → calculates cost in USD → RUB                      │
+│   → prints markdown report + JSON block               │
+│                                                       │
+│ cronjob tool injects script output → agent            │
+│ agent runs session_search for activity                │
+│ agent composes final report                           │
+│ delivers to origin channel                            │
+└───────────────────────────────────────────────────────┘
+
+┌─ cron 04:30 (separate job) ──────────────────────────┐
+│ collect-finance.sh → collect-finance.py               │
+│   → runs daily-report.sh                              │
+│   → extracts JSON block (---JSON_FOR_DASHBOARD---)    │
+│   → appends to finance.json (90-day window)           │
+│   → computes model_totals                             │
+│   → deploys to /var/www/dashboard/finance.json        │
+│   → preserves original usd_to_rub per day             │
+│                                                       │
+│ Dashboard Finance tab reads finance.json              │
+│   → stat cards, model bars, daily chart, detail table │
+└───────────────────────────────────────────────────────┘
 ```
 
 ### Key Pattern: `script` + `no_agent=False` (default)
@@ -109,17 +123,19 @@ keywords = {
 
 Sessions that don't match any keyword fall into **'Прочие диалоги'** — the agent should name them manually in the final report.
 
-### Provider Pricing Reference (DeepSeek)
+### Provider Pricing Reference (DeepSeek — USD, June 2026)
 
-| Model | Input (¥/1M) | Cache-hit (¥/1M) | Output (¥/1M) |
-|-------|-------------|-------------------|--------------|
-| deepseek-v4-pro | 1.0 | 0.25 | 8.0 |
-| deepseek-v4-flash | 0.2 | 0.05 | 0.5 |
-| deepseek-chat | 0.5 | 0.1 | 2.0 |
+All DeepSeek API prices are in **USD** (dollars), not CNY. The script fetches live USD→RUB rate at runtime.
 
-Cache-hit tokens are billed at a steep discount — the agent.log records them as `cache=M/N (P%)` on each API call line. When 97% of input tokens are cache hits (typical for system-prompt-heavy cron sessions), the effective cost is dominated by cache pricing, not full input pricing. Always factor cache hits into the cost formula: `cost = (non_cache_in/1M * INPUT_PRICE) + (cache_tokens/1M * CACHE_PRICE) + (out/1M * OUTPUT_PRICE)`.
+| Model | Input ($/1M) | Cache-hit ($/1M) | Output ($/1M) | Relative cost |
+|-------|-------------|-------------------|--------------|---------------|
+| deepseek-chat (V3) | 0.014 | 0.014 | 0.028 | ×1 (cheapest) |
+| deepseek-v4-flash | 0.14 | 0.0028 | 0.28 | ×10 |
+| deepseek-v4-pro | 0.435 | 0.003625 | 0.87 | ×31 |
 
-**CNY → RUB conversion:** ~12.5 ₽ per 1 ¥ (check periodically, rate fluctuates)
+V4 Flash and V4 Pro have aggressive cache pricing — 50× and 120× cheaper than fresh input respectively. Cron sessions with 98% cache-hit rates are extremely cheap despite using V4 Pro.
+
+**USD → RUB conversion:** fetched live via `open.er-api.com/v6/latest/USD` at each run. Fallback: $1 = 80 ₽. The exchange rate for each day is preserved in finance.json so historical ruble values remain consistent.
 
 **Agent.log location:** The live agent log is at `$HERMES_HOME/logs/agent.log` (typically `/opt/data/logs/agent.log`), NOT `$HERMES_HOME/agent.log`. The script's `LOG_FILE` variable must point to the correct path.
 
@@ -141,7 +157,14 @@ The report has three sections:
 
 Emoji = share of total daily cost: 🔴 >40%, 🟡 10-40%, 🔵 1-10%, ⚪ <1%
 
-Section 2 — **Totals:**
+Section 2 — **Per-model breakdown:**
+```
+📊 **Расход по моделям:**
+• **V4 Pro**: 5329 вызовов | 541.8M токенов | **593 ₽** (97.3%) (кэш: 98%)
+• **V4 Flash**: 238 вызовов | 33.1M токенов | **16 ₽** (2.7%) (кэш: 98%)
+```
+
+Section 3 — **Totals:**
 ```
 💰 **ИТОГО ЗА ДЕНЬ:**
 • Обращений к LLM: 839
@@ -149,7 +172,7 @@ Section 2 — **Totals:**
 • Общая стоимость: **~880 ₽** (75.2 ¥)
 ```
 
-Section 3 — **Distribution bar chart** (unicode block chars):
+Section 4 — **Distribution bar chart** (unicode block chars):
 ```
 📊 **Распределение по задачам:**
 ██████████████████░░ Архитектура и планирование: 831 ₽ (94.5%)
@@ -378,7 +401,7 @@ Without the single quotes around PYEOF, bash will error on any f-string containi
 ## Pitfalls
 
 - **Memory tool is UNAVAILABLE in cron sessions.** The `memory` tool returns `{"error": "Memory is not available..."}` when called from a cron context. Do not rely on it for report generation — use file reads and session_search instead.
-- **FTS5 cannot search raw date strings.** `session_search(query="20260615")` returns zero results because FTS5 tokenizes the date as a number, not a string. Use topic keywords (e.g. `crm OR stairs OR замер OR yonote`) to find sessions instead of date patterns.
+- **FTS5 cannot search raw date strings.** `session_search(query="20260615")` returns zero results because FTS5 tokenizes the date as a number, not a string. Use topic keywords (e.g. `crm OR stairs OR замер OR yonote`) to find sessions instead of date patterns. See [references/finding-sessions-by-date.md](references/finding-sessions-by-date.md) for grep-based fallback techniques when the activity is heavily in «Прочие диалоги» and topic keywords alone don't surface the right sessions.
 - **Multi-gateway session fragmentation.** `session_search` only indexes sessions from the MAIN gateway (`default` profile). Sessions from secondary gateways (e.g. `gateway-office`) are stored in separate session DBs at `/opt/data/gateway-office/sessions/sessions.json` and are NOT discoverable via `session_search`. This affects cron jobs that run on secondary gateways — notably Yonote wiki updates (`4c88b5c5d6d2`) and server cleanup (`4df896fc9c39`). When the activity summary comes up empty for these jobs, fall back to `grep` on `/opt/data/logs/agent.log` to find their outcomes. The agent.log records completion status and errors for ALL gateways in a unified stream. See [Cron Job ID Reference](references/cron-job-ids.md) for the full mapping of ID prefixes → gateways → recovery commands.
 - **Script path is RELATIVE ONLY.** The `script` parameter accepts ONLY a bare filename — no paths, no `../`, no `~`. Files MUST be in `~/.hermes/scripts/`. If your script lives elsewhere, symlink it: `ln -sf /opt/data/scripts/daily-report.sh ~/.hermes/scripts/daily-report.sh`. Absolute paths in the script field cause an immediate error at cron creation time.
 - **Runtime script may be a STALE STUB.** The canonical copy lives at `/opt/data/skills/devops/cron-daily-report/scripts/daily-report.sh`. The runtime symlink `~/.hermes/scripts/daily-report.sh` may point to an older placeholder. Verify with `diff` and update the symlink if the runtime copy is outdated. **Deploy command:** `cp /opt/data/skills/devops/cron-daily-report/scripts/daily-report.sh /opt/data/scripts/daily-report.sh && ln -sf /opt/data/scripts/daily-report.sh ~/.hermes/scripts/daily-report.sh`. Run this after every canonical script update.
@@ -393,4 +416,8 @@ Without the single quotes around PYEOF, bash will error on any f-string containi
 - **CRITICAL: Shell variables must be EXPORTED for Python subprocess.** The script sets `YESTERDAY=$(date ...)` and `LOG_FILE=...` as bash variables, but the embedded Python reads them via `os.environ.get()`. Bash variables are NOT inherited by the Python subprocess without `export`. This causes `os.environ.get('YESTERDAY')` to return `None` (defaulting to `'2026-06-12'`) and the script always reports 0 API calls. Always use `export YESTERDAY=...` and `export LOG_FILE=...` BEFORE the `python3 << 'PYEOF'` heredoc.
 - **Agent log rotates daily.** Hermes rotates `agent.log` → `agent.log.1` at midnight. When the daily report runs at 04:15, the current `agent.log` only has today's data — yesterday's is in `agent.log.1`. The script must check rotated logs. Pass all candidate files: `LOG_FILES="/opt/data/logs/agent.log /opt/data/logs/agent.log.1"` and iterate in Python. Use `fileinput.input(log_files.split())` for transparent multi-file reading.
 - **Cron first-message regex mismatch.** The `cron_msg_pattern` expects `msg='...'` on the same line, but cron session first messages may appear in a different format. The `first_msg_pattern` (`conversation turn: .*? msg=`) works for human sessions; cron sessions need the pattern tested against actual log format. If first-message extraction fails, categorization falls back to session ID only.
-- **API call regex: prefer explicit `agent.conversation_loop:` separator.** The actual log line format is `2026-06-18 04:00:51,949 INFO [session_id] agent.conversation_loop: API call #N: model=...`. While `.*?` between `]` and `API call` should work, explicitly matching `\s+agent\.conversation_loop:\s+API\s+call\s+#` is more robust and avoids false matches on lines that contain "API call" in other contexts.
+- **API call regex: prefer explicit agent.conversation_loop separator.**
+- **Live exchange rate preserves per-day history.** The script fetches USD to RUB via open.er-api.com on every run. The rate is stored in finance.json alongside the day's data. When the finance collector re-runs for an existing day, it preserves the original usd_to_rub rate and recalculates ruble values with that rate.
+- **JSON output block for dashboard.** The script appends a JSON block after the markdown report (delimited by `---JSON_FOR_DASHBOARD---`). The collect-finance.py collector parses this block to feed the dashboard Finance tab. Do not remove or reformat this block.
+- **Finance collector cron job.** A separate cron at 04:30 (db5af26b5efa) runs collect-finance.sh which calls daily-report.sh, extracts the JSON block, and appends to finance.json. Scripts: /opt/data/scripts/collect-finance.py + collect-finance.sh. Symlink: ~/.hermes/scripts/collect-finance.sh.
+- **Dashboard Finance tab** — reads finance.json. Full integration details: [references/finance-dashboard-integration.md](references/finance-dashboard-integration.md).

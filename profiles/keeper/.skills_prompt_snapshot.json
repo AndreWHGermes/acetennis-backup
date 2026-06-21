@@ -138,8 +138,8 @@
       5285
     ],
     "devops/daily-backup/SKILL.md": [
-      1781885326542194355,
-      3709
+      1781928210084371890,
+      4730
     ],
     "devops/kanban-orchestrator/SKILL.md": [
       1780153458000000000,
@@ -225,6 +225,14 @@
       1780153458000000000,
       3218
     ],
+    "meta/model-switching-protocol/SKILL.md": [
+      1781941284578138300,
+      5167
+    ],
+    "meta/rlm-integration/SKILL.md": [
+      1781976596667682506,
+      9627
+    ],
     "meta/ux-ui-review/SKILL.md": [
       1781905884708217343,
       4369
@@ -264,6 +272,10 @@
     "mlops/research/dspy/SKILL.md": [
       1780153458000000000,
       15220
+    ],
+    "mlops/rlm-analyze/SKILL.md": [
+      1781976626104069625,
+      5053
     ],
     "note-taking/obsidian/SKILL.md": [
       1780153458000000000,
@@ -344,6 +356,10 @@
     "single-page-site/SKILL.md": [
       1781867922594427253,
       3910
+    ],
+    "site-builder/SKILL.md": [
+      1781995315704682860,
+      3172
     ],
     "smart-home/openhue/SKILL.md": [
       1780153458000000000,
@@ -428,6 +444,14 @@
     "software-development/test-driven-development/SKILL.md": [
       1780153458000000000,
       9573
+    ],
+    "software-development/website-creation-pipeline/SKILL.md": [
+      1781993437592789644,
+      4586
+    ],
+    "software-development/website-creation/SKILL.md": [
+      1781994385222527058,
+      3096
     ],
     "software-development/writing-plans/SKILL.md": [
       1780153458000000000,
@@ -1465,6 +1489,32 @@
       }
     },
     {
+      "skill_name": "model-switching-protocol",
+      "category": "meta",
+      "frontmatter_name": "model-switching-protocol",
+      "description": "Автоматический выбор модели DeepSeek (V3/V4 Flash/V4 Pro)...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "rlm-integration",
+      "category": "meta",
+      "frontmatter_name": "rlm-integration",
+      "description": "Полная стратегия RLM: автотриггеры, сценарии, ручное/авто...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "ux-ui-review",
       "category": "meta",
       "frontmatter_name": "ux-ui-review",
@@ -1619,6 +1669,19 @@
         "macos",
         "windows"
       ],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "rlm-analyze",
+      "category": "mlops",
+      "frontmatter_name": "rlm-analyze",
+      "description": "RLM — рекурсивный анализ: самопроверка, многошаговый reas...",
+      "platforms": [],
       "conditions": {
         "fallback_for_toolsets": [],
         "requires_toolsets": [],
@@ -1951,6 +2014,19 @@
       }
     },
     {
+      "skill_name": "site-builder",
+      "category": "site-builder",
+      "frontmatter_name": "site-builder",
+      "description": "Полный протокол создания сайтов: быстрый трек (3 шага) и ...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "openhue",
       "category": "smart-home",
       "frontmatter_name": "openhue",
@@ -2262,6 +2338,32 @@
         "macos",
         "windows"
       ],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "website-creation-pipeline",
+      "category": "software-development",
+      "frontmatter_name": "website-creation-pipeline",
+      "description": "11-шаговый конвейер создания сайта в Бизнес-Машине: от бр...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "website-creation",
+      "category": "software-development",
+      "frontmatter_name": "website-creation",
+      "description": "Полный цикл создания качественного сайта: от брифа до деп...",
+      "platforms": [],
       "conditions": {
         "fallback_for_toolsets": [],
         "requires_toolsets": [],

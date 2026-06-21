@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+@page { size: A4; margin: 10mm; }
+body { font-family: 'DejaVu Sans', sans-serif; color: #2C2416; font-size: 9px; line-height: 1.35; margin: 0; padding: 0; }
+.header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6mm; border-bottom: 1.5pt solid #C4956A; padding-bottom: 4mm; }
+.header-l { line-height: 1.1; }
+.header-l .hl1 { font-size: 7px; color: #B8A898; letter-spacing: 1px; }
+.header-l .hl2 { font-size: 20px; font-weight: 800; color: #3D2B1F; }
+.header-l .hl3 { font-size: 6px; color: #B8A898; }
+.header-r { text-align: right; line-height: 1.1; }
+.header-r .hr1 { font-size: 18px; font-weight: 800; color: #3D2B1F; }
+.header-r .hr2 { font-size: 6px; color: #B8A898; max-width: 150px; margin-top: 3px; }
+.about { display: flex; gap: 10px; margin-bottom: 6mm; align-items: center; }
+.about .pic { width: 70px; height: 70px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+.about .pic img { width: 100%; height: 100%; object-fit: cover; }
+.about .txt { font-size: 7px; color: #777; line-height: 1.5; }
+.about .txt b { color: #3D2B1F; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
+th { background: #3D2B1F; color: #F5F0EB; padding: 4px 6px; font-size: 7px; font-weight: 600; }
+th:first-child { text-align: left; }
+th:not(:first-child) { text-align: center; }
+td { padding: 3px 6px; border-bottom: 0.5pt solid #EDE5DA; font-size: 8px; }
+td:first-child { text-align: left; }
+td:not(:first-child) { text-align: center; }
+tr:nth-child(even) td { background: #FAF7F3; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.sec td { background: #F0EBE2 !important; font-weight: 700; color: #3D2B1F; font-size: 7px; padding: 4px 6px; }
+.cols { display: flex; gap: 8mm; margin-bottom: 5mm; }
+.col { flex: 1; font-size: 7px; color: #777; line-height: 1.6; }
+.col b { color: #3D2B1F; }
+.col h4 { font-size: 9px; font-weight: 700; color: #3D2B1F; margin: 0 0 2mm; }
+.ftr { display: flex; justify-content: space-between; align-items: center; border-top: 0.5pt solid #EDE5DA; padding-top: 3mm; font-size: 7px; color: #999; }
+.ftr .phone { font-size: 14px; font-weight: 800; color: #C4956A; }
+</style>
+</head>
+<body>
+<!-- HEADER: replace COMPANY_NAME, DOC_TITLE, SUBTITLE -->
+<div class="header">
+  <div class="header-l">
+    <div class="hl1">COMPANY_LABEL</div>
+    <div class="hl2">COMPANY_NAME</div>
+    <div class="hl3">TAGLINE</div>
+  </div>
+  <div class="header-r">
+    <div class="hr1">DOC_TITLE</div>
+    <div class="hr2">SUBTITLE</div>
+  </div>
+</div>
+<!-- ABOUT: replace photo path, address, text -->
+<div class="about">
+  <div class="pic"><img src="PHOTO_PATH" alt=""></div>
+  <div class="txt">
+    <b>ABOUT_HEADING</b> ABOUT_TEXT
+  </div>
+</div>
+<!-- PRICE TABLE: replace rows with actual data -->
+<table>
+  <tr><th>HEADER_1</th><th>HEADER_2</th><th>HEADER_3</th><th>HEADER_4</th><th>HEADER_5</th></tr>
+  <tr><td><span class="dot" style="background:#DOT_COLOR"></span><b>ITEM_NAME</b></td><td>VALUE</td><td>PRICE</td><td>PRICE</td><td>PRICE</td></tr>
+</table>
+<!-- EXTRAS TABLE -->
+<table>
+  <tr class="sec"><td colspan="6">SECTION_HEADER</td></tr>
+  <tr><td>ITEM</td><td colspan="5">VALUES</td></tr>
+</table>
+<!-- TWO-COLUMN BOTTOM -->
+<div class="cols">
+  <div class="col"><h4>LEFT_HEADING</h4>LEFT_CONTENT</div>
+  <div class="col"><h4>RIGHT_HEADING</h4>RIGHT_CONTENT</div>
+</div>
+<!-- FOOTER -->
+<div class="ftr">
+  <div>ADDRESS</div>
+  <div class="phone">PHONE</div>
+  <div>TAGLINE_RIGHT</div>
+</div>
+</body>
+</html>

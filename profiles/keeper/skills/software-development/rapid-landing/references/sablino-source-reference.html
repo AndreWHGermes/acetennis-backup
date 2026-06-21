@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ru" id="html-root">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Саблинские пещеры • 20 июня 2026</title>
+  <meta name="description" content="Групповой поход в Саблинские пещеры. 14 человек, 20 июня.">
+  <meta name="robots" content="noindex, nofollow">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #fdf8f2; --surface: #ffffff;
+      --primary: #c75b39; --secondary: #3d7a3d; --accent: #e8a840;
+      --text: #2c2218; --subtext: #7a7065; --border: #e8ddd0;
+      --radius-lg: 24px; --radius-md: 16px; --radius-sm: 12px;
+      --shadow-card: 0 1px 3px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-hover: 0 4px 24px rgba(199,91,57,.12);
+      --gradient-hero: linear-gradient(135deg, #c75b39 0%, #e8a840 50%, #3d7a3d 100%);
+      --gradient-btn: linear-gradient(135deg, #c75b39, #e8a840);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'Manrope',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; -webkit-font-smoothing:antialiased; }
+    .container { max-width:1100px; margin:0 auto; padding:0 24px; }
+
+    header { position:fixed; top:0; left:0; right:0; z-index:1000; background:rgba(255,255,255,.85); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); }
+    header .container { display:flex; align-items:center; justify-content:space-between; height:56px; }
+    .logo { font-family:'Space Grotesk',monospace; font-weight:800; font-size:18px; white-space:nowrap; }
+    .logo span { background:var(--gradient-hero); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    nav { display:flex; gap:16px; }
+    nav a { color:var(--subtext); text-decoration:none; font-size:12px; font-weight:600; white-space:nowrap; }
+    nav a:hover { color:var(--text); }
+
+    .hero { padding:110px 0 40px; display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:center; }
+    .hero-top { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:nowrap; margin-bottom:20px; }
+    .hero-badge { display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,rgba(199,91,57,.1),rgba(232,168,64,.1)); border:1px solid rgba(199,91,57,.2); padding:7px 16px; border-radius:50px; font-size:12px; color:var(--primary); font-weight:600; }
+    .hero-badge .dot { width:8px; height:8px; background:var(--secondary); border-radius:50%; animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+    .hero h1 { font-size:clamp(30px,5vw,48px); font-weight:800; line-height:1.1; letter-spacing:-1.5px; margin-bottom:14px; font-family:'Space Grotesk',monospace; }
+    .hero h1 .grad { background:var(--gradient-hero); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero p { font-size:15px; color:var(--subtext); margin-bottom:24px; max-width:460px; line-height:1.7; }
+    .hero-btns { display:flex; gap:10px; flex-wrap:wrap; }
+    .btn-primary { background:var(--gradient-btn); color:#fff; border:none; padding:13px 24px; border-radius:50px; font-weight:700; font-size:14px; cursor:pointer; text-decoration:none; transition:transform .2s,box-shadow .2s; box-shadow:0 6px 24px rgba(199,91,57,.25); display:inline-flex; align-items:center; gap:8px; }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 10px 32px rgba(199,91,57,.4); }
+    .btn-nav { background:var(--surface); color:var(--primary); border:1.5px solid var(--primary); padding:13px 24px; border-radius:50px; font-weight:700; font-size:14px; cursor:pointer; text-decoration:none; transition:all .2s; display:inline-flex; align-items:center; gap:8px; }
+    .btn-nav:hover { background:var(--primary); color:#fff; transform:translateY(-2px); }
+    .btn-nav .label { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:1px; opacity:.7; display:block; }
+    .btn-tg { display:inline-block; background:var(--primary); color:#fff; padding:14px 36px; border-radius:50px; font-weight:700; font-size:15px; text-decoration:none; transition:all .2s; box-shadow:0 4px 16px rgba(199,91,57,.3); }
+    .btn-tg:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(199,91,57,.4); }
+    .hero-img-wrap { position:relative; display:flex; align-items:center; justify-content:center; }
+    .hero-glow { position:absolute; width:320px; height:320px; background:radial-gradient(circle,rgba(232,168,64,.18),rgba(199,91,57,.1),transparent 70%); border-radius:50%; animation:glowRotate 8s ease-in-out infinite; }
+    @keyframes glowRotate { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+    .hero-img { width:100%; max-width:420px; border-radius:var(--radius-lg); box-shadow:0 20px 60px rgba(199,91,57,.1); position:relative; z-index:1; }
+
+    .hero-contact { font-size:13px; color:var(--primary); font-weight:600; margin-bottom:18px; }
+    .timer-block { display:inline-flex; flex-direction:column; align-items:center; background:var(--surface); border:1.5px solid var(--secondary); border-radius:50px; padding:6px 16px; transition:border-color .5s; }
+    .timer-block.warn { border-color:var(--primary); }
+    .timer-label { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--subtext); }
+    .timer-digits { font-family:'Space Grotesk',monospace; font-size:20px; font-weight:800; color:var(--secondary); transition:color .5s; line-height:1.1; }
+    .timer-block.warn .timer-digits { color:var(--primary); animation:pulse .8s infinite; }
+
+    .lang-btn { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:6px 12px; border-radius:50px; font-size:11px; font-weight:600; cursor:pointer; transition:all .2s; font-family:inherit; white-space:nowrap; }
+    .lang-btn:hover { border-color:var(--primary); color:var(--primary); }
+
+    section { padding:30px 0; }
+    .badge { display:inline-block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:2px; background:linear-gradient(135deg,rgba(199,91,57,.1),rgba(61,122,61,.1)); color:var(--primary); padding:4px 12px; border-radius:50px; margin-bottom:8px; }
+    .section-title { font-size:clamp(24px,3vw,34px); font-weight:800; letter-spacing:-1px; margin-bottom:8px; font-family:'Space Grotesk',monospace; }
+    .section-sub { font-size:14px; color:var(--subtext); max-width:520px; margin-bottom:24px; }
+
+    #map { height:380px; border-radius:var(--radius-lg); overflow:hidden; box-shadow:var(--shadow-card); border:1px solid var(--border); }
+    .map-legend { display:grid; grid-template-columns:repeat(3,1fr); gap:6px 12px; margin-top:10px; background:var(--surface); border-radius:var(--radius-sm); padding:12px 16px; box-shadow:var(--shadow-card); border:1px solid var(--border); }
+    @media(max-width:768px) { .map-legend { grid-template-columns:repeat(2,1fr); } }
+    .map-legend-item { display:flex; align-items:center; gap:5px; font-size:11px; font-weight:600; }
+    .map-legend-dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+
+    .cols { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
+    @media(max-width:768px) { .cols { grid-template-columns:1fr; } }
+
+    .info-card { background:var(--surface); border-radius:var(--radius-md); padding:20px; box-shadow:var(--shadow-card); border:1px solid var(--border); }
+    .info-card h3 { font-family:'Space Grotesk',monospace; font-size:16px; margin-bottom:10px; }
+    .info-card p, .info-card li { font-size:13px; color:var(--subtext); line-height:1.7; }
+    .info-card ul { padding-left:16px; margin-bottom:10px; }
+    .info-card ul li { margin-bottom:3px; }
+
+    .caves-clickable { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .cave-btn { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:14px 10px; text-align:center; cursor:pointer; transition:all .3s; box-shadow:var(--shadow-card); font-family:inherit; }
+    .cave-btn:hover { transform:translateY(-3px); box-shadow:var(--shadow-hover); border-color:var(--primary); }
+    .cave-btn .emoji { font-size:26px; display:block; margin-bottom:4px; }
+    .cave-btn .name { font-size:12px; font-weight:700; }
+
+    /* MODAL */
+    .modal-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,.5); z-index:2000; align-items:center; justify-content:center; padding:20px; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:var(--surface); border-radius:var(--radius-lg); padding:28px; max-width:600px; width:100%; max-height:85vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.2); position:relative; }
+    .modal-close { position:absolute; top:14px; right:18px; background:none; border:none; font-size:26px; cursor:pointer; color:var(--subtext); line-height:1; }
+    .modal h3 { font-family:'Space Grotesk',monospace; font-size:22px; margin-bottom:14px; }
+    .modal p { font-size:14px; color:var(--subtext); line-height:1.8; margin-bottom:10px; }
+    .modal img { width:100%; border-radius:var(--radius-md); margin:12px 0; box-shadow:var(--shadow-card); }
+
+    .bring-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+    .bring-card { background:var(--surface); border-radius:var(--radius-sm); padding:16px 14px; box-shadow:var(--shadow-card); border:1px solid var(--border); transition:all .3s; }
+    .bring-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-hover); }
+    .bring-card .icon { font-size:24px; margin-bottom:4px; }
+    .bring-card h4 { font-size:13px; font-weight:700; margin-bottom:2px; }
+    .bring-card p { font-size:11px; color:var(--subtext); line-height:1.5; }
+
+    .weather-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .weather-card { background:var(--surface); border-radius:var(--radius-sm); padding:14px 8px; box-shadow:var(--shadow-card); border:1px solid var(--border); text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .weather-time { font-size:10px; font-weight:700; color:var(--primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+    .weather-temp { font-size:28px; font-weight:800; font-family:'Space Grotesk',monospace; background:var(--gradient-hero); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:4px; }
+    .weather-detail { font-size:10px; color:var(--subtext); line-height:1.3; }
+    @media(max-width:768px) { .weather-strip { gap:6px; } .weather-temp { font-size:22px; } .weather-card { padding:10px 6px; } }
+
+    .people-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:10px; }
+    .person-card { background:var(--surface); border-radius:var(--radius-md); padding:18px; box-shadow:var(--shadow-card); border:1px solid var(--border); }
+    .person-card .fam { font-size:13px; font-weight:700; margin-bottom:3px; }
+    .person-card .count { font-size:11px; color:var(--subtext); }
+
+    .total-box { background:linear-gradient(135deg,rgba(199,91,57,.05),rgba(232,168,64,.05)); border:2px solid var(--primary); border-radius:var(--radius-lg); padding:24px; text-align:center; max-width:420px; margin:20px auto 0; }
+    .total-box .big { font-size:38px; font-weight:800; font-family:'Space Grotesk',monospace; background:var(--gradient-hero); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .total-box .sub { font-size:14px; color:var(--subtext); margin-top:3px; }
+
+    .cta-section { background:var(--gradient-hero); border-radius:var(--radius-lg); padding:48px; text-align:center; color:#fff; margin-bottom:24px; }
+    .cta-section h2 { font-size:30px; font-weight:800; font-family:'Space Grotesk',monospace; margin-bottom:8px; }
+    .cta-section p { font-size:15px; opacity:.9; max-width:460px; margin:0 auto 24px; }
+    .btn-white { background:#fff; color:var(--primary); border:none; padding:14px 28px; border-radius:50px; font-weight:700; font-size:14px; text-decoration:none; display:inline-block; transition:transform .2s; margin:6px; }
+    .btn-white:hover { transform:translateY(-2px); }
+
+    footer { padding:24px 0 32px; border-top:1px solid var(--border); text-align:center; }
+    footer .sub { font-size:11px; color:var(--subtext); margin-top:5px; }
+
+    .gallery-strip { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; -webkit-overflow-scrolling:touch; }
+    .gallery-strip img { width:260px; aspect-ratio:4/3; object-fit:cover; border-radius:var(--radius-md); transition:transform .3s; box-shadow:var(--shadow-card); cursor:pointer; scroll-snap-align:start; flex-shrink:0; }
+    .gallery-strip img:hover { transform:scale(1.03); }
+    .gallery-label { font-size:12px; font-weight:600; color:var(--subtext); margin-bottom:10px; }
+
+    .num-marker { background:var(--gradient-btn); color:#fff; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; font-family:'Space Grotesk',monospace; border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.25); }
+
+    @media(max-width:768px) {
+      nav { gap:6px; overflow-x:auto; }
+      nav a { font-size:10px; white-space:nowrap; }
+      .hero { grid-template-columns:1fr; gap:20px; padding:95px 0 25px; }
+      .hero-top { flex-wrap:wrap; justify-content:center; }
+      .hero-img-wrap { order:-1; }
+      .bring-grid { grid-template-columns:1fr; }
+      .people-grid { grid-template-columns:1fr 1fr; }
+      .cta-section { padding:32px 18px; }
+      #map { height:300px; }
+      .modal { padding:22px; }
+      .gallery-strip img { width:200px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="logo">САБЛИНО<span>2026</span></div>
+    <nav>
+      <a href="#map-section" data-i18n="nav_map">Карта</a>
+      <a href="#caves-section" data-i18n="nav_caves">Пещеры</a>
+      <a href="#schedule" data-i18n="nav_schedule">Расписание</a>
+      <a href="#gallery" data-i18n="nav_gallery">Фото</a>
+      <a href="#bring" data-i18n="nav_bring">Что брать</a>
+      <a href="#people" data-i18n="nav_people">Участники</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container" style="display:contents">
+    <div>
+      <div class="hero-top">
+        <div class="hero-badge"><span class="dot"></span> <span data-i18n="hero_badge">20 июня • Суббота</span></div>
+        <div class="timer-block" id="timerBlock">
+          <div class="timer-label" data-i18n="timer_label">Таймер контрольной связи</div>
+          <div class="timer-digits" id="timerDigits">--:--:--</div>
+        </div>
+        <button class="lang-btn" id="langBtn" onclick="toggleLang()">🇨🇳 中文</button>
+      </div>
+      <h1><span data-i18n="hero_title1">Саблинские</span> <span class="grad" data-i18n="hero_title2">пещеры</span></h1>
+      <p data-i18n="hero_desc">Поход для 14 человек. Четыре пещеры, смотровые площадки, экотропа и водопад. Выезжаем в 11:00 — к вечеру возвращаемся.</p>
+      <p class="hero-contact" data-i18n="hero_contact">📞 Организатор похода — Андрей</p>
+      <p class="hero-contact" data-i18n="hero_contact2" style="font-size:12px;margin-top:-12px">📞 Контактное лицо, помощник организатора — Любовь</p>
+      <div class="hero-btns">
+        <a href="https://yandex.ru/navi/?whatshere%5Bpoint%5D=30.800398%2C59.671975&whatshere%5Bzoom%5D=15" class="btn-nav">
+          <span><span class="label" data-i18n="btn_base1_label">Базовая точка 1</span><span data-i18n="btn_base1">🗿 Памятник Ал. Невскому</span></span>
+        </a>
+        <a href="https://yandex.ru/navi/?whatshere%5Bpoint%5D=30.8087468%2C59.6443178&whatshere%5Bzoom%5D=15" class="btn-nav">
+          <span><span class="label" data-i18n="btn_base2_label">Базовая точка 2</span><span data-i18n="btn_base2">🌊 Тосненский водопад</span></span>
+        </a>
+      </div>
+    </div>
+    <div class="hero-img-wrap">
+      <div class="hero-glow"></div>
+      <img class="hero-img" src="hero-cars-v2.png" alt="Едем в Саблинские пещеры" onerror="this.style.display='none'">
+    </div>
+  </div>
+</section>
+
+<!-- WEATHER -->
+<section style="padding:0 0 30px">
+  <div class="container">
+    <div class="badge" data-i18n="weather_badge">Погода</div>
+    <h2 class="section-title" data-i18n="weather_title">Завтра, 20 июня</h2>
+    <div class="weather-strip">
+      <div class="weather-card">
+        <div class="weather-time" data-i18n="weather_morning">☀️ Утро</div>
+        <div class="weather-temp">+17°</div>
+        <div class="weather-detail">облачно, ветер 1,6 м/с</div>
+      </div>
+      <div class="weather-card">
+        <div class="weather-time" data-i18n="weather_day">🌤️ День</div>
+        <div class="weather-temp">+24°</div>
+        <div class="weather-detail">облачно, ветер 3,2 м/с</div>
+      </div>
+      <div class="weather-card">
+        <div class="weather-time" data-i18n="weather_evening">🌅 Вечер</div>
+        <div class="weather-temp">+23°</div>
+        <div class="weather-detail" data-i18n="weather_evening_desc">малооблачно, ветер 2,4 м/с</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section id="map-section">
+  <div class="container">
+    <div class="badge" data-i18n="map_badge">Маршрут</div>
+    <h2 class="section-title" data-i18n="map_title">Карта маршрута</h2>
+    <p class="section-sub" data-i18n="map_sub">6 точек от старта до финиша. Нажмите на маркер — увидите название.</p>
+    <div id="map"></div>
+    <div class="map-legend">
+      <div class="map-legend-item"><div class="map-legend-dot" style="background:#c75b39"></div> <span data-i18n="legend_1">1 — Базовая точка №1: парк Ал. Невского</span></div>
+      <div class="map-legend-item"><div class="map-legend-dot" style="background:#3d7a3d"></div> <span data-i18n="legend_2">2 — Жемчужная</span></div>
+      <div class="map-legend-item"><div class="map-legend-dot" style="background:#e8a840"></div> <span data-i18n="legend_3">3 — Графский грот</span></div>
+      <div class="map-legend-item"><div class="map-legend-dot" style="background:#d4855e"></div> <span data-i18n="legend_4">4 — Тупички</span></div>
+      <div class="map-legend-item"><div class="map-legend-dot" style="background:#8b5e3c"></div> <span data-i18n="legend_5">5 — База №2 (Ульяновка)</span></div>
+      <div class="map-legend-item"><div class="map-legend-dot" style="background:#4a8c6f"></div> <span data-i18n="legend_6">6 — Водопад</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CAVES -->
+<section id="caves-section">
+  <div class="container">
+    <div class="badge" data-i18n="caves_badge">Пещеры</div>
+    <h2 class="section-title" data-i18n="caves_title">Куда заходим</h2>
+    <p class="section-sub" data-i18n="caves_sub">Нажмите на карточку чтобы узнать легенду, историю названия и увидеть фотографию.</p>
+    <div class="caves-clickable">
+      <button class="cave-btn" onclick="openCave('zhemchuzhnaya')"><span class="emoji">💎</span><span class="name" data-i18n="cave_zhem">Жемчужная</span></button>
+      <button class="cave-btn" onclick="openCave('santamaria')"><span class="emoji">⛪</span><span class="name" data-i18n="cave_santa">Санта-Мария</span></button>
+      <button class="cave-btn" onclick="openCave('shtany')"><span class="emoji">👖</span><span class="name" data-i18n="cave_shtany">Штаны</span></button>
+      <button class="cave-btn" onclick="openCave('grafsky')"><span class="emoji">👑</span><span class="name" data-i18n="cave_graf">Графский грот</span></button>
+      <button class="cave-btn" onclick="openCave('tupichki')"><span class="emoji">🕳️</span><span class="name" data-i18n="cave_tup">Тупички</span></button>
+      <button class="cave-btn" onclick="openCave('vodopad')"><span class="emoji">🌊</span><span class="name" data-i18n="cave_vod">Водопад</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- SCHEDULE -->
+<section id="schedule">
+  <div class="container">
+    <div class="badge" data-i18n="sched_badge">План дня</div>
+    <h2 class="section-title" data-i18n="sched_title">Расписание</h2>
+    <div class="cols">
+      <div class="info-card"><h3 data-i18n="sched_depart">🚗 Выезд</h3><p data-i18n="sched_depart_text"><strong>11:00</strong> — контрольный созвон, выезжаем из города.<br><strong>12:00</strong> — встреча у парка Александра Невского (базовая точка №1). Гуляем по смотровой площадке, фотографируемся.</p></div>
+      <div class="info-card"><h3 data-i18n="sched_caves">🕳️ Пещеры</h3><p data-i18n="sched_caves_text"><strong>13:00</strong> — спускаемся в лес. Посещаем Жемчужную, Санта-Марию, Штаны, Графский грот, Тупички.<br><strong>15:30</strong> — подъём наверх, перекус.</p></div>
+      <div class="info-card"><h3 data-i18n="sched_drive">🚙 Переезд</h3><p data-i18n="sched_drive_text"><strong>16:00</strong> — 5 минут до Песочной ул., Ульяновка. Паркуемся на базовой точке №2.</p><p style="margin-top:12px"><a href="https://yandex.ru/maps?rtext=59.672025%2C30.800411~59.644083%2C30.803848&rtt=auto" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--gradient-btn);color:#fff;padding:10px 20px;border-radius:50px;text-decoration:none;font-weight:700;font-size:13px;box-shadow:0 6px 24px rgba(199,91,57,.25)" data-i18n="sched_drive_btn">🚗 Построить маршрут в Яндекс.Картах</a></p></div>
+      <div class="info-card"><h3 data-i18n="sched_finish">🏞️ Финал</h3><p data-i18n="sched_finish_text"><strong>17:00</strong> — экотропа + Тосненский водопад. Моем обувь, умываемся, фотографируемся. <strong>Кто хочет — можно искупаться!</strong> Берите купальники, полотенца, тапочки.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section id="history">
+  <div class="container">
+    <div class="badge" data-i18n="hist_badge">История</div>
+    <h2 class="section-title" data-i18n="hist_title">Откуда это всё</h2>
+    <div class="cols">
+      <div class="info-card" style="cursor:pointer" onclick="openHistory('caves')">
+        <h3 data-i18n="hist_caves_title">🏔️ Откуда взялись пещеры</h3>
+        <p style="font-size:12px;color:var(--subtext);margin:0" data-i18n="hist_caves_preview">Это не природные пещеры, а заброшенные шахты. С середины XIX века здесь добывали чистейший кварцевый песок для Императорского стекольного завода...</p>
+        <p style="margin-top:10px;font-size:12px;color:var(--primary);font-weight:700" data-i18n="hist_readmore">Читать подробнее →</p>
+      </div>
+      <div class="info-card" style="cursor:pointer" onclick="openHistory('nevsky')">
+        <h3 data-i18n="hist_nevsky_title">⚔️ Памятник Александру Невскому</h3>
+        <p style="font-size:12px;color:var(--subtext);margin:0" data-i18n="hist_nevsky_preview">Парк в Никольском стоит на пути князя к Невской битве 1240 года. Здесь он шёл разбить шведов...</p>
+        <p style="margin-top:10px;font-size:12px;color:var(--primary);font-weight:700" data-i18n="hist_readmore">Читать подробнее →</p>
+      </div>
+      <div class="info-card" style="cursor:pointer" onclick="openHistory('legends')">
+        <h3 data-i18n="hist_legends_title">🕯️ Легенды и байки</h3>
+        <p style="font-size:12px;color:var(--subtext);margin:0" data-i18n="hist_legends_preview">Призрак Чёрного Спелеолога, подземный ход в Царское Село, сокровища графа и подземная свадьба...</p>
+        <p style="margin-top:10px;font-size:12px;color:var(--primary);font-weight:700" data-i18n="hist_readmore">Читать подробнее →</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="container">
+    <div class="badge" data-i18n="gal_badge">Фото</div>
+    <h2 class="section-title" data-i18n="gal_title">Галерея фото</h2>
+    <p class="gallery-label"><span data-i18n="gal_label">Саблинские пещеры и Тосненский водопад • 8 кадров • листайте →</span></p>
+    <div class="gallery-strip">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/1/12/%D0%A1%D0%B0%D0%B1%D0%BB%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B5_%D0%BF%D0%B5%D1%89%D0%B5%D1%80%D1%8B.jpg" alt="Саблинские пещеры — общий вид" onclick="openImage(this.src,'Саблинские пещеры — общий вид')" loading="lazy">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/7/7b/%D0%93%D1%80%D0%B0%D1%84%D1%81%D0%BA%D0%B8%D0%B9_%D1%81%D0%BA%D0%BB%D0%BE%D0%BD_%D0%B8_%D0%B2%D1%85%D0%BE%D0%B4_%D0%B2_%D0%BF%D0%B5%D1%89%D0%B5%D1%80%D1%83.jpg" alt="Графский склон и вход в пещеру" onclick="openImage(this.src,'Графский склон и вход в пещеру')" loading="lazy">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Stalagmit.JPG" alt="Внутри Саблинских пещер" onclick="openImage(this.src,'Внутри Саблинских пещер')" loading="lazy">
+      <img src="waterfall-photo.jpg" alt="Тосненский водопад" onclick="openImage(this.src,'Тосненский водопад')" loading="lazy">
+      <img src="cave-shtany-map.jpg" alt="Карта пещеры Штаны" onclick="openImage(this.src,'Карта пещеры Штаны')" loading="lazy">
+      <img src="cave-map.jpg" alt="Карта системы Большая Жемчужная" onclick="openImage(this.src,'Карта системы Большая Жемчужная')" loading="lazy">
+      <img src="cave-grafsky.jpg" alt="Карта Графского грота" onclick="openImage(this.src,'Карта Графского грота')" loading="lazy">
+      <img src="cave-plyazhnaya-map.jpg" alt="Карта пещеры Пляжная" onclick="openImage(this.src,'Карта пещеры Пляжная')" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- SHARE PHOTOS -->
+<section id="share" style="padding:30px 0">
+  <div class="container" style="text-align:center">
+    <div class="badge" data-i18n="share_badge">📸 Делитесь фото</div>
+    <h2 class="section-title" data-i18n="share_title">Скидывайте фотографии в общую группу</h2>
+    <p data-i18n="share_text" style="max-width:500px;margin:0 auto 20px;color:var(--text);line-height:1.6">Будем фотографировать друг друга! Все фотографии скидывайте в Telegram-группу — потом каждый сможет достать понравившиеся и сохранить себе.</p>
+    <a href="https://t.me/+obFsV-pib-EzYTJi" class="btn-tg" target="_blank" data-i18n="share_btn">📱 Перейти в Telegram-группу</a>
+  </div>
+</section>
+
+<!-- WHAT TO BRING -->
+<section id="bring">
+  <div class="container">
+    <div class="badge" data-i18n="bring_badge">Снаряжение</div>
+    <h2 class="section-title" data-i18n="bring_title">Что брать</h2>
+    <div class="bring-grid">
+      <div class="bring-card"><div class="icon">👕</div><h4 data-i18n="bring_clothes">Сменная одежда</h4><p data-i18n="bring_clothes_text">В пещере песок и глина — одежда испачкается. Либо берите сменный комплект, либо приготовьтесь отмываться после.</p></div>
+      <div class="bring-card"><div class="icon">👟</div><h4 data-i18n="bring_shoes">Обувь</h4><p data-i18n="bring_shoes_text">Лучше открытая обувь — шлёпки, кроксы или сандалии. Их легко вымыть целиком, потом переодеться в сухие кроссовки и носки. Если идёте в кроссовках — берите запасные сухие.</p></div>
+      <div class="bring-card"><div class="icon">🔦</div><h4 data-i18n="bring_flashlight">Фонарик</h4><p data-i18n="bring_flashlight_text">Обязательно! В пещерах кромешная тьма. Налобный удобнее ручного. Телефоном светить можно, но рискуете испачкать или уронить. Батарейки не нужны — мы не так долго будем под землёй.</p></div>
+      <div class="bring-card"><div class="icon">🥪</div><h4 data-i18n="bring_food">Перекус и вода</h4><p data-i18n="bring_food_text">Бутерброды, чай в термосе — что сами будете есть. На крайний случай магазин рядом есть, но до него ехать 10 минут — не в пешей доступности. <strong>Берите всё с собой сразу. Обязательно возьмите воду!</strong></p></div>
+      <div class="bring-card"><div class="icon">🧥</div><h4 data-i18n="bring_jacket">Тёплая кофта</h4><p data-i18n="bring_jacket_text">В пещерах +6…+8 °C круглый год. На улице +24°, но под землёй прохладно — в одной футболке замёрзнете. Берите кофту, накидку или куртку.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PEOPLE -->
+<section id="people">
+  <div class="container">
+    <div class="badge" data-i18n="people_badge">Участники</div>
+    <h2 class="section-title" data-i18n="people_title">Кто едет</h2>
+    <div class="people-grid">
+      <div class="person-card"><div class="fam">🟤 Вишняковы</div><div class="count" data-i18n="p1c">2 взрослых + 1 ребёнок</div></div>
+      <div class="person-card"><div class="fam">🟢 Карпова</div><div class="count" data-i18n="p2c">1 взрослый + 1 ребёнок</div></div>
+      <div class="person-card"><div class="fam">🟠 Яворская</div><div class="count" data-i18n="p3c">2 взрослых + 2 ребёнка</div></div>
+      <div class="person-card"><div class="fam">🔴 Гости из Китая</div><div class="count" data-i18n="p1c">2 взрослых + 1 ребёнок</div></div>
+      <div class="person-card"><div class="fam">🟡 Капитоновы</div><div class="count" data-i18n="p5c">2 взрослых</div></div>
+    </div>
+    <div class="total-box">
+      <div class="big" data-i18n="total_big">9 + 5</div>
+      <div class="sub" data-i18n="total_sub">9 взрослых • 5 детей • Итого 14 человек</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-section">
+<h2 data-i18n="cta_title">До встречи в субботу! 🏔️</h2>
+<p data-i18n="cta_text">Контрольный созвон в <strong>11:00</strong>. Организатор похода — Андрей. После подтверждения стартуем на точку — парк Александра Невского, Никольское.</p>
+<a href="tel:+79214089990" class="btn-white" data-i18n="cta_phone">📞 +7 (921) 408-99-90 — Организатор похода Андрей</a>
+<a href="tel:+79602596783" class="btn-white" data-i18n="cta_phone2" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)">📞 +7 (960) 259-67-83 — Помощник организатора Любовь</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="logo">САБЛИНО<span>2026</span></div>
+    <p class="sub" data-i18n="footer">Временный сайт для участников похода • 20 июня 2026</p>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// === LANGUAGE TOGGLE ===
+var lang = localStorage.getItem('sablino-lang') || 'ru';
+var i18n = {
+  ru: {
+    nav_map:'Карта', nav_caves:'Пещеры', nav_schedule:'Расписание', nav_gallery:'Фото', nav_bring:'Что брать', nav_people:'Участники',
+    lang_btn:'🇨🇳 中文',
+    hero_badge:'20 июня • Суббота', hero_title1:'Саблинские', hero_title2:'пещеры',
+    hero_desc:'Поход для 14 человек. Четыре пещеры, смотровые площадки, экотропа и водопад. Выезжаем в 11:00 — к вечеру возвращаемся.',
+    hero_contact:'📞 Организатор похода — Андрей',
+    hero_contact2:'📞 Контактное лицо, помощник организатора — Любовь',
+    timer_label:'Таймер контрольной связи',
+    btn_base1_label:'Базовая точка 1', btn_base1:'🗿 Памятник Ал. Невскому',
+    btn_base2_label:'Базовая точка 2', btn_base2:'🌊 Тосненский водопад',
+    weather_badge:'Погода', weather_title:'Завтра, 20 июня',
+    weather_morning:'☀️ Утро', weather_morning_desc:'облачно, ветер 1,6 м/с',
+    weather_day:'🌤️ День', weather_day_desc:'облачно, ветер 3,2 м/с',
+    weather_evening:'🌅 Вечер', weather_evening_desc:'малооблачно, ветер 2,4 м/с',
+    map_badge:'Маршрут', map_title:'Карта маршрута', map_sub:'6 точек от старта до финиша. Нажмите на маркер — увидите название.',
+    legend_1:'1 — Базовая точка №1: парк Ал. Невского', legend_2:'2 — Жемчужная', legend_3:'3 — Графский грот',
+    legend_4:'4 — Тупички', legend_5:'5 — База №2 (Ульяновка)', legend_6:'6 — Водопад',
+    caves_badge:'Пещеры', caves_title:'Куда заходим', caves_sub:'Нажмите на карточку чтобы узнать легенду, историю названия и увидеть фотографию.',
+    cave_zhem:'Жемчужная', cave_santa:'Санта-Мария', cave_shtany:'Штаны', cave_graf:'Графский грот', cave_tup:'Тупички', cave_vod:'Водопад',
+    sched_badge:'План дня', sched_title:'Расписание',
+    sched_depart:'🚗 Выезд', sched_depart_text:'<strong>11:00</strong> — контрольный созвон, выезжаем из города.<br><strong>12:00</strong> — встреча у парка Александра Невского (базовая точка №1). Гуляем по смотровой площадке, фотографируемся.',
+    sched_caves:'🕳️ Пещеры', sched_caves_text:'<strong>13:00</strong> — спускаемся в лес. Посещаем Жемчужную, Санта-Марию, Штаны, Графский грот, Тупички.<br><strong>15:30</strong> — подъём наверх, перекус.',
+    sched_drive:'🚙 Переезд', sched_drive_text:'<strong>16:00</strong> — 5 минут до Песочной ул., Ульяновка. Паркуемся на базовой точке №2.',
+    sched_drive_btn:'🚗 Построить маршрут в Яндекс.Картах',
+    sched_finish:'🏞️ Финал', sched_finish_text:'<strong>17:00</strong> — экотропа + Тосненский водопад. Моем обувь, умываемся, фотографируемся. <strong>Кто хочет — можно искупаться!</strong> Берите купальники, полотенца, тапочки.',
+    hist_badge:'История', hist_title:'Откуда это всё', hist_readmore:'Читать подробнее →',
+    hist_caves_title:'🏔️ Откуда взялись пещеры', hist_caves_preview:'Это не природные пещеры, а заброшенные шахты. С середины XIX века здесь добывали чистейший кварцевый песок для Императорского стекольного завода...',
+    hist_nevsky_title:'⚔️ Памятник Александру Невскому', hist_nevsky_preview:'Парк в Никольском стоит на пути князя к Невской битве 1240 года. Здесь он шёл разбить шведов...',
+    hist_legends_title:'🕯️ Легенды и байки', hist_legends_preview:'Призрак Чёрного Спелеолога, подземный ход в Царское Село, сокровища графа и подземная свадьба...',
+    gal_badge:'Фото', gal_title:'Галерея фото', gal_label:'Саблинские пещеры и Тосненский водопад • 8 кадров • листайте →',
+    share_badge:'📸 Делитесь фото', share_title:'Скидывайте фотографии в общую группу', share_text:'Будем фотографировать друг друга! Все фотографии скидывайте в Telegram-группу — потом каждый сможет достать понравившиеся и сохранить себе.', share_btn:'📱 Перейти в Telegram-группу',
+    bring_badge:'Снаряжение', bring_title:'Что брать',
+    bring_clothes:'Сменная одежда', bring_clothes_text:'В пещере песок и глина — одежда испачкается. Либо берите сменный комплект, либо приготовьтесь отмываться после.',
+    bring_shoes:'Обувь', bring_shoes_text:'Лучше открытая обувь — шлёпки, кроксы или сандалии. Их легко вымыть целиком, потом переодеться в сухие кроссовки и носки. Если идёте в кроссовках — берите запасные сухие.',
+    bring_flashlight:'Фонарик', bring_flashlight_text:'Обязательно! В пещерах кромешная тьма. Налобный удобнее ручного. Телефоном светить можно, но рискуете испачкать или уронить. Батарейки не нужны — мы не так долго будем под землёй.',
+    bring_food:'Перекус и вода', bring_food_text:'Бутерброды, чай в термосе — что сами будете есть. Магазин рядом есть, но кафе и ресторанов нет. <strong>Обязательно возьмите воду!</strong>',
+    bring_jacket:'Тёплая кофта', bring_jacket_text:'В пещерах +6…+8 °C круглый год. На улице +24°, но под землёй прохладно — в одной футболке замёрзнете. Берите кофту, накидку или куртку.',
+    people_badge:'Участники', people_title:'Кто едет',
+    p1:'Вишняковы', p1c:'2 взрослых + 1 ребёнок', p2:'Карпова', p2c:'1 взрослый + 1 ребёнок',
+    p3:'Яворская', p3c:'2 взрослых + 2 ребёнка', p4:'Гости из Китая', p4c:'2 взрослых + 1 ребёнок', p5:'Капитоновы', p5c:'2 взрослых',
+    total_big:'9 + 5', total_sub:'9 взрослых • 5 детей • Итого 14 человек',
+    cta_title:'До встречи в субботу! 🏔️',
+    cta_text:'Контрольный созвон в <strong>11:00</strong>. Организатор похода — Андрей. После подтверждения стартуем на точку — парк Александра Невского, Никольское.',
+    cta_phone:'📞 +7 (921) 408-99-90 — Организатор похода Андрей',
+    cta_phone2:'📞 +7 (960) 259-67-83 — Помощник организатора Любовь',
+    footer:'Временный сайт для участников похода • 20 июня 2026',
+    timer_done:'📞 Контрольный звонок!',
+    drive_popup:'<b>🚗 Автопереезд</b><br>4,3 км, ~6 мин'
+  },
+  zh: {
+    nav_map:'地图', nav_caves:'洞穴', nav_schedule:'日程', nav_gallery:'图库', nav_bring:'装备', nav_people:'成员',
+    lang_btn:'🇷🇺 Русский',
+    hero_badge:'6月20日 • 星期六', hero_title1:'萨布利诺', hero_title2:'洞穴',
+    hero_desc:'14人徒步旅行。四个洞穴、观景台、生态步道和瀑布。11:00出发 — 傍晚返回。',
+    hero_contact:'📞 活动组织者 — 安德烈',
+    hero_contact2:'📞 联系人, 组织者助理 — 柳博芙',
+    timer_label:'联系确认倒计时',
+    btn_base1_label:'基地1', btn_base1:'🗿 涅夫斯基纪念碑',
+    btn_base2_label:'基地2', btn_base2:'🌊 托斯纳瀑布',
+    weather_badge:'天气', weather_title:'明天, 6月20日',
+    weather_morning:'☀️ 早晨', weather_morning_desc:'多云, 风速 1.6 m/s',
+    weather_day:'🌤️ 白天', weather_day_desc:'多云, 风速 3.2 m/s',
+    weather_evening:'🌅 傍晚', weather_evening_desc:'晴间多云, 风速 2.4 m/s',
+    map_badge:'路线', map_title:'路线图', map_sub:'从起点到终点的6个点。点击标记查看名称。',
+    legend_1:'1 — 基地1: 涅夫斯基公园', legend_2:'2 — 珍珠洞', legend_3:'3 — 伯爵石窟',
+    legend_4:'4 — 死胡同', legend_5:'5 — 基地2 (乌里扬诺夫卡)', legend_6:'6 — 瀑布',
+    caves_badge:'洞穴', caves_title:'探洞地点', caves_sub:'点击卡片了解传说、名称由来并查看照片。',
+    cave_zhem:'珍珠洞', cave_santa:'圣玛丽亚', cave_shtany:'裤子洞', cave_graf:'伯爵石窟', cave_tup:'死胡同', cave_vod:'瀑布',
+    sched_badge:'日程', sched_title:'时间表',
+    sched_depart:'🚗 出发', sched_depart_text:'<strong>11:00</strong> — 确认电话, 从市区出发。<br><strong>12:00</strong> — 在涅夫斯基公园集合(基地1)。观景台散步, 拍照。',
+    sched_caves:'🕳️ 洞穴', sched_caves_text:'<strong>13:00</strong> — 进入森林。探访珍珠洞、圣玛丽亚、裤子洞、伯爵石窟、死胡同。<br><strong>15:30</strong> — 返回地面, 野餐。',
+    sched_drive:'🚙 转场', sched_drive_text:'<strong>16:00</strong> — 5分钟车程到乌里扬诺夫卡。停在基地2。',
+    sched_drive_btn:'🚗 在Yandex地图中规划路线',
+    sched_finish:'🏞️ 终点', sched_finish_text:'<strong>17:00</strong> — 生态步道 + 托斯纳瀑布。洗鞋、洗脸、拍照。<strong>想游泳的可以游!</strong> 带上泳衣、毛巾、拖鞋。',
+    hist_badge:'历史', hist_title:'这一切的由来', hist_readmore:'阅读更多 →',
+    hist_caves_title:'🏔️ 洞穴的起源', hist_caves_preview:'这些不是天然洞穴, 而是废弃的矿井。自19世纪中期, 这里开采最纯净的石英砂, 供应皇家玻璃厂...',
+    hist_nevsky_title:'⚔️ 涅夫斯基纪念碑', hist_nevsky_preview:'尼科利斯科耶的公园位于公爵前往1240年涅瓦河战役的必经之路上。他在这里出发击败瑞典人...',
+    hist_legends_title:'🕯️ 地下传说', hist_legends_preview:'黑色探险者幽灵、通往沙皇村的地下通道、伯爵的宝藏和地下婚礼...',
+    gal_badge:'照片', gal_title:'照片画廊', gal_label:'萨布利诺洞穴和托斯纳瀑布 • 8张照片 • 滑动查看 →',
+    share_badge:'📸 分享照片', share_title:'把照片发到群里', share_text:'互相拍照！所有照片发到Telegram群里——之后每个人都可以找到喜欢的并保存下来。', share_btn:'📱 加入Telegram群',
+    bring_badge:'装备', bring_title:'带什么',
+    bring_clothes:'替换衣物', bring_clothes_text:'洞穴里有沙子和粘土 — 衣服会弄脏。要么带替换衣服, 要么准备事后清洗。',
+    bring_shoes:'鞋子', bring_shoes_text:'最好穿露趾鞋 — 拖鞋、洞洞鞋或凉鞋。容易整双冲洗, 然后换上干爽的运动鞋和袜子。如果穿运动鞋 — 带备用的干鞋。',
+    bring_flashlight:'手电筒', bring_flashlight_text:'必须带! 洞穴里一片漆黑。头灯比手持方便。可以用手机照明, 但有弄脏或掉落的风险。不需要备用电池 — 我们在洞里的时间不长。',
+    bring_food:'食物和水', bring_food_text:'三明治、保温杯茶 — 带自己吃的。附近有商店, 但需开车10分钟 — 不在步行距离内。<strong>请一次性带齐所需物品。一定要带水!</strong>',
+    bring_jacket:'保暖外套', bring_jacket_text:'洞穴里常年+6…+8°C。外面+24°, 但地下很凉 — 只穿T恤会冷。带上外套、披肩或夹克。',
+    people_badge:'成员', people_title:'谁去',
+    p1:'维什尼亚科夫一家', p1c:'2成人 + 1儿童', p2:'卡尔波娃', p2c:'1成人 + 1儿童',
+    p3:'亚沃尔斯卡娅', p3c:'2成人 + 2儿童', p4:'中国客人', p4c:'2成人 + 1儿童', p5:'卡皮托诺夫一家', p5c:'2成人',
+    total_big:'9 + 5', total_sub:'9成人 • 5儿童 • 共14人',
+    cta_title:'周六见! 🏔️',
+    cta_text:'<strong>11:00</strong> 确认电话。活动组织者 — 安德烈。确认后出发前往涅夫斯基公园, 尼科利斯科耶。',
+    cta_phone:'📞 +7 (921) 408-99-90 — 组织者 安德烈',
+    cta_phone2:'📞 +7 (960) 259-67-83 — 组织者助理 柳博芙',
+    footer:'徒步参与者临时网站 • 2026年6月20日',
+    timer_done:'📞 确认电话时间!',
+    drive_popup:'<b>🚗 驾车路线</b><br>4.3公里, ~6分钟',
+cave_zhem_text:'<p><strong>为什么叫珍珠洞？</strong> 全因方解石沉积。水历经数百年渗透石英砂，溶解出石灰。墙壁和拱顶上形成白色小球——豌豆大小，但用手电筒照射时，它们会闪烁出湿润的珍珠光泽。就像散落的珍珠。萨布利诺的其他洞穴都没有这种效果。这是整个洞穴群的标志。</p><p><strong>里面有什么？</strong> 这是整个洞穴系统中最大最壮观的洞穴。拱顶高度有些地方达到五米——可以直立行走，无需弯腰。巨大的砂柱支撑着天花板，宛如地下大教堂的柱廊。深处隐藏着一个水晶般清澈的小湖——拍摄精彩照片的绝佳地点。</p><p><strong>如何开采的？</strong> 珍珠洞采用房柱法开采：留下砂柱支撑拱顶，在柱间挖掘矿石。这里的砂石供应皇家玻璃厂——雪白无杂质，深受玻璃工匠珍视。1970年代停止开采后，大自然接管：墙壁覆盖了方解石花纹，最深处的矿房形成了那个小湖。</p><p><strong>等待你的是什么。</strong> 珍珠洞是洞穴路线的重点。我们将在这里度过最多的时间。打开手电筒，跟紧队伍，注意脚下和四周——每个转弯都会展现新的大厅。拱顶上可以看到冬眠的蝙蝠——不要打扰它们，它们无害而有益。这将是今日最令人印象深刻的地下体验。</p>',
+    cave_zhem_title:'💎 珍珠洞',
+    cave_santa_text:'<p><strong>为什么叫圣玛丽亚？</strong> 名字的由来是纯粹的洞穴探险者幽默。1970年代末，一群列宁格勒洞穴探险者偶然发现了一个新的、无人描述的入口。传说第一位发现者挤进洞口，环顾新发现的大厅，惊呼：「圣玛丽亚！」——就像哥伦布看到新大陆的海岸一样。这个名字立刻流传开来，永远载入目录。</p><p><strong>里面有什么？</strong> 圣玛丽亚洞精致而紧凑。这里没有数公里的迷宫，但有其他洞穴没有的东西——惊人的音响效果。声音在拱顶间回荡，从墙壁反射出柔和回声。如果喊一声——会用多声部的低语回应。洞穴探险者戏称这为「地下管风琴」。亲自试试——效果迷人。</p><p><strong>地质。</strong> 与其他洞穴不同，圣玛丽亚的拱顶富含云母。手电光照射下，云母闪烁银色火花，如同地下星空。墙壁被氧化铁染成温暖的赭色调——从浅黄到深锈红。这是整个系统中最上镜的洞穴之一。</p><p><strong>适合谁？</strong> 初学者和儿童的理想洞穴。入口方便，拱顶高，很难迷路——只有一个主厅和两条短分支。如果第一次进洞穴——从这里开始，无压力地体验地下世界。经历过圣玛丽亚后，珍珠洞会显得熟悉而亲切。</p>',
+    cave_santa_title:'⛪ 圣玛丽亚洞',
+    cave_shtany_text:'<p><strong>为什么叫裤子？</strong> 所有名字中最直白的。从上方看洞穴平面图，拱顶呈Y形分叉：两条宽阔的通道从一个入口分出。洞穴探险者在地图上看到后，立即称其为「裤子」。关于「从一条裤腿进，从另一条裤腿出」的玩笑成了经典，代代相传。</p><p><strong>里面有什么？</strong> 裤子洞——小巧、舒适且非常上镜。与珍珠洞的阴暗深处不同，这里有很多自然光透过宽阔的入口照射进来。沙墙染着温暖的赭色调，拱顶上覆盖着奇特的云母花纹，在手电光下闪闪发光。</p><p><strong>发现历史。</strong> 裤子洞是萨布利诺洞穴群中最早被描述的洞穴之一。早在1960年代就被列宁格勒洞穴探险者绘入地图，当时他们刚开始系统性研究废弃矿井。有趣的是，最初想命名为「岔路口」——但民间名称「裤子」以压倒性优势胜出。</p><p><strong>实用价值。</strong> 裤子洞是进入主洞穴前的理想「热身」点。位于同一片森林地带，与珍珠洞步行仅两分钟。进去、看看、拍几张照片、笑一笑形状——然后继续前往主要目标。</p>',
+    cave_shtany_title:'👖 裤子洞',
+    cave_graf_text:'<p><strong>为什么叫伯爵石窟？</strong> 名字的起源笼罩在贵族传说的迷雾中。最流行的说法是，石窟曾被彼得·伊万诺维奇·舒瓦洛夫伯爵造访——叶卡捷琳娜时代的有影响力的大臣，陆军元帅，伊丽莎白·彼得罗夫娜时期的实际政府首脑。他的狩猎场就延伸在这一带，伯爵亲自下到矿井检查砂石质量。</p><p><strong>酒窖？</strong> 第二个传说同样有趣。石窟内温度常年+8°C——理想的酒窖条件。据说伯爵的仆人的确在这里储存过法国波尔多葡萄酒桶。不过瓶子至今无人找到——但业余考古学家仍在敲击墙壁，希望发现被砌死的酒窖。</p><p><strong>里面有什么？</strong> 伯爵石窟是整个系统中最宽敞明亮的。高拱形天花板，平整的沙地，毫不拥挤——可以全队排成一排。入口被灌木伪装——没有向导很容易错过，即使站在三米外。</p><p><strong>建筑学。</strong> 与混乱的珍珠洞不同，伯爵石窟几乎呈规则的矩形——这是精细工业开采的结果。这里的砂石质量特别高：洁白、细粒、几乎无杂质。据一些资料，帝国著名水晶吊灯的原料就取自这里。</p>',
+    cave_graf_title:'👑 伯爵石窟',
+    cave_tup_text:'<p><strong>为什么叫死胡同？</strong> 源于失望的名字。洞穴布满了许多侧向分支，每一个看起来都像是充满希望的通道——但总是在五到十米后以死墙告终。新手洞穴探险者一次又一次地撞上沙子，懊恼地确认：「死路」。死胡同。就这样叫开了，甩不掉。</p><p><strong>里面有什么？</strong> 别被名字骗了——这是萨布利诺最具氛围的洞穴之一。狭窄蜿蜒的通道、意想不到的转弯、低矮的拱顶——你会感觉自己像个真正的探险家。每一次新的转弯都让你紧张：万一这条通道真的不是死路呢？正是这里萌生了那种洞穴探险的激情。</p><p><strong>地质。</strong> 死胡同位于与主洞穴群不同的地质层。这里有更多粘土夹层——墙壁摸起来冰冷而微湿。在深处分支中，可以看到树根穿透砂质天花板从地表伸下——令人印象深刻地提醒着头顶上方的拱顶有多薄。</p><p><strong>给冒险者。</strong> 死胡同位于托斯纳河右岸，在主要洞穴群以南。想要刺激但不要实际危险的理想试验场。手电筒必备，头盔推荐——低矮的拱顶不容大意。不要掉队：在侧向分支中真的很容易迷路。</p>',
+    cave_tup_title:'🕳️ 死胡同洞',
+    cave_vod_text:'<p><strong>不仅仅是水。</strong> 托斯纳瀑布是列宁格勒州最宽的平原瀑布。水从两米高的台阶上落下，宽度延伸数十米。不像山间瀑布那样咆哮而下，托斯纳瀑布如宽阔的薄纱般流淌——平静、庄严，如同液态玻璃。</p><p><strong>可以游泳。</strong> 在炎热的六月天，水温足够温暖，可以走进膝盖深，甚至全身浸泡。水流不强，底部是沙质，没有尖锐石块。在尘土飞扬的洞穴中待了几个小时后，能冲洗掉沙子和粘土将是最美妙的礼物。带上泳衣、毛巾和备用鞋！</p><p><strong>地质。</strong> 瀑布形成于两种地质岩层的交界处：上方坚硬的奥陶纪石灰岩和下方较软弱的寒武纪砂岩。水流侵蚀软砂岩，使上层石灰岩悬垂成台阶。这是平原瀑布的经典范例——我们地区罕见的地质现象。</p><p><strong>路线的终点。</strong> 瀑布是我们的最后一站。从这里可以俯瞰森林环绕的托斯纳河谷。有地方坐在草地上、吃点东西、讨论印象、拍最后的照片。最佳拍摄光线——下午五点后，太阳不再刺眼。瀑布之后——换上干鞋、收拾物品、出发回家。</p>',
+    cave_vod_title:'🌊 托斯纳瀑布',
+    hist_caves_full:'<p>我们称之为「洞穴」的——实际上是<strong>废弃的矿井</strong>。19世纪中期，这里发现了最纯净的石英砂——白色、均匀、几乎不含粘土杂质。矿藏如此丰富，开采持续了百余年。</p><p>砂石供应<strong>皇家玻璃厂</strong>，后来用于水晶、光学玻璃和药剂瓶。因其罕见的白度而受到珍视——纯度超过著名的比利时砂。萨布利诺原料可以在艾尔米塔什博物馆的吊灯和圣以撒大教堂的彩窗中看到。</p><p>采用<strong>房柱法</strong>开采：留下砂柱支撑拱顶，在柱间挖掘矿石。主要使用镐和铲，后来出现了窄轨矿车。巷道总长度——<strong>超过7公里</strong>。1970年代停止开采，1976年被宣布为自然保护区。</p><p><strong>地下生物世界。</strong> 现在拱顶下栖息着<strong>6种蝙蝠</strong>，列入列宁格勒州红皮书。以下是谁住在这里：</p><p>🦇 <strong>勃兰特鼠耳蝠</strong>——小巧，翼展仅20厘米。单独在墙缝中冬眠，在+2…+4°C下深度休眠。</p><p>🦇 <strong>池沼鼠耳蝠</strong>——最大的一种，翼展达28厘米。在水面上捕猎，一夜吃掉3000只蚊子。密集群居冬眠，可达50只。</p><p>🦇 <strong>水鼠耳蝠</strong>——与池沼鼠耳蝠相似但更小。喜欢洞穴潮湿区域，常挂在地下积水上方。游泳高手——可降落在水面并起飞。</p><p>🦇 <strong>北方蝙蝠</strong>——蝙蝠中的极地探险家。耐受低至−5°C的温度。在墙壁上公开冬眠，不躲进缝隙——可以看到它！</p><p>🦇 <strong>棕蝠</strong>——拥有巨大的耳朵（几乎等于身体长度）。冬眠时将耳朵折叠在翅膀下，像扇子。最脆弱的——轻微噪音就会醒来。</p><p>🦇 <strong>纳特雷尔鼠耳蝠</strong>——极为罕见，整个地区只有几处越冬地。白色腹部，缓慢飞行。看到它是莫大的幸运。</p><p>除蝙蝠外，地下湖泊中还栖息着独特的<strong>盲眼端足类甲壳动物</strong>——盲眼、半透明、长约一厘米，世界上其他地方不存在。真正的活化石，在萨布利诺矿井的黑暗中度过了冰河时代。</p>',
+    hist_nevsky_full:'<p>尼科利斯科耶的亚历山大·涅夫斯基公园——<strong>不仅仅是起点</strong>。据传说，公爵前往1240年涅瓦河战役的路线就经过这些地方——这是俄罗斯历史上关键战役之一。</p><p><strong>亚历山大·涅夫斯基是谁？</strong> 诺夫哥罗德公爵，十三世纪伟大的军事指挥官和外交家。约1220年出生于佩列斯拉夫尔-扎列斯基。16岁已统治诺夫哥罗德——当时欧洲最富有的城市之一。他的一生正值最艰难的时期：俄罗斯夹在东方的蒙古入侵和西方的天主教扩张之间。</p><p><strong>涅瓦河战役。1240年7月15日。</strong> 瑞典舰队在比尔格伯爵指挥下进入伊若拉河口（涅瓦河支流）。瑞典人计划夺取拉多加，然后攻占诺夫哥罗德。年仅19岁的亚历山大没有等待大军集结。他率领小队卫兵和诺夫哥罗德志愿军秘密靠近瑞典营地，黎明时发起突袭。战斗持续到天黑。亚历山大亲自用长矛刺伤比尔格面部。瑞典人逃走，留下三艘载满死者的船只。因这场胜利，公爵获得了「涅夫斯基」的尊称。</p><p><strong>冰上之战。</strong> 两年后——1242年4月5日——亚历山大在楚德湖冰面上与利沃尼亚骑士团交战。披重甲的骑士落入冰下，轻装的俄罗斯骑兵完成歼灭。这场战役作为军事战术的经典范例载入史册，1938年被爱森斯坦拍成电影。</p><p><strong>政治家和外交家。</strong> 后来成为弗拉基米尔大公后，亚历山大选择与金帐汗国外交——前往向可汗致敬，谈判减少贡品，阻止惩罚性远征。这一选择至今引发历史学家争议，但它使俄罗斯免于完全毁灭。126年去世，临终前接受修道制度。1547年被封圣。</p><p><strong>纪念碑。</strong> 尼科利斯科耶的青铜纪念碑——公爵全身像，披甲戴盔，持剑。目光投向西方。旁边是亚历山大·涅夫斯基教堂。近800年前，公爵本人可能正是在这里与卫队同行，前往改变历史的战役。</p>',
+    hist_legends_full:'<p><strong>黑色探险者幽灵。</strong> 萨布利诺最著名的恐怖故事。传说1980年代，一个没有经验的大学生独自进入洞穴，没有地图，只有一个手电筒。手电筒熄灭，他再也没能走出来。现在他的灵魂在迷宫中游荡，「帮助」迷路者——带他们绕圈。洞穴探险者开玩笑说，黑色探险者是谁忘记地图后迷路的方便借口。</p><p><strong>通往沙皇村的地下通道。</strong> 最美丽的传说之一：叶卡捷琳娜二世时期，从伯爵石窟到叶卡捷琳娜宫挖掘了一条秘密通道——地下25公里！据说女皇用它秘密散步。地质学家持怀疑态度：这样的距离不可避免会遇到地下水。但男孩们至今仍在寻找「那个转弯」。</p><p><strong>舒瓦洛夫伯爵的宝藏。</strong> 据说伯爵将部分财富藏在一个矿房中——一箱金币和珠宝。寻宝者多次进行挖掘，但只找到旧镐和生锈的钉子。也许正是这个传说给了石窟「伯爵」这个名字。</p><p><strong>地下婚礼。</strong> 真实故事！1990年代，一对列宁格勒洞穴探险者在伯爵石窟中举行了婚礼——有蜡烛、香槟和戴着头盔的宾客。门德尔松进行曲在地下合唱。据说音响效果令人惊叹。此后还有几对夫妇重复了这个地下仪式。</p><p><strong>歌唱的沙子。</strong> 萨布利诺有些地方的沙子会「唱歌」——用手掌划过时发出低沉的嗡鸣声。科学家解释为特定大小和形状石英颗粒的摩擦。但老前辈相信：这是矿工们永远留在墙壁里的声音。</p>',
+  }
+};
+
+function applyLang(l){
+  document.getElementById('html-root').setAttribute('lang', l==='zh'?'zh-Hans':'ru');
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var k = el.getAttribute('data-i18n');
+    if(i18n[l] && i18n[l][k]) el.innerHTML = i18n[l][k];
+  });
+  lang = l;
+  // Update button text manually (not via data-i18n to avoid DOM-race on mobile)
+  var btn = document.getElementById('langBtn');
+  if(btn) btn.textContent = l==='zh' ? '🇷🇺 Русский' : '🇨🇳 中文';
+}
+
+function toggleLang(){
+  var next = lang==='ru'?'zh':'ru';
+  localStorage.setItem('sablino-lang', next);
+  applyLang(next);
+}
+
+// Initial load
+if(lang !== 'ru') applyLang(lang);
+else {
+  // Ensure button is correct for 'ru' on fresh load
+  var btn = document.getElementById('langBtn');
+  if(btn) btn.textContent = '🇨🇳 中文';
+}
+
+// === TIMER ===
+var target = new Date('2026-06-20T11:00:00+03:00');
+var warnAt = new Date('2026-06-20T09:00:00+03:00');
+
+function updateTimer(){
+  var now = new Date();
+  var diff = target - now;
+  var digitsEl = document.getElementById('timerDigits');
+  var blockEl = document.getElementById('timerBlock');
+  if(diff <= 0){
+    digitsEl.textContent = i18n[lang].timer_done;
+    digitsEl.style.fontSize = '14px';
+    blockEl.classList.add('warn');
+    return;
+  }
+  var h = Math.floor(diff/3600000);
+  var m = Math.floor((diff%3600000)/60000);
+  var s = Math.floor((diff%60000)/1000);
+  digitsEl.textContent = String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  if(now >= warnAt){ blockEl.classList.add('warn'); }
+  else { blockEl.classList.remove('warn'); }
+}
+updateTimer();
+setInterval(updateTimer, 1000);
+
+// === MAP ===
+var map = L.map('map').setView([59.657, 30.803], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap', maxZoom: 18
+}).addTo(map);
+
+var pts = [
+  {n:1, t:'Базовая точка №1: парк Александра Невского', lat:59.6719, lon:30.8004, c:'#c75b39'},
+  {n:2, t:'Пещера Жемчужная', lat:59.6684936, lon:30.8000555, c:'#3d7a3d'},
+  {n:3, t:'Графский грот', lat:59.6664889, lon:30.8027592, c:'#e8a840'},
+  {n:4, t:'Пещера Тупички', lat:59.6660331, lon:30.803358, c:'#d4855e'},
+  {n:5, t:'Песочная ул., Ульяновка (База №2)', lat:59.6440982, lon:30.8038788, c:'#8b5e3c'},
+  {n:6, t:'Тосненский водопад', lat:59.6443178, lon:30.8087468, c:'#4a8c6f'}
+];
+
+pts.forEach(function(p){
+  var icon = L.divIcon({
+    className:'num-marker',
+    html:'<div style="background:'+p.c+';color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;font-family:Space Grotesk,monospace;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)">'+p.n+'</div>',
+    iconSize:[32,32], iconAnchor:[16,16], popupAnchor:[0,-16]
+  });
+  L.marker([p.lat, p.lon], {icon:icon}).addTo(map).bindPopup('<b>'+p.n+'</b>. '+p.t);
+});
+
+// Walking route: all 6 points (drawn first, underneath)
+var walkingLine = L.polyline(pts.map(function(p){return [p.lat,p.lon];}), {
+  color:'#3d7a3d', weight:2, opacity:.35, dashArray:'6,6'
+}).addTo(map);
+
+// Driving route: Base 1 → Base 2 — OSRM road route, 122 points, 4.3 km (hardcoded — no fetch)
+var driveCoords = [[59.671907,30.800409],[59.671852,30.800569],[59.671868,30.800696],[59.671886,30.800839],[59.671886,30.800965],[59.671897,30.801098],[59.671943,30.801057],[59.672602,30.800490],[59.672002,30.799725],[59.671741,30.799362],[59.671149,30.798504],[59.670828,30.798081],[59.670675,30.797885],[59.670599,30.797789],[59.670552,30.797732],[59.670444,30.797607],[59.670226,30.797418],[59.669978,30.797206],[59.669695,30.796989],[59.669336,30.796773],[59.668888,30.796475],[59.668624,30.796310],[59.668420,30.796193],[59.668324,30.796149],[59.668227,30.796110],[59.668072,30.796070],[59.667933,30.796050],[59.667813,30.796041],[59.667617,30.796053],[59.667466,30.796066],[59.667303,30.796089],[59.667062,30.796129],[59.666773,30.796229],[59.666540,30.796350],[59.666407,30.796428],[59.666274,30.796522],[59.666039,30.796751],[59.665805,30.796994],[59.665748,30.797056],[59.665477,30.797335],[59.665317,30.797500],[59.665296,30.797521],[59.665062,30.797753],[59.664833,30.797980],[59.664492,30.798342],[59.664406,30.798397],[59.664331,30.798416],[59.664272,30.798392],[59.664216,30.798352],[59.664163,30.798280],[59.664084,30.798037],[59.663817,30.797291],[59.663630,30.797426],[59.663418,30.797546],[59.662737,30.797932],[59.662434,30.798083],[59.662147,30.798224],[59.660166,30.799015],[59.659955,30.799092],[59.659780,30.799155],[59.659585,30.799226],[59.659324,30.799321],[59.659060,30.799417],[59.658870,30.799488],[59.658033,30.799799],[59.657142,30.800130],[59.654256,30.801246],[59.652879,30.801754],[59.652234,30.802003],[59.651854,30.802137],[59.651611,30.802201],[59.651448,30.802233],[59.651261,30.802233],[59.651033,30.802206],[59.650762,30.802163],[59.650542,30.802094],[59.650377,30.802035],[59.650166,30.801917],[59.649933,30.801756],[59.649751,30.801606],[59.649586,30.801466],[59.649442,30.801316],[59.649263,30.801117],[59.649063,30.800887],[59.648924,30.800710],[59.648789,30.800484],[59.648672,30.800254],[59.648537,30.799973],[59.648374,30.799644],[59.648267,30.799366],[59.648204,30.799207],[59.648152,30.799074],[59.648035,30.798747],[59.647420,30.798934],[59.645607,30.799423],[59.645439,30.796997],[59.643272,30.797615],[59.642658,30.797805],[59.642597,30.797772],[59.642542,30.797671],[59.642267,30.797089],[59.642147,30.797452],[59.642302,30.797776],[59.642356,30.797882],[59.642571,30.798361],[59.642788,30.798943],[59.642946,30.799324],[59.643026,30.799569],[59.643063,30.799714],[59.643336,30.800707],[59.643376,30.800840],[59.643502,30.801257],[59.643582,30.801544],[59.643621,30.801775],[59.643638,30.801845],[59.643725,30.802031],[59.643833,30.802410],[59.643916,30.802727],[59.643971,30.802983],[59.644006,30.803145],[59.644082,30.803626],[59.644105,30.803876]];
+var driveLine = L.polyline(driveCoords, {
+  color:'#c75b39', weight:5, opacity:.85
+}).addTo(map);
+driveLine.bindPopup('<b>🚗 Автопереезд</b><br>4,3 км, ~6 мин');
+
+// === CAVE MODALS ===
+var caves = {
+  zhemchuzhnaya: {
+    title: '💎 Пещера Жемчужная',
+    text: '<p><strong>Почему Жемчужная?</strong> Всё дело в кальцитовых натёках. Вода веками просачивается сквозь кварцевый песок, вымывая известь. На стенах и сводах образуются белые шарики — крошечные, с горошину, но когда проводишь по ним лучом фонарика, они вспыхивают влажным перламутровым блеском. Точь-в-точь рассыпанный жемчуг. Ни в одной другой пещере Саблино такого эффекта нет. Это визитная карточка всей системы.</p><p><strong>Что внутри?</strong> Это самая большая и величественная пещера всей системы. Высота сводов местами достигает пяти метров — можно идти в полный рост, не пригибаясь. Огромные колонны-целики из нетронутого песка поддерживают потолок, словно колоннада подземного собора. В глубине прячется небольшое озеро с кристально чистой водой — идеальное место для эффектной фотографии.</p><p><strong>Как добывали?</strong> Жемчужную разрабатывали камерно-столбовым методом: оставляли нетронутые песчаные целики для поддержки свода, а между ними выбирали породу. Песок отсюда шёл на Императорский стекольный завод — белоснежный, без примесей глины, он высоко ценился стеклодувами. После прекращения добычи в 1970-х природа взяла своё: стены покрылись кальцитовым узором, а в самой глубокой камере образовалось то самое озеро.</p><p><strong>Что вас ждёт.</strong> Именно Жемчужная — главная точка пещерной части похода. Здесь мы проведём больше всего времени. Включайте фонарики, держитесь группой, смотрите под ноги и по сторонам — каждый поворот открывает новый зал. На сводах можно заметить спящих летучих мышей — не тревожьте их, они безобидны и полезны. Это будет самый впечатляющий подземный опыт дня.</p>',
+    img: 'cave-map.jpg', imgAlt: 'Карта системы Большая Жемчужная'
+  },
+  santamaria: {
+    title: '⛪ Пещера Санта-Мария',
+    text: '<p><strong>Почему Санта-Мария?</strong> История названия — чистой воды спелеологический юмор. В конце 1970-х группа ленинградских спелеологов наткнулась на новый, никем не описанный вход. По легенде, первооткрыватель, протиснувшись в лаз, оглядел открывшийся зал и воскликнул: «Санта-Мария!» — точь-в-точь как Колумб, увидевший берег Нового Света. Имя прилипло мгновенно и навсегда вошло в каталоги.</p><p><strong>Что внутри?</strong> Санта-Мария — изящная и компактная. Здесь нет многокилометровых лабиринтов, но есть то, чего нет у других — удивительная акустика. Звук гуляет по сводам, отражаясь от стен мягким эхом. Если крикнуть — отзовётся многоголосым шёпотом. Спелеологи в шутку называют это «подземным органом». Попробуйте сами — эффект завораживает.</p><p><strong>Геология.</strong> В отличие от остальных пещер, своды Санта-Марии богаты слюдой. При свете фонарей она вспыхивает серебристыми искрами, словно звёздное небо под землёй. Стены окрашены оксидами железа в тёплые охристые тона — от бледно-жёлтого до глубокого ржаво-красного. Одна из самых фотогеничных полостей всей системы.</p><p><strong>Для кого?</strong> Идеальная пещера для новичков и детей. Вход удобный, своды высокие, заблудиться сложно — всего один основной зал с двумя короткими ответвлениями. Если вы в пещерах впервые — начните отсюда, чтобы распробовать подземный мир без стресса и клаустрофобии. После Санта-Марии Жемчужная покажется знакомой и понятной.</p>',
+    img: 'https://upload.wikimedia.org/wikipedia/commons/7/7b/%D0%93%D1%80%D0%B0%D1%84%D1%81%D0%BA%D0%B8%D0%B9_%D1%81%D0%BA%D0%BB%D0%BE%D0%BD_%D0%B8_%D0%B2%D1%85%D0%BE%D0%B4_%D0%B2_%D0%BF%D0%B5%D1%89%D0%B5%D1%80%D1%83.jpg', imgAlt: 'Вход в пещеру'
+  },
+  shtany: {
+    title: '👖 Пещера Штаны',
+    text: '<p><strong>Почему Штаны?</strong> Самое прямолинейное название из всех. Если посмотреть на план пещеры сверху, её свод расходится Y-образно: два широких прохода ответвляются от одного входа. Спелеологи, увидев это на карте, немедленно окрестили её «Штанами». Шутка про «в одну штанину заходишь, из другой выходишь» стала канонической и передаётся из поколения в поколение.</p><p><strong>Что внутри?</strong> Штаны — небольшая, уютная и очень фотогеничная. В отличие от мрачных глубин Жемчужной, здесь много естественного света, проникающего через широкий вход. Песчаные стены окрашены в тёплые оттенки охры, а свод покрыт причудливыми узорами из слюды, которые красиво искрятся при свете фонарей.</p><p><strong>История открытия.</strong> Штаны — одна из первых описанных полостей Саблинского комплекса. Их нанесли на карты ещё в 1960-х годах, когда ленинградские спелеологи начали систематическое исследование заброшенных шахт. Интересно, что первоначально пещеру хотели назвать «Развилка» — но народное название «Штаны» победило с разгромным счётом.</p><p><strong>Практическая ценность.</strong> Штаны — идеальный «разминочный» объект перед главной пещерой. Находится в том же лесном массиве, что и Жемчужная, буквально в двух минутах ходьбы. Зашли, осмотрелись, сделали пару кадров, посмеялись над формой — и двинулись дальше к главной цели.</p>',
+    img: 'cave-shtany-map.jpg', imgAlt: 'Карта пещеры Штаны'
+  },
+  grafsky: {
+    title: '👑 Графский грот',
+    text: '<p><strong>Почему Графский?</strong> Происхождение названия окутано туманом аристократических легенд. Самая устойчивая версия гласит, что грот посетил граф Пётр Иванович Шувалов — влиятельный вельможа екатерининской эпохи, фельдмаршал и фактический глава правительства при Елизавете Петровне. Его охотничьи угодья простирались в этих краях, и граф лично спускался в шахты проверить качество добываемого песка.</p><p><strong>Винный погреб?</strong> Вторая легенда не менее любопытна. Температура в гроте круглый год держится на уровне +8°C — идеальные условия для винного погреба. Говорят, графские слуги действительно хранили здесь бочки с французским бордо. Бутылок, правда, никто не нашёл — но археологи-любители до сих пор простукивают стены в надежде обнаружить замурованный винный склад.</p><p><strong>Что внутри?</strong> Графский грот — самый просторный и светлый во всей системе. Высокий арочный свод, ровный песчаный пол, никакой тесноты — можно выстроиться всей группой в ряд. Вход замаскирован кустарником — без проводника легко пройти мимо, даже стоя в трёх метрах от него.</p><p><strong>Архитектура.</strong> В отличие от хаотичной Жемчужной, Графский грот имеет почти правильную прямоугольную форму — следствие аккуратной промышленной выработки. Песок здесь особенно высокого качества: белый, мелкозернистый, почти без примесей. Именно отсюда, по некоторым данным, брали сырьё для знаменитых императорских хрустальных люстр.</p>',
+    img: 'cave-grafsky.jpg', imgAlt: 'Карта Графского грота'
+  },
+  tupichki: {
+    title: '🕳️ Пещера Тупички',
+    text: '<p><strong>Почему Тупички?</strong> Название, рождённое разочарованием. Пещера пронизана множеством боковых ответвлений, каждое из которых выглядит как многообещающий проход — но неизменно заканчивается глухой стеной через пять-десять метров. Спелеологи-новички раз за разом упирались в песок и с досадой констатировали: «Тупик». Тупички. Прилипло намертво.</p><p><strong>Что внутри?</strong> Не дайте названию обмануть — это одна из самых атмосферных пещер Саблино. Узкие извилистые лазы, неожиданные повороты, низкие своды — вы почувствуете себя настоящим исследователем. Каждый новый поворот держит в напряжении: а вдруг этот проход всё-таки не тупик? Здесь рождается тот самый спелеологический азарт.</p><p><strong>Геология.</strong> Тупички находятся в другом геологическом слое, чем основной комплекс. Здесь больше глинистых прослоек — стены на ощупь холодные и слегка влажные. В дальних ответвлениях можно увидеть корни деревьев, пробившиеся сквозь песчаный потолок с поверхности — впечатляющее напоминание о том, насколько тонок свод над головой.</p><p><strong>Для искателей приключений.</strong> Тупички находятся на правом берегу Тосны, южнее основного скопления пещер. Отличный полигон для тех, кто хочет пощекотать нервы без реальной опасности. Фонарик обязателен, каска рекомендуется — низкие своды не прощают невнимательности. Не отставайте от группы: в боковых ответвлениях действительно легко заблудиться.</p>',
+    img: 'https://upload.wikimedia.org/wikipedia/commons/1/12/%D0%A1%D0%B0%D0%B1%D0%BB%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B5_%D0%BF%D0%B5%D1%89%D0%B5%D1%80%D1%8B.jpg', imgAlt: 'Саблинские пещеры'
+  },
+  vodopad: {
+    title: '🌊 Тосненский водопад',
+    text: '<p><strong>Не просто вода.</strong> Тосненский водопад — самый широкий равнинный водопад Ленинградской области. Вода падает с двухметрового уступа, растянувшегося на десятки метров в ширину. В отличие от горных водопадов, которые обрушиваются с оглушительным рёвом, Тосненский течёт широкой пеленой — спокойно, величественно, словно жидкое стекло.</p><p><strong>Можно купаться.</strong> В жаркий июньский день вода прогревается достаточно, чтобы зайти по колено, а то и окунуться с головой. Течение несильное, дно песчаное, без острых камней. После нескольких часов в пыльных пещерах возможность смыть с себя песок и глину покажется настоящим подарком. Берите купальники, полотенца и сменную обувь!</p><p><strong>Геология.</strong> Водопад образовался на стыке двух геологических пород: твёрдых известняков Ордовикского периода (сверху) и более мягких песчаников Кембрийского периода (снизу). Вода размывает мягкий песчаник, и верхний известняковый слой нависает уступом. Это классический пример равнинного водопада — редкое для нашего региона геологическое явление.</p><p><strong>Финал маршрута.</strong> Водопад — наша последняя точка. Отсюда открывается вид на долину Тосны, окружённую смешанным лесом. Есть где посидеть на траве, перекусить, обсудить впечатления и сделать финальные фотографии. Лучший свет — после 17:00, когда солнце уже не резкое. После водопада — переобуваемся в сухое, собираем вещи и выдвигаемся домой.</p>',
+    img: 'waterfall-photo.jpg', imgAlt: 'Тосненский водопад'
+  }
+};
+
+function openCave(id){
+  var titleKey = 'cave_'+id.replace('zhemchuzhnaya','zhem').replace('santamaria','santa').replace('vodopad','vod').replace('grafsky','graf').replace('tupichki','tup')+'_title';
+  var textKey = 'cave_'+id.replace('zhemchuzhnaya','zhem').replace('santamaria','santa').replace('vodopad','vod').replace('grafsky','graf').replace('tupichki','tup')+'_text';
+  var title = (i18n[lang] && i18n[lang][titleKey]) ? i18n[lang][titleKey] : caves[id].title;
+  var text = (i18n[lang] && i18n[lang][textKey]) ? i18n[lang][textKey] : caves[id].text;
+  var c = caves[id];
+  var html = '<h3>'+title+'</h3>'+text;
+  if(c.img) html += '<img src="'+c.img+'" alt="'+(c.imgAlt||'')+'" style="cursor:pointer" onclick="event.stopPropagation();openImage(\''+c.img+'\',\''+(c.imgAlt||title)+'\')">';
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openImage(src, title){
+  document.getElementById('modalBody').innerHTML = '<h3>'+title+'</h3><img src="'+src+'" alt="'+title+'" style="width:100%;border-radius:var(--radius-md)">';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+// === HISTORY MODALS ===
+var historyData = {
+  caves: {
+    title: '🏔️ Откуда взялись Саблинские пещеры',
+    text: '<p>То, что мы называем «пещерами» — на самом деле <strong>заброшенные шахты</strong>. В середине XIX века здесь нашли чистейший кварцевый песок — белый, однородный, почти без примесей глины. Месторождение оказалось настолько богатым, что его разрабатывали более ста лет.</p><p>Песок шёл на <strong>Императорский стекольный завод</strong> в Санкт-Петербурге, а позже — на хрусталь, оптическое стекло и аптекарскую посуду. Ценился за редкостную белизну — по чистоте он превосходил знаменитые бельгийские пески. Саблинское сырьё можно встретить в люстрах Эрмитажа и витражах Исаакиевского собора.</p><p>Копали <strong>камерно-столбовым методом</strong>: оставляли песчаные колонны-целики для поддержки свода, а между ними выбирали породу. Работали кирками и лопатами, позже появились узкоколейные вагонетки. Суммарная длина всех ходов — <strong>более 7 километров</strong>. В 1970-х добычу прекратили, а в 1976 году объявили памятником природы.</p><p><strong>Живой мир подземелий.</strong> Сейчас под сводами зимуют <strong>6 видов летучих мышей</strong>, занесённых в Красную книгу Ленинградской области. Вот кто здесь обитает:</p><p>🦇 <strong>Ночница Брандта</strong> — маленькая, размах крыльев всего 20 см. Зимует поодиночке в трещинах стен, впадая в глубокое оцепенение при +2…+4°C.</p><p>🦇 <strong>Прудовая ночница</strong> — одна из крупнейших, размах до 28 см. Охотится над водой, за ночь съедает до 3000 комаров. Зимует плотными скоплениями до 50 особей.</p><p>🦇 <strong>Водяная ночница</strong> — похожа на прудовую, но мельче. Любит сырые участки пещер, часто висит прямо над подземными лужами. Прекрасный пловец — может приводниться и взлететь с воды.</p><p>🦇 <strong>Северный кожанок</strong> — настоящий полярник среди летучих мышей. Выдерживает температуры до −5°C. Зимует открыто на стенах, не прячется в щели — его можно увидеть!</p><p>🦇 <strong>Бурый ушан</strong> — обладатель огромных ушей (почти равны длине тела). Во время спячки складывает их под крылья, как веер. Самый уязвимый — просыпается от малейшего шума.</p><p>🦇 <strong>Ночница Наттерера</strong> — редчайшая, в области всего несколько зимовок. Отличается белым брюшком и медленным полётом. Увидеть её — большая удача.</p><p>Кроме летучих мышей, в подземных озёрах живут уникальные <strong>рачки-бокоплавы</strong> — слепые, полупрозрачные существа длиной около сантиметра, нигде больше в мире не встречающиеся. Настоящие живые ископаемые, пережившие ледниковый период в темноте саблинских шахт.</p>',
+    img: 'https://upload.wikimedia.org/wikipedia/commons/7/7b/%D0%93%D1%80%D0%B0%D1%84%D1%81%D0%BA%D0%B8%D0%B9_%D1%81%D0%BA%D0%BB%D0%BE%D0%BD_%D0%B8_%D0%B2%D1%85%D0%BE%D0%B4_%D0%B2_%D0%BF%D0%B5%D1%89%D0%B5%D1%80%D1%83.jpg',
+    imgAlt: 'Графский склон и вход в пещеру'
+  },
+  nevsky: {
+    title: '⚔️ Памятник Александру Невскому в Никольском',
+    text: '<p>Парк Александра Невского в Никольском — <strong>не просто точка старта</strong>. По преданию, именно через эти места проходил путь князя к Невской битве 1240 года — одному из ключевых сражений в истории Руси.</p><p><strong>Кто такой Александр Невский?</strong> Князь Новгородский, великий полководец и дипломат XIII века. Родился около 1220 года в Переславле-Залесском. В 16 лет уже правил Новгородом — одним из богатейших городов Европы того времени. Его жизнь пришлась на тяжелейший период: Русь была зажата между монгольским нашествием с востока и католической экспансией с запада.</p><p><strong>Невская битва. 15 июля 1240 года.</strong> Шведский флот под командованием ярла Биргера вошёл в устье реки Ижоры (приток Невы). Шведы планировали захватить Ладогу, а затем и Новгород. Александр, которому было всего 19 лет, не стал ждать сбора большого войска. С малой дружиной и отрядом новгородских добровольцев он скрытно подошёл к шведскому лагерю и на рассвете нанёс внезапный удар. Бой длился до темноты. Александр лично ранил Биргера копьём в лицо. Шведы бежали, оставив три корабля с погибшими. За эту победу князь получил почётное прозвище «Невский».</p><p><strong>Ледовое побоище.</strong> Через два года — 5 апреля 1242 года — Александр дал бой рыцарям Ливонского ордена на льду Чудского озера. Рыцари, закованные в тяжёлые латы, проваливались под лёд, а лёгкая русская конница довершила разгром. Эта битва вошла в историю как классический пример военной тактики и была экранизирована Эйзенштейном в 1938 году.</p><p><strong>Политик и дипломат.</strong> Позже, став Великим князем Владимирским, Александр выбрал путь дипломатии с Золотой Ордой — ездил на поклон к хану, договаривался о снижении дани, предотвращал карательные походы. Этот выбор до сих пор вызывает споры историков, но он сохранил Русь от полного разорения. Умер в 1263 году, приняв монашеский постриг. Канонизирован в 1547 году.</p><p><strong>Памятник.</strong> Бронзовый монумент в Никольском — князь в полный рост, в доспехах и плаще, с мечом. Взгляд устремлён на запад. Рядом — церковь Александра Невского. Почти 800 лет назад здесь, возможно, проходил сам князь с дружиной, направляясь к битве, изменившей историю.</p>',
+    img: 'monument-nevsky.png',
+    imgAlt: 'Памятник Александру Невскому в Никольском'
+  },
+  legends: {
+    title: '🕯️ Легенды и байки подземелий',
+    text: '<p><strong>Призрак Чёрного Спелеолога.</strong> Самая известная страшилка Саблино. По легенде, в 1980-х годах неопытный парень-студент отправился в пещеры в одиночку, без карты и с одним фонариком. Фонарик погас, а выбраться он не смог. Теперь его дух бродит по лабиринтам и «помогает» заблудившимся — водит кругами. Спелеологи шутят, что Чёрный Спелеолог — удобное оправдание, когда кто-то забыл карту и заблудился сам.</p><p><strong>Подземный ход в Царское Село.</strong> Одна из красивейших легенд: при Екатерине II от Графского грота был прорыт тайный ход до Екатерининского дворца — 25 километров под землёй! Якобы императрица использовала его для тайных прогулок. Геологи скептичны: на такой дистанции неизбежны грунтовые воды. Но мальчишки до сих пор ищут «тот самый поворот».</p><p><strong>Сокровища графа Шувалова.</strong> Говорят, граф спрятал часть состояния в одной из камер — сундук с золотыми монетами и драгоценностями. Кладоискатели не раз предпринимали раскопки, но находили лишь старые кирки и ржавые гвозди. Возможно, именно эта легенда дала гроту название «Графский».</p><p><strong>Подземная свадьба.</strong> Реальная история! В 1990-х пара ленинградских спелеологов сыграла свадьбу прямо в Графском гроте — со свечами, шампанским и гостями в касках. Марш Мендельсона, спетый хором под землёй. Говорят, акустика была потрясающая. Впоследствии ещё несколько пар повторили подземный ритуал.</p><p><strong>Поющие пески.</strong> Есть в Саблино места, где песок «поёт» — издаёт низкий гудящий звук, если провести ладонью. Учёные объясняют это трением зёрен кварца определённого размера. Но старожилы верят: это голоса шахтёров, навечно оставшиеся в стенах.</p>',
+    img: 'cave-legends.png',
+    imgAlt: 'Таинственные подземелья Саблино'
+  }
+};
+
+function openHistory(id){
+  var h = historyData[id];
+  var titleKey = 'hist_'+id+'_title';
+  var title = (i18n[lang] && i18n[lang][titleKey]) ? i18n[lang][titleKey] : h.title;
+  var text = h.text;
+  var fullKey = 'hist_'+id+'_full';
+  if(i18n[lang] && i18n[lang][fullKey]) text = i18n[lang][fullKey];
+  var html = '<h3>'+title+'</h3>'+text;
+  if(h.img) html += '<img src="'+h.img+'" alt="'+(h.imgAlt||'')+'" style="cursor:pointer" onclick="event.stopPropagation();openImage(\''+h.img+'\',\''+(h.imgAlt||h.title)+'\')">';
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var h=a.getAttribute('href'); if(h==='#') return;
+    e.preventDefault(); document.querySelector(h).scrollIntoView({behavior:'smooth'});
+  });
+});
+
+// ESC to close modal
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
+</script>
+
+</body>
+</html>

@@ -871,6 +871,98 @@ See the `airtable` skill → `## CRM Architecture Pattern` section for full sche
 
 ---
 
+## User Account Operations (Telethon)
+
+Operate a Telegram user account alongside your bot. User accounts have capabilities bots lack: sending voice notes natively, reading group messages without being admin, managing BotFather, creating groups/topics, generating invite links. Absorbed from `telegram-user-account`.
+
+### Capabilities vs Bot
+
+| Capability | Bot | User Account (Telethon) |
+|---|---|---|
+| Send text messages | ✅ | ✅ |
+| Send voice notes | ✅ (via file upload) | ✅ (native `voice_note=True`) |
+| Receive messages | ✅ (via gateway/webhook) | ✅ (via iter_messages) |
+| Read group history | ❌ (needs admin) | ✅ (always) |
+| Create groups/topics | ⚠️ (limited) | ✅ |
+| Generate invite links | ❌ | ✅ |
+
+### Setup
+
+```python
+from telethon import TelegramClient
+
+api_id = 27665061  # from my.telegram.org
+api_hash = "d342d81185ca4402c848418aa13ea12b"
+session_path = "/opt/data/telegram_user_andrey"  # .session appended automatically
+
+client = TelegramClient(session_path, api_id, api_hash)
+await client.connect()
+
+if not await client.is_user_authorized():
+    await client.send_code_request("+7 995 623-82-86")
+    code = input("Enter code from Telegram: ")
+    await client.sign_in("+7 995 623-82-86", code)
+```
+
+**Critical:** Pass session path WITHOUT `.session` extension — Telethon appends it automatically. The API ID (`27665061`) identifies your application; user IDs (e.g., `432117799`) identify specific Telegram users. They are different numbers.
+
+### Sending Voice Messages via Piper TTS
+
+```python
+from telethon.tl.types import PeerUser
+
+voice_file = "/tmp/voice_note.oga"
+subprocess.run(["/opt/hermes/.venv/bin/piper", "--model",
+    "/opt/data/cache/piper-voices/ru_RU-irina-medium.onnx",
+    "--output_file", voice_file], input="Привет!".encode(), timeout=30)
+
+result = await client.send_file(PeerUser(432117799), voice_file, voice_note=True)
+```
+
+### Incoming Message Monitoring — Two Patterns
+
+**Pattern A — Cron Polling (5-min delay):** Cron watcher script every 5 minutes. Good for low-traffic accounts. Script: `scripts/andre_watcher.sh` + `scripts/andre_watcher.py`.
+
+**Pattern B — Real-Time Listener (instant, preferred):** Telethon event system (`@client.on(events.NewMessage)`) with persistent daemon. Messages arrive immediately. Pipeline: `scripts/andre_listener.py | scripts/andre_reactor.py`. Start script: `scripts/start-andre-listener.sh`.
+
+### Per-Sender Access Rules
+
+| Sender ID | Sender Name | Action |
+|---|---|---|
+| 432117799 | @fedorkap (Фёдор) | Полный доступ |
+| 655646373 | @DrLubov_Vishnyakova (Любовь) | Полный доступ |
+| Любой другой | — | Молча игнорировать (whitelist-only) |
+
+### Spam Filtering
+
+Reactor includes `is_spam()` check: Chinese-heavy messages (>3 CJK chars), known crypto spam patterns (USDT/BTC/ETH), t.me invite links, auto-generated usernames. Spam is silently dropped.
+
+### Key Pitfalls
+
+- **`.session` extension is auto-added** — pass path without it
+- **Session may expire** — re-auth if `is_user_authorized()` returns False
+- **Shell script path rule** — cron `script` parameter must be bare filename in `~/.hermes/scripts/`, symlink from project dir
+- **Voice file format** — Telegram accepts OGG/Opus (`.oga`). Piper auto-converts from WAV
+- **No parallel watcher runs** — keep tick interval > script runtime (5 min is safe)
+
+### Reference Scripts
+
+| Script | Purpose |
+|--------|---------|
+| `scripts/andre_watcher.sh` | Cron polling wrapper |
+| `scripts/andre_watcher.py` | Telethon polling watcher |
+| `scripts/andre_listener.py` | Real-time event listener with HTTP health (:8770) |
+| `scripts/andre_reactor.py` | Spam filter + access rules + auto-reply |
+| `scripts/start-andre-listener.sh` | Pipeline launcher with PID file |
+
+### References
+
+| File | Content |
+|------|---------|
+| `references/creating-groups-and-invites.md` | Creating supergroups and invite links via Telethon |
+| `references/channel-feed-collection.md` | Channel message collection for Scout analysis |
+
+---
 
 | File | Content |
 |------|---------|

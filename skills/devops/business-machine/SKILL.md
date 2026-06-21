@@ -130,8 +130,8 @@ metadata:
 Подводные камни cron-режима Хранителя (`execute_code`, БД, venv): `references/keeper-cron-pitfalls.md`.
 Быстрый деплой одноразовых сайтов без DNS: `references/throwaway-site-deploy.md`.
 Рабочий процесс Скаута по поиску дизайн-референсов: `references/scout-design-research.md`.
-Добавление новых вкладок в дашборд: `references/dashboard-tab-pattern.md`.
-Добавление проекта мониторинга (источник → память → дашборд → cron Скаута): `references/monitoring-project-setup.md`.\nПолная архитектура Innovation Watch (сбор → анализ → план): `references/innovation-watch-architecture.md`.\nGoogle OAuth headless-авторизация (Drive API, App Password, rclone): `references/google-oauth-headless.md`.
+Рабочий процесс Скаута по ежедневному мониторингу новинок AI: `references/scout-monitoring-workflow.md`.
+Добавление новых вкладок в дашборд: `references/dashboard-tab-pattern.md`.\nВкладка Финансы (расходы по дням/моделям): `references/finance-dashboard-pattern.md`.\nДобавление проекта мониторинга (источник → память → дашборд → cron Скаута): `references/monitoring-project-setup.md`.\nПолная архитектура Innovation Watch (сбор → анализ → план): `references/innovation-watch-architecture.md`.\nGoogle OAuth headless-авторизация (Drive API, App Password, rclone): `references/google-oauth-headless.md`.
 Управление почтой через IMAP (сканирование, спам, отписка): `references/email-imap-management.md`.
 
 ---
@@ -228,12 +228,15 @@ BASH-ДЕМОН (server-watchdog): мониторинг → алёрт в Telegr
   Профиль keeper. SOUL.md. Кроны: очередь (каждые 15 мин),
   бэкап (ежедневно 04:00), Weekly Review (воскресенье 10:00).
 
-ЭТАП 5: Главный Программист + движки                        ✅ Выполнено (18.06.2026) — усилено (19.06.2026)
+ЭТАП 5: Главный Программист + движки                        ✅ Выполнено (18.06.2026) — усилено (20.06.2026)
   Профиль chief-programmer. SOUL.md с тремя ролями + Cloud Code.
-  По запросу (не cron). Добавлены субагенты-движки: FreeBuff
-  Редактор (мультиагентная правка) и RLM Аналитик (рекурсивный
-  анализ). Все три движка работают на DeepSeek V4 Pro.
-  Ключ ds01 в Vault: 35 символов, active (починен 19.06.2026).
+  По запросу (не cron). Субагенты-движки:
+  - Cloud Code (✅ активен) — основная разработка
+  - RLM Аналитик (✅ активен, починен 20.06) — рекурсивный анализ
+  - FreeBuff Редактор (⚠️ требует GUI-логин) — заменён Cloud Code
+  RLM исправлен: баг openai 2.43 (model→model_name). Раннер:
+  /opt/data/scripts/rlm_runner.py. Навык: rlm-analyze (mlops).
+  Интегрирован в 4 профиля (Hermes, Keeper, Chief-Programmer, RLM-Analyst).
 
 ЭТАП 6: Скаут-Исследователь                                ✅ Выполнено (18.06.2026)
   Профиль scout. SOUL.md. Cron: ежедневно 09:00 — мониторинг.
@@ -246,7 +249,7 @@ BASH-ДЕМОН (server-watchdog): мониторинг → алёрт в Telegr
   Lighthouse (v13.4.0 — perf/accessibility/SEO метрики).
   Требуют доустановки: pre-commit, bandit, mypy, shellcheck, hadolint, lychee.
   Полный инвентарь: references/quality-gate-tool-inventory.md
-  Дашборд обновлён: 5 агентов, 13 демонов, живые данные.
+  Дашборд обновлён до v3.0: 9 вкладок (консолидация 12→9),
 
 ЭТАП 8: Первый полный цикл                                 ✅ Выполнено (18.06.2026) — v2 пересобрана
   Тест: аренда робота-собаки Unitree Go2 Pro (СПб).
@@ -363,7 +366,10 @@ Google (Drive, Gmail, Cloud Console) отклоняет headless-браузер�
 
 ## Ключевые компоненты
 
-- **Дашборд v2.1** — `http://hermes.91.132.57.16.nip.io:8085/office/` (10 экранов, HTML+CSS+JS). Живые данные через `data.json`, автообновление 60с. Деплой: sshpass → `/var/www/dashboard/`.
+- **Дашборд v3.0** — `http://hermes.91.132.57.16.nip.io:8085/office/` (**9 вкладок**, консолидация 12→9). Живые данные через `data.json`, автообновление 60с. Деплой: sshpass → `/var/www/dashboard/`.
+  - Структура: Сводка (прогресс + лента событий), Офис (9 агентов), Задачи (канбан), Проекты (+ продукты внутри), Инструменты (шкаф), Подключения (API/движки), Схемы (flow + диаграммы), Команда, Система (сервер + финансы).
+  - Паттерн консолидации: `references/dashboard-v3-consolidation.md`.
+- **Вкладка «💰 Финансы»** — расходы на LLM: карточки, график по дням, детализация по моделям и задачам. Данные из `/office/finance.json` (cron-сбор каждые 04:30). Протокол переключения моделей с зелёным индикатором «Активен». Подробнее: `references/dashboard-finance-tab.md`.
 - **Шкаф навыков** — реестр программ и скиллов. Пополняется Скаутом. Хранитель знает статус каждого (актуален/устарел/удалить).
 - **Сейф (Vault)** — HTTP-сервис на localhost:8766. Хранит все токены и пароли. Под управлением Мастера Ключей.
 

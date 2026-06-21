@@ -1,9 +1,9 @@
 {
-  "last_report_path": "/opt/data/logs/curator/20260614-025944",
-  "last_run_at": "2026-06-14T02:59:44.175303+00:00",
-  "last_run_duration_seconds": 184.502626,
-  "last_run_summary": "auto: no changes; llm: ## Structured summary (required)\n```yaml\nconsolidations:\n  - from: word-documents\n    into: document-generation\n    reason: Both skills cover python-docx business document generation — word-documents (commercial proposals/КП) and document-g…\narchived 2 skill(s):\n  • discount-data-pipeline → development-workflow\n  • word-documents → document-generation\nfull report: hermes curator status\nkeep an umbrella stable: hermes curator pin development-workflow",
+  "last_report_path": "/opt/data/logs/curator/20260621-031134",
+  "last_run_at": "2026-06-21T03:11:34.852544+00:00",
+  "last_run_duration_seconds": 199.296478,
+  "last_run_summary": "auto: no changes; llm: ## Consolidation Pass Summary\n\n**Skills before:** 23 agent-created  \n**Skills after:** 20 (3 archived, 3 umbrellas enriched)\n\n### Clusters processed\n\n**1. VISUALIZATION cluster** (business-canvas-diagram, visualization-canvas, interactive-s…\narchived 3 skill(s):\n  • business-canvas-diagram → visualization-canvas\n  • keeper-db-operations → hermes-office-architecture\n  • telegram-user-account → telegram-bot-aiogram\nfull report: hermes curator status\nkeep an umbrella stable: hermes curator pin hermes-office-architecture",
   "last_run_summary_shown_at": null,
   "paused": false,
-  "run_count": 2
+  "run_count": 3
 }

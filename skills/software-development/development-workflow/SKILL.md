@@ -275,12 +275,21 @@ The system has 7 agents + 1 core subagent working as a team. Full protocol: `/op
 |-------|---------|------|------------|
 | 🟢 Гермес | default | Orchestrator | Always on |
 | 🧠 Cloud Code | (subagent) | AI Developer | On-demand (delegate_task) |
+| 🧠 RLM | rlm-analyst | Recursive Analyst + System Guardian | Auto (4 triggers) + On-demand | `rlm-integration`, `rlm-analyze` |
 | 🔍 Скаут | scout | Researcher | Cron 09:00 + on-demand |
 | 👨‍💻 Главный Программист | chief-programmer | CTO | On-demand (Kanban) |
 | ✍️ Копирайтер | copywriter | Writer | On-demand (Kanban) |
 | 🎨 Дизайнер | designer | Design Director | On-demand (Kanban) |
 | 🛡️ Мастер Ключей | master-keys | Security | Cron 03:00 |
 | 📜 Хранитель | keeper | Chronicler | Cron every 15m + 04:00 + weekly |
+
+**RLM usage:** Full integration strategy in `rlm-integration` skill: 4 auto-triggers (T1 dead end → Planning, T2 conflict → Audit, T3 format change → Audit, T4 key failure → Audit), 4 manual scenarios, agent assignments. Setup + DeepSeek integration + token costs: `references/rlm-setup-and-usage.md`.
+
+**RLM self-audit pattern (v2.0):** After RLM builds a plan (Scenario 2 — Planning), immediately run Scenario 3 (Control Point): feed the plan back to RLM with the question "audit this plan, find gaps, propose improvements." RLM will find its own blind spots — missing agents (copywriter), missing steps (SEO, Lighthouse), missing tools (browser_vision). This was demonstrated on the site-builder playbook: 8-step plan → RLM audit → 11-step plan with 3 new steps and 5 new tools. Pattern: RLM plans → user approves → RLM audits → improved plan. Never skip the self-audit for non-trivial plans.
+
+**Architecture audit pattern:** For multi-agent system design questions, feed RLM the full system state (agents, tools, hardware) + task matrix + constraints. RLM will identify redundant agents (Master of Keys → merge into Keeper), missing roles (Advertiser, Integrator), and resource bottlenecks (RAM caps parallel execution). Save as architecture option: `/opt/data/office-design/architecture-audit-YYYY-MM-DD.md`.
+
+**FreeBuff limitation:** Requires GUI browser login — cannot work on headless server. See `references/freebuff-limitation.md`. Use Cloud Code for the same class of tasks.
 
 ### Design vs Agent decision framework
 
@@ -308,10 +317,10 @@ For any project with 2+ independent workstreams:
 ### Skill distribution (don't invent, reuse)
 
 When arming a new agent, ALWAYS scan `skills_list` for existing skills first:
-- Copywriter: `excalibur-blog`, `yandex-wordstat`, `humanizer`, `document-generation`
-- Designer: `claude-design`, `popular-web-designs`, `visual-without-images`, `sketch`, `baoyu-infographic`. External tools: `impeccable` (44 deterministic design rules), `better-design` MCP (WCAG review + 31 brand themes), `taste-skill` (anti-slop). See `references/design-agent-toolkit.md`.
-- Programmer: `development-workflow`, `spike`, `writing-plans`, `design-brief`, `rapid-landing`
-- Scout: `popular-web-designs`, `claude-design`, `maps`
+- Copywriter: `excalibur-blog`, `yandex-wordstat`, `humanizer`, `document-generation`, `site-builder`
+- Designer: `claude-design`, `popular-web-designs`, `visual-without-images`, `sketch`, `baoyu-infographic`, `site-builder`. External tools: `impeccable` (44 deterministic design rules), `better-design` MCP (WCAG review + 31 brand themes), `taste-skill` (anti-slop). See `references/design-agent-toolkit.md`.
+- Programmer: `development-workflow`, `spike`, `writing-plans`, `design-brief`, `rapid-landing`, `site-builder`
+- Scout: `popular-web-designs`, `claude-design`, `maps`, `site-builder`
 - Master Keys: `hermes-sidecar-services`, `llm-provider-dashboard`
 - Keeper: `memory-management`, `quality-supervisor`, `obsidian`
 
@@ -381,7 +390,7 @@ After significant system changes (new agent, project milestone), update `/opt/da
 
 ## Pitfalls
 
-- Don't skip spike. "It's simple enough" is how we end up rebuilding the same thing 3 times.
+- **Demonstrate tools with REAL output, not install-status.** When the user asks to test a tool (RLM, FreeBuff, etc.), run an actual task and show the result — not just 'installed, version X'. The user wants to see concrete output: analysis results, generated code, iteration traces. 'Установлен, запускается' is not a demo.
 - Don't start coding without a plan. Writing the plan reveals assumptions you didn't know you were making.
 - Don't skip reviews. Spec review catches over/under-building. Quality review catches bugs.
 - Don't merge reviews. Spec compliance and code quality must be SEPARATE subagents.

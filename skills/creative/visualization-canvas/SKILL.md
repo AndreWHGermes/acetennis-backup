@@ -163,6 +163,62 @@ sshpass -p '@ceTenn1s' ssh root@91.132.57.16 \
 
 Caddy на хосте проксирует `app.spbstairs.info → localhost:8760`.
 
+## Business Canvas Diagrams (SVG Pan/Zoom)
+
+For large business process maps, flowcharts, or architecture diagrams with 8+ blocks that need mobile pan/zoom. Absorbed from `business-canvas-diagram`.
+
+### Design rules (Андрей's requirements)
+
+1. **NO visual effects** — no SVG filters (dropShadow), no gradients, no backdrop-filter/blur, no glassmorphism
+2. **Minimal graphics** — colored border + solid fill + text + arrows ONLY
+3. **Light background** — #f7f8fa or #fafafa (near white)
+4. **Blocks**: white fill (#fff) + colored border (2px), rounded corners (rx=12)
+5. **Arrows**: thin gray lines (#ccc or #bbb), 2px stroke
+6. **Group frames**: dashed gray border, no fill
+7. **Modal**: white background, bottom-sheet animation (slide up), close button
+
+### Canvas architecture
+
+Use CSS `transform` on the SVG element (GPU-accelerated), NOT SVG attribute transforms. RAF-throttle for 60fps. `will-change: transform` mandatory. Solid fills + borders = fastest rendering path.
+
+### Gestures on mobile
+
+| Gesture | Action |
+|---------|--------|
+| 1 finger drag | Pan canvas in any direction |
+| 2 finger pinch | Zoom in/out (with center point) |
+| Tap block | Open modal with details |
+
+### Clickable blocks with modals
+
+Each block is an SVG `<g>` with data attribute. Modal opens on tap — fixed overlay with bottom-sheet animation (slide up from bottom on mobile).
+
+### Password gate (localStorage)
+
+One-time password entry, saved in localStorage — use `<div>` overlay instead of `prompt()` (prompt blocks rendering on some mobile browsers).
+
+### Template
+
+`templates/canvas-blank.html` — minimal copy-paste canvas skeleton with auth gate, pan/zoom engine (1-finger pan + 2-finger pinch + wheel zoom), toolbar (±/home buttons), and modal overlay. Ready to populate with SVG blocks.
+
+### Performance notes
+
+- SVG `filter` (dropShadow): **KILLS mobile performance** — never use
+- SVG `linearGradient`: perceptible lag on pinch-zoom — avoid
+- `backdrop-filter: blur()`: expensive on mobile — avoid
+- `will-change: transform`: mandatory for smooth panning
+- `requestAnimationFrame` throttle: mandatory — apply() called on every pointermove pixel
+- Solid fills + borders: fastest rendering path
+
+### Pitfalls specific to canvas diagrams
+
+1. **SVG `<filter>` shadows** — single biggest performance killer on mobile. Use CSS `box-shadow` sparingly or skip entirely.
+2. **Pan/pinch conflict** — pointer events fire alongside touch events. Disable pan (`dragging=false`) when pinch detected.
+3. **SVG `use` elements with filters** — exponential slowdown. Avoid.
+4. **Read-only Docker mount** — files must be written to host path, then nginx reloaded inside container.
+
+---
+
 ## Pitfalls
 
 1. **Ни tldraw, ни Excalidraw не работают на мобильных.** Обе проверены на Xiaomi Android 14 Chrome. Результат: схема появляется на долю секунды → белый лист. Консоль: `o.forEach is not a function`. Это внутренняя несовместимость библиотек с React 17/18 на мобильных JS-движках. Решение: только чистый SVG + vanilla JS.
@@ -183,13 +239,12 @@ Caddy на хосте проксирует `app.spbstairs.info → localhost:876
 
 9. **Родной pinch-to-zoom надёжнее кастомного.** Кастомный pinch (viewBox-манипуляция) ломается на Android при e.preventDefault() на touchstart. Проще отдать зум браузеру (user-scalable=yes) и оставить только 1-finger pan. Плюс mouse wheel zoom для десктопа.
 
-## Перекрытие с другими навыками
+## Overlap with other skills
 
-Этот навык — основной для холстов/схем. Родственные:
-- **`interactive-schema`** — HTML/CSS flexbox схемы без canvas-жестов (для фиксированных нередактируемых схем), а также **flow-редактор** (SVG auto-layout + динамический viewBox, см. `references/flow-editor-pattern.md`)
-- **`business-canvas-diagram`** — ручной SVG-холст (см. раздел «SVG-холст для мобильных»)
+This skill is the umbrella for interactive canvases and schemas.
 
-**Flow-редактор (make.com стиль):** для визуализации процессов с 5-10 блоками — SVG auto-layout + динамический viewBox. Не нужен pan/zoom. Блоки автоматически центрируются и заполняют экран. Шаблон: `interactive-schema` → `references/flow-editor-pattern.md`. Развёрнут на http://hermes.91.132.57.16.nip.io:8085/office/flow.html
+- **`interactive-schema`** — HTML/CSS flexbox schemas WITHOUT canvas gestures (for fixed non-editable schemas), plus **flow-editor** (SVG auto-layout + dynamic viewBox), dashboards with glassmorphism design system, and 18+ reference files covering modal patterns, tab consolidation, cloud-code JS pitfalls, and deployment. Use when building dashboards, glass-morphism schemas, or fixed process diagrams where pan/zoom isn't needed.
+- **`business-canvas-diagram`** — absorbed into this skill. Its SVG pan/zoom template lives at `templates/canvas-blank.html`.
 
 Готовый пример SVG-холста: `/opt/data/stairs-miniapp/schema/index.html`
 Доступен по https://app.spbstairs.info/schema/ (пароль 12345).
