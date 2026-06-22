@@ -4,7 +4,7 @@ description: "Глобальная архитектура Бизнес-маши�
 version: 4.0.0
 metadata:
   hermes:
-    related_skills: [plan-document-template, interactive-schema, subagent-driven-development, communication-modes]
+    related_skills: [plan-document-template, interactive-schema, subagent-driven-development, communication-modes, business-assistant, model-autoswitch]
   glossary: "https://expobaza.yonote.ru/doc/slovar-terminov-biznes-mashiny-BEWQv4HH6v"
 ---
 

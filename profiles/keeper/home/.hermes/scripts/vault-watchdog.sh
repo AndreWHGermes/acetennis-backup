@@ -1,0 +1,1 @@
+/opt/data/scripts/vault-watchdog.sh

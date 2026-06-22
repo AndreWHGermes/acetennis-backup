@@ -272,7 +272,7 @@ Match the design to the content:
 - Data-dense / dashboards: Sentry, Kraken, Cohere, ClickHouse
 - Monospace / terminal aesthetic: Ollama, OpenCode, x.ai, VoltAgent
 
-## ⚠️ Critical Pitfall: Don't Reuse the Same DOM Template
+## ⚠️ CRITICAL Pitfall: Don't Reuse the Same DOM Template
 
 When building multiple sites for the same user, **never reuse the same HTML skeleton** (header→hero→cards→footer). The user WILL notice and call it out. This is the single most common design rejection reason.
 
@@ -290,6 +290,37 @@ When building multiple sites for the same user, **never reuse the same HTML skel
 5. **Vary navigation** — pill-shaped, centered, sticky, non-sticky, sidebar — never the same type twice in a row
 
 **Example from this session:** User rejected a site because it used the same DOM tree as the previous site (саблинские пещеры). The fix was to study 10 real competitor sites via the Scout agent, then build a fundamentally different structure (centered hero with glass backdrop, waterfall pricing, diagonal event cards, deck-of-cards advantages).
+
+### ⚠️ DESIGNER AGENT: обязательная передача контекста
+
+Когда дизайн делегируется агенту Designer через delegate_task — **передавать весь контекст**:
+- ❌ Что было отклонено в предыдущих версиях (цвета, темы)
+- ✅ Тренды 2026: Dopamine colors, bento grids, glassmorphism, exaggerated typography, gradient mesh backgrounds
+- ✅ Светлая тема как дефолт (темная — только для gaming/dev-tools по явному запросу пользователя)
+- ✅ Требование уникальной метафоры (не театр, не кино, а Paper Circuit / bento workshop / что-то своё)
+- ✅ Полный Scout-отчёт о конкурентах (чтобы дизайнер видел рынок а не абстракцию)
+
+**Без контекста дизайнер выдаст шаблон. Пользователь скажет «а твой дизайнер вообще изучал тренды?»**
+
+## ⚠️ CRITICAL: Light Theme Default
+
+**Dark theme is NOT the safe default for product landing pages.** Users consistently reject dark themes as "lazy AI output", "на троечку", or "черные цвета — ничего не видно".
+
+Dark themes are appropriate ONLY when:
+- The product is a developer tool (VS Code, terminal)
+- Gaming/entertainment (explicitly dark brand)
+- Cinema/film/video production
+- User explicitly says "сделай в тёмном стиле"
+
+**In all other cases: LIGHT theme.**
+
+Light theme best practices for 2026:
+- Warm cream/paper backgrounds (#faf8f5, #fff8f2) not pure white
+- One vibrant accent color (mint-teal #00C9A7, amber #FFD166, coral #FF6B6B)
+- Soft gradient mesh backgrounds (not harsh gradients)
+- Glassmorphism on select elements (backdrop-filter: blur)
+- Exaggerated typography (large headlines, clamp sizing to 5-7rem)
+- Bento grid layouts (asymmetric, not equal columns)
 
 ## ⚠️ CRITICAL: Template Repetition Anti-Pattern
 

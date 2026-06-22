@@ -13,7 +13,19 @@ The robot dog rental market is tiny — most domains are parked. Only a few real
 | # | Site | Country | Rating | Key Design Feature |
 |---|------|---------|--------|-------------------|
 | 1 | rent-robot.ru | Russia | ⭐⭐⭐ | Anchor menu, honest footer CTA |
-| 2 | robopaws.ru | Russia | ⭐⭐⭐ | Glassmorphism cards, Rent/Sale toggle |
+| 2 | robopaws.ru | Russia | ⭐⭐⭐ | Corporate navy+light-blue, Montserrat, UPPERCASE headings, Rent/Sale toggle |
+
+### RoboPaws Design Tokens (extracted 21.06.2026)
+
+- **Body:** `#D4D9E6` (light blue-gray), Montserrat, system-ui fallback
+- **Headings (h2):** `#00063A` (dark navy), Montserrat, 40-50px, weight 700, UPPERCASE
+- **Buttons:** radius 10px, padding 15-16px 25-32px
+- **CTA button:** white text on dark bg, radius 10px
+- **Card surfaces:** white
+- **Nav links:** black text, padding 15px
+- **Phone:** `#333`, 20px, weight 700
+- **Section structure:** header→hero→about(video)→features(4-col)→pricing(3 cards, rent/buy split)→FAQ(accordion)→contact(form)→footer
+- **Style:** Corporate-clean, structured, minimal shadows, rounded cards, Montserrat uppercase headings
 | 3 | rexrobots.com | UK | ⭐⭐⭐ | Wave dividers, monochrome |
 | 4 | evento.ai | Singapore | ⭐⭐ | Asymmetric alignment, serif+sans |
 | 5 | corporateentertainmentagency.com | USA | ⭐⭐⭐ | Magenta→Blue gradient hero |

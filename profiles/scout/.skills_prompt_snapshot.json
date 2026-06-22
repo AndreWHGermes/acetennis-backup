@@ -201,6 +201,10 @@
       1780153458000000000,
       3218
     ],
+    "meta/rlm-integration/SKILL.md": [
+      1781976596667682506,
+      9627
+    ],
     "mlops/evaluation/lm-evaluation-harness/SKILL.md": [
       1780153458000000000,
       12020
@@ -300,6 +304,10 @@
     "research/research-paper-writing/SKILL.md": [
       1780153458000000000,
       103375
+    ],
+    "site-builder/SKILL.md": [
+      1781995315704682860,
+      3172
     ],
     "smart-home/openhue/SKILL.md": [
       1780153458000000000,
@@ -1303,6 +1311,19 @@
       }
     },
     {
+      "skill_name": "rlm-integration",
+      "category": "meta",
+      "frontmatter_name": "rlm-integration",
+      "description": "Полная стратегия RLM: автотриггеры, сценарии, ручное/авто...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "lm-evaluation-harness",
       "category": "mlops/evaluation",
       "frontmatter_name": "evaluating-llms-harness",
@@ -1719,6 +1740,19 @@
           "terminal",
           "files"
         ],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "site-builder",
+      "category": "site-builder",
+      "frontmatter_name": "site-builder",
+      "description": "Полный протокол создания сайтов: быстрый трек (3 шага) и ...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
         "fallback_for_tools": [],
         "requires_tools": []
       }

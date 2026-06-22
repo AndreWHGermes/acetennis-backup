@@ -20,15 +20,15 @@
       "schedule_display": "0 23 * * *",
       "repeat": {
         "times": null,
-        "completed": 18
+        "completed": 19
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-03T18:43:40.371689+00:00",
-      "next_run_at": "2026-06-21T23:00:00+00:00",
-      "last_run_at": "2026-06-20T23:11:57.061767+00:00",
+      "next_run_at": "2026-06-22T23:00:00+00:00",
+      "last_run_at": "2026-06-21T23:03:17.465131+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -63,15 +63,15 @@
       "schedule_display": "0 4 * * *",
       "repeat": {
         "times": null,
-        "completed": 12
+        "completed": 13
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-08T22:04:01.932994+00:00",
-      "next_run_at": "2026-06-22T04:00:00+00:00",
-      "last_run_at": "2026-06-20T04:03:35.647582+00:00",
+      "next_run_at": "2026-06-23T04:00:00+00:00",
+      "last_run_at": "2026-06-21T04:06:32.719762+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -87,52 +87,9 @@
       "profile": null
     },
     {
-      "id": "1fd150be03f3",
-      "name": "group-watcher",
-      "prompt": "\u0422\u044b \u2014 \u043d\u0430\u0431\u043b\u044e\u0434\u0430\u0442\u0435\u043b\u044c \u0441\u0443\u043f\u0435\u0440\u0433\u0440\u0443\u043f\u043f\u044b Hermes Office. \u0417\u0430\u043f\u0443\u0441\u0442\u0438 python3 /opt/data/scripts/group-watcher.py \u0438 \u043f\u0440\u043e\u0430\u043d\u0430\u043b\u0438\u0437\u0438\u0440\u0443\u0439 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442. \u0415\u0441\u043b\u0438 \u0435\u0441\u0442\u044c \u043d\u043e\u0432\u044b\u0435 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f \u043e\u0442 \u0443\u0447\u0430\u0441\u0442\u043d\u0438\u043a\u043e\u0432 \u043a\u043e\u043c\u0430\u043d\u0434\u044b \u2014 \u043f\u0440\u043e\u0432\u0435\u0440\u044c \u0447\u0435\u0440\u0435\u0437 session_search \u0438 \u043e\u0442\u0432\u0435\u0442\u044c \u0447\u043b\u0435\u043d\u0443 \u043a\u043e\u043c\u0430\u043d\u0434\u044b \u0432 \u043d\u0443\u0436\u043d\u044b\u0439 \u0442\u043e\u043f\u0438\u043a.\n\n\u041f\u0440\u0430\u0432\u0438\u043b\u0430:\n- \u041e\u0442\u0432\u0435\u0447\u0430\u0439 \u0442\u043e\u043b\u044c\u043a\u043e \u0435\u0441\u043b\u0438 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435 \u0442\u0440\u0435\u0431\u0443\u0435\u0442 \u043e\u0442\u0432\u0435\u0442\u0430 (\u043f\u0440\u0438\u0432\u0435\u0442\u0441\u0442\u0432\u0438\u0435, \u0432\u043e\u043f\u0440\u043e\u0441, \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0430)\n- \u041d\u0430 \u043f\u0443\u0441\u0442\u044b\u0435/\u0442\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f \u0440\u0435\u0430\u043a\u0446\u0438\u0438 \u043d\u0435 \u043d\u0443\u0436\u043d\u043e\n- \u0415\u0441\u043b\u0438 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435 \u043e\u0442 \u0410\u043d\u0434\u0440\u0435\u044f \u0438 \u0442\u0440\u0435\u0431\u0443\u0435\u0442 \u0435\u0433\u043e \u0432\u043d\u0438\u043c\u0430\u043d\u0438\u044f \u2014 \u043d\u0430\u043f\u0438\u0448\u0438 \u0435\u043c\u0443 \u0432 \u043b\u0438\u0447\u043a\u0443 \u043e\u0442\u0447\u0451\u0442\n- \u0415\u0441\u043b\u0438 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435 \u043e\u0442 \u041c\u0438\u0448\u0438/\u0424\u0451\u0434\u043e\u0440\u0430/\u041b\u0438\u043d\u044c\u0437\u0443\u0430\u043d\u044c \u2014 \u043e\u0442\u0432\u0435\u0442\u044c \u043f\u0440\u044f\u043c\u043e \u0432 \u0442\u043e\u043f\u0438\u043a\n- \u041b\u0438\u043d\u044c\u0437\u0443\u0430\u043d\u044c \u2014 \u043a\u0438\u0442\u0430\u0439\u0441\u043a\u0438\u0439 \u044f\u0437\u044b\u043a, \u043e\u0442\u0432\u0435\u0447\u0430\u0439 \u043d\u0430 \u043a\u0438\u0442\u0430\u0439\u0441\u043a\u043e\u043c",
-      "skills": [],
-      "skill": null,
-      "model": null,
-      "provider": null,
-      "base_url": null,
-      "script": "group-watcher.sh",
-      "no_agent": true,
-      "context_from": null,
-      "schedule": {
-        "kind": "interval",
-        "minutes": 3,
-        "display": "every 3m"
-      },
-      "schedule_display": "every 3m",
-      "repeat": {
-        "times": null,
-        "completed": 5261
-      },
-      "enabled": true,
-      "state": "scheduled",
-      "paused_at": null,
-      "paused_reason": null,
-      "created_at": "2026-06-09T07:19:50.047472+00:00",
-      "next_run_at": "2026-06-21T04:03:28.001955+00:00",
-      "last_run_at": "2026-06-21T03:57:18.817757+00:00",
-      "last_status": "ok",
-      "last_error": null,
-      "last_delivery_error": null,
-      "deliver": "local",
-      "origin": {
-        "platform": "telegram",
-        "chat_id": "399924132",
-        "chat_name": "\u0410\u043d\u0434\u0440\u0435\u0439 \u0412\u0438\u0448\u043d\u044f",
-        "thread_id": null
-      },
-      "enabled_toolsets": null,
-      "workdir": null,
-      "profile": null
-    },
-    {
       "id": "c8ccaca21c0e",
       "name": "\u0415\u0436\u0435\u0434\u043d\u0435\u0432\u043d\u044b\u0439 \u043e\u0442\u0447\u0451\u0442 \u0437\u0430 \u0434\u0435\u043d\u044c",
-      "prompt": "\u0421\u043e\u0441\u0442\u0430\u0432\u044c \u0435\u0436\u0435\u0434\u043d\u0435\u0432\u043d\u044b\u0439 \u043e\u0442\u0447\u0451\u0442 \u0437\u0430 \u0412\u0427\u0415\u0420\u0410\u0428\u041d\u0418\u0419 \u0434\u0435\u043d\u044c.\n\n\u0428\u0410\u0413 1. \u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u0437\u0430\u043f\u0443\u0441\u0442\u0438 \u0441\u043a\u0440\u0438\u043f\u0442: bash ~/.hermes/scripts/daily-report.sh \u2014 \u043e\u043d \u0432\u044b\u0434\u0430\u0441\u0442 \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043a\u0443 API calls, \u0442\u043e\u043a\u0435\u043d\u043e\u0432 \u0438 \u0441\u0442\u043e\u0438\u043c\u043e\u0441\u0442\u0438.\n\n\u0428\u0410\u0413 2. \u041d\u0430 \u043e\u0441\u043d\u043e\u0432\u0435 \u0441\u0432\u043e\u0435\u0433\u043e \u043e\u043f\u044b\u0442\u0430 \u0438 \u043f\u043e\u0438\u0441\u043a\u0430 \u043f\u043e \u0441\u0435\u0441\u0441\u0438\u044f\u043c (session_search) \u0441\u043e\u0441\u0442\u0430\u0432\u044c \u0432\u0442\u043e\u0440\u0443\u044e \u0447\u0430\u0441\u0442\u044c \u043e\u0442\u0447\u0451\u0442\u0430 \u2014 \u043a\u0430\u043a\u0438\u0435 \u0437\u0430\u0434\u0430\u0447\u0438 \u0434\u0435\u043b\u0430\u043b\u0438, \u0447\u0442\u043e \u043f\u043e\u043b\u0443\u0447\u0438\u043b\u043e\u0441\u044c.\n\n\u0424\u043e\u0440\u043c\u0430\u0442 \u0438\u0442\u043e\u0433\u043e\u0432\u043e\u0433\u043e \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f:\n\n\ud83d\udccb **\u041e\u0442\u0447\u0451\u0442 \u0437\u0430 [\u0434\u0430\u0442\u0430]**\n\n\ud83d\udcb0 **\u0420\u0430\u0441\u0445\u043e\u0434\u044b:**\n\u2022 \u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0439 \u043a LLM: [\u0447\u0438\u0441\u043b\u043e]\n\u2022 \u0422\u043e\u043a\u0435\u043d\u043e\u0432: [\u0432\u0445\u043e\u0434/\u0432\u044b\u0445\u043e\u0434/\u0432\u0441\u0435\u0433\u043e]\n\u2022 \u0421\u0442\u043e\u0438\u043c\u043e\u0441\u0442\u044c: [\u00a5] / [\u20bd]\n\n**\u0427\u0435\u043c \u0437\u0430\u043d\u0438\u043c\u0430\u043b\u0438\u0441\u044c:**\n\u2022 [\u0442\u0435\u043c\u0430 \u0437\u0430\u0434\u0430\u0447\u0438] \u2014 \u2705 \u0441\u0434\u0435\u043b\u0430\u043d\u043e / \u274c \u043d\u0435 \u043f\u043e\u043b\u0443\u0447\u0438\u043b\u043e\u0441\u044c / \u23f8 \u043d\u0430 \u043f\u0430\u0443\u0437\u0435 / \ud83d\udd04 \u043d\u0443\u0436\u043d\u043e \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0442\u044c / \ud83c\udd95 \u043d\u043e\u0432\u043e\u0435\n\u2022 ...\n\n\u0414\u043e\u0441\u0442\u0430\u0432\u044c \u0441\u044e\u0434\u0430.\n",
+      "prompt": "\u0421\u043e\u0441\u0442\u0430\u0432\u044c \u0435\u0436\u0435\u0434\u043d\u0435\u0432\u043d\u044b\u0439 \u043e\u0442\u0447\u0451\u0442 \u0437\u0430 \u0412\u0427\u0415\u0420\u0410\u0428\u041d\u0418\u0419 \u0434\u0435\u043d\u044c \u0432 \u043a\u043e\u043c\u043f\u0430\u043a\u0442\u043d\u043e\u043c UX/UI-\u0444\u043e\u0440\u043c\u0430\u0442\u0435.\n\n\u0428\u0410\u0413 1. \u0417\u0430\u043f\u0443\u0441\u0442\u0438 \u0441\u043a\u0440\u0438\u043f\u0442: bash ~/.hermes/scripts/daily-report.sh\n\u041e\u043d \u0432\u044b\u0434\u0430\u0441\u0442 \u0442\u0440\u0438 \u0441\u0435\u043a\u0446\u0438\u0438:\n\u2014 \u0421\u0442\u043e\u0438\u043c\u043e\u0441\u0442\u044c \u043f\u043e \u0437\u0430\u0434\u0430\u0447\u0430\u043c + \u043c\u043e\u0434\u0435\u043b\u044f\u043c + \u0438\u0442\u043e\u0433\u0438 + \u0433\u0440\u0430\u0444\u0438\u043a (MARKDOWN)\n\u2014 ---HEALTH--- (JSON: vault, ram, disk, ports)\n\u2014 ---JSON_FOR_DASHBOARD--- (\u0438\u0433\u043d\u043e\u0440\u0438\u0440\u0443\u0439)\n\n\u0428\u0410\u0413 2. \u0412\u044b\u0437\u043e\u0432\u0438 session_search() \u0447\u0442\u043e\u0431\u044b \u043d\u0430\u0439\u0442\u0438 \u0447\u0435\u043c \u0437\u0430\u043d\u0438\u043c\u0430\u043b\u0438\u0441\u044c \u0432\u0447\u0435\u0440\u0430 (\u043a\u043b\u044e\u0447\u0435\u0432\u044b\u0435 \u0441\u043b\u043e\u0432\u0430 \u043f\u043e \u0442\u0435\u043c\u0430\u043c \u0438\u0437 \u043e\u0442\u0447\u0451\u0442\u0430). \u0414\u043e\u0431\u0430\u0432\u044c \u041e\u0414\u041d\u0423 \u043a\u043e\u0440\u043e\u0442\u043a\u0443\u044e \u0441\u0442\u0440\u043e\u043a\u0443-\u043a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u0439 \u043a \u043a\u0430\u0436\u0434\u043e\u0439 \u0437\u0430\u0434\u0430\u0447\u0435 \u2014 \u0447\u0442\u043e \u0438\u043c\u0435\u043d\u043d\u043e \u0434\u0435\u043b\u0430\u043b\u0438.\n\n\u0428\u0410\u0413 3. \u0421\u043a\u043e\u043c\u043f\u043e\u043d\u0443\u0439 \u041e\u0414\u041d\u041e \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435 \u0441\u0442\u0440\u043e\u0433\u043e \u043f\u043e \u0448\u0430\u0431\u043b\u043e\u043d\u0443 \u043d\u0438\u0436\u0435.\n\n\u2550\u2550\u2550 \u0428\u0410\u0411\u041b\u041e\u041d (\u0436\u0451\u0441\u0442\u043a\u043e) \u2550\u2550\u2550\n\n\ud83d\udccb **\u041e\u0422\u0427\u0401\u0422 \u2014 \u0414\u0414 \u041c\u0435\u0441\u044f\u0446**  \n\u041a\u0443\u0440\u0441: $1 = XX\u20bd\n\n\u26a1\ufe0f **\u0420\u0410\u0411\u041e\u0422\u0410 \u0417\u0410 \u0414\u0415\u041d\u042c**\n\n\ud83d\udd34 \u0422\u0435\u043c\u0430 \u2014 X\u20bd (Y%)\n_\u0447\u0442\u043e \u0434\u0435\u043b\u0430\u043b\u0438 \u2014 1 \u0441\u0442\u0440\u043e\u043a\u0430_\nN \u0432\u044b\u0437\u043e\u0432\u043e\u0432 \u00b7 XM \u0442\u043e\u043a\u0435\u043d\u043e\u0432 \u00b7 \u041c\u043e\u0434\u0435\u043b\u0438\n\n\ud83d\udd35 \u0422\u0435\u043c\u0430 \u2014 X\u20bd (Y%)\n_\u0447\u0442\u043e \u0434\u0435\u043b\u0430\u043b\u0438 \u2014 1 \u0441\u0442\u0440\u043e\u043a\u0430_\nN \u0432\u044b\u0437\u043e\u0432\u043e\u0432 \u00b7 XM \u0442\u043e\u043a\u0435\u043d\u043e\u0432 \u00b7 \u041c\u043e\u0434\u0435\u043b\u0438\n\n\ud83d\udc8a **\u0417\u0414\u041e\u0420\u041e\u0412\u042c\u0415**\n\u2705 Vault \u00b7 \u2705 \u041f\u043e\u0440\u0442\u044b\n\u26a0\ufe0f RAM: \u0441\u0432\u043e\u0431\u043e\u0434\u043d\u043e XMB (Y%)\n\u26a0\ufe0f \u0414\u0438\u0441\u043a: \u0441\u0432\u043e\u0431\u043e\u0434\u043d\u043e XGB \u0438\u0437 YGB\n\n\ud83d\udcca **\u0418\u0422\u041e\u0413\u041e:** N \u0432\u044b\u0437\u043e\u0432\u043e\u0432 \u00b7 XM \u0442\u043e\u043a\u0435\u043d\u043e\u0432 \u00b7 X\u20bd ($Y)\nV4 Pro: X% \u00b7 V4 Flash: Y% \u00b7 \u041a\u044d\u0448: Z%\n\n\ud83d\udca1 **\u041f\u0420\u041e\u0411\u041b\u0415\u041c\u042b** (\u0435\u0441\u043b\u0438 \u0435\u0441\u0442\u044c \u2014 \u043a\u043e\u0440\u043e\u0442\u043a\u043e \u0441\u043b\u043e\u0432\u0430\u043c\u0438)\n\u2022 \u041f\u0440\u043e\u0431\u043b\u0435\u043c\u0430 \u2014 \u0447\u0442\u043e \u043f\u0440\u043e\u0438\u0441\u0445\u043e\u0434\u0438\u0442 \u0438 \u043a\u0430\u043a \u0438\u0441\u043f\u0440\u0430\u0432\u0438\u043b\u0438/\u043f\u043b\u0430\u043d\u0438\u0440\u0443\u0435\u043c\n\n\u041f\u0420\u0410\u0412\u0418\u041b\u0410 \u0424\u041e\u0420\u041c\u0410\u0422\u0418\u0420\u041e\u0412\u0410\u041d\u0418\u042f:\n\u2014 Telegram Markdown: **\u0436\u0438\u0440\u043d\u044b\u0439**, _\u043a\u0443\u0440\u0441\u0438\u0432_, `\u043c\u043e\u043d\u043e\u0448\u0438\u0440\u0438\u043d\u043d\u044b\u0439`\n\u2014 \u0420\u0430\u0437\u0434\u0435\u043b\u0438\u0442\u0435\u043b\u0438 \u0441\u0435\u043a\u0446\u0438\u0439: \u2550\u2550\u2550 (\u0442\u0440\u0438 \u0437\u043d\u0430\u043a\u0430 \u0440\u0430\u0432\u043d\u043e)\n\u2014 \u0421\u0442\u0430\u0442\u0443\u0441\u044b: \u2705 \u043d\u043e\u0440\u043c\u0430, \u26a0\ufe0f \u0432\u043d\u0438\u043c\u0430\u043d\u0438\u0435, \u274c \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0430\n\u2014 \u0414\u043e\u043b\u043b\u0430\u0440-\u044d\u043c\u043e\u0434\u0437\u0438 \u0437\u0430\u0442\u0440\u0430\u0442: \ud83d\udd34 >40%, \ud83d\udfe1 10-40%, \ud83d\udd35 1-10%, \u26aa <1%\n\u2014 \u0414\u043b\u044f \u043a\u0430\u0436\u0434\u043e\u0439 \u0442\u0435\u043c\u044b \u2014 \u041e\u0414\u041d\u0410 \u0441\u0442\u0440\u043e\u043a\u0430 \u043a\u0443\u0440\u0441\u0438\u0432\u043e\u043c \u0441 \u0441\u0443\u0442\u044c\u044e \u0440\u0430\u0431\u043e\u0442\u044b\n\u2014 \u0427\u0438\u0441\u043b\u0430 \u0441\u043e\u043a\u0440\u0430\u0449\u0430\u0439: 141.1M, 3 600 (\u0440\u0430\u0437\u0440\u044f\u0434\u044b \u0447\u0435\u0440\u0435\u0437 \u043f\u0440\u043e\u0431\u0435\u043b)\n\u2014 \u0415\u0441\u043b\u0438 \u043f\u0440\u043e\u0431\u043b\u0435\u043c \u043d\u0435\u0442 \u2014 \u0441\u0435\u043a\u0446\u0438\u044e \u041f\u0420\u041e\u0411\u041b\u0415\u041c\u042b \u043d\u0435 \u0432\u044b\u0432\u043e\u0434\u0438\n\u2014 \u0412\u0421\u0415\u0413\u0414\u0410 1 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435, \u0431\u0435\u0437 \u0434\u043e\u043f\u043e\u043b\u043d\u0438\u0442\u0435\u043b\u044c\u043d\u044b\u0445\n\u2014 \u041d\u0418\u041a\u0410\u041a\u0418\u0425 \"\u0432\u043e\u0442 \u043e\u0442\u0447\u0451\u0442\", \"\u0441 \u0443\u0432\u0430\u0436\u0435\u043d\u0438\u0435\u043c\", \u043f\u043e\u0434\u043f\u0438\u0441\u0435\u0439\n\n\u0414\u043e\u0441\u0442\u0430\u0432\u044c \u0441\u044e\u0434\u0430.",
       "skills": [],
       "skill": null,
       "model": null,
@@ -149,15 +106,15 @@
       "schedule_display": "15 4 * * *",
       "repeat": {
         "times": null,
-        "completed": 7
+        "completed": 8
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-13T07:36:19.980661+00:00",
-      "next_run_at": "2026-06-21T04:15:00+00:00",
-      "last_run_at": "2026-06-20T04:16:55.403685+00:00",
+      "next_run_at": "2026-06-22T04:15:00+00:00",
+      "last_run_at": "2026-06-21T04:16:45.810221+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -192,15 +149,15 @@
       "schedule_display": "every 240m",
       "repeat": {
         "times": null,
-        "completed": 43
+        "completed": 44
       },
-      "enabled": true,
-      "state": "scheduled",
-      "paused_at": null,
+      "enabled": false,
+      "state": "paused",
+      "paused_at": "2026-06-21T07:18:48.745065+00:00",
       "paused_reason": null,
       "created_at": "2026-06-13T21:05:59.512516+00:00",
-      "next_run_at": "2026-06-21T05:35:44.174047+00:00",
-      "last_run_at": "2026-06-21T01:35:44.174047+00:00",
+      "next_run_at": "2026-06-21T09:36:30.427320+00:00",
+      "last_run_at": "2026-06-21T05:36:30.427320+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -235,15 +192,15 @@
       "schedule_display": "every 3m",
       "repeat": {
         "times": null,
-        "completed": 2836
+        "completed": 3222
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-14T11:17:26.671016+00:00",
-      "next_run_at": "2026-06-21T04:03:28.008860+00:00",
-      "last_run_at": "2026-06-21T03:57:27.975963+00:00",
+      "next_run_at": "2026-06-22T04:01:23.480137+00:00",
+      "last_run_at": "2026-06-22T03:58:23.480137+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -257,49 +214,6 @@
       "enabled_toolsets": [
         "terminal"
       ],
-      "workdir": null,
-      "profile": null
-    },
-    {
-      "id": "7b21264045d4",
-      "name": "dashboard-sync",
-      "prompt": "",
-      "skills": [],
-      "skill": null,
-      "model": null,
-      "provider": null,
-      "base_url": null,
-      "script": "collect-metrics.py",
-      "no_agent": true,
-      "context_from": null,
-      "schedule": {
-        "kind": "once",
-        "run_at": "2026-06-17T20:38:57.956597+00:00",
-        "display": "once in 5m"
-      },
-      "schedule_display": "once in 5m",
-      "repeat": {
-        "times": null,
-        "completed": 1
-      },
-      "enabled": false,
-      "state": "completed",
-      "paused_at": null,
-      "paused_reason": null,
-      "created_at": "2026-06-17T20:33:54.837039+00:00",
-      "next_run_at": null,
-      "last_run_at": "2026-06-17T20:39:19.756339+00:00",
-      "last_status": "ok",
-      "last_error": null,
-      "last_delivery_error": null,
-      "deliver": "origin",
-      "origin": {
-        "platform": "telegram",
-        "chat_id": "399924132",
-        "chat_name": "\u0410\u043d\u0434\u0440\u0435\u0439 \u0412\u0438\u0448\u043d\u044f",
-        "thread_id": null
-      },
-      "enabled_toolsets": null,
       "workdir": null,
       "profile": null
     },
@@ -323,15 +237,15 @@
       "schedule_display": "0 3 * * *",
       "repeat": {
         "times": null,
-        "completed": 3
+        "completed": 4
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-18T13:09:01.321635+00:00",
-      "next_run_at": "2026-06-22T03:00:00+00:00",
-      "last_run_at": "2026-06-21T03:07:00.531209+00:00",
+      "next_run_at": "2026-06-23T03:00:00+00:00",
+      "last_run_at": "2026-06-22T03:04:24.226959+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -360,21 +274,21 @@
       "context_from": null,
       "schedule": {
         "kind": "cron",
-        "expr": "*/15 * * * *",
-        "display": "*/15 * * * *"
+        "expr": "*/30 * * * *",
+        "display": "*/30 * * * *"
       },
-      "schedule_display": "*/15 * * * *",
+      "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 250
+        "completed": 305
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-18T13:09:02.327406+00:00",
-      "next_run_at": "2026-06-21T04:15:00+00:00",
-      "last_run_at": "2026-06-21T04:03:47.866120+00:00",
+      "next_run_at": "2026-06-22T04:30:00+00:00",
+      "last_run_at": "2026-06-22T04:00:49.767942+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -409,15 +323,15 @@
       "schedule_display": "0 4 * * *",
       "repeat": {
         "times": null,
-        "completed": 2
+        "completed": 3
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-18T13:09:03.335803+00:00",
-      "next_run_at": "2026-06-22T04:00:00+00:00",
-      "last_run_at": "2026-06-20T04:03:04.688124+00:00",
+      "next_run_at": "2026-06-23T04:00:00+00:00",
+      "last_run_at": "2026-06-21T04:06:18.039536+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -452,15 +366,15 @@
       "schedule_display": "*/5 * * * *",
       "repeat": {
         "times": null,
-        "completed": 735
+        "completed": 1002
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-18T13:09:20.227689+00:00",
-      "next_run_at": "2026-06-21T04:05:00+00:00",
-      "last_run_at": "2026-06-21T03:55:05.272020+00:00",
+      "next_run_at": "2026-06-22T04:05:00+00:00",
+      "last_run_at": "2026-06-22T03:56:01.691656+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -495,15 +409,15 @@
       "schedule_display": "0 9 * * *",
       "repeat": {
         "times": null,
-        "completed": 2
+        "completed": 3
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-18T13:09:21.233714+00:00",
-      "next_run_at": "2026-06-21T09:00:00+00:00",
-      "last_run_at": "2026-06-20T09:03:53.359302+00:00",
+      "next_run_at": "2026-06-22T09:00:00+00:00",
+      "last_run_at": "2026-06-21T09:05:56.529181+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -538,17 +452,17 @@
       "schedule_display": "0 10 * * 0",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 2
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-18T13:09:22.238303+00:00",
-      "next_run_at": "2026-06-21T10:00:00+00:00",
-      "last_run_at": null,
-      "last_status": null,
-      "last_error": null,
+      "next_run_at": "2026-06-28T10:00:00+00:00",
+      "last_run_at": "2026-06-21T11:23:37.862191+00:00",
+      "last_status": "error",
+      "last_error": "RuntimeError: [Errno 32] Broken pipe",
       "last_delivery_error": null,
       "deliver": "origin",
       "origin": {
@@ -620,21 +534,21 @@
       "context_from": null,
       "schedule": {
         "kind": "cron",
-        "expr": "*/15 * * * *",
-        "display": "*/15 * * * *"
+        "expr": "*/30 * * * *",
+        "display": "*/30 * * * *"
       },
-      "schedule_display": "*/15 * * * *",
+      "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 155
+        "completed": 210
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-19T13:08:14.391255+00:00",
-      "next_run_at": "2026-06-21T04:15:00+00:00",
-      "last_run_at": "2026-06-21T03:45:27.190205+00:00",
+      "next_run_at": "2026-06-22T04:30:00+00:00",
+      "last_run_at": "2026-06-22T03:30:54.546474+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -669,15 +583,15 @@
       "schedule_display": "every 5m",
       "repeat": {
         "times": null,
-        "completed": 379
+        "completed": 613
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-19T16:07:19.906191+00:00",
-      "next_run_at": "2026-06-21T04:01:18.682252+00:00",
-      "last_run_at": "2026-06-21T03:56:18.682252+00:00",
+      "next_run_at": "2026-06-22T04:01:10.225343+00:00",
+      "last_run_at": "2026-06-22T03:56:10.225343+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -714,15 +628,15 @@
       "schedule_display": "0 10,18 * * *",
       "repeat": {
         "times": null,
-        "completed": 2
+        "completed": 4
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-19T18:36:02.493813+00:00",
-      "next_run_at": "2026-06-21T10:00:00+00:00",
-      "last_run_at": "2026-06-20T18:01:29.870281+00:00",
+      "next_run_at": "2026-06-22T10:00:00+00:00",
+      "last_run_at": "2026-06-21T18:01:57.554704+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -757,15 +671,15 @@
       "schedule_display": "0 */3 * * *",
       "repeat": {
         "times": null,
-        "completed": 11
+        "completed": 19
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-19T18:39:43.093959+00:00",
-      "next_run_at": "2026-06-21T06:00:00+00:00",
-      "last_run_at": "2026-06-21T03:07:16.967193+00:00",
+      "next_run_at": "2026-06-22T06:00:00+00:00",
+      "last_run_at": "2026-06-22T03:05:28.965610+00:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -800,16 +714,59 @@
       "schedule_display": "30 4 * * *",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 1
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-06-20T07:05:21.332645+00:00",
-      "next_run_at": "2026-06-21T04:30:00+00:00",
-      "last_run_at": null,
-      "last_status": null,
+      "next_run_at": "2026-06-22T04:30:00+00:00",
+      "last_run_at": "2026-06-21T04:31:06.704473+00:00",
+      "last_status": "ok",
+      "last_error": null,
+      "last_delivery_error": null,
+      "deliver": "local",
+      "origin": {
+        "platform": "telegram",
+        "chat_id": "399924132",
+        "chat_name": "\u0410\u043d\u0434\u0440\u0435\u0439 \u0412\u0438\u0448\u043d\u044f",
+        "thread_id": null
+      },
+      "enabled_toolsets": null,
+      "workdir": null,
+      "profile": null
+    },
+    {
+      "id": "2a0d4227c11d",
+      "name": "Vault Watchdog",
+      "prompt": "",
+      "skills": [],
+      "skill": null,
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": "vault-watchdog.sh",
+      "no_agent": true,
+      "context_from": null,
+      "schedule": {
+        "kind": "interval",
+        "minutes": 5,
+        "display": "every 5m"
+      },
+      "schedule_display": "every 5m",
+      "repeat": {
+        "times": null,
+        "completed": 198
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-06-21T07:18:59.699990+00:00",
+      "next_run_at": "2026-06-22T04:05:23.514055+00:00",
+      "last_run_at": "2026-06-22T03:54:47.804747+00:00",
+      "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "deliver": "local",
@@ -824,5 +781,5 @@
       "profile": null
     }
   ],
-  "updated_at": "2026-06-21T04:03:47.867024+00:00"
+  "updated_at": "2026-06-22T04:00:49.768793+00:00"
 }

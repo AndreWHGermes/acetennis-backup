@@ -1,7 +1,7 @@
 ---
 name: wordpress-manager
 description: "Полное управление WordPress: установка, создание сайтов, наполнение, SEO, деплой — без ручного вмешательства"
-version: 1.0.0
+version: 2.1.0
 author: Hermes
 platforms: [linux]
 requires_sudo: true
@@ -123,10 +123,219 @@ cd /var/www/html
 wp core install --url="http://domain.com" --title="Название сайта" --admin_user="admin" --admin_password="pass" --admin_email="email@mail.com"
 ```
 
-### Установка темы
+### Создание второго/отдельного WordPress-инстанса
+
+Для создания второго сайта на том же сервере (отдельная БД, отдельный корень, отдельный nginx-порт):
+
 ```bash
-wp theme install generatepress --activate
-wp theme install astra --activate
+# 1. Создать БД и пользователя
+sudo mysql -e "CREATE DATABASE IF NOT EXISTS site2_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+sudo mysql -e "CREATE USER IF NOT EXISTS 'site2_user'@'localhost' IDENTIFIED BY 'site2_pass';"
+sudo mysql -e "GRANT ALL PRIVILEGES ON site2_db.* TO 'site2_user'@'localhost';"
+sudo mysql -e "FLUSH PRIVILEGES;"
+
+# 2. Создать корневую директорию
+sudo mkdir -p /var/www/site2
+sudo chown www-data:www-data /var/www/site2
+
+# 3. Скачать WordPress (ru_RU)
+sudo -u www-data wp --path=/var/www/site2 core download --locale=ru_RU
+
+# 4. Создать wp-config
+sudo -u www-data wp --path=/var/www/site2 config create \
+  --dbname=site2_db --dbuser=site2_user --dbpass=site2_pass --locale=ru_RU
+
+# 5. Установить
+sudo -u www-data wp --path=/var/www/site2 core install \
+  --url="http://public-url.com" \
+  --title="Название сайта" \
+  --admin_user=admin \
+  --admin_password="pass" \
+  --admin_email=email@mail.com
+
+# 6. Создать nginx-конфиг на отдельном порту
+sudo tee /etc/nginx/sites-enabled/site2 > /dev/null << 'NGINX'
+server {
+    listen 8777;
+    root /var/www/site2;
+    index index.php index.html index.htm;
+    server_name _;
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+    }
+    location ~ /\.ht { deny all; }
+}
+NGINX
+sudo nginx -t && sudo nginx -s reload
+```
+
+**Pitfall — конфликт `server_name _`:** Если уже есть блок с `server_name _` на порту 80, новый блок на 8777 не конфликтует. Но в одном файле не должно быть двух `listen 80` с `_`.
+
+**Pitfall — порт уже используется:** `listen 8777` должен быть свободен. `ss -tlnp | grep 8777` — проверить.
+
+### Создание кастомной темы с нуля
+
+Когда нужен уникальный дизайн (не из каталога тем), создаётся минимальная кастомная тема:
+
+```bash
+# Структура темы
+sudo mkdir -p /var/www/site2/wp-content/themes/myteme/template-parts
+sudo chown -R www-data:www-data /var/www/site2/wp-content/themes/myteme
+```
+
+## 📱 Mobile-адаптация темы (гамбургер-меню)
+
+Для кастомных тем обязателен адаптивный хедер с гамбургером на мобильных.
+
+### Header.php — с гамбургер-кнопкой
+
+```php
+<header class="site-header">
+<div class="container header-inner">
+  <div class="logo-area">
+    <a href="<?php echo home_url(); ?>"><!-- лого --></a>
+  </div>
+  <button class="hamburger" aria-label="Меню" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="main-nav">
+    <?php wp_nav_menu(['theme_location'=>'primary','container'=>false]); ?>
+    <div class="nav-mobile-only">
+      <!-- Контакты и CTA, видимые только в мобильном меню -->
+    </div>
+  </nav>
+  <div class="phone-block">
+    <!-- Контакты для десктопа -->
+  </div>
+</div>
+</header>
+```
+
+### CSS — гамбургер и мобильное меню
+
+```css
+/* Гамбургер — скрыт на десктопе */
+.hamburger{display:none;flex-direction:column;justify-content:center;gap:5px;width:36px;height:36px;background:none;border:none;cursor:pointer;z-index:110;padding:4px}
+.hamburger span{display:block;width:24px;height:2.5px;background:#000;border-radius:2px;transition:all .3s}
+.hamburger.active span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.active span:nth-child(2){opacity:0}
+.hamburger.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.nav-mobile-only{display:none}
+
+@media(max-width:900px){
+  .hamburger{display:flex}
+  .phone-block{display:none} /* скрыть десктопные контакты */
+  .main-nav{position:fixed;top:0;right:-100%;width:300px;height:100vh;background:#fff;flex-direction:column;padding:80px 0 20px;gap:0;transition:right .35s ease;z-index:105;overflow-y:auto;display:flex}
+  .main-nav.open{right:0}
+  .main-nav a{font-size:15px;padding:14px 24px;border-bottom:1px solid #f0f0f0}
+  .nav-mobile-only{display:block;border-top:1px solid #e0e3ea;margin-top:12px}
+}
+```
+
+### JS — в footer.php (встроенный, один блок)
+
+```javascript
+document.addEventListener('DOMContentLoaded',function(){
+  var h=document.querySelector('.hamburger'),n=document.querySelector('.main-nav');
+  if(h&&n){
+    h.addEventListener('click',function(){
+      var o=n.classList.toggle('open');
+      h.setAttribute('aria-expanded',o);
+      h.classList.toggle('active');
+      document.body.style.overflow=o?'hidden':'';
+    });
+    // Закрытие при клике вне меню
+    document.addEventListener('click',function(e){
+      if(!n.contains(e.target)&&!h.contains(e.target)&&n.classList.contains('open')){
+        n.classList.remove('open');h.setAttribute('aria-expanded','false');h.classList.remove('active');
+        document.body.style.overflow='';
+      }
+    });
+    // Закрытие при клике на ссылку
+    document.querySelectorAll('.main-nav a').forEach(function(a){
+      a.addEventListener('click',function(){
+        n.classList.remove('open');h.setAttribute('aria-expanded','false');h.classList.remove('active');
+        document.body.style.overflow='';
+      });
+    });
+  }
+});
+```
+
+**style.css** — обязательно с комментарием в начале:
+```css
+/*
+Theme Name: Название темы
+Description: Описание
+Version: 1.0
+*/
+```
+
+**functions.php** — регистрация поддержки, меню, шрифтов:
+```php
+<?php
+add_action('after_setup_theme', function() {
+    add_theme_support('title-tag');
+    add_theme_support('post-thumbnails');
+    add_theme_support('html5', ['search-form', 'comment-form', 'gallery', 'caption']);
+    register_nav_menus(['primary' => 'Главное меню']);
+});
+add_action('wp_enqueue_scripts', function() {
+    wp_enqueue_style('theme-style', get_stylesheet_uri(), [], '1.0');
+    wp_enqueue_style('theme-fonts', 'https://fonts.googleapis.com/css2?family=Montserrat:wght@...', [], null);
+});
+```
+
+**header.php** — открывающие теги + навигация:
+```php
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="<?php bloginfo('charset'); ?>">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
+<header><!-- сайтбар, лого, меню --></header>
+```
+
+**index.php** — главная логика (Gutenberg-ready — `the_content()` для всех страниц):
+```php
+<?php get_header(); ?>
+<main>
+<?php if (have_posts()): while(have_posts()): the_post(); ?>
+  <?php if (is_front_page()): ?>
+    <div class="entry-content">
+      <?php the_content(); ?>
+    </div>
+  <?php else: ?>
+    <div class="container page-content content-entry">
+      <?php the_content(); ?>
+    </div>
+  <?php endif; ?>
+<?php endwhile; endif; ?>
+</main>
+<?php get_footer(); ?>
+```
+
+**Важно:** При таком подходе ВЕСЬ контент главной страницы хранится в Gutenberg-блоках в БД, а не в template-parts. Это позволяет редактировать главную через визуальный редактор WordPress.
+
+**footer.php** — закрывающие теги:
+```php
+<footer><!-- подвал --></footer>
+<?php wp_footer(); ?>
+</body>
+</html>
+```
+
+**Активация темы:**
+```bash
+sudo -u www-data wp --path=/var/www/site2 theme activate myteme
 ```
 
 ### Установка SEO-плагина
@@ -135,17 +344,67 @@ wp plugin install wordpress-seo --activate  # Yoast SEO
 wp plugin install rank-math --activate       # Rank Math (альтернатива)
 ```
 
-### Создание страниц
+### SEO (Yoast) — заголовки и мета-описания
+
+После установки Yoast SEO, для каждой страницы задаются SEO-параметры через post meta:
+
+```bash
+# Главная (ID страницы, обычно 5 после удаления дефолтных)
+wp post meta update 5 _yoast_wpseo_title 'Главный SEO-заголовок'
+wp post meta update 5 _yoast_wpseo_metadesc 'Мета-описание для главной'
+
+# Другие страницы
+wp post meta update 6 _yoast_wpseo_title 'Заголовок страницы "О нас"'
+wp post meta update 6 _yoast_wpseo_metadesc 'Мета-описание'
+```
+
+**Важно:** Post meta задаётся после публикации страницы. ID страниц можно узнать через `wp post list --post_type=page`.
+
+Можно также задать глобальные заголовки через functions.php:
+```php
+add_filter('wpseo_title', function($title) {
+    if (is_front_page()) return 'Мой заголовок для главной';
+    return $title;
+});
+add_filter('wpseo_metadesc', function($desc) {
+    if (is_front_page()) return 'Моё описание для главной';
+    return $desc;
+});
+```
+
+### Создание страниц и наполнение контентом
+
 ```bash
 # Статические страницы
-wp post create --post_type=page --post_title="Главная" --post_status=publish
-wp post create --post_type=page --post_title="Услуги" --post_status=publish
-wp post create --post_type=page --post_title="Контакты" --post_status=publish
-wp post create --post_type=page --post_title="О нас" --post_status=publish
+wp post create --post_type=page --post_title="Главная" --post_status=publish --menu_order=0
+wp post create --post_type=page --post_title="Услуги" --post_status=publish --menu_order=1
+wp post create --post_type=page --post_title="Контакты" --post_status=publish --menu_order=2
+wp post create --post_type=page --post_title="О нас" --post_status=publish --menu_order=3
 
 # Настройка главной
 wp option update show_on_front 'page'
-wp option update page_on_front $(wp post list --post_type=page --name=glavnaya --format=ids)
+wp option update page_on_front <ID_главной_страницы>
+```
+
+**Наполнение контентом через base64 (для многострочного HTML):**
+
+```bash
+# Кодируем HTML в base64, декодируем на лету, передаём WP-CLI
+echo "PGgyPk..." | base64 -d | wp post update <ID> --post_content=/dev/stdin
+```
+
+Python-helper:
+```python
+import base64
+html = """<h2>Заголовок</h2><p>Текст...</p>"""
+encoded = base64.b64encode(html.encode()).decode()
+# Затем в bash: echo "ENCODED" | base64 -d | wp post update ID --post_content=/dev/stdin
+```
+
+### Удаление дефолтного контента
+```bash
+# Удалить "Привет, мир!" и дефолтные страницы
+wp post delete 1 2 3 --force
 ```
 
 ### Создание статей (блог)
@@ -354,11 +613,298 @@ result = wp.wp.editPost(1, 'admin', 'password', PAGE_ID, {
 - Использовать `<style>html,body{margin:0;padding:0;overflow:hidden;background:#0d1117}</style>` внутри контента перед iframe
 - Самый надёжный способ: **поместить HTML выше iframe** и сделать позиционирование через CSS
 
-## 🛠️ Полезные WP-CLI команды
+## 🧩 Контент главной страницы — только стандартные Gutenberg-блоки
 
-### Обновление
+**ВАЖНО: При создании контента landing-страниц использовать ТОЛЬКО стандартные блоки Gutenberg.**
+Блоки `wp:html` (произвольный HTML) запрещены — пользователь отвергает их, так как они нередактируемы в визуальном режиме.
+
+### Разрешённые блоки
+
+| Блок | Назначение | Когда использовать |
+|------|-----------|-------------------|
+| `wp:cover` | Герой-секция | Первый блок страницы, с фоном и центрированным контентом |
+| `wp:group` | Контейнер секции | Каждая секция = группа с отступами и фоном |
+| `wp:columns` / `wp:column` | Сетки | Фишки (4 колонки), тарифы (3 колонки), контакты (2 колонки) |
+| `wp:heading` | Заголовки | h1 для героя, h2 для секций, h3 для карточек |
+| `wp:paragraph` | Текст | Описания, метки, контакты |
+| `wp:image` | Изображения | Иконки (через data:image/svg+xml с эмодзи), placeholder "no-image" |
+| `wp:list` | Списки | Преимущества тарифов, характеристики |
+| `wp:buttons` / `wp:button` | CTA-кнопки | Все призывы к действию |
+| `wp:details` | FAQ-аккордеон | Нативный Gutenberg-аккордеон (без кастомного JS/CSS) |
+| `wp:spacer` | Отступы | Вертикальные разделители между секциями |
+| `wp:separator` | Разделители | Горизонтальные линии |
+
+### ЗАПРЕЩЕНО
+- `wp:html` — произвольный HTML. Весь контент собирается из стандартных блоков.
+
+### Паттерны
+
+**Герой:** `wp:cover` → `wp:heading (h1)` → `wp:paragraph` → `wp:buttons`
+**Сетка фишек:** 4 колонки в `wp:columns`. В каждой: `wp:image` (эмодзи-заглушка) → `wp:heading (h3)` → `wp:paragraph`
+**Тарифы:** 3 колонки. В каждой: `wp:column` → вложенный `wp:group` (тёмный фон=шапка) с `wp:heading` + `wp:paragraph` (цена) → `wp:group` (тело) с `wp:list` + `wp:buttons`
+**FAQ:** Несколько блоков `wp:details` подряд. В каждом: `<summary>` = вопрос, внутри `<p>` = ответ.
+**Контакты:** 2 колонки: информация + форма (через wp:group с `background:#f7f8fb`)
+
+### Пример: Features grid (4 колонки)
+
+```html
+<!-- wp:columns -->
+<div class="wp-block-columns">
+<!-- wp:column {"style":{"spacing":{"padding":{"top":"28px","bottom":"28px","left":"22px","right":"22px"}}},"backgroundColor":"lightgray"} -->
+<div class="wp-block-column has-lightgray-background-color has-background" style="border-radius:16px">
+<!-- wp:image {"width":48,"height":48} -->
+<figure class="wp-block-image is-resized"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dominant-baseline='central' font-size='24'%3E🎤%3C/text%3E%3C/svg%3E" style="width:48px;height:48px"/></figure>
+<!-- /wp:image -->
+<!-- wp:heading {"level":3} --><h3>Голосовые команды</h3><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Даёт лапу, ложится, садится.</p><!-- /wp:paragraph -->
+</div>
+<!-- /wp:column -->
+<!-- ... остальные 3 колонки ... -->
+</div>
+<!-- /wp:columns -->
+```
+
+### Пример: FAQ через wp:details
+
+```html
+<!-- wp:details -->
+<details class="wp-block-details"><summary style="font-size:15px;font-weight:700">Вопрос?</summary>
+<p style="font-size:14px;color:#555">Ответ.</p>
+</details>
+<!-- /wp:details -->
+```
+
+### Загрузка Gutenberg-контента через WP-CLI
+
 ```bash
-wp core update
+# Сохранить Gutenberg-разметку в файл, затем:
+sudo -u www-data wp --path=/var/www/site2 post update <ID> --post_content="$(cat /tmp/content.txt)"
+```
+
+**Pitfall:** Команда `--post_content=/dev/stdin` может НЕ сработать из-за прав доступа. Всегда использовать `--post_content="$(cat file)"` (кавычки важны для сохранения пробелов).
+
+**Pitfall — base64 + bash:** При передаче большого HTML/Gutenberg-контента через base64, echo может не справиться с длинной строкой. Использовать `cat file | base64` на целевом сервере, или сохранять файл на сервере заранее, или использовать Python для xargs.
+
+**Pitfall — `--post_content=filepath` НЕ читает файл.** Команда `wp post update <ID> --post_content=/path/to/file.txt` воспринимает `/path/to/file.txt` как **буквальное содержимое**, не как путь к файлу. Всегда использовать shell-подстановку:
+```bash
+sudo -u www-data wp --path=/var/www/site post update <ID> --post_content="$(cat /path/to/content.txt)"
+```
+Кавычки вокруг `$(cat ...)` обязательны — без них WordPress теряет пробелы и переносы строк в Gutenberg-разметке.
+
+**Pitfall — не делегировать технические правки.** При изменении PHP/JS/CSS в теме WordPress (доработка блоков, стилей, рендеров) НЕЛЬЗЯ делать всё самому — создавать Kanban-задачу для `chief-programmer`. Даже мелкие правки render.php и style.css делегировать. Я (Hermes) — оркестратор, не исполнитель кода. 
+Пользователь (Андрей) дважды поправил за одну сессию: «почему ты один работаешь а не мультиагентная система?»
+Правильная реакция на техзадачу от Фёдора/любого участника:
+1. Разбить на подзадачи (PHP-правки, CSS-правки, контент)
+2. Создать Kanban-карточки для `chief-programmer`
+3. Диспетчер сам разбудит агента
+4. Мне — проверить результат и применить
+
+**Pitfall — PHP-доллары в Python-скриптах.** При генерации PHP-файлов (render.php) через Python экранирование `$` переменных в многострочном коде ломается. Надёжный путь:
+1. Написать Python-скрипт в `/opt/data/` через `write_file` с raw string `r"""..."""` для PHP-кода
+2. Запустить: `sudo python3 /opt/data/script.py /var/www/.../render.php`
+3. Проверить через `php -l /путь/к/файлу.php`
+
+**Pitfall — Gutenberg HTML-комментарии имеют строгую длину.** При программной замене блоков в `post_content` через Python срезы строк считаются по символам, не по байтам. Эмодзи (🎤, 🔲 и т.д.) занимают 4 байта но 1 символ — позиции в текстовом режиме (`len(str)`) отличаются от бинарного (`len(bytes)`).
+
+Критические длины комментариев:
+- `<!-- wp:columns -->` = **20** символов (не 23)
+- `<!-- /wp:columns -->` = **20** символов (не 23)
+- `<!-- wp:column -->` = **17** символов
+- `<!-- /wp:column -->` = **17** символов
+- `<!-- /wp:group -->` = **17** символов
+
+**Всегда проверять `len()` перед заменой срезов.** Ошибка в длине на 3 символа приводит к склеиванию тегов (`<!-- /wp:columns -->/div>`) и битому HTML.
+
+**Процесс проверки:**
+1. После замены сохранить `post_content` во временный файл
+2. Проверить через curl, что финальный HTML не содержит склеенных тегов:
+   `sudo curl -s http://site.com/ | grep "/di v>\|/di$"`
+3. Если видно артефакты — пересчитать срезы с правильной длиной комментариев
+
+**Pitfall — `core/columns` игнорирует `className` и `anchor` при программном редактировании post_content.** WP 7.0 генерирует свои CSS-классы (`wp-container-core-columns-is-layout-*`) и не выводит user-указанные `className` или `anchor` на columns-блоке. Атрибуты `{"className":"my-class","anchor":"my-id"}` в комментарии `<!-- wp:columns {} -->` НЕ срабатывают.
+- `wp:group` блок также может игнорировать `anchor` при программной вставке
+- `wp:cover` и `wp:heading` обычно поддерживают anchor корректно
+- **Решение:** стилизовать columns через CSS-селектор по позиции (`:nth-of-type()`), или добавить кастомный CSS в style.css темы, переопределяющий `flex-wrap`. См. `references/columns-layout-workarounds.md`
+
+**Pitfall — WP генерирует `flex-wrap:nowrap` для всех columns блоков.** Класс `.wp-container-core-columns-is-layout-*` имеет дефолтное значение `flex-wrap:nowrap`. Чтобы сделать колонки с переносом строк (3 в ряду), нужно переопределить в style.css:
+```css
+.wp-block-columns:nth-of-type(2){flex-wrap:wrap!important}
+.wp-block-columns:nth-of-type(2)>.wp-block-column{flex-basis:calc(33.333% - 14px)!important;flex-grow:0!important}
+```
+
+## 🏷️ Именование блоков и CSS-классов
+
+**Правила именования (утверждено 20.06.2026):**
+- Название блока в редакторе — **английское** (например, «Card», не «Карточка»)
+- CSS-базовый класс — **`wp-block-group-card`** (следует Gutenberg-конвенции)
+- Варианты стилизации — через модификаторы **`is-style-*`** (встроенная Gutenberg-механика)
+- Панель настроек (label) — на русском, для удобства пользователя
+- Пространство имён блока: `projectname/blockname` (например `robodog/card`)
+
+Подробный пример с 6 вариантами стилизации: `references/custom-block-examples.md`
+
+## Кастомные Gutenberg-блоки (block.json + PHP render)
+
+### Структура блока
+
+```
+blocks/block-name/
+├── block.json    # Метаданные блока
+├── index.js      # Редактор (vanilla JS, глобальный wp объект)
+├── style.css     # Стили фронтенда
+└── render.php    # Серверный рендеринг (dynamic block)
+```
+
+### block.json
+```json
+{
+  "apiVersion": 2,
+  "name": "robodog/block-name",
+  "title": "Название",
+  "category": "design",
+  "icon": "screenoptions",
+  "attributes": { "title": {"type":"string","default":""} },
+  "supports": { "html": false, "align": false },
+  "editorScript": "file:./index.js",
+  "style": "file:./style.css",
+  "render": "render.php"
+}
+```
+
+### Регистрация в functions.php
+```php
+add_action('init', function() {
+    register_block_type(__DIR__ . '/blocks/block-name');
+});
+```
+
+### JS-редактор (vanilla JS, без сборки)
+
+```javascript
+(function(wp) {
+    var el = wp.element.createElement;
+    var InspectorControls = wp.blockEditor.InspectorControls;
+    var PanelBody = wp.components.PanelBody;
+    var TextControl = wp.components.TextControl;
+    var useBlockProps = wp.blockEditor.useBlockProps;
+
+    wp.blocks.registerBlockType('robodog/block-name', {
+        title: 'Название',
+        icon: 'screenoptions',
+        category: 'design',
+        attributes: { title: { type: 'string', default: '' } },
+        edit: function(props) {
+            return el('div', useBlockProps(),
+                el(InspectorControls, null,
+                    el(PanelBody, { title: 'Настройки' },
+                        el(TextControl, { label: 'Заголовок', value: props.attributes.title,
+                            onChange: function(v) { props.setAttributes({ title: v }); } })
+                    )
+                ),
+                el('div', { style: { padding: '20px', background: '#f0f1f5', borderRadius: '12px' } },
+                    props.attributes.title ? el('h3', {}, props.attributes.title) : null
+                )
+            );
+        },
+        save: function() { return null; } // dynamic block
+    });
+})(window.wp);
+```
+
+**Правило:** `save` возвращает `null` для динамических блоков (рендер через PHP).
+
+### Render.php
+```php
+<?php
+$title = $attributes['title'] ?? '';
+$content = $content; // InnerBlocks content
+?>
+<div class="robodog-block <?php echo esc_attr($className ?? ''); ?>">
+  <!-- HTML разметка -->
+</div>
+```
+
+### Проверка регистрации
+```bash
+sudo -u www-data wp --path=/var/www/site2 eval '
+$reg = WP_Block_Type_Registry::get_instance()->get_all_registered();
+foreach($reg as $name => $type) {
+    if(strpos($name, "robodog") !== false) echo $name . "\n";
+}
+'
+```
+
+Подробные примеры блоков: `references/custom-block-examples.md` в этом навыке.
+
+### ### Slider (карусель) — block.json + InnerBlocks + CSS scroll-snap
+
+Слайдер строится как контейнерный блок, принимающий внутрь `core/columns` с карточками. На фронтенде — CSS `scroll-snap` + JS навигация.
+
+**block.json:**
+```json
+{
+  "apiVersion": 2,
+  "name": "robodog/slider",
+  "title": "Слайдер",
+  "category": "design",
+  "icon": "slides",
+  "attributes": {
+    "autoplay": { "type": "boolean", "default": false },
+    "interval": { "type": "number", "default": 4 }
+  },
+  "supports": { "html": false, "align": ["wide","full"] },
+  "editorScript": "file:./index.js",
+  "style": "file:./style.css",
+  "render": "render.php"
+}
+```
+
+**JS-редактор (InnerBlocks + template):**
+```javascript
+wp.blocks.registerBlockType('robodog/slider', {
+    title: 'Слайдер', icon: 'slides', category: 'design',
+    edit: function(props) {
+        return el('div', useBlockProps(),
+            el(InspectorControls, null, /* настройки автопрокрутки */),
+            el('div', { className: 'robodog-slider-editor' },
+                el(InnerBlocks, {
+                    allowedBlocks: ['core/columns', 'core/column', 'robodog/card', 'core/group'],
+                    template: [['core/columns', {}, [
+                        ['core/column', {}, [['robodog/card', {title:'Слайд 1'}]]],
+                        ['core/column', {}, [['robodog/card', {title:'Слайд 2'}]]],
+                        ['core/column', {}, [['robodog/card', {title:'Слайд 3'}]]]
+                    ]]]
+                })
+            )
+        );
+    },
+    save: function() { return el('div', useBlockProps.save(), el(InnerBlocks.Content)); }
+});
+```
+
+**CSS (scroll-snap + стрелки):**
+```css
+.robodog-slider-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:20px}
+.robodog-slider-track > *{flex:0 0 calc(33.333% - 14px);scroll-snap-align:start}
+.robodog-slider-btn{width:40px;height:40px;border-radius:50%;border:2px solid #00063A;background:#fff;cursor:pointer}
+```
+
+**Render.php + JS (навигация, автопрокрутка, точки):**
+```php
+<div class="robodog-slider" data-autoplay="<?php echo $autoplay ? 'true' : ''; ?>">
+  <div class="robodog-slider-track"><?php echo $content; ?></div>
+  <div class="robodog-slider-nav">
+    <button class="robodog-slider-btn robodog-slider-prev">‹</button>
+    <div class="robodog-slider-dots"></div>
+    <button class="robodog-slider-btn robodog-slider-next">›</button>
+  </div>
+</div>
+<script>
+// scroll-snap + dots update + prev/next + autoplay с mouseenter/mouseleave
+</script>
+```
+
+Принцип: колонки внутри слайдера не ломаются на мобильных (flex:0 0 85% на <600px), свайп работает нативно.
 wp plugin update --all
 wp theme update --all
 ```
@@ -444,7 +990,102 @@ post_id = wp.wp.newPost(1, "admin", "password", {
 
 **Если WP работает через внешний Caddy (на хосте, не в контейнере):**
 
-- **`.htaccess` НЕ работает.** Caddy не читает .htaccess — это Apache/Nginx фича. Rewrite rules в корне WP не влияют на то, как Caddy обрабатывает запросы.
+### Вариант А: Путь на существующем HTTP-сервере (handle_path)
+
+Если Caddy слушает порт 8085 (или другой) с `file_server`, добавляем путь:
+
+```caddy
+http://:8085 {
+    handle_path /site2/* {           # /site2/ → WordPress
+        reverse_proxy 172.17.0.3:8777
+    }
+    handle_path /oauth-callback/* {
+        reverse_proxy 172.17.0.2:8790
+    }
+    root * /var/www
+    file_server
+}
+```
+
+**Pitfall:** WordPress генерирует ссылки без `/site2/` префикса. При клике на внутреннюю ссылку браузер идёт на `/about/` а не на `/site2/about/` → 404. Решение: настроить WordPress site URL как `http://domain.com:8085` и использовать host-based маршрутизацию.
+
+**Pitfall — 301 редирект от WordPress:** Если site URL не совпадает с URL в браузере, WordPress делает 301 редирект на правильный URL. Использовать `curl -sL` (follow redirects) или браузер.
+
+### Вариант Б: Хост-маршрутизация на порту (host matching)
+
+Лучший способ — proxy по заголовку Host, без пути:
+
+```caddy
+http://:8085 {
+    handle {
+        @site2_host host site2.nip.io
+        handle @site2_host {
+            reverse_proxy 172.17.0.3:8777
+        }
+    }
+    # остальные пути...
+    root * /var/www
+    file_server
+}
+```
+
+WordPress настраивается с URL `http://site2.nip.io:8085`. Все ссылки генерируются правильно, редиректов нет.
+
+### Вариант Г: Поддомен nip.io с отдельным портом (НАДЁЖНО)
+
+Для сайтов на отдельном порту — комбинация host matching + порт:
+
+```caddy
+http://site2.91.132.57.16.nip.io:8085 {
+    reverse_proxy 172.17.0.3:8777
+}
+
+http://:8085 {
+    # другие сервисы на том же порту
+}
+```
+
+Это создаёт две записи на порту 8085: одну с host-матчингом для site2, вторую без (fallback). WordPress настраивается с URL `http://site2.91.132.57.16.nip.io:8085`. **Не требует `tls internal`** — работает по HTTP без сертификатов.
+
+**Pitfall — WordPress site URL:** После смены site URL на публичный, старый URL (localhost) перестаёт работать. Перед тестированием через proxy убедиться что site URL в БД совпадает с публичным URL.
+
+**Pitfall — IP контейнера меняется после перезапуска:** После перезапуска контейнера Hermes IP контейнера может измениться (172.17.0.3 → 172.17.0.4). Проверить: `hostname -I`. Caddy proxy указывает на старый IP → 502 Bad Gateway. Починить:
+```bash
+sshpass -p '@ceTenn1s' ssh root@91.132.57.16 "sed -i 's/172.17.0.3:8777/172.17.0.4:8777/g' /etc/caddy/Caddyfile && caddy reload --config /etc/caddy/Caddyfile"
+```
+Симптом: WordPress локально работает (curl localhost:8777 → 200), но через Caddy — 502.
+
+Для тестовых сайтов — поддомен вида `site2.IP.nip.io`:
+
+```caddy
+site2.91.132.57.16.nip.io {
+    reverse_proxy 172.17.0.3:8777
+}
+```
+
+**Pitfall — tls internal + HTTP:** Если блок использует `tls internal`, он ожидает HTTPS на порту 443. При HTTP-запросе на порт 80 блок не срабатывает, Caddy отдаёт 404. 
+**Решение:** Не указывать `tls internal` — тогда Caddy слушает на порту 80 (HTTP) по умолчанию.
+
+**Pitfall — `*` wildcard в Caddy:** Если есть блок `*.91.132.57.16.nip.io`, он перехватывает ВСЕ запросы к поддоменам, включая более конкретные. Удалить wildcard или разместить конкретные блоки ДО wildcard.
+
+**Pitfall — конфликт `:80` с `http_port 80`:** Нельзя создать блок `site2.nip.io:80` если уже есть глобальный `http_port 80`. Использовать или `http://site2.nip.io` (без порта — привязка к глобальному порту 80), или отдельный порт `:8085` с host-матчингом.
+
+**Pitfall — WordPress site URL:** Если WordPress установлен с URL `http://localhost:8777`, а снаружи доступен как `http://site2.nip.io:8085`, WP будет редиректить на `http://localhost:8777`. Решение:
+```bash
+wp option update siteurl 'http://site2.nip.io:8085'
+wp option update home 'http://site2.nip.io:8085'
+# Или в wp-config.php:
+echo "define('WP_HOME','http://site2.nip.io:8085');" >> wp-config.php
+echo "define('WP_SITEURL','http://site2.nip.io:8085');" >> wp-config.php
+```
+
+**Pitfall — infinite redirect loop (301 → self):** Если site URL совпадает с URL прокси, но WordPress всё равно редиректит сам на себя (Location: тот же URL), проблема в том что Caddy смешивает два блока на одном порту. Решение: не использовать `handle { @host ... }` внутри общего `http://:8085` — вынести WordPress в отдельный блок `http://hostname.nip.io:8085 { reverse_proxy ... }` и не смешивать с общим сервером.
+
+**Pitfall — Caddy `handle` с `@host` не работает на одном порту с `http://:8085`:** Если на порту 8085 есть общий блок `http://:8085 { handle { @wp host wp.nip.io ... } }` и другие пути, Caddy может не сопоставить хост правильно. WordPress отвечает контентом из `root * /var/www; file_server` (соседнего сервиса), а не из WP. Решение: разделить на два отдельных блока — `http://wp.nip.io:8085 { reverse_proxy ... }` и `http://:8085 { ... остальные сервисы ... }`.
+
+**Pitfall — После перезапуска контейнера проверить IP в Caddy:** `hostname -I` покажет новый IP. Обновить в Caddyfile адрес контейнера с WordPress (172.17.0.X:8777). Без этого — 502 Bad Gateway через Caddy.
+
+### .htaccess НЕ работает — это Apache/Nginx фича. Rewrite rules в корне WP не влияют на то, как Caddy обрабатывает запросы.
 - **PHP-файлы вне WordPress недоступны.** Если положить `apk.php` в `/var/www/html/` — Caddy не знает про PHP-FPM и отдаст 404. Только WordPress через свой index.php умеет обрабатывать PHP.
 - **`/voice/api/*` endpoints не работают** через Caddy — WP перехватывает все запросы, которых нет в его таблице маршрутизации, и отдаёт 404.
 - **Обход:** Запустить PHP встроенный сервер на `127.0.0.1:PORT`:

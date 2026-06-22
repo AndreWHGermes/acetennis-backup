@@ -3,9 +3,13 @@
 ## Workspace
 - URL: https://expobaza.yonote.ru
 - Owner: Андрей Вишня (magilanss80@gmail.com) — Admin
-- Token: WVJHiUzTBGNKqZQKo0TOpgjttgQWzW1XZTIjY5 (admin, активен, с 03.06.2026)
-- Сервер: Debian 13 (trixie), Python 3.13.5, uv 0.11.6
+- Token: WVJHiUzTBGNKqZQKo0TOpgjttgQWzW1XZTIjY5 (admin, активен, с 03.06.2026 — всё ещё работает 21.06.2026)
+- Сервер: Debian 13 (trixie), Python 3.13.5, uv 0.11.6, Linux 5.15.0-181-generic
 - Hermes Agent: v0.15.1 (2026.5.29)
+- Системные показатели (21.06.2026):
+  - MEMORY.md: 1113 строк, 180 КБ — заполнен, содержит все факты и конфигурацию
+  - USER.md: 22 строки — профиль Андрея
+  - state.db: 332 МБ — 3663 сессии, 40171 сообщение (3514 cron / 149 telegram)
 
 ## Collections
 
@@ -17,12 +21,12 @@
 
 Document IDs (stable — не меняются между обновлениями):
 
-| Title | Document UUID | URL ID | Purpose | Revision (13.06.2026) |
+| Title | Document UUID | URL ID | Purpose | Revision (21.06.2026) |
 |---|---|---|---|---|
-| База знаний: инструкция по работе с Hermes | f1f44f44-f144-4feb-8628-ffb3294f0e99 | J6l9Gk5Jcg | User manual | 14 |
-| Структура системы: что подключено и работает | c9525584-58fd-425f-8f7c-64c24e5765c3 | EIVIYUVL4u | Tech stack | 14 |
-| Проектное пространство: активные проекты | 46039d93-78bb-4b33-97ee-4b5ba5c34f51 | rrRzePLapY | Project statuses | 14 |
-| База активных задач Hermes | 9dad0aee-5e87-4b38-b099-7db2e100544e | 3HC5TtAM2i | Task tracking | 14 |
+| База знаний: инструкция по работе с Hermes | f1f44f44-f144-4feb-8628-ffb3294f0e99 | J6l9Gk5Jcg | User manual | 23 |
+| Структура системы: что подключено и работает | c9525584-58fd-425f-8f7c-64c24e5765c3 | EIVIYUVL4u | Tech stack | 21 |
+| Проектное пространство: активные проекты | 46039d93-78bb-4b33-97ee-4b5ba5c34f51 | rrRzePLapY | Project statuses | 21 |
+| База активных задач Hermes | 9dad0aee-5e87-4b38-b099-7db2e100544e | 3HC5TtAM2i | Task tracking | 22 |
 
 **Revision timeline:**
 - 03.06.2026 — rev 4 (initial cron run)
@@ -31,7 +35,11 @@ Document IDs (stable — не меняются между обновлениям
 - 06.06.2026 — rev 7
 - 07.06.2026 — rev 8
 - 08-12.06.2026 — rev 9-13 (continuous daily updates)
-- 13.06.2026 — rev 14 (this session)
+- 13.06.2026 — rev 14
+- 18.06.2026 — rev 17/17/17/18
+- 19.06.2026 — rev 18/18/18/19
+- 20.06.2026 — rev 17/17/17/18 (reset after major edit) → 18/18/18/19
+- 21.06.2026 — rev 23/21/21/22
 
 **Note:** There are duplicate docs with emoji prefixes (📖 ⚙️ 🎯 📋). The cron updates target the clean-title versions (without emoji). Revision increments by ~1 per day from cron.
 

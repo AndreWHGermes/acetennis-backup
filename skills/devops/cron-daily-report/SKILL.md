@@ -18,11 +18,12 @@ Automated daily digest that combines LLM API cost tracking with a human-readable
 │   → sums tokens per model + per topic                 │
 │   → fetches live USD→RUB rate from open.er-api.com    │
 │   → calculates cost in USD → RUB                      │
-│   → prints markdown report + JSON block               │
+│   → outputs 3 sections: cost markdown, health JSON,   │
+│     dashboard JSON                                    │
 │                                                       │
 │ cronjob tool injects script output → agent            │
 │ agent runs session_search for activity                │
-│ agent composes final report                           │
+│ agent composes final compact UX/UI report             │
 │ delivers to origin channel                            │
 └───────────────────────────────────────────────────────┘
 
@@ -58,20 +59,48 @@ cronjob(
 
 **Script path rule:** scripts MUST be in `~/.hermes/scripts/` and referenced by filename only, not absolute path. Symlinks work: `ln -sf /opt/data/scripts/daily-report.sh ~/.hermes/scripts/daily-report.sh`
 
-### Report Format
+### Report Format (UX/UI compact — user-approved 2026-06-21)
+
+User wants ONE compact message that stands out from regular chat, with emoji markers, human commentary, and problem explanations. No bar charts (script still outputs them for dashboard but agent does not repeat them in Telegram).
 
 ```
-📋 **Отчёт за [дата]**
+📋 **ОТЧЁТ — 21 июня**
+Курс: $1 = XX₽
 
-💰 **Расходы:**
-• Обращений к LLM: [число]
-• Токенов: [вход/выход/всего]
-• Стоимость: [¥] / [₽]
+⚡️ **РАБОТА ЗА ДЕНЬ**
 
-**Чем занимались:**
-• [тема задачи] — ✅ сделано / ❌ не получилось / ⏸ на паузе / 🔄 нужно продолжать / 🆕 новое
-• ...
+🔴 Тема — X₽ (Y%)
+_что делали — 1 строка курсивом_
+N вызовов · XM токенов · Модели
+
+🔵 Тема — X₽ (Y%)
+_что делали — 1 строка курсивом_
+N вызовов · XM токенов · Модели
+
+💊 **ЗДОРОВЬЕ**
+✅ Vault · ✅ DeepSeek
+⚠️ RAM: свободно XMB (Y%)
+⚠️ Диск: свободно XGB из YGB
+
+📊 **ИТОГО:** N вызовов · XM токенов · X₽ ($Y)
+V4 Pro: X% · V4 Flash: Y% · Кэш: Z%
+
+💡 **ПРОБЛЕМЫ** (если есть — удалить секцию если нет)
+• Проблема — что происходит и как исправили
 ```
+
+**Formatting rules:**
+- Telegram Markdown: `**жирный**` for headers, `_курсив_` for activity commentary
+- Section separators: blank line between sections (no ═══ in actual output — those get stripped)
+- Status: ✅ normal, ⚠️ attention, ❌ problem
+- Cost emoji per topic: 🔴 >40%, 🟡 10-40%, 🔵 1-10%, ⚪ <1%
+- Numbers: 141.1M format, spaces for thousands: `3 600`
+- ONE line of italic commentary per topic — what was actually done
+- Models on same line: `V4 Pro/V4 Flash`
+- If no problems — omit 💡 section entirely
+- NEVER add sign-offs, "с уважением", "вот отчёт"
+
+**Delivery:** ONE message, no extras. The agent combines script cost data + session_search activity + health JSON into the template above.
 
 ## Log Parser Script
 
@@ -139,47 +168,24 @@ V4 Flash and V4 Pro have aggressive cache pricing — 50× and 120× cheaper tha
 
 **Agent.log location:** The live agent log is at `$HERMES_HOME/logs/agent.log` (typically `/opt/data/logs/agent.log`), NOT `$HERMES_HOME/agent.log`. The script's `LOG_FILE` variable must point to the correct path.
 
-### Report Format (Per-Task + Total)
+### Script Output Sections (v2 — 2026-06-21)
 
-The report has three sections:
+The script now outputs THREE sections agents parse:
 
-**Section 1 — Per-task breakdown** with emoji markers showing cost share:
-```
-🔴 **CRM Лестницы / Mini App**
-   Вызовов: 88 | Токенов: 3,602,228 | 22 ₽ (2.4%)
+1. **Cost data** (markdown) — per-task breakdown, per-model breakdown, totals, bar chart
+2. **---HEALTH---** (JSON) — server vitals: `ram_free_mb`, `ram_pct`, `disk_used`, `disk_total`, `vault` status
+3. **---JSON_FOR_DASHBOARD---** (JSON) — structured data for finance.json collector
 
-🔵 **Обновление Wiki Yonote**
-   Вызовов: 35 | Токенов: 4,158,445 | 25 ₽ (2.8%)
+The cron agent reads sections 1+2, runs session_search for activity, and composes the final compact UX/UI report. The bar chart in section 1 is NOT repeated — it's for the dashboard only.
 
-⚪ **Чистка сервера**
-   Вызовов: 5 | Токенов: 170,208 | 1 ₽ (0.1%)
-```
-
-Emoji = share of total daily cost: 🔴 >40%, 🟡 10-40%, 🔵 1-10%, ⚪ <1%
-
-Section 2 — **Per-model breakdown:**
-```
-📊 **Расход по моделям:**
-• **V4 Pro**: 5329 вызовов | 541.8M токенов | **593 ₽** (97.3%) (кэш: 98%)
-• **V4 Flash**: 238 вызовов | 33.1M токенов | **16 ₽** (2.7%) (кэш: 98%)
+Health section example:
+```json
+{"ram_free_mb": 1664, "ram_total_mb": 3873, "ram_pct": 57.0, 
+ "disk_used": "54G", "disk_total": "79G", "disk_pct": "72", 
+ "vault": "ok"}
 ```
 
-Section 3 — **Totals:**
-```
-💰 **ИТОГО ЗА ДЕНЬ:**
-• Обращений к LLM: 839
-• Всего токенов: 149,298,500
-• Общая стоимость: **~880 ₽** (75.2 ¥)
-```
-
-Section 4 — **Distribution bar chart** (unicode block chars):
-```
-📊 **Распределение по задачам:**
-██████████████████░░ Архитектура и планирование: 831 ₽ (94.5%)
-█░░░░░░░░░░░░░░░░░░░ CRM Лестницы / Mini App: 22 ₽ (2.4%)
-```
-
-Bar = `█` (\\u2588) for filled segments, `░` (\\u2591) for empty. Total width = 20 chars. Minimum bar width = 1. Scale: 1 char = 5% of daily cost.
+The agent maps these into human-readable status lines with ✅/⚠️/❌ markers.
 
 ### Emoji Cost Markers
 
@@ -294,6 +300,48 @@ non_cache_in = total_in - cache_hits
 cost = (non_cache_in / 1_000_000 * INPUT_PRICE) + (cache_hits / 1_000_000 * CACHE_PRICE) + (total_out / 1_000_000 * OUTPUT_PRICE)
 ```
 
+### UX/UI формат отчёта (v3 — 21.06.2026)
+
+Отчёт теперь выводится в компактном человеко-читаемом формате с секциями:
+
+```
+📋 **ОТЧЁТ — ДД Месяц**
+Курс: $1 = XX₽
+
+⚡️ **РАБОТА ЗА ДЕНЬ**
+🔴 Тема — X₽ (Y%)
+_что делали (1 строка)_
+N вызовов · XM токенов · Модели
+
+🔵 Тема — X₽ (Y%)
+_что делали (1 строка)_
+N вызовов · XM токенов · Модели
+
+💊 **ЗДОРОВЬЕ**
+✅ Vault · ✅ DeepSeek
+⚠️ RAM: XMB свободно / Диск: YGB
+
+📊 **ИТОГО:** N вызовов · XM токенов · X₽
+V4 Pro: X% · V4 Flash: Y% · Кэш: Z%
+
+💡 **ПРОБЛЕМЫ** (если есть — коротко словами)
+```
+
+Правила:
+- Telegram Markdown: **жирный**, _курсив_, `моноширинный`
+- Разделители секций: ═══
+- Статусы: ✅ норма, ⚠️ внимание, ❌ проблема
+- Доллар-эмодзи затрат: 🔴 >40%, 🟡 10-40%, 🔵 1-10%, ⚪ <1%
+- Числа сокращать: 141.1M, 3 600 (разряды через пробел)
+- Если проблем нет — секцию ПРОБЛЕМЫ не выводить
+- ОДНО сообщение, без дополнительных
+- БЕЗ подписей «вот отчёт», «с уважением»
+
+Скрипт daily-report.sh выводит три секции:
+1. MARKDOWN — стоимость по задачам + моделям + итоги
+2. ---HEALTH--- (JSON: vault, ram, disk)
+3. ---JSON_FOR_DASHBOARD--- (для finance collector)
+
 ### Bash Heredoc Trap: F-Strings with Slice Notation
 
 When embedding Python in a bash heredoc, f-strings containing slice notation like `{sid[:25]}` cause bash errors because bash interprets `[:25]` as an array expansion. 
@@ -316,15 +364,23 @@ The complete daily report script lives at:
 - Runtime: `/opt/data/scripts/daily-report.sh` (active copy)
 - Cron symlink: `~/.hermes/scripts/daily-report.sh` → runtime copy
 
+Supporting references:
+- [UX/UI Report Template](references/report-template-ux-ui.md) — approved compact format
+- [Cron Optimization](references/cron-optimization.md) — frequency tuning, dead job cleanup, Vault watchdog pattern
+- [Cron Job ID Reference](references/cron-job-ids.md) — gateway mappings
+- [Finding Sessions by Date](references/finding-sessions-by-date.md) — grep-based fallback
+- [Finance Dashboard Integration](references/finance-dashboard-integration.md) — dashboard wiring
+
 Key capabilities:
 
 - Parses agent.log for yesterday's API calls grouped by session
 - Extracts first message per session via regex on `conversation turn: msg='...'` lines
 - Categorizes into named topics using keyword matching
-- Calculates cost per topic (¥ → ₽)  
-- Prints markdown-formatted report: per-task breakdown + totals + bar chart
+- Calculates cost per topic (USD → RUB via live exchange rate)
+- Outputs THREE sections: cost markdown, ---HEALTH--- JSON, ---JSON_FOR_DASHBOARD---
+- Health section checks: Vault (curl localhost:8766), RAM (free -m), disk (df -h)
 - Handles BOTH main dialogs and cron session formats
-- Output is readable Russian text (not machine format) — the agent reads it directly
+- The cron agent composes final compact UX/UI report from script data + session_search
 
 ### Required Post-Processing by Cron Agent
 
@@ -373,27 +429,57 @@ Without the single quotes around PYEOF, bash will error on any f-string containi
    ```
 3. First run happens at next scheduled time — test immediately with `cronjob(action="run", job_id="...")`
 
-## Cron Prompt Pattern
+## Cron Prompt Pattern (UX/UI format — user-approved 2026-06-21)
 
 ```text
-Составь ежедневный отчёт за ВЧЕРАШНИЙ день.
+Составь ежедневный отчёт за ВЧЕРАШНИЙ день в компактном UX/UI-формате.
 
 ШАГ 1. Запусти скрипт: bash ~/.hermes/scripts/daily-report.sh
-— он выдаст статистику API calls, токенов и стоимости с разбивкой по задачам.
+Он выдаст три секции:
+— Стоимость по задачам + моделям + итоги + график (MARKDOWN)
+— ---HEALTH--- (JSON: vault, ram, disk, ports)
+— ---JSON_FOR_DASHBOARD--- (игнорируй)
 
-ШАГ 2. На основе поиска по сессиям (session_search) и своего опыта
-составь вторую часть отчёта — какие задачи были, что получилось/не получилось.
+ШАГ 2. Вызови session_search() чтобы найти чем занимались вчера (ключевые слова по темам из отчёта). Добавь ОДНУ короткую строку-комментарий к каждой задаче — что именно делали.
 
-Формат итогового сообщения:
+ШАГ 3. Скомпонуй ОДНО сообщение строго по шаблону ниже.
 
-📋 **Отчёт за [дата]**
+═══ ШАБЛОН (жёстко) ═══
 
-💰 **Расходы:**
-(данные из скрипта — первая часть)
+📋 **ОТЧЁТ — ДД Месяц**
+Курс: $1 = XX₽
 
-**Чем занимались:**
-• [тема] — ✅ сделано / ❌ не получилось / ⏸ на паузе / 🔄 нужно продолжать / 🆕 новое
-• ...
+⚡️ **РАБОТА ЗА ДЕНЬ**
+
+🔴 Тема — X₽ (Y%)
+_что делали — 1 строка_
+N вызовов · XM токенов · Модели
+
+🔵 Тема — X₽ (Y%)
+_что делали — 1 строка_
+N вызовов · XM токенов · Модели
+
+💊 **ЗДОРОВЬЕ**
+✅ Vault · ✅ Порты
+⚠️ RAM: свободно XMB (Y%)
+⚠️ Диск: свободно XGB из YGB
+
+📊 **ИТОГО:** N вызовов · XM токенов · X₽ ($Y)
+V4 Pro: X% · V4 Flash: Y% · Кэш: Z%
+
+💡 **ПРОБЛЕМЫ** (если есть — коротко словами)
+• Проблема — что происходит и как исправили/планируем
+
+ПРАВИЛА ФОРМАТИРОВАНИЯ:
+— Telegram Markdown: **жирный**, _курсив_, `моноширинный`
+— Разделители секций: ═══ (три знака равно)
+— Статусы: ✅ норма, ⚠️ внимание, ❌ проблема
+— Доллар-эмодзи затрат: 🔴 >40%, 🟡 10-40%, 🔵 1-10%, ⚪ <1%
+— Для каждой темы — ОДНА строка курсивом с сутью работы
+— Числа сокращай: 141.1M, 3 600 (разряды через пробел)
+— Если проблем нет — секцию ПРОБЛЕМЫ не выводи
+— ВСЕГДА 1 сообщение, без дополнительных
+— НИКАКИХ "вот отчёт", "с уважением", подписей
 
 Доставь сюда.
 ```
@@ -401,6 +487,8 @@ Without the single quotes around PYEOF, bash will error on any f-string containi
 ## Pitfalls
 
 - **Memory tool is UNAVAILABLE in cron sessions.** The `memory` tool returns `{"error": "Memory is not available..."}` when called from a cron context. Do not rely on it for report generation — use file reads and session_search instead.
+- **Port checks invisible from inside containers.** `ss -tln` inside the Hermes container cannot see host-level ports (8642, 8085, 8760). The health section of the script only checks Vault (localhost:8766), RAM, and disk. Do not include port status in the 💊 ЗДОРОВЬЕ section of the Telegram report — use only what the ---HEALTH--- JSON provides.
+- **Vault health is the key infrastructure signal.** If `vault: "down"` in the health JSON, flag it as ❌ and mention the watchdog should recover it. The Vault watchdog cron (every 5m, no_agent) auto-restarts it.
 - **FTS5 cannot search raw date strings.** `session_search(query="20260615")` returns zero results because FTS5 tokenizes the date as a number, not a string. Use topic keywords (e.g. `crm OR stairs OR замер OR yonote`) to find sessions instead of date patterns. See [references/finding-sessions-by-date.md](references/finding-sessions-by-date.md) for grep-based fallback techniques when the activity is heavily in «Прочие диалоги» and topic keywords alone don't surface the right sessions.
 - **Multi-gateway session fragmentation.** `session_search` only indexes sessions from the MAIN gateway (`default` profile). Sessions from secondary gateways (e.g. `gateway-office`) are stored in separate session DBs at `/opt/data/gateway-office/sessions/sessions.json` and are NOT discoverable via `session_search`. This affects cron jobs that run on secondary gateways — notably Yonote wiki updates (`4c88b5c5d6d2`) and server cleanup (`4df896fc9c39`). When the activity summary comes up empty for these jobs, fall back to `grep` on `/opt/data/logs/agent.log` to find their outcomes. The agent.log records completion status and errors for ALL gateways in a unified stream. See [Cron Job ID Reference](references/cron-job-ids.md) for the full mapping of ID prefixes → gateways → recovery commands.
 - **Script path is RELATIVE ONLY.** The `script` parameter accepts ONLY a bare filename — no paths, no `../`, no `~`. Files MUST be in `~/.hermes/scripts/`. If your script lives elsewhere, symlink it: `ln -sf /opt/data/scripts/daily-report.sh ~/.hermes/scripts/daily-report.sh`. Absolute paths in the script field cause an immediate error at cron creation time.

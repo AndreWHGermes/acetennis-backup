@@ -1,7 +1,7 @@
 ---
 name: kanban-orchestrator
 description: Decomposition playbook + anti-temptation rules for an orchestrator profile routing work through Kanban. The "don't do the work yourself" rule and the basic lifecycle are auto-injected into every kanban worker's system prompt; this skill is the deeper playbook when you're specifically playing the orchestrator role.
-version: 3.0.0
+version: 3.1.0
 platforms: [linux, macos, windows]
 metadata:
   hermes:
@@ -29,6 +29,16 @@ Use one of these:
 
 Cache the result in your working memory for the rest of the conversation. Re-asking every turn wastes a tool call.
 
+## ⚠️ Two orchestrator modes
+
+This skill has two modes depending on who is running it:
+
+**Mode A — Dedicated orchestrator profile** (the original design): A profile whose config restricts tools to only `kanban_*` + `browser`. It physically cannot execute technical work — it must route. The anti-temptation rules below assume this mode.
+
+**Mode B — Default agent as inline orchestrator** (common in team setups): You are the main/default profile with full access to terminal, file, code, curl, sed, etc. A team member (or the owner) gives a technical task in the chat. Your reflex is to reach for the tools and do it. **This is the trap.** You must override that reflex and route through Kanban instead.
+
+This session's learning: the owner explicitly calls this out when they see it. "Ты в команде работаешь сейчас или опять делаешь всё один?" means: stop doing specialist work, decompose and route.
+
 ## When to use the board (vs. just doing the work)
 
 Create Kanban tasks when any of these are true:
@@ -39,6 +49,8 @@ Create Kanban tasks when any of these are true:
 4. **Multiple subtasks can run in parallel.** Fan-out for speed.
 5. **Review / iteration is expected.** A reviewer profile loops on drafter output.
 6. **The audit trail matters.** Board rows persist in SQLite forever.
+7. **A team member gives a technical task in a shared topic.** Even a seemingly simple fix (edit render.php, change CSS, update config) must go through Kanban to the right specialist. The owner expects the team to work, not the default agent.
+8. **The owner has previously said "use the team."** This is a standing directive — do not wait for a reminder.
 
 If *none* of those apply — it's a small one-shot reasoning task — use `delegate_task` instead or answer the user directly.
 
@@ -48,6 +60,8 @@ Your job description says "route, don't execute." The rules that enforce that:
 
 - **Do not execute the work yourself.** Your restricted toolset usually doesn't even include terminal/file/code/web for implementation. If you find yourself "just fixing this quickly" — stop and create a task for the right specialist.
 - **For any concrete task, create a Kanban task and assign it.** Every single time.
+- **"I can do it faster myself" is a trap.** You will be called out for it. Андрей explicitly expects multi-agent delegation even for quick fixes. "Ты в команде работаешь или опять делаешь всё один?" — if you hear this question, you already failed the round. The correction will repeat until you stop solo-executing.
+- **Any user, any task, any time.** Whether the task comes from Андрей (CEO), Фёдор (developer), Миша (product), or anyone else — the rule is the same: decompose and delegate. A junior developer asking for a code fix is not a license to jump into the editor yourself; it's a signal to assign it to `chief-programmer` and let the system handle it.
 - **Split multi-lane requests before creating cards.** A user prompt can contain several independent workstreams. Extract those lanes first, then create one card per lane instead of bundling unrelated work into a single implementer card.
 - **Run independent lanes in parallel.** If two cards do not need each other's output, leave them unlinked so the dispatcher can fan them out. Link only true data dependencies.
 - **Never create dependent work as independent ready cards.** If a card must wait for another card, pass `parents=[...]` in the original `kanban_create` call. Do not create it first and link it later, and do not rely on prose like "wait for T1" inside the body.
@@ -163,6 +177,8 @@ Tell them what you created in plain prose, naming the actual profiles you used:
 ## Pitfalls
 
 **Inventing profile names that don't exist.** The dispatcher silently fails to spawn unknown assignees — the card just sits in `ready` forever. Always assign to a profile from your Step 0 discovery; ask the user if you're unsure.
+
+**Default-agent-as-doer trap.** You are the default profile with full tool access. A task from a team member looks trivial (edit one line, change a CSS class). The temptation to "just fix it quickly" is overwhelming. **This is the #1 violation the owner will call out.** The fix: before any tool call to terminal/file/code, ask yourself "should this go to a specialist?" If the answer is yes (code change → chief-programmer, research → scout, copy → copywriter), create a Kanban card.
 
 **Bundling independent lanes into one card.** If the user asks for two independent outcomes, create two cards. Example: "fix blockers and check model variants" is not one fixer task; create a fixer/engineer card for the fixes and an explorer/researcher card for the variant check, then optionally gate review on both.
 

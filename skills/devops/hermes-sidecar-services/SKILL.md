@@ -79,12 +79,15 @@ HTTPServer((HOST, PORT), Handler).serve_forever()
 ## Vault API Summary
 
 | POST /save | `{name, value, meta}` | Save key with metadata |
-| POST /list_all | `{}` | List all keys (no values) |
-| POST /info | `{name}` | Key metadata |
-| POST /query | `{name, endpoint, body}` | Sidecar makes API call with key |
-| POST /test | `{name}` | Test if key works |
+| POST /list | `{type?, status?}` | List keys (filtered, active-only by default) |
+| POST /list_all | `{}` | List ALL keys including inactive (no values exposed) |
+| POST /info | `{name}` | Key metadata with `length` field — use to detect truncation |
+| POST /query | `{name, endpoint, body?, method?, headers?}` | Sidecar makes API call. **For bot_token: passes URL literally** — use /test instead |
+| POST /test | `{name, endpoint?}` | Auto-test. **Handles: api_key, bearer, bot_token** (constructs Telegram URL). Returns "unknown" for types: api, password, generic |
+| POST /status | `{name, status, note?}` | Change key status (active/inactive/revoked) |
+| POST /delete | `{name}` | Remove a key |
 | POST /search | `{query}` | Search by metadata |
-| GET /health | — | Alive check |
+| GET /health | — | Alive check + keys_count |
 
 ## Available Sidecars on This System
 
@@ -355,24 +358,25 @@ curl -s http://127.0.0.1:8766/health
 # → {"status": "ok", "keys_count": 6}
 ```
 
-### Registered Keys (this server) — last verified 21.06.2026
+### Registered Keys (this server) — last verified 22.06.2026
 
 | Keychain ID | Service | Type | Status | Verified |
 |-------------|---------|------|--------|----------|
-| `ds01` | DeepSeek API (primary) | API key | ✅ Active | 🟢 HTTP 200 /v1/models |
-| `tg_main` | @GermesMCP_bot | Bot token | ✅ Active | 🟢 getMe OK |
-| `tg_office` | @GermesVizar_bot | Bot token | ✅ Active | 🟢 getMe OK |
-| `gh02` | GitHub PAT AndreWHGermes | API key | ✅ Active | 🟢 GET /user → @AndreWHGermes |
-| `google_anres87` | Google SMTP anres87 | App password | ✅ Active | 🟢 SMTP auth OK |
-| `regru_account` | Reg.ru API | Credentials | ✅ Active | 🟢 HTTP 200 nop |
-| `gh01` | GitHub PAT (old, Hermes-MCP) | API key | ⚠️ Unknown | 🔒 Token redacted in Vault (`ghp_Jm...jX2I`) |
-| `ea01` | EastAI GPT-4o | API key | ⚠️ Unknown | 🔒 Token redacted in Vault (`sk-gJK...o4GP`) |
-| `google_magilanss` | Google SMTP magilanss80 | App password | 🔴 Dead | 🟡 `PLACEHOLDER_MAGILANSS` — no real key |
-| `td00–td06` | Generic placeholders ×7 | Generic | 🟡 Placeholder | `type=api_key` — empty stubs |
-| `tg_voice` | @hermvois_bot | Bot token | ❌ Inactive | `PLACEHOLDER_VOICE_BOT` — not in use |
+| `ds01` | DeepSeek API (primary) | API key (`api`) | ✅ Active | 🟢 HTTP 200 /v1/models |
+| `tg_main` | @GermesMCP_bot | Bot token | ⚠️ Active (gateway) | 🔴 Vault token TRUNCATED (14 chars). .env token likely valid. |
+| `tg_office` | @GermesVizar_bot | Bot token | ⚠️ Active (gateway) | 🔴 Vault token TRUNCATED (14 chars). .env token likely valid. |
+| `gh02` | GitHub PAT AndreWHGermes | API key | ✅ Active | (not in keys array — top-level) |
+| `gh01` | GitHub PAT (old, Hermes-MCP) | API key | 🔴 Dead | 🔴 HTTP 401 "Bad credentials" — expired/revoked |
+| `ea01` | EastAI GPT-4o | API key | 🔴 Dead | 🔴 HTTP 401 "Invalid token" |
+| `google_anres87` | Google SMTP anres87 | App password | ❓ Unverified | (top-level, not tested this cycle) |
+| `google_magilanss` | Google SMTP magilanss80 | App password | 🔴 Dead | `PLACEHOLDER_MAGILANSS` — no real key |
+| `regru_account` | Reg.ru API | Credentials | ❓ Unverified | (top-level, not tested this cycle) |
+| `tg_voice` | @hermvois_bot | Bot token | 🔴 Dead | 🔴 HTTP 404 — token invalid or bot deleted |
+| `server_root` | SSH root 91.132.57.16 | Password | ⚠️ No auto-test | Type `password` — no test handler in Vault |
+| `td00–td06` | Generic placeholders ×7 | Generic | 🟡 Stub | No provider, no description — unusable |
 
-**Keys NOT in Vault** (stored in `.env` files):
-| `OPENROUTER_API_KEY` | OpenRouter API | API key | ✅ Active | HTTP 200 /api/v1/models (in `/opt/data/profiles/supergroup/.env`) |
+**Keys NOT in Vault** (stored in `.env` files only):
+| `OPENROUTER_API_KEY` | OpenRouter API | API key | ⚠️ Commented out | `# OPENROUTER_API_KEY=***` in `/opt/data/.env`; live copy in `/opt/data/profiles/supergroup/.env` |
 | `YONOTE_API_KEY` | Yonote | API key | 🔴 Missing | Not found in any `.env` or Vault |
 
 ### Vault Access — HTTP vs Filesystem
@@ -394,6 +398,7 @@ Some keys live **outside** the `keys` array at the **top level** of keys.json: `
 Moved from the former `secure-vault-management` skill:
 - `references/vault-architecture-session.md` — vault design decisions and session history
 - `references/eastai-provider-notes.md` — EastAI provider quirks
+- `references/free-ai-providers.md` — Free AI provider landscape (Groq, Cohere, Mistral, Cloudflare). IMAP verification pattern.
 - `references/key-transfer-protocol-ru.md` — detailed Russian-language key transfer protocol
 - `references/key-verification-playbook.md` — daily key verification playbook for Мастер Ключей cron job
 - `references/gateway-multi-user-setup.md` — configuring gateway for supergroup topic routing, multi-user queuing, parallel profile setup, watcher cron job
@@ -402,10 +407,10 @@ Moved from the former `secure-vault-management` skill:
 ### Vault Pitfalls
 
 1. **`!` in OpenRouter keys breaks bash** — keys contain `!` which bash interprets as history expansion. Use single quotes or Python `os.environ`.
-2. **Vault must be started manually after server restart** — it's not in systemd/cron. Start: `cd /opt/data/vault && python3 server.py &`. Verify: `curl -s http://127.0.0.1:8766/health`.
+2. **Vault auto-restarts via watchdog cron (since 2026-06-21).** A cron job `Vault Watchdog` (`2a0d4227c11d`, every 5m, no_agent) checks `:8766/health` and auto-restarts Vault if down. No manual intervention needed. If Vault stays down >5 min, the watchdog outputs to cron log.
 3. **Port conflicts** — old claude-code-proxy also used 8766. Kill first: `kill $(lsof -ti:8766)`.
 4. **AES encryption not yet implemented** — keys.json is plaintext on disk.
-5. **`/test` endpoint only works for types `api_key`, `bearer`, `bot_token`.** Key with type `api` (like ds01) returns `"status": "unknown"` — but the key WORKS fine via `/query`. Always fall back to `/query` for unknown-type keys. The `/query` endpoint for `bot_token` type does NOT construct the Telegram URL correctly — only `/test` does. So for bots, use `/test`; for `api`-type keys, use `/query`.
+5. **`/test` endpoint only works for types `api_key`, `bearer`, `bot_token`.** Key with type `api` (like ds01) returns `"status": "unknown"` — but the key WORKS fine via `/query`. Always fall back to `/query` for unknown-type keys. **For `bot_token` type, the opposite is true:** `/query` does NOT construct the Telegram API URL correctly (passes `{token}` literally), while `/test` does. So: bots → `/test`; API keys typed `api` → `/query`; `api_key`/`bearer` → either works.
 6. **Some keys are stored outside the `keys` array** at the top level of keys.json (gh02, google_anres87, google_magilanss, regru_account). `get_key()` has a fallback for these: `entry = data.get(name)`. But `/list_all` only shows keys inside the `keys` array. To find top-level keys, check via `/info` by name.
 7. **When `vault.test_key()` returns 401, verify via provider's website.** The API `401` may mean expired/banned key, wrong format, or the key need re-issuing. Try logging into the provider's web dashboard via browser to check token status. Common providers with dashboards: EastAI/TokenDance (token.eastai.com), OpenRouter (openrouter.ai/keys), etc. Pass login+password in the user's message and navigate to the dashboard's API key management section.
 8. **Logging into third-party API dashboards via browser** — use `browser_navigate` → fill login form → submit. If login fails immediately ("incorrect or banned"), the account itself may be compromised or the credentials wrong. Ask user for updated credentials or suggest password reset.
@@ -414,6 +419,8 @@ Moved from the former `secure-vault-management` skill:
 11. **Secret redaction breaks bash key-testing scripts.** Hermes replaces `Bearer *** with `Bearer ***` in written scripts. **Use Python** with `os.environ.get('VARNAME')` — keys are read at runtime, never appear in script source.
 12. **Some keys live in `.env` files, not Vault.** OpenRouter: `/opt/data/profiles/supergroup/.env`; @GermesVizar_bot: `/opt/data/gateway-office/.env`; DeepSeek: `/opt/data/.env`. Source all three for full coverage.
 13. **db_query breaks on JSON/SQL with special chars.** Use `db_query_file` with a `.sql` temp file instead of inline `db_query` for event inserts.
+14. **Tirith blocks unsafe patterns in cron jobs.** `curl | python3` (HIGH: pipe to interpreter), `python3 -c` (script exec), and `execute_code` (cron_mode) are all blocked. Safe pattern: `curl -o file.json` then `read_file`. Always use Vault `/query` or `/test` as proxy — keys never touch Hermes context.
+15. **Token length mismatch = Vault corruption.** Use `/info` to check stored token length. A Telegram bot token should be ~46 chars; if Vault shows 14, the stored value is truncated. Fall back to `.env` or `keys.json` filesystem read to get the real token. Don't trust Vault if length doesn't match expected.
 
 ## Demons vs Subagents (Architecture Decision)
 

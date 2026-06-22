@@ -41,6 +41,10 @@
       1780153458000000000,
       7259
     ],
+    "business/business-assistant/SKILL.md": [
+      1782041666647125014,
+      11567
+    ],
     "creative/architecture-diagram/SKILL.md": [
       1780153458000000000,
       5830
@@ -138,8 +142,8 @@
       5285
     ],
     "devops/daily-backup/SKILL.md": [
-      1781928210084371890,
-      4730
+      1782014805211288378,
+      4129
     ],
     "devops/kanban-orchestrator/SKILL.md": [
       1780153458000000000,
@@ -225,6 +229,10 @@
       1780153458000000000,
       3218
     ],
+    "meta/model-autoswitch/SKILL.md": [
+      1782047785525385723,
+      6806
+    ],
     "meta/model-switching-protocol/SKILL.md": [
       1781941284578138300,
       5167
@@ -232,6 +240,10 @@
     "meta/rlm-integration/SKILL.md": [
       1781976596667682506,
       9627
+    ],
+    "meta/scout-daily-monitoring/SKILL.md": [
+      1782032838086955843,
+      6112
     ],
     "meta/ux-ui-review/SKILL.md": [
       1781905884708217343,
@@ -353,6 +365,10 @@
       1780153458000000000,
       103375
     ],
+    "scout-daily-monitoring/SKILL.md": [
+      1782032892939846958,
+      3818
+    ],
     "single-page-site/SKILL.md": [
       1781867922594427253,
       3910
@@ -452,6 +468,10 @@
     "software-development/website-creation/SKILL.md": [
       1781994385222527058,
       3096
+    ],
+    "software-development/wordpress-gutenberg-dev/SKILL.md": [
+      1782079053138947445,
+      9266
     ],
     "software-development/writing-plans/SKILL.md": [
       1780153458000000000,
@@ -724,6 +744,19 @@
         "macos",
         "windows"
       ],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "business-assistant",
+      "category": "business",
+      "frontmatter_name": "business-assistant",
+      "description": "Business Assistant — стратегия, каналы привлечения, прода...",
+      "platforms": [],
       "conditions": {
         "fallback_for_toolsets": [],
         "requires_toolsets": [],
@@ -1489,6 +1522,19 @@
       }
     },
     {
+      "skill_name": "model-autoswitch",
+      "category": "meta",
+      "frontmatter_name": "model-autoswitch",
+      "description": "Автоматическое переключение между моделями DeepSeek (V3, ...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "model-switching-protocol",
       "category": "meta",
       "frontmatter_name": "model-switching-protocol",
@@ -1506,6 +1552,19 @@
       "category": "meta",
       "frontmatter_name": "rlm-integration",
       "description": "Полная стратегия RLM: автотриггеры, сценарии, ручное/авто...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "scout-daily-monitoring",
+      "category": "meta",
+      "frontmatter_name": "scout-daily-monitoring",
+      "description": "Протокол ежедневного мониторинга Скаута — поиск новинок н...",
       "platforms": [],
       "conditions": {
         "fallback_for_toolsets": [],
@@ -2001,6 +2060,19 @@
       }
     },
     {
+      "skill_name": "scout-daily-monitoring",
+      "category": "scout-daily-monitoring",
+      "frontmatter_name": "scout-daily-monitoring",
+      "description": "Протокол ежедневного мониторинга Скаута — поиск новинок, ...",
+      "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
       "skill_name": "single-page-site",
       "category": "single-page-site",
       "frontmatter_name": "single-page-site",
@@ -2364,6 +2436,21 @@
       "frontmatter_name": "website-creation",
       "description": "Полный цикл создания качественного сайта: от брифа до деп...",
       "platforms": [],
+      "conditions": {
+        "fallback_for_toolsets": [],
+        "requires_toolsets": [],
+        "fallback_for_tools": [],
+        "requires_tools": []
+      }
+    },
+    {
+      "skill_name": "wordpress-gutenberg-dev",
+      "category": "software-development",
+      "frontmatter_name": "wordpress-gutenberg-dev",
+      "description": "WordPress темы и Gutenberg-блоки: от установки до кастомн...",
+      "platforms": [
+        "linux"
+      ],
       "conditions": {
         "fallback_for_toolsets": [],
         "requires_toolsets": [],

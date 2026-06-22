@@ -66,11 +66,29 @@ processed    | boolean
 
 ## Рабочий процесс обработки очереди событий
 
+**⚠️ Перед любыми действиями: загрузи этот навык!** Без него ты потратишь 3-4 хода на попытки прямого TCP-подключения, голого SSH и `execute_code` — все они обречены на провал в окружении Бизнес-Машины. Загрузка навыка первым ходом экономит время.
+
 1. schema-first: `\d agent_events`
-2. Забрать необработанные: `SELECT ... FROM agent_events WHERE processed = false ORDER BY created_at ASC`
-3. Обработать каждое событие
+2. Забрать необработанные с JOIN-ами для человекочитаемых имён:
+
+```sql
+SELECT e.id, e.event_type,
+       a.name AS agent_name,
+       p.name AS project_name,
+       e.payload, e.created_at
+FROM agent_events e
+LEFT JOIN agents a ON e.agent_id = a.id
+LEFT JOIN projects p ON e.project_id = p.id
+WHERE e.processed = false
+ORDER BY e.created_at ASC;
+```
+
+3. Обработать каждое событие:
+   - `event_type = 'anchor'` → извлечь правило из payload, сохранить в `skills_registry` с `type='rule'` (отдельной таблицы `rules` нет — проверено `\d rules`)
+   - Повторяющийся паттерн (3+ однотипных) → INSERT в `skills_registry` с `type='skill'`, `status='proposed'`
+   - Все события → INSERT в таблицу `metrics` (project_id, metric_name, metric_value)
 4. Пометить обработанными: `UPDATE agent_events SET processed = true WHERE id IN (...)`
-5. Если 0 событий → [SILENT]
+5. Если 0 событий → [SILENT] (пустой ответ, доставка подавляется)
 
 ## Подводные камни (быстрый список)
 
@@ -80,8 +98,11 @@ processed    | boolean
 | Контейнер меняет имя при редеплое | Всегда `docker ps --filter` |
 | Многовыраженческий SQL через heredoc молча падает | По одному statement за вызов |
 | `db_query()` молча падает (stdout пуст, exit 1) | raw sshpass + ssh |
+| Прямой TCP-psql (`psql -h 91.132.57.16`) — Connection refused | Порт 5432 не опубликован. Только sshpass + SSH + docker exec |
+| Голый SSH без sshpass — Permission denied (publickey,password) | Всегда `sshpass -p "$DB_PASS"`. Голый `ssh root@91.132.57.16` не работает без ключа |
+| Забыл как подключиться — agent тратит ходы на гадание | `session_search(query="keeper db sshpass")` — найти предыдущие успешные сессии с правильным паттерном |
 | `execute_code` заблокирован в cron | Писать скрипт через write_file, запускать terminal() |
-| Прямой psycopg2.connect не работает | Порт 5432 не опубликован, только через docker exec |
+| Таблицы `rules` не существует | Якоря → `skills_registry` с `type='rule'`. Всегда `\d` перед INSERT |
 | pg_dump через `db_query()` не работает | Использовать raw sshpass |
 
 Полный разбор: `references/keeper-db-operations-pitfalls.md`.
