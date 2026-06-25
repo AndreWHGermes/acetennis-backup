@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Деревянные лестницы на заказ в СПб — LesnitsyPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #1A202C;
+      color: #E2E8F0;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 72px;
+    }
+
+    img { max-width: 100%; height: auto; display: block; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* ===== CONTAINER ===== */
+    .container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        max-width: 640px;
+        padding: 0 20px;
+      }
+      body { padding-bottom: 84px; }
+    }
+
+    /* ===== SECTION HEADER ===== */
+    .section-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #E2E8F0;
+      line-height: 1.2;
+    }
+    .section-header p {
+      color: #A0AEC0;
+      font-size: 15px;
+      margin-top: 6px;
+    }
+    .section-header .accent-line {
+      width: 48px;
+      height: 3px;
+      background: linear-gradient(90deg, #D69E2E, #ED8936);
+      margin: 10px auto 0;
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(214, 158, 46, 0.4);
+    }
+
+    @media (min-width: 768px) {
+      .section-header { margin-bottom: 24px; }
+      .section-header h2 { font-size: 32px; }
+      .section-header p { font-size: 16px; }
+    }
+
+    /* ===== SECTION SPACING ===== */
+    section { margin-bottom: 24px; }
+
+    @media (min-width: 768px) {
+      section { margin-bottom: 32px; }
+    }
+
+    /* ===== CARD BASE (dark) ===== */
+    .card {
+      background: #2D3748;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2), 0 1px 2px rgba(0,0,0,0.15);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-top: 2px solid transparent;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(214,158,46,0.15), 0 4px 10px rgba(0,0,0,0.2);
+      border-top-color: #D69E2E;
+    }
+
+    /* ===== 1. HERO ===== */
+    .hero {
+      position: relative;
+      border-radius: 16px;
+      padding: 40px 24px 36px;
+      margin: 12px 0 24px;
+      background: linear-gradient(135deg, #1A202C 0%, #2D3748 50%, #1A202C 100%);
+      overflow: hidden;
+      text-align: center;
+      border: 1px solid rgba(214,158,46,0.12);
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(214,158,46,0.10) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 50%, rgba(237,137,54,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 100%, rgba(214,158,46,0.06) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #D69E2E, transparent);
+      box-shadow: 0 0 12px rgba(214,158,46,0.5);
+      border-radius: 1px;
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(214,158,46,0.12);
+      border: 1px solid rgba(214,158,46,0.25);
+      color: #D69E2E;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      letter-spacing: 0.3px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .hero h1 .accent {
+      background: linear-gradient(135deg, #D69E2E, #ED8936);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 20px rgba(214,158,46,0.3);
+    }
+    .hero p {
+      color: #A0AEC0;
+      font-size: 15px;
+      margin: 12px 0 24px;
+      line-height: 1.5;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .hero-stats .stat { text-align: center; }
+    .hero-stats .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #D69E2E, #ED8936);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-stats .stat-label {
+      font-size: 11px;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+    .btn-primary {
+      display: block;
+      width: 100%;
+      background: linear-gradient(135deg, #D69E2E, #ED8936);
+      color: #1A202C;
+      border: none;
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-align: center;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(214,158,46,0.4), 0 0 16px rgba(214,158,46,0.2);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      .hero { padding: 56px 36px 44px; margin: 20px 0 32px; }
+      .hero h1 { font-size: 36px; }
+      .hero p { font-size: 16px; }
+    }
+
+    /* ===== 2. ADVANTAGES ===== */
+    .advantages-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .advantage-card {
+      background: #2D3748;
+      border-radius: 14px;
+      padding: 20px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      border-top: 2px solid transparent;
+    }
+    .advantage-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(214,158,46,0.18), 0 0 20px rgba(214,158,46,0.08);
+      border-top-color: #D69E2E;
+    }
+    .advantage-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .advantage-icon.gold { background: rgba(214,158,46,0.15); color: #D69E2E; }
+    .advantage-icon.amber { background: rgba(237,137,54,0.15); color: #ED8936; }
+    .advantage-icon.wood { background: rgba(139,94,60,0.2); color: #8B5E3C; }
+    .advantage-icon.metal { background: rgba(160,174,192,0.1); color: #A0AEC0; }
+    .advantage-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #E2E8F0;
+      margin-bottom: 6px;
+    }
+    .advantage-card p {
+      font-size: 13px;
+      color: #A0AEC0;
+      line-height: 1.5;
+    }
+
+    /* ===== 3. CATEGORIES ===== */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .category-card {
+      background: #2D3748;
+      border-radius: 14px;
+      padding: 18px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-left: 4px solid #D69E2E;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 155px;
+    }
+    .category-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(214,158,46,0.18), 0 0 20px rgba(214,158,46,0.08);
+    }
+    .category-card:nth-child(odd) { border-left-color: #D69E2E; }
+    .category-card:nth-child(even) { border-left-color: #ED8936; }
+    .category-icon { font-size: 24px; margin-bottom: 4px; }
+    .category-card h3 { font-size: 14px; font-weight: 600; color: #E2E8F0; }
+    .category-card p { font-size: 12px; color: #A0AEC0; }
+
+    /* ===== 4. CALCULATOR ===== */
+    .calc-card {
+      background: #2D3748;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      border-top: 2px solid rgba(214,158,46,0.2);
+    }
+    .calc-group { margin-bottom: 16px; }
+    .calc-group:last-of-type { margin-bottom: 20px; }
+    .calc-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #A0AEC0;
+      margin-bottom: 6px;
+    }
+    .calc-group select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #4A5568;
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #E2E8F0;
+      background: #1A202C;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23D69E2E' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+    }
+    .calc-group select:focus {
+      outline: none;
+      border-color: #D69E2E;
+      box-shadow: 0 0 0 3px rgba(214,158,46,0.15);
+    }
+    .calc-result {
+      background: linear-gradient(135deg, rgba(214,158,46,0.08), rgba(237,137,54,0.05));
+      border: 1px solid rgba(214,158,46,0.15);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .calc-result .price-label {
+      font-size: 13px;
+      color: #A0AEC0;
+      font-weight: 500;
+    }
+    .calc-result .price-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #D69E2E, #ED8936);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-top: 4px;
+    }
+    .calc-result .price-note {
+      font-size: 12px;
+      color: #718096;
+      margin-top: 4px;
+    }
+
+    /* ===== 5. PORTFOLIO (BENTO GRID) ===== */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .bento-item {
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      background: #2D3748;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      min-height: 130px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .bento-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(214,158,46,0.2), 0 0 24px rgba(214,158,46,0.1);
+      border-color: rgba(214,158,46,0.3);
+    }
+    .bento-item.large {
+      grid-column: 1 / -1;
+      min-height: 200px;
+    }
+    .bento-item.wide {
+      grid-column: 1 / -1;
+      min-height: 160px;
+    }
+    .bento-item.tall {
+      grid-row: span 2;
+      min-height: 270px;
+    }
+    .bento-item .bento-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+    }
+    .bento-item .bento-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(26,32,44,0.85) 0%, rgba(26,32,44,0.3) 60%, transparent 100%);
+    }
+    .bento-item .bento-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 16px;
+      color: #fff;
+      z-index: 1;
+    }
+    .bento-item .bento-label h4 { font-size: 14px; font-weight: 600; }
+    .bento-item .bento-label p { font-size: 11px; opacity: 0.8; margin-top: 2px; color: #D69E2E; }
+
+    /* Placeholder gradients — warm metallic + wood tones */
+    .bento-item:nth-child(1) .bento-bg { background: linear-gradient(135deg, #2D3748 0%, #4A5568 100%); }
+    .bento-item:nth-child(2) .bento-bg { background: linear-gradient(135deg, #3D2E1A 0%, #8B5E3C 100%); }
+    .bento-item:nth-child(3) .bento-bg { background: linear-gradient(135deg, #2D3748 0%, #718096 100%); }
+    .bento-item:nth-child(4) .bento-bg { background: linear-gradient(135deg, #3D2E1A 0%, #6B4423 100%); }
+    .bento-item:nth-child(5) .bento-bg { background: linear-gradient(135deg, #1A202C 0%, #4A5568 100%); }
+
+    /* ===== 6. PROCESS ===== */
+    .process-steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .process-step {
+      background: #2D3748;
+      border-radius: 14px;
+      padding: 20px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      text-align: center;
+      position: relative;
+    }
+    .process-step:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(214,158,46,0.15);
+    }
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin: 0 auto 10px;
+      background: linear-gradient(135deg, #D69E2E, #ED8936);
+      color: #1A202C;
+      box-shadow: 0 0 12px rgba(214,158,46,0.3);
+    }
+    .process-step h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #E2E8F0;
+      margin-bottom: 4px;
+    }
+    .process-step p {
+      font-size: 12px;
+      color: #A0AEC0;
+      line-height: 1.5;
+    }
+
+    /* ===== 7. REVIEWS ===== */
+    .reviews-grid {
+      display: grid;
+      gap: 14px;
+    }
+    .review-card {
+      background: #2D3748;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-left: 3px solid rgba(214,158,46,0.2);
+    }
+    .review-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(214,158,46,0.12);
+      border-left-color: #D69E2E;
+    }
+    .review-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .review-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #1A202C;
+      flex-shrink: 0;
+    }
+    .review-card:nth-child(1) .review-avatar { background: linear-gradient(135deg, #D69E2E, #ED8936); }
+    .review-card:nth-child(2) .review-avatar { background: linear-gradient(135deg, #ED8936, #D69E2E); }
+    .review-card:nth-child(3) .review-avatar { background: linear-gradient(135deg, #D69E2E, #B7791F); }
+    .review-info h4 { font-size: 14px; font-weight: 600; color: #E2E8F0; }
+    .review-info .review-date { font-size: 11px; color: #718096; }
+    .review-stars { color: #D69E2E; font-size: 14px; margin-bottom: 6px; }
+    .review-card p {
+      font-size: 13px;
+      color: #A0AEC0;
+      line-height: 1.6;
+    }
+
+    /* ===== 8. FAQ ===== */
+    .faq-list {
+      display: grid;
+      gap: 10px;
+    }
+    .faq-item {
+      background: #2D3748;
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      overflow: hidden;
+      border: 1px solid rgba(214,158,46,0.08);
+    }
+    .faq-question {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: #E2E8F0;
+      text-align: left;
+      transition: background 0.2s;
+    }
+    .faq-question:hover { background: rgba(214,158,46,0.06); }
+    .faq-question .faq-arrow {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      transition: transform 0.3s ease;
+      color: #D69E2E;
+    }
+    .faq-item.active .faq-arrow { transform: rotate(180deg); }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.35s ease;
+      padding: 0 20px;
+    }
+    .faq-item.active .faq-answer {
+      max-height: 300px;
+      padding: 0 20px 16px;
+    }
+    .faq-answer p {
+      font-size: 13px;
+      color: #A0AEC0;
+      line-height: 1.6;
+    }
+
+    /* ===== 9. ORDER FORM ===== */
+    .form-card {
+      background: #2D3748;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      border-top: 2px solid rgba(214,158,46,0.2);
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #A0AEC0;
+      margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #4A5568;
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #E2E8F0;
+      background: #1A202C;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: #4A5568;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #D69E2E;
+      box-shadow: 0 0 0 3px rgba(214,158,46,0.15);
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    .btn-submit {
+      display: block;
+      width: 100%;
+      background: linear-gradient(135deg, #D69E2E, #ED8936);
+      color: #1A202C;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(214,158,46,0.35), 0 0 16px rgba(214,158,46,0.15);
+    }
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+
+    /* ===== 10. CONTACTS ===== */
+    .contacts-card {
+      background: #2D3748;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      border-top: 2px solid rgba(214,158,46,0.2);
+    }
+    .contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .contact-item:last-child { margin-bottom: 0; }
+    .contact-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      background: rgba(214,158,46,0.1);
+      color: #D69E2E;
+    }
+    .contact-text h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #E2E8F0;
+    }
+    .contact-text p, .contact-text a {
+      font-size: 13px;
+      color: #A0AEC0;
+    }
+    .contact-text a:hover { color: #D69E2E; }
+
+    /* ===== 11. FOOTER ===== */
+    .footer {
+      background: #1A202C;
+      border-radius: 16px 16px 0 0;
+      padding: 28px 20px;
+      color: #A0AEC0;
+      font-size: 13px;
+      border-top: 1px solid rgba(214,158,46,0.12);
+    }
+    .footer-inner { text-align: center; }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .footer-logo span { color: #D69E2E; text-shadow: 0 0 8px rgba(214,158,46,0.3); }
+    .footer p { line-height: 1.6; margin-bottom: 4px; }
+    .footer-socials {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .footer-socials a {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #718096;
+      transition: background 0.2s, color 0.2s, transform 0.2s;
+      text-decoration: none;
+    }
+    .footer-socials a:hover {
+      background: rgba(214,158,46,0.12);
+      color: #D69E2E;
+      transform: translateY(-2px);
+    }
+    .footer-divider {
+      width: 40px;
+      height: 2px;
+      background: linear-gradient(90deg, #D69E2E, #ED8936);
+      margin: 16px auto;
+      border-radius: 1px;
+      box-shadow: 0 0 6px rgba(214,158,46,0.3);
+    }
+
+    /* ===== STICKY CTA BOTTOM ===== */
+    .sticky-cta {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 420px;
+      padding: 12px 16px;
+      background: rgba(26,32,44,0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.4), 0 0 0 1px rgba(214,158,46,0.08);
+      display: flex;
+      gap: 10px;
+      z-index: 100;
+      border-radius: 16px 16px 0 0;
+    }
+    .sticky-cta .btn-sticky {
+      flex: 1;
+      padding: 14px 12px;
+      border-radius: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: none;
+      display: block;
+      text-decoration: none;
+    }
+    .sticky-cta .btn-sticky:hover {
+      transform: translateY(-2px);
+    }
+    .sticky-cta .btn-sticky:active {
+      transform: translateY(0);
+    }
+    .sticky-cta .btn-call {
+      background: rgba(255,255,255,0.06);
+      color: #A0AEC0;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .sticky-cta .btn-call:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #E2E8F0;
+    }
+    .sticky-cta .btn-measure {
+      background: linear-gradient(135deg, #D69E2E, #ED8936);
+      color: #1A202C;
+      font-weight: 700;
+    }
+    .sticky-cta .btn-measure:hover {
+      box-shadow: 0 6px 20px rgba(214,158,46,0.35), 0 0 12px rgba(214,158,46,0.15);
+    }
+
+    @media (min-width: 768px) {
+      .sticky-cta {
+        max-width: 640px;
+        padding: 14px 20px;
+        border-radius: 16px 16px 0 0;
+      }
+      .sticky-cta .btn-sticky { font-size: 15px; padding: 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ===== 1. HERO ===== -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">✨ Работаем в СПб и ЛО</div>
+      <h1>Деревянные лестницы<br><span class="accent">на заказ</span> в СПб</h1>
+      <p>Изготавливаем и монтируем лестницы из массива дуба, ясеня, бука и сосны под ключ</p>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">12+</div>
+          <div class="stat-label">Лет опыта</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">350+</div>
+          <div class="stat-label">Проектов</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Года гарантии</div>
+        </div>
+      </div>
+      <a href="#order" class="btn-primary">Бесплатный замер и расчёт →</a>
+    </div>
+  </section>
+
+  <!-- ===== 2. ADVANTAGES ===== -->
+  <section class="advantages">
+    <div class="section-header">
+      <h2>Почему выбирают нас</h2>
+      <p>Честный подход и европейское качество</p>
+      <div class="accent-line"></div>
+    </div>
+    <div class="advantages-grid">
+      <div class="advantage-card">
+        <div class="advantage-icon gold">📏</div>
+        <h3>Бесплатный замер</h3>
+        <p>Выезжаем в удобное время, делаем точные замеры и 3D-визуализацию</p>
+      </div>
+      <div class="advantage-card">
+        <div class="advantage-icon metal">🏭</div>
+        <h3>Собственное производство</h3>
+        <p>Изготавливаем на своей CNC-фабрике — контроль качества на каждом этапе</p>
+      </div>
+      <div class="advantage-card">
+        <div class="advantage-icon wood">🌳</div>
+        <h3>Любые породы дерева</h3>
+        <p>Дуб, ясень, бук, сосна, лиственница, орех — под любой бюджет</p>
+      </div>
+      <div class="advantage-card">
+        <div class="advantage-icon amber">🛡️</div>
+        <h3>Гарантия 3 года</h3>
+        <p>Официальная гарантия на все лестницы + постгарантийное обслуживание</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. CATEGORIES ===== -->
+  <section class="categories">
+    <div class="section-header">
+      <h2>Категории лестниц</h2>
+      <p>Любая конфигурация под ваш интерьер</p>
+      <div class="accent-line"></div>
+    </div>
+    <div class="categories-grid">
+      <div class="category-card">
+        <div class="category-icon">↗️</div>
+        <h3>Маршевые</h3>
+        <p>Классические прямые и поворотные</p>
+      </div>
+      <div class="category-card">
+        <div class="category-icon">🌀</div>
+        <h3>Винтовые</h3>
+        <p>Компактные, для небольших помещений</p>
+      </div>
+      <div class="category-card">
+        <div class="category-icon">📐</div>
+        <h3>Г-образные</h3>
+        <p>С площадкой или забежными ступенями</p>
+      </div>
+      <div class="category-card">
+        <div class="category-icon">📏</div>
+        <h3>П-образные</h3>
+        <p>С двумя поворотами на 180°</p>
+      </div>
+      <div class="category-card">
+        <div class="category-icon">🪟</div>
+        <h3>На косоурах</h3>
+        <p>Элегантный вид сбоку, открытая конструкция</p>
+      </div>
+      <div class="category-card">
+        <div class="category-icon">⚙️</div>
+        <h3>На больцах</h3>
+        <p>Парящий эффект, крепление к стене</p>
+      </div>
+      <div class="category-card">
+        <div class="category-icon">🌲</div>
+        <h3>Из сосны</h3>
+        <p>Доступная цена и натуральный вид</p>
+      </div>
+      <div class="category-card">
+        <div class="category-icon">👑</div>
+        <h3>Из дуба</h3>
+        <p>Премиум-класс, долговечность на века</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. CALCULATOR ===== -->
+  <section class="calculator">
+    <div class="section-header">
+      <h2>Калькулятор стоимости</h2>
+      <p>Примерная цена за 1 минуту</p>
+      <div class="accent-line"></div>
+    </div>
+    <div class="calc-card">
+      <div class="calc-group">
+        <label for="calc-type">Тип лестницы</label>
+        <select id="calc-type">
+          <option value="10000">Маршевая прямая</option>
+          <option value="15000">Маршевая поворотная</option>
+          <option value="18000">Винтовая</option>
+          <option value="20000">На косоурах</option>
+        </select>
+      </div>
+      <div class="calc-group">
+        <label for="calc-wood">Порода дерева</label>
+        <select id="calc-wood">
+          <option value="0">Сосна</option>
+          <option value="5000">Берёза</option>
+          <option value="10000">Ясень</option>
+          <option value="15000">Дуб</option>
+        </select>
+      </div>
+      <div class="calc-group">
+        <label for="calc-height">Высота этажа</label>
+        <select id="calc-height">
+          <option value="0">2.5 м — стандарт</option>
+          <option value="3000">2.8 м — улучшенная</option>
+          <option value="6000">3.0 м — высокая</option>
+          <option value="10000">3.5 м +</option>
+        </select>
+      </div>
+      <div class="calc-result">
+        <div class="price-label">Ориентировочная стоимость</div>
+        <div class="price-value" id="calc-price">от 10 000 ₽</div>
+        <div class="price-note">Точная цена после замера и согласования проекта</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. PORTFOLIO (BENTO GRID) ===== -->
+  <section class="portfolio">
+    <div class="section-header">
+      <h2>Наши работы</h2>
+      <p>Реальные проекты в СПб и ЛО</p>
+      <div class="accent-line"></div>
+    </div>
+    <div class="bento-grid">
+      <div class="bento-item large">
+        <div class="bento-bg"></div>
+        <div class="bento-overlay"></div>
+        <div class="bento-label">
+          <h4>Дубовая лестница в таунхаусе</h4>
+          <p>Колпино, 2025</p>
+        </div>
+      </div>
+      <div class="bento-item wide">
+        <div class="bento-bg"></div>
+        <div class="bento-overlay"></div>
+        <div class="bento-label">
+          <h4>Винтовая из ясеня</h4>
+          <p>Приморский р-н</p>
+        </div>
+      </div>
+      <div class="bento-item">
+        <div class="bento-bg"></div>
+        <div class="bento-overlay"></div>
+        <div class="bento-label">
+          <h4>Маршевая с ковкой</h4>
+          <p>Пушкин</p>
+        </div>
+      </div>
+      <div class="bento-item">
+        <div class="bento-bg"></div>
+        <div class="bento-overlay"></div>
+        <div class="bento-label">
+          <h4>На больцах, парящая</h4>
+          <p>Кудрово</p>
+        </div>
+      </div>
+      <div class="bento-item">
+        <div class="bento-bg"></div>
+        <div class="bento-overlay"></div>
+        <div class="bento-label">
+          <h4>Сосна + подсветка</h4>
+          <p>Мурино</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6. PROCESS ===== -->
+  <section class="process">
+    <div class="section-header">
+      <h2>Как мы работаем</h2>
+      <p>От замера до установки — 4 простых шага</p>
+      <div class="accent-line"></div>
+    </div>
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-number">1</div>
+        <h3>Замер и консультация</h3>
+        <p>Выезжаем на объект, замеряем проём, обсуждаем дизайн и материалы</p>
+      </div>
+      <div class="process-step">
+        <div class="step-number">2</div>
+        <h3>Проект и смета</h3>
+        <p>Создаём 3D-модель и точный расчёт стоимости без скрытых платежей</p>
+      </div>
+      <div class="process-step">
+        <div class="step-number">3</div>
+        <h3>Изготовление</h3>
+        <p>Производим на ЧПУ-станках в течение 2–4 недель в зависимости от сложности</p>
+      </div>
+      <div class="process-step">
+        <div class="step-number">4</div>
+        <h3>Монтаж</h3>
+        <p>Устанавливаем за 1–3 дня с полной уборкой после работ</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 7. REVIEWS ===== -->
+  <section class="reviews">
+    <div class="section-header">
+      <h2>Отзывы клиентов</h2>
+      <p>Более 350 довольных семей</p>
+      <div class="accent-line"></div>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar">АН</div>
+          <div class="review-info">
+            <h4>Анна Н.</h4>
+            <div class="review-date">март 2025</div>
+          </div>
+        </div>
+        <div class="review-stars">★★★★★</div>
+        <p>Очень довольны! Сделали дубовую лестницу в частном доме. Работа заняла 3 недели, монтаж за 2 дня. Лестница выглядит шикарно, все швы идеальные. Рекомендую!</p>
+      </div>
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar">СК</div>
+          <div class="review-info">
+            <h4>Сергей К.</h4>
+            <div class="review-date">февраль 2025</div>
+          </div>
+        </div>
+        <div class="review-stars">★★★★★</div>
+        <p>Заказывал винтовую лестницу на второй этаж в квартире. Команда приехала вовремя, замерили, предложили несколько вариантов. Цена оказалась даже ниже, чем ожидал. Качество отличное!</p>
+      </div>
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar">ЕВ</div>
+          <div class="review-info">
+            <h4>Елена В.</h4>
+            <div class="review-date">январь 2025</div>
+          </div>
+        </div>
+        <div class="review-stars">★★★★★</div>
+        <p>Сравнивала несколько компаний. Здесь лучший сервис — бесплатный замер, подробная консультация, 3D-визуализация. Результат превзошёл ожидания. Лестница стала центром интерьера!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 8. FAQ ===== -->
+  <section class="faq">
+    <div class="section-header">
+      <h2>Частые вопросы</h2>
+      <p>Всё, что вы хотели знать</p>
+      <div class="accent-line"></div>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item active">
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="true">
+          Сколько времени занимает изготовление?
+          <svg class="faq-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="faq-answer">
+          <p>Стандартный срок изготовления — от 2 до 4 недель в зависимости от сложности и породы дерева. Простая сосновая лестница может быть готова за 10–14 дней. Монтаж занимает 1–3 дня.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+          Выезжаете за город?
+          <svg class="faq-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="faq-answer">
+          <p>Да, мы работаем по всему Санкт-Петербургу и Ленинградской области. Замер — бесплатно в пределах 50 км от КАД. Дальнейшие выезды обсуждаются индивидуально.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+          Какое дерево лучше выбрать?
+          <svg class="faq-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="faq-answer">
+          <p>Всё зависит от бюджета: сосна — бюджетно, бук — хорошее соотношение цены и качества, ясень и дуб — премиум с максимальной износостойкостью. Мы поможем подобрать оптимальный вариант.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+          Нужно ли красить или покрывать лаком?
+          <svg class="faq-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="faq-answer">
+          <p>Мы покрываем лестницу финишным слоем (масло, лак или краска) в цвет по вашему выбору. При желании вы можете сделать это самостоятельно — мы дадим рекомендации по материалам.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 9. ORDER FORM ===== -->
+  <section class="order-form" id="order">
+    <div class="section-header">
+      <h2>Закажите бесплатный замер</h2>
+      <p>Заполните форму — мы перезвоним за 15 минут</p>
+      <div class="accent-line"></div>
+    </div>
+    <div class="form-card">
+      <form onsubmit="event.preventDefault(); alert('Спасибо! Мы свяжемся с вами в ближайшее время.');">
+        <div class="form-group">
+          <label for="name">Ваше имя</label>
+          <input type="text" id="name" placeholder="Иван" required>
+        </div>
+        <div class="form-group">
+          <label for="phone">Телефон</label>
+          <input type="tel" id="phone" placeholder="+7 (999) 123-45-67" required>
+        </div>
+        <div class="form-group">
+          <label for="comment">Комментарий (необязательно)</label>
+          <textarea id="comment" placeholder="Расскажите о вашем проекте..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Отправить заявку</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== 10. CONTACTS ===== -->
+  <section class="contacts">
+    <div class="section-header">
+      <h2>Контакты</h2>
+      <p>Всегда на связи</p>
+      <div class="accent-line"></div>
+    </div>
+    <div class="contacts-card">
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div class="contact-text">
+          <h4>Телефон</h4>
+          <a href="tel:+781****4567">+7 (812) 123-45-67</a>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div class="contact-text">
+          <h4>Email</h4>
+          <a href="mailto:info@lesnitsy-spb.ru">info@lesnitsy-spb.ru</a>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div class="contact-text">
+          <h4>Адрес</h4>
+          <p>Санкт-Петербург, ул. Лесная, д. 15</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🕐</div>
+        <div class="contact-text">
+          <h4>Режим работы</h4>
+          <p>Пн–Сб: 09:00–20:00, Вс: по записи</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 11. FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">Lesnitsy<span>Pro</span></div>
+      <p>Изготовление и монтаж деревянных лестниц</p>
+      <p>в Санкт-Петербурге и Ленинградской области</p>
+      <div class="footer-divider"></div>
+      <p>© 2025 LesnitsyPro. Все права защищены.</p>
+      <p style="font-size:11px; color:#4A5568; margin-top:6px;">Политика конфиденциальности</p>
+      <div class="footer-socials">
+        <a href="#" aria-label="WhatsApp">💬</a>
+        <a href="#" aria-label="Telegram">✈️</a>
+        <a href="#" aria-label="Instagram">📸</a>
+        <a href="#" aria-label="VK">📱</a>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ===== STICKY CTA BOTTOM ===== -->
+<div class="sticky-cta">
+  <a href="tel:+781****4567" class="btn-sticky btn-call">📞 Позвонить</a>
+  <a href="#order" class="btn-sticky btn-measure">📐 Бесплатный замер</a>
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+  // FAQ Accordion
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isActive = item.classList.contains('active');
+    // Close all
+    document.querySelectorAll('.faq-item').forEach(el => {
+      el.classList.remove('active');
+      const q = el.querySelector('.faq-question');
+      if (q) q.setAttribute('aria-expanded', 'false');
+    });
+    if (!isActive) {
+      item.classList.add('active');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  // Calculator
+  const calcType = document.getElementById('calc-type');
+  const calcWood = document.getElementById('calc-wood');
+  const calcHeight = document.getElementById('calc-height');
+  const priceDisplay = document.getElementById('calc-price');
+
+  function updatePrice() {
+    const type = parseInt(calcType.value) || 10000;
+    const wood = parseInt(calcWood.value) || 0;
+    const height = parseInt(calcHeight.value) || 0;
+    const total = type + wood + height;
+    priceDisplay.textContent = 'от ' + total.toLocaleString('ru-RU') + ' ₽';
+  }
+
+  calcType.addEventListener('change', updatePrice);
+  calcWood.addEventListener('change', updatePrice);
+  calcHeight.addEventListener('change', updatePrice);
+  updatePrice();
+
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

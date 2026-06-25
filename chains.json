@@ -1,0 +1,48 @@
+[
+  {
+    "id": "kitas-seo-quality",
+    "intent": {
+      "type": "website",
+      "domain": "indonesia-visa",
+      "goal": "sales"
+    },
+    "pipeline": [
+      "business-assistant",
+      "scout",
+      "designer",
+      "copywriter",
+      "chief-programmer",
+      "critic",
+      "synthesizer"
+    ],
+    "lead": "designer",
+    "uses": 0,
+    "rating": 4.8,
+    "scores": [],
+    "updated": "2026-06-24",
+    "name": "KITAS SEO сайт: БА→Scout→Designer→Copy→Chief→Critic→Synth"
+  },
+  {
+    "id": "padel-website-design",
+    "intent": {
+      "type": "website",
+      "domain": "sports",
+      "goal": "sales"
+    },
+    "pipeline": [
+      "business-assistant",
+      "scout",
+      "designer",
+      "copywriter",
+      "chief-programmer",
+      "critic",
+      "synthesizer"
+    ],
+    "lead": "designer",
+    "uses": 1,
+    "rating": 4.0,
+    "scores": [4],
+    "updated": "2026-06-24",
+    "name": "Padel School: БА→Scout→Designer→Copy→Chief→Critic→Synth (3-level refs)"
+  }
+]

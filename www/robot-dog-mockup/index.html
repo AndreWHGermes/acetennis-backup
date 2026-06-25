@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROBODOG — Аренда роботов-собак</title>
+  <style>
+    /* ========== RESET & BASE ========== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0b0b0f;
+      color: #eaeef2;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* ========== FONTS ========== */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    /* ========== UTILITIES ========== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .accent { color: #00f5a0; }
+    .accent-blue { color: #60a5fa; }
+    .gradient-text {
+      background: linear-gradient(135deg, #00f5a0, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 32px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #00f5a0, #00d4f0);
+      color: #0b0b0f;
+      box-shadow: 0 0 30px rgba(0, 245, 160, 0.15);
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 0 50px rgba(0, 245, 160, 0.3);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid rgba(255,255,255,0.15);
+      color: #eaeef2;
+    }
+    .btn-outline:hover {
+      border-color: #00f5a0;
+      background: rgba(0, 245, 160, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4.5vw, 52px);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .section-desc {
+      font-size: 17px;
+      color: rgba(255,255,255,0.55);
+      max-width: 540px;
+      line-height: 1.6;
+    }
+
+    /* ========== NAVBAR ========== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 16px 0;
+      background: rgba(11, 11, 15, 0.8);
+      backdrop-filter: blur(20px) saturate(1.2);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: all 0.3s;
+    }
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      text-decoration: none;
+      color: #eaeef2;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #00f5a0, #60a5fa);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #00f5a0; }
+    .nav-cta {
+      padding: 10px 22px;
+      font-size: 14px;
+    }
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #eaeef2;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    /* ========== BENTO GRID ========== */
+    .bento-grid {
+      padding: 100px 0 80px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 24px;
+      padding: 32px;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(4px);
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 245, 160, 0.06), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.5s;
+      pointer-events: none;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 245, 160, 0.2);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+    .card:hover::before { opacity: 1; }
+
+    /* Glow line decoration */
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,245,160,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .card:hover::after { opacity: 1; }
+
+    /* ========== HERO CARD ========== */
+    .card-hero {
+      grid-column: span 3;
+      grid-row: span 2;
+      padding: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 520px;
+    }
+    .card-hero .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 100px;
+      background: rgba(0, 245, 160, 0.1);
+      border: 1px solid rgba(0, 245, 160, 0.2);
+      font-size: 13px;
+      font-weight: 600;
+      color: #00f5a0;
+      width: fit-content;
+      margin-bottom: 24px;
+    }
+    .card-hero .hero-tag .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #00f5a0;
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    .card-hero h1 {
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 900;
+      line-height: 1.05;
+      margin-bottom: 20px;
+    }
+    .card-hero p {
+      font-size: 18px;
+      color: rgba(255,255,255,0.55);
+      max-width: 480px;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+    .card-hero .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* 3D Robot visual in hero */
+    .hero-visual {
+      position: absolute;
+      right: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 380px;
+      height: 400px;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    .hero-visual .robot-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ========== ROBOT STATS CARD ========== */
+    .card-stats {
+      grid-column: span 1;
+      grid-row: span 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 32px 24px;
+    }
+    .card-stats .stat-number {
+      font-size: 56px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #00f5a0, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+    .card-stats .stat-label {
+      font-size: 14px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 8px;
+    }
+    .card-stats .stat-icon { font-size: 32px; margin-bottom: 12px; }
+
+    /* ========== ROBOT MODELS ========== */
+    .card-model {
+      grid-column: span 2;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card-model .model-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .card-model h3 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .card-model .model-price {
+      font-size: 14px;
+      font-weight: 600;
+      color: #00f5a0;
+      background: rgba(0,245,160,0.08);
+      padding: 4px 14px;
+      border-radius: 100px;
+      border: 1px solid rgba(0,245,160,0.15);
+      white-space: nowrap;
+    }
+    .card-model .model-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .card-model .spec-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+    }
+    .card-model .spec-item .spec-val {
+      color: #eaeef2;
+      font-weight: 600;
+    }
+    .model-visual {
+      height: 100px;
+      background: rgba(255,255,255,0.02);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      border: 1px solid rgba(255,255,255,0.04);
+      position: relative;
+      overflow: hidden;
+    }
+    .model-visual .model-bg-glow {
+      position: absolute;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,245,160,0.12), transparent);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: glow-float 4s ease-in-out infinite;
+    }
+    @keyframes glow-float {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.15); }
+    }
+
+    /* ========== HOW IT WORKS ========== */
+    .card-how {
+      grid-column: span 1;
+      text-align: center;
+      padding: 28px 20px;
+    }
+    .card-how .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(0,245,160,0.15), rgba(96,165,250,0.1));
+      border: 1px solid rgba(0,245,160,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #00f5a0;
+      margin: 0 auto 12px;
+    }
+    .card-how .how-icon {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+    .card-how h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .card-how p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.5;
+    }
+
+    /* How it works title card */
+    .card-how-title {
+      grid-column: span 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .card-how-title .section-label { margin-bottom: 8px; }
+    .card-how-title h2 {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    /* ========== GALLERY ========== */
+    .card-gallery {
+      grid-column: span 4;
+      padding: 40px 32px;
+    }
+    .card-gallery .gallery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 24px;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+    .gallery-item {
+      height: 180px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 48px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .gallery-item:hover {
+      border-color: rgba(0,245,160,0.2);
+      transform: scale(1.02);
+    }
+    .gallery-item .gallery-label {
+      font-size: 12px;
+      color: rgba(255,255,255,0.3);
+      font-weight: 500;
+    }
+    .gallery-item .gallery-glow {
+      position: absolute;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,245,160,0.06), transparent);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* ========== PRICING ========== */
+    .card-pricing {
+      grid-column: span 2;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-pricing.featured {
+      border-color: rgba(0,245,160,0.2);
+      background: linear-gradient(145deg, rgba(0,245,160,0.06), rgba(96,165,250,0.03));
+    }
+    .card-pricing.featured .featured-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 100px;
+      background: rgba(0,245,160,0.12);
+      color: #00f5a0;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+    .card-pricing h3 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .card-pricing .pricing-sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 16px;
+    }
+    .card-pricing .price {
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .card-pricing .price span {
+      font-size: 16px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.4);
+    }
+    .card-pricing .price-desc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 20px;
+    }
+    .card-pricing .features-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex: 1;
+    }
+    .card-pricing .features-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.65);
+    }
+    .card-pricing .features-list li .check {
+      color: #00f5a0;
+      font-weight: 700;
+    }
+    .card-pricing .btn { width: 100%; justify-content: center; }
+
+    /* ========== FAQ ========== */
+    .card-faq {
+      grid-column: span 2;
+      padding: 32px;
+    }
+    .card-faq.full {
+      grid-column: span 4;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .card-faq.full .faq-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .faq-item {
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.05);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .faq-item:hover {
+      border-color: rgba(0,245,160,0.1);
+      background: rgba(255,255,255,0.03);
+    }
+    .faq-item .faq-q {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 15px;
+      gap: 12px;
+    }
+    .faq-item .faq-q .faq-toggle {
+      font-size: 18px;
+      color: rgba(255,255,255,0.25);
+      transition: transform 0.3s;
+      flex-shrink: 0;
+    }
+    .faq-item.open .faq-q .faq-toggle {
+      transform: rotate(45deg);
+    }
+    .faq-item .faq-a {
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      font-size: 14px;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.6;
+    }
+    .faq-item.open .faq-a {
+      max-height: 200px;
+      margin-top: 12px;
+    }
+
+    /* ========== CONTACT ========== */
+    .card-contact {
+      grid-column: span 3;
+      padding: 40px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .card-contact .contact-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .card-contact .contact-form .full {
+      grid-column: span 2;
+    }
+    .card-contact input,
+    .card-contact textarea {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      color: #eaeef2;
+      outline: none;
+      transition: all 0.3s;
+    }
+    .card-contact input:focus,
+    .card-contact textarea:focus {
+      border-color: #00f5a0;
+      background: rgba(0,245,160,0.04);
+      box-shadow: 0 0 20px rgba(0,245,160,0.05);
+    }
+    .card-contact input::placeholder,
+    .card-contact textarea::placeholder {
+      color: rgba(255,255,255,0.25);
+    }
+    .card-contact textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+    .card-contact .btn { width: fit-content; }
+
+    .card-contact-info {
+      grid-column: span 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 32px;
+      gap: 16px;
+    }
+    .card-contact-info .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.55);
+    }
+    .card-contact-info .contact-row .icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* ========== FOOTER ========== */
+    .card-footer {
+      grid-column: span 4;
+      padding: 32px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      border-radius: 0 0 24px 24px;
+      background: rgba(255,255,255,0.01);
+    }
+    .card-footer .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+    .card-footer .footer-links a {
+      color: rgba(255,255,255,0.35);
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.2s;
+    }
+    .card-footer .footer-links a:hover { color: #00f5a0; }
+    .card-footer .footer-copy {
+      font-size: 13px;
+      color: rgba(255,255,255,0.2);
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1000px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+      .card-hero { grid-column: span 3; }
+      .card-stats { grid-column: span 1; }
+      .card-gallery { grid-column: span 3; }
+      .card-pricing { grid-column: span 3; }
+      .card-pricing.featured { grid-column: span 3; }
+      .card-faq.full { grid-column: span 3; grid-template-columns: 1fr; }
+      .card-contact { grid-column: span 3; }
+      .card-contact-info { grid-column: span 3; flex-direction: row; flex-wrap: wrap; }
+      .card-footer { grid-column: span 3; }
+      .hero-visual { width: 250px; height: 280px; opacity: 0.4; }
+    }
+
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .card { padding: 24px 20px; }
+      .card-hero { grid-column: span 2; grid-row: span 1; padding: 32px 24px; min-height: auto; }
+      .card-hero h1 { font-size: 32px; }
+      .card-hero p { font-size: 15px; }
+      .card-stats { grid-column: span 2; grid-row: span 1; flex-direction: row; gap: 32px; padding: 20px; }
+      .card-stats .stat-number { font-size: 40px; }
+      .card-model { grid-column: span 2; }
+      .card-how-title { grid-column: span 2; text-align: center; }
+      .card-how-title .section-desc { margin: 0 auto; }
+      .card-how { grid-column: span 1; }
+      .card-gallery { grid-column: span 2; padding: 24px 20px; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-item { height: 120px; }
+      .card-pricing { grid-column: span 2; }
+      .card-faq { grid-column: span 2; }
+      .card-faq.full { grid-column: span 2; }
+      .card-contact { grid-column: span 2; padding: 28px 20px; }
+      .card-contact .contact-form { grid-template-columns: 1fr; }
+      .card-contact .contact-form .full { grid-column: span 1; }
+      .card-contact-info { grid-column: span 2; }
+      .card-footer { grid-column: span 2; flex-direction: column; gap: 16px; text-align: center; }
+      .hero-visual { display: none; }
+      .nav-links, .nav-cta { display: none; }
+      .mobile-menu-btn { display: block; }
+    }
+
+    @media (max-width: 420px) {
+      .grid { grid-template-columns: 1fr; gap: 10px; }
+      .card-hero { grid-column: span 1; }
+      .card-stats { grid-column: span 1; }
+      .card-model { grid-column: span 1; }
+      .card-how-title { grid-column: span 1; }
+      .card-how { grid-column: span 1; }
+      .card-gallery { grid-column: span 1; }
+      .card-pricing { grid-column: span 1; }
+      .card-faq { grid-column: span 1; }
+      .card-faq.full { grid-column: span 1; }
+      .card-contact { grid-column: span 1; }
+      .card-contact-info { grid-column: span 1; }
+      .card-footer { grid-column: span 1; }
+    }
+
+    /* ========== ANIMATIONS ========== */
+    .card {
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.1s; }
+    .card:nth-child(3) { animation-delay: 0.15s; }
+    .card:nth-child(4) { animation-delay: 0.2s; }
+    .card:nth-child(5) { animation-delay: 0.25s; }
+    .card:nth-child(6) { animation-delay: 0.3s; }
+    .card:nth-child(7) { animation-delay: 0.35s; }
+    .card:nth-child(8) { animation-delay: 0.4s; }
+    .card:nth-child(9) { animation-delay: 0.45s; }
+    .card:nth-child(10) { animation-delay: 0.5s; }
+    .card:nth-child(11) { animation-delay: 0.55s; }
+    .card:nth-child(12) { animation-delay: 0.6s; }
+    .card:nth-child(13) { animation-delay: 0.65s; }
+    .card:nth-child(14) { animation-delay: 0.7s; }
+    .card:nth-child(15) { animation-delay: 0.75s; }
+    .card:nth-child(16) { animation-delay: 0.8s; }
+
+    /* Floating particles background */
+    .bg-particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-particles span {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(0,245,160,0.08);
+      animation: float-particle 20s infinite linear;
+    }
+    @keyframes float-particle {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background particles -->
+  <div class="bg-particles" id="particles"></div>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="#" class="logo">
+        <div class="logo-icon">🐕</div>
+        ROBODOG
+      </a>
+      <ul class="nav-links">
+        <li><a href="#models">Модели</a></li>
+        <li><a href="#how">Как работает</a></li>
+        <li><a href="#gallery">Галерея</a></li>
+        <li><a href="#pricing">Цены</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact">Контакты</a></li>
+      </ul>
+      <button class="btn btn-primary nav-cta">+7 (999) 123-45-67</button>
+      <button class="mobile-menu-btn">☰</button>
+    </div>
+  </nav>
+
+  <!-- ========== BENTO GRID ========== -->
+  <section class="bento-grid">
+    <div class="container">
+      <div class="grid">
+
+        <!-- ===== HERO ===== -->
+        <div class="card card-hero">
+          <div class="hero-tag"><span class="dot"></span> Доступно в Москве и МО</div>
+          <h1>
+            Робот-собака<br>
+            <span class="gradient-text">для вашего события</span>
+          </h1>
+          <p>Аренда Unitree Go2, Spot и других роботов для мероприятий, съёмок, образования и корпоративов. Удивите гостей технологией будущего.</p>
+          <div class="hero-actions">
+            <a href="#pricing" class="btn btn-primary">🚀 Забронировать</a>
+            <a href="#gallery" class="btn btn-outline">▶ Смотреть в деле</a>
+          </div>
+          <!-- Robot SVG visual -->
+          <div class="hero-visual">
+            <svg viewBox="0 0 380 400" fill="none" xmlns="http://www.w3.org/2000/svg" class="robot-svg">
+              <!-- Body glow -->
+              <ellipse cx="190" cy="220" rx="100" ry="80" fill="url(#bodyGlow)" opacity="0.25"/>
+              <!-- Body -->
+              <rect x="140" y="165" width="100" height="85" rx="18" fill="#1a1a2e" stroke="rgba(0,245,160,0.3)" stroke-width="2"/>
+              <!-- Head -->
+              <rect x="162" y="125" width="56" height="50" rx="14" fill="#1a1a2e" stroke="rgba(0,245,160,0.3)" stroke-width="2"/>
+              <!-- Eyes -->
+              <circle cx="180" cy="148" r="5" fill="#00f5a0" opacity="0.9">
+                <animate attributeName="opacity" values="0.9;0.5;0.9" dur="3s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="200" cy="148" r="5" fill="#00f5a0" opacity="0.9">
+                <animate attributeName="opacity" values="0.9;0.5;0.9" dur="3s" begin="0.5s" repeatCount="indefinite"/>
+              </circle>
+              <!-- Legs -->
+              <rect x="148" y="245" width="12" height="50" rx="6" fill="#1a1a2e" stroke="rgba(0,245,160,0.25)" stroke-width="1.5">
+                <animate attributeName="y" values="245;248;245" dur="2s" repeatCount="indefinite"/>
+              </rect>
+              <rect x="165" y="245" width="12" height="45" rx="6" fill="#1a1a2e" stroke="rgba(0,245,160,0.25)" stroke-width="1.5">
+                <animate attributeName="y" values="245;242;245" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+              </rect>
+              <rect x="203" y="245" width="12" height="45" rx="6" fill="#1a1a2e" stroke="rgba(0,245,160,0.25)" stroke-width="1.5">
+                <animate attributeName="y" values="245;248;245" dur="2s" begin="0.3s" repeatCount="indefinite"/>
+              </rect>
+              <rect x="220" y="245" width="12" height="50" rx="6" fill="#1a1a2e" stroke="rgba(0,245,160,0.25)" stroke-width="1.5">
+                <animate attributeName="y" values="245;242;245" dur="2s" begin="0.8s" repeatCount="indefinite"/>
+              </rect>
+              <!-- Tail -->
+              <line x1="235" y1="195" x2="260" y2="180" stroke="rgba(0,245,160,0.3)" stroke-width="2.5" stroke-linecap="round">
+                <animate attributeName="y2" values="180;170;180" dur="1.5s" repeatCount="indefinite"/>
+              </line>
+              <!-- Ground line -->
+              <line x1="100" y1="305" x2="280" y2="305" stroke="rgba(0,245,160,0.08)" stroke-width="1" stroke-dasharray="4 4"/>
+              <!-- Chest light -->
+              <circle cx="190" cy="200" r="8" fill="#00f5a0" opacity="0.08">
+                <animate attributeName="opacity" values="0.08;0.2;0.08" dur="2s" repeatCount="indefinite"/>
+              </circle>
+              <!-- Ear antennas -->
+              <line x1="168" y1="128" x2="158" y2="112" stroke="rgba(0,245,160,0.2)" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="212" y1="128" x2="222" y2="112" stroke="rgba(0,245,160,0.2)" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="158" cy="112" r="3" fill="#00f5a0" opacity="0.3">
+                <animate attributeName="opacity" values="0.3;0.6;0.3" dur="1.5s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="222" cy="112" r="3" fill="#00f5a0" opacity="0.3">
+                <animate attributeName="opacity" values="0.3;0.6;0.3" dur="1.5s" begin="0.3s" repeatCount="indefinite"/>
+              </circle>
+              <defs>
+                <radialGradient id="bodyGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#00f5a0"/>
+                  <stop offset="100%" stop-color="transparent"/>
+                </radialGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <!-- ===== STATS ===== -->
+        <div class="card card-stats">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-number">50+</div>
+          <div class="stat-label">Проведённых мероприятий</div>
+          <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.04); width: 100%;"></div>
+          <div class="stat-icon" style="margin-top: 12px;">⭐</div>
+          <div class="stat-number">4.9</div>
+          <div class="stat-label">Средняя оценка</div>
+        </div>
+
+        <!-- ===== MODEL 1: Go2 ===== -->
+        <div class="card card-model" id="models">
+          <div class="model-header">
+            <h3>Unitree Go2</h3>
+            <span class="model-price">от 15 000 ₽/день</span>
+          </div>
+          <div class="model-visual">
+            <div class="model-bg-glow"></div>
+            🐕‍🦺
+          </div>
+          <div class="model-specs">
+            <div class="spec-item">⚡ Скорость: <span class="spec-val">5 м/с</span></div>
+            <div class="spec-item">🔋 Время: <span class="spec-val">2-3 ч</span></div>
+            <div class="spec-item">🎥 Камера: <span class="spec-val">4K + LiDAR</span></div>
+            <div class="spec-item">🎤 Управление: <span class="spec-val">Голос + Пульт</span></div>
+          </div>
+        </div>
+
+        <!-- ===== MODEL 2: Spot ===== -->
+        <div class="card card-model">
+          <div class="model-header">
+            <h3>Boston Dynamics Spot</h3>
+            <span class="model-price" style="color:#60a5fa; border-color:rgba(96,165,250,0.15); background:rgba(96,165,250,0.08);">от 45 000 ₽/день</span>
+          </div>
+          <div class="model-visual">
+            <div class="model-bg-glow" style="background:radial-gradient(circle, rgba(96,165,250,0.12), transparent);"></div>
+            🤖
+          </div>
+          <div class="model-specs">
+            <div class="spec-item">⚡ Скорость: <span class="spec-val">3,5 м/с</span></div>
+            <div class="spec-item">🔋 Время: <span class="spec-val">до 4 ч</span></div>
+            <div class="spec-item">🎥 Камера: <span class="spec-val">360° + LiDAR</span></div>
+            <div class="spec-item">🎤 Управление: <span class="spec-val">API + Пульт</span></div>
+          </div>
+        </div>
+
+        <!-- ===== HOW IT WORKS - TITLE ===== -->
+        <div class="card card-how-title" id="how">
+          <div class="section-label">Как это работает</div>
+          <h2 class="gradient-text">3 простых шага</h2>
+          <p class="section-desc" style="font-size:14px;">От заявки до робота на вашем мероприятии — быстрее, чем вы думаете</p>
+        </div>
+
+        <!-- ===== STEP 1 ===== -->
+        <div class="card card-how">
+          <div class="step-num">1</div>
+          <div class="how-icon">📝</div>
+          <h4>Оставьте заявку</h4>
+          <p>Заполните форму на сайте или позвоните нам. Мы подберём робота под ваш формат.</p>
+        </div>
+
+        <!-- ===== STEP 2 ===== -->
+        <div class="card card-how">
+          <div class="step-num">2</div>
+          <div class="how-icon">🚚</div>
+          <h4>Доставка и настройка</h4>
+          <p>Привозим, настраиваем, проводим инструктаж. Всё оборудование — предварительно заряжено.</p>
+        </div>
+
+        <!-- ===== STEP 3 ===== -->
+        <div class="card card-how">
+          <div class="step-num">3</div>
+          <div class="how-icon">🎉</div>
+          <h4>Ваше событие</h4>
+          <p>Робот работает, гости в восторге. Мы на связи全程 для техподдержки.</p>
+        </div>
+
+        <!-- ===== GALLERY ===== -->
+        <div class="card card-gallery" id="gallery">
+          <div class="gallery-header">
+            <div>
+              <div class="section-label">Галерея</div>
+              <h2 style="font-size:24px; font-weight:700;">Роботы в деле</h2>
+            </div>
+            <div style="font-size:13px; color:rgba(255,255,255,0.3);">Свадьбы · Конференции · Съёмки · Образование</div>
+          </div>
+          <div class="gallery-grid">
+            <div class="gallery-item">
+              <div class="gallery-glow"></div>
+              💒 <span class="gallery-label">На свадьбе</span>
+            </div>
+            <div class="gallery-item">
+              <div class="gallery-glow"></div>
+              🎤 <span class="gallery-label">На конференции</span>
+            </div>
+            <div class="gallery-item">
+              <div class="gallery-glow"></div>
+              🎬 <span class="gallery-label">На съёмочной площадке</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== PRICING 1 ===== -->
+        <div class="card card-pricing" id="pricing">
+          <h3>Базовый</h3>
+          <div class="pricing-sub">Unitree Go2</div>
+          <div class="price">15 000 <span>₽</span></div>
+          <div class="price-desc">за 1 день аренды</div>
+          <ul class="features-list">
+            <li><span class="check">✓</span> Робот + пульт управления</li>
+            <li><span class="check">✓</span> Доставка по Москве</li>
+            <li><span class="check">✓</span> Инструктаж 30 мин</li>
+            <li><span class="check">✓</span> Техподдержка онлайн</li>
+          </ul>
+          <button class="btn btn-outline">Выбрать</button>
+        </div>
+
+        <!-- ===== PRICING 2 (featured) ===== -->
+        <div class="card card-pricing featured">
+          <div class="featured-badge">🔥 Популярное</div>
+          <h3>Премиум</h3>
+          <div class="pricing-sub">Boston Dynamics Spot</div>
+          <div class="price">45 000 <span>₽</span></div>
+          <div class="price-desc">за 1 день аренды</div>
+          <ul class="features-list">
+            <li><span class="check">✓</span> Робот + всё оборудование</li>
+            <li><span class="check">✓</span> Доставка и настройка на месте</li>
+            <li><span class="check">✓</span> Оператор на весь день</li>
+            <li><span class="check">✓</span> Программирование маршрутов</li>
+            <li><span class="check">✓</span> VIP-поддержка</li>
+          </ul>
+          <button class="btn btn-primary">🚀 Заказать</button>
+        </div>
+
+        <!-- ===== PRICING 3 ===== -->
+        <div class="card card-pricing">
+          <h3>Корпоратив</h3>
+          <div class="pricing-sub">Любая модель, от 3 дней</div>
+          <div class="price">Индивидуально</div>
+          <div class="price-desc">рассчитаем под ваш бюджет</div>
+          <ul class="features-list">
+            <li><span class="check">✓</span> Любая модель робота</li>
+            <li><span class="check">✓</span> Скидка при долгой аренде</li>
+            <li><span class="check">✓</span> Кастомизация сценариев</li>
+            <li><span class="check">✓</span> Выделенный инженер</li>
+          </ul>
+          <button class="btn btn-outline">Узнать цену</button>
+        </div>
+
+        <!-- ===== FAQ LEFT ===== -->
+        <div class="card card-faq full" id="faq">
+          <div class="faq-col">
+            <div style="margin-bottom:8px;">
+              <div class="section-label">FAQ</div>
+              <h2 style="font-size:24px; font-weight:700;" class="gradient-text">Частые вопросы</h2>
+            </div>
+            <div class="faq-item open">
+              <div class="faq-q">
+                <span>Сколько времени нужно на подготовку?</span>
+                <span class="faq-toggle">+</span>
+              </div>
+              <div class="faq-a">Обычно 1-2 дня. В срочном случае можем привезти робота за 4 часа.</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">
+                <span>Нужен ли оператор?</span>
+                <span class="faq-toggle">+</span>
+              </div>
+              <div class="faq-a">Для базового тарифа — инструктаж 30 мин. Для Премиум — оператор на весь день включён.</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">
+                <span>Можно ли запрограммировать робота под шоу?</span>
+                <span class="faq-toggle">+</span>
+              </div>
+              <div class="faq-a">Да! Мы программируем маршруты, танцы, интерактив с гостями — под любой сценарий.</div>
+            </div>
+          </div>
+          <div class="faq-col">
+            <div class="faq-item">
+              <div class="faq-q">
+                <span>Какие мероприятия подходят?</span>
+                <span class="faq-toggle">+</span>
+              </div>
+              <div class="faq-a">Свадьбы, корпоративы, конференции, выставки, киносъёмки, TV-шоу, дни рождения, open-air фестивали.</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">
+                <span>Есть ли доставка за МКАД?</span>
+                <span class="faq-toggle">+</span>
+              </div>
+              <div class="faq-a">Да, доставляем по Москве и Московской области. В другие регионы — по договорённости.</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">
+                <span>Что если робот сломается?</span>
+                <span class="faq-toggle">+</span>
+              </div>
+              <div class="faq-a">У нас есть резервные роботы. В случае поломки заменим в течение 2 часов.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== CONTACT FORM ===== -->
+        <div class="card card-contact" id="contact">
+          <div class="section-label">Контакты</div>
+          <h2 style="font-size:28px; font-weight:800; margin-bottom:4px;">Оставьте заявку</h2>
+          <p style="color:rgba(255,255,255,0.45); font-size:15px;">Мы свяжемся с вами в течение 30 минут</p>
+          <form class="contact-form">
+            <input type="text" placeholder="Ваше имя" required>
+            <input type="tel" placeholder="+7 (___) ___-__-__" required>
+            <input type="email" placeholder="Email (необязательно)" class="full">
+            <textarea placeholder="Опишите ваше мероприятие: дата, формат, пожелания..." class="full"></textarea>
+            <button type="submit" class="btn btn-primary" style="margin-top:4px;">🚀 Отправить заявку</button>
+          </form>
+        </div>
+
+        <!-- ===== CONTACT INFO ===== -->
+        <div class="card card-contact-info">
+          <div class="contact-row">
+            <div class="icon">📞</div>
+            <div>
+              <div style="font-weight:600; color:#eaeef2; font-size:15px;">+7 (999) 123-45-67</div>
+              <div style="font-size:12px; color:rgba(255,255,255,0.3);">Пн–Вс, 9:00–22:00</div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <div class="icon">📧</div>
+            <div>
+              <div style="font-weight:600; color:#eaeef2; font-size:15px;">hello@robodog.ru</div>
+              <div style="font-size:12px; color:rgba(255,255,255,0.3);">Ответим в течение часа</div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <div class="icon">📍</div>
+            <div>
+              <div style="font-weight:600; color:#eaeef2; font-size:15px;">Москва, Пресненская наб., 12</div>
+              <div style="font-size:12px; color:rgba(255,255,255,0.3);">Москва-Сити, башня «Федерация»</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <div class="card card-footer">
+          <div class="footer-copy">© 2026 ROBODOG — Аренда роботов-собак</div>
+          <div class="footer-links">
+            <a href="#">Политика конфиденциальности</a>
+            <a href="#">Договор аренды</a>
+            <a href="#">Реквизиты</a>
+          </div>
+        </div>
+
+      </div><!-- /grid -->
+    </div><!-- /container -->
+  </section>
+
+  <script>
+    // === Particle background ===
+    (function initParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 20; i++) {
+        const span = document.createElement('span');
+        span.style.left = Math.random() * 100 + '%';
+        span.style.width = span.style.height = (2 + Math.random() * 4) + 'px';
+        span.style.animationDuration = (15 + Math.random() * 20) + 's';
+        span.style.animationDelay = (Math.random() * 15) + 's';
+        container.appendChild(span);
+      }
+    })();
+
+    // === Card mouse-follow glow ===
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        card.style.setProperty('--mx', x + '%');
+        card.style.setProperty('--my', y + '%');
+      });
+    });
+
+    // === FAQ toggle ===
+    document.querySelectorAll('.faq-item').forEach(item => {
+      item.querySelector('.faq-q').addEventListener('click', () => {
+        item.classList.toggle('open');
+      });
+    });
+
+    // === Form submit prevent default ===
+    document.querySelector('form')?.addEventListener('submit', e => e.preventDefault());
+
+    // === Navbar shadow on scroll ===
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      if (window.scrollY > 40) {
+        nav.style.borderBottomColor = 'rgba(255,255,255,0.08)';
+      } else {
+        nav.style.borderBottomColor = 'rgba(255,255,255,0.04)';
+      }
+    });
+  </script>
+</body>
+</html>
+

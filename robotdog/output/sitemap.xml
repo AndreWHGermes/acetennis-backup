@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>http://91.132.57.16:8088/</loc><priority>1.0</priority></url>
+  <url><loc>http://91.132.57.16:8088/blog/</loc><priority>0.8</priority></url>
+  <url><loc>http://91.132.57.16:8088/blog/arendovvat-robota-sobaki-moskva/</loc><priority>0.6</priority></url>
+  <url><loc>http://91.132.57.16:8088/blog/go2-pro-vs-go2-air/</loc><priority>0.6</priority></url>
+  <url><loc>http://91.132.57.16:8088/blog/robot-na-vystavku/</loc><priority>0.6</priority></url>
+  <url><loc>http://91.132.57.16:8088/blog/scenarii-shou-s-robotom/</loc><priority>0.6</priority></url>
+  <url><loc>http://91.132.57.16:8088/blog/unitree-go2-pro-obzor/</loc><priority>0.6</priority></url>
+  <url><loc>http://91.132.57.16:8088/contacts/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/faq/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/models/go2-air/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/models/go2-pro/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/price/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/scenarios/korporativy/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/scenarios/prazdniki/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/scenarios/semki/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/scenarios/vystavki/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/uslugi/brendirovanie/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/uslugi/ozvuchka/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/uslugi/shou-programma/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/spb/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/kazan/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/nizhny-novgorod/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/ekaterinburg/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/novosibirsk/</loc><priority>0.7</priority></url>
+  <url><loc>http://91.132.57.16:8088/krasnodar/</loc><priority>0.7</priority></url>
+</urlset>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go2 Rent — Аренда робота-собаки Unitree Go2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#F5F7FA;color:#1A202C;line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+nav{background:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+nav .logo{font-weight:800;font-size:22px;color:#3182CE}
+nav .logo span{color:#4FD1C5}
+nav a{text-decoration:none;color:#4A5568;margin-left:24px;font-size:15px}
+nav .cta{background:#3182CE;color:white!important;padding:10px 22px;border-radius:10px}
+
+.hero{background:linear-gradient(135deg,#3182CE,#4FD1C5);color:white;padding:60px 0;border-radius:0 0 24px 24px;margin-bottom:-24px}
+.hero h1{font-size:42px;font-weight:800;margin-bottom:16px}
+.hero p{font-size:18px;opacity:.9;margin-bottom:28px}
+.hero .btns{display:flex;gap:12px}
+.btn{display:inline-block;padding:14px 28px;border-radius:12px;text-decoration:none;font-weight:700;font-size:16px}
+.btn-primary{background:white;color:#3182CE}
+.btn-outline{background:transparent;border:2px solid white;color:white}
+.hero-img{background:rgba(255,255,255,.15);border-radius:20px;padding:40px;text-align:center;font-size:120px;margin-top:20px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:40px 0}
+.stat-card{background:white;padding:24px;border-radius:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.stat-num{font-size:36px;font-weight:800;color:#3182CE}
+.stat-label{font-size:14px;color:#718096}
+
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:white;border-radius:16px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.card-grad{background:linear-gradient(135deg,#3182CE,#4FD1C5);color:white;border-radius:16px;padding:28px}
+.card-gold{background:linear-gradient(135deg,#FFD700,#FF6B9D);color:white;border-radius:16px;padding:28px}
+.card-teal{background:linear-gradient(135deg,#4FD1C5,#3182CE);color:white;border-radius:16px;padding:28px}
+
+.gap{margin:40px 0}
+h2{font-size:28px;font-weight:700;margin-bottom:24px}
+.icon{font-size:32px;margin-bottom:10px}
+.emoji{font-size:48px;line-height:1}
+
+.feature{padding:20px}
+.feature h3{font-size:18px;font-weight:700;margin:10px 0 6px}
+.price{font-size:32px;font-weight:800;color:#3182CE}
+.price small{font-size:14px;font-weight:400;color:#718096}
+.badge{display:inline-block;background:#F6AD55;color:white;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:8px}
+.badge-green{background:#48BB78}
+.badge-red{background:#FC8181}
+
+input,select{display:block;width:100%;padding:14px 16px;border:2px solid #E2E8F0;border-radius:12px;font-size:16px;margin-bottom:12px;background:white}
+.calc-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.total{font-size:28px;font-weight:800;color:#3182CE;padding:16px 0}
+
+.review-card{border-left:4px solid #4FD1C5;padding:20px;margin-bottom:16px}
+.stars{color:#F6AD55;font-size:18px}
+.testimonial{font-style:italic;font-size:15px;color:#4A5568;margin:8px 0}
+
+details{background:white;padding:16px 20px;border-radius:12px;margin-bottom:8px;border:1px solid #E2E8F0}
+details summary{cursor:pointer;font-weight:600;font-size:16px}
+details[open]{background:#F0F9FF;border-color:#3182CE}
+details p{padding:12px 0 4px;color:#4A5568;font-size:15px}
+
+footer{background:#1A202C;color:white;padding:40px 0;border-radius:24px 24px 0 0;margin-top:60px;text-align:center}
+footer a{color:#4FD1C5;text-decoration:none}
+
+@media(max-width:768px){
+  .grid-4,.grid-2{grid-template-columns:1fr}
+  .hero h1{font-size:28px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .calc-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="wrap" style="display:flex;justify-content:space-between;align-items:center;width:100%">
+<div class="logo">🤖 Go2 <span>Rent</span></div>
+<div style="display:flex;gap:8px">
+<a href="#benefits">Преимущества</a>
+<a href="#pricing">Тарифы</a>
+<a href="#faq">FAQ</a>
+<a href="#form" class="cta">Забронировать</a>
+</div>
+</div>
+</nav>
+
+<div class="hero">
+<div class="wrap">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center">
+<div>
+<div style="display:inline-block;background:rgba(255,255,255,.2);padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;margin-bottom:16px">🚀 НОВИНКА 2025</div>
+<h1>Аренда робота-собаки<br>Unitree Go2</h1>
+<p>Самая быстрая робот-собака в мире — <strong>до 5 м/с</strong>. Для мероприятий, съёмок и ваших идей. <strong>От 8 000 ₽/час</strong></p>
+<div class="btns">
+<a href="#form" class="btn btn-primary">📅 Забронировать</a>
+<a href="#" class="btn btn-outline">▶ Смотреть видео</a>
+</div>
+</div>
+<div class="hero-img">🐕</div>
+</div>
+</div>
+</div>
+
+<div class="wrap stats">
+<div class="stat-card"><div class="stat-num">5</div><div class="stat-label">м/с скорость</div></div>
+<div class="stat-card"><div class="stat-num">100+</div><div class="stat-label">млн просмотров</div></div>
+<div class="stat-card"><div class="stat-num">2-3</div><div class="stat-label">часа работы ⚡</div></div>
+<div class="stat-card"><div class="stat-num">8 000</div><div class="stat-label">₽ / час</div></div>
+</div>
+
+<div class="wrap gap" id="benefits">
+<h2>✨ Почему выбирают нас</h2>
+<div class="grid-4">
+<div class="card feature">
+<div class="emoji">⚡</div>
+<h3>В 3× быстрее Boston Dynamics</h3>
+<p style="font-size:14px;color:#718096">5 м/с против 1,6 м/с — отрыв на старте</p>
+</div>
+<div class="card feature">
+<div class="emoji">🛡️</div>
+<h3>Полное сопровождение</h3>
+<p style="font-size:14px;color:#718096">Оператор + страховка + доставка</p>
+</div>
+<div class="card feature">
+<div class="emoji">🌦️</div>
+<h3>Всепогодность</h3>
+<p style="font-size:14px;color:#718096">Дождь, снег, лестницы, бездорожье</p>
+</div>
+<div class="card feature">
+<div class="emoji">👍</div>
+<h3>Простое управление</h3>
+<p style="font-size:14px;color:#718096">Обучение за 15 минут</p>
+</div>
+</div>
+</div>
+
+<div class="wrap gap">
+<h2>🤖 Модели Go2</h2>
+<div class="grid-3">
+<div class="card" style="text-align:center"><div class="emoji" style="color:#3182CE">📦</div><h3 style="margin:12px 0">Air</h3><p style="font-size:14px;color:#718096">4 м/с · 8 кг · базовая</p></div>
+<div class="card-grad" style="text-align:center"><div class="emoji">⭐</div><h3 style="margin:12px 0">Pro</h3><p style="font-size:14px;opacity:.9">5 м/с · LiDAR · 3D-камера</p><div class="badge" style="margin-top:10px">РЕКОМЕНДУЕМ</div></div>
+<div class="card" style="text-align:center"><div class="emoji" style="color:#48BB78">🎓</div><h3 style="margin:12px 0">Edu</h3><p style="font-size:14px;color:#718096">SDK · обучение · API</p></div>
+</div>
+</div>
+
+<div class="wrap gap">
+<div class="card-teal" style="padding:40px;text-align:center">
+<div style="font-size:64px">📱</div>
+<h2 style="margin:16px 0">Ваш контент взорвёт интернет</h2>
+<p style="font-size:18px;opacity:.9;max-width:600px;margin:0 auto 20px">Видео с Go2 набирают <strong>100+ млн</strong> просмотров. Гарантированное внимание к вашему контенту.</p>
+<a href="#" style="display:inline-block;background:white;color:#3182CE;padding:14px 28px;border-radius:12px;text-decoration:none;font-weight:700">Нужен хайп? →</a>
+</div>
+</div>
+
+<div class="wrap gap">
+<h2>🎯 Где пригодится</h2>
+<div class="grid-4">
+<div class="card" style="text-align:center"><div style="font-size:40px">🎪</div><h3 style="margin:10px 0">Event-агентства</h3><div class="price" style="font-size:22px">30-70 тыс.</div></div>
+<div class="card" style="text-align:center"><div style="font-size:40px">🎬</div><h3 style="margin:10px 0">Продакшны / TikTok</h3><div class="price" style="font-size:22px">25-60 тыс.</div></div>
+<div class="card" style="text-align:center"><div style="font-size:40px">🎂</div><h3 style="margin:10px 0">VIP-частные клиенты</h3><div class="price" style="font-size:22px">15-40 тыс.</div></div>
+<div class="card" style="text-align:center"><div style="font-size:40px">🏫</div><h3 style="margin:10px 0">Технопарки и музеи</h3><div class="price" style="font-size:22px">40-100 тыс.</div></div>
+</div>
+</div>
+
+<div class="wrap gap">
+<div class="card-gold" style="text-align:center;padding:40px">
+<div style="font-size:64px">💍</div>
+<h2 style="margin:12px 0">Устройте незабываемый сюрприз</h2>
+<p style="font-size:18px;opacity:.9;max-width:500px;margin:0 auto 20px">Свадьба, день рождения, предложение — Go2 сделает ваш праздник уникальным</p>
+<a href="#form" class="btn btn-primary">Заказать →</a>
+</div>
+</div>
+
+<div class="wrap gap" id="pricing">
+<h2>💰 Тарифы</h2>
+<div class="grid-4">
+<div class="card" style="text-align:center">
+<div style="font-size:14px;color:#718096;margin-bottom:8px">1 час</div>
+<div class="price">8 000 ₽</div>
+<p style="font-size:13px;color:#718096;margin-top:8px">С оператором</p>
+</div>
+<div class="card" style="border:2px solid #F6AD55;text-align:center;position:relative">
+<div class="badge" style="position:absolute;top:-12px;left:50%;transform:translateX(-50%)">🔥 ПОПУЛЯРНЫЙ</div>
+<div style="font-size:14px;color:#718096;margin-bottom:8px;margin-top:8px">Полдня (4 ч)</div>
+<div class="price">20 000 ₽</div>
+<p style="font-size:13px;color:#718096;margin-top:8px">Лучший выбор</p>
+</div>
+<div class="card" style="text-align:center">
+<div style="font-size:14px;color:#718096;margin-bottom:8px">Сутки</div>
+<div class="price">30 000 ₽</div>
+<p style="font-size:13px;color:#718096;margin-top:8px">С оператором</p>
+</div>
+<div class="card" style="text-align:center">
+<div style="font-size:14px;color:#718096;margin-bottom:8px">Неделя</div>
+<div class="price">100 000 ₽</div>
+<p style="font-size:13px;color:#718096;margin-top:8px">Экономия 55%</p>
+</div>
+</div>
+<p style="text-align:center;margin-top:16px;color:#718096;font-size:14px">✅ Включено: доставка, страховка, подготовка</p>
+</div>
+
+<div class="wrap gap">
+<h2>📋 Как арендовать?</h2>
+<div class="grid-3" style="text-align:center">
+<div class="card"><div style="font-size:48px;color:#3182CE;font-weight:800">1</div><h3 style="margin:12px 0">Оставляете заявку</h3><p style="font-size:14px;color:#718096">Форма на сайте, звонок или мессенджер</p></div>
+<div class="card"><div style="font-size:48px;color:#3182CE;font-weight:800">2</div><h3 style="margin:12px 0">Мы подбираем решение</h3><p style="font-size:14px;color:#718096">Сценарий, модель, оператора под вашу задачу</p></div>
+<div class="card"><div style="font-size:48px;color:#3182CE;font-weight:800">3</div><h3 style="margin:12px 0">Робот на площадке</h3><p style="font-size:14px;color:#718096">Доставка, настройка, работа — всё включено</p></div>
+</div>
+</div>
+
+<div class="wrap gap">
+<div class="card-grad" style="padding:40px">
+<h2 style="text-align:center">🧮 Калькулятор стоимости</h2>
+<div class="grid-2" style="margin-top:20px">
+<div>
+<label style="font-size:14px;font-weight:600;margin-bottom:6px;display:block">Срок аренды</label>
+<select id="calc-period" onchange="calcTotal()">
+<option value="8000">1 час — 8 000 ₽</option>
+<option value="20000">Полдня (4 ч) — 20 000 ₽</option>
+<option value="30000" selected>Сутки — 30 000 ₽</option>
+<option value="55000">Выходные (2 дня) — 55 000 ₽</option>
+<option value="100000">Неделя — 100 000 ₽</option>
+</select>
+<label style="font-size:14px;font-weight:600;margin-bottom:6px;display:block">Опции</label>
+<label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px"><input type="checkbox" checked onchange="calcTotal()"> С оператором +0 ₽</label>
+<label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px"><input type="checkbox" onchange="calcTotal()"> Доставка за МКАД +3 000 ₽</label>
+<label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px"><input type="checkbox" onchange="calcTotal()"> Расширенная страховка +2 000 ₽</label>
+<label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px"><input type="checkbox" onchange="calcTotal()"> Сценарий под ключ +5 000 ₽</label>
+</div>
+<div style="text-align:center;display:flex;flex-direction:column;justify-content:center;background:rgba(255,255,255,.15);border-radius:16px;padding:30px">
+<div style="font-size:16px;opacity:.8">Итого:</div>
+<div id="calc-total" style="font-size:48px;font-weight:800;margin:10px 0">30 000 ₽</div>
+<div id="calc-desc" style="font-size:14px;opacity:.7">Сутки с оператором</div>
+<a href="#form" class="btn btn-primary" style="display:inline-block;margin-top:16px;background:white;color:#3182CE;padding:14px 28px;border-radius:12px;text-decoration:none;font-weight:700">📅 Забронировать</a>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+function calcTotal(){
+var s=parseInt(document.getElementById('calc-period').value);var o=0;
+document.querySelectorAll('#calc-period').forEach(function(){});
+var checks=document.querySelectorAll('.card-grad input[type=checkbox]');
+if(checks[0]){o+=0}
+if(checks[1]&&checks[1].checked){o+=3000}
+if(checks[2]&&checks[2].checked){o+=2000}
+if(checks[3]&&checks[3].checked){o+=5000}
+document.getElementById('calc-total').textContent=(s+o).toLocaleString('ru')+' ₽';
+}
+</script>
+
+<div class="wrap gap">
+<h2>➕ Дополнительно</h2>
+<div class="grid-4">
+<div class="card" style="text-align:center"><div style="font-size:36px">👤</div><h3 style="margin:10px 0">Аренда оператора</h3><p style="font-size:14px;color:#718096">Входит в тариф «С оператором»</p></div>
+<div class="card" style="text-align:center"><div style="font-size:36px">🚚</div><h3 style="margin:10px 0">Доставка по Москве и МО</h3><p style="font-size:14px;color:#718096">До 50 км от МКАД</p></div>
+<div class="card" style="text-align:center"><div style="font-size:36px">🛡️</div><h3 style="margin:10px 0">Расширенная страховка</h3><p style="font-size:14px;color:#718096">Полное покрытие</p></div>
+<div class="card" style="text-align:center"><div style="font-size:36px">🎬</div><h3 style="margin:10px 0">Помощь в постановке сценария</h3><p style="font-size:14px;color:#718096">Креативная команда</p></div>
+</div>
+</div>
+
+<div class="wrap gap" id="faq">
+<h2>❓ Частые вопросы</h2>
+<details><summary>Сложно ли управлять роботом?</summary><p>Нет, обучение занимает 15 минут. С Go2 справится любой. В тарифе «с оператором» всё делает наш специалист.</p></details>
+<details><summary>Сколько держит заряд?</summary><p>2-3 часа активной работы. В комплекте 2 сменные батареи — до 6 часов непрерывно.</p></details>
+<details><summary>Что если сломается?</summary><p>Все наши роботы застрахованы. При поломке мы заменим робота в течение 2 часов.</p></details>
+<details><summary>Доставляете за МКАД?</summary><p>Да, до 50 км от МКАД (опция «Доставка за МКАД»). В пределах МКАД — бесплатно.</p></details>
+<details><summary>Можно без оператора?</summary><p>Да, тариф «Без оператора» дешевле. Но мы рекомендуем с оператором — надёжнее и эффектнее.</p></details>
+</div>
+
+<div class="wrap gap">
+<h2>⭐ Нас выбирают</h2>
+<div class="grid-2">
+<div class="card review-card">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+<div style="width:48px;height:48px;border-radius:50%;background:#3182CE;display:flex;align-items:center;justify-content:center;font-size:24px;color:white">E</div>
+<div><strong>EventPro Agency</strong><br><span style="font-size:13px;color:#718096">Корпоративное мероприятие</span></div>
+</div>
+<div class="stars">★★★★★</div>
+<p class="testimonial">«Go2 стал звездой нашего корпоратива. 300 гостей — абсолютный восторг! Обязательно возьмём ещё.»</p>
+</div>
+<div class="card review-card">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+<div style="width:48px;height:48px;border-radius:50%;background:#4FD1C5;display:flex;align-items:center;justify-content:center;font-size:24px;color:white">M</div>
+<div><strong>MediaLab Production</strong><br><span style="font-size:13px;color:#718096">Съёмка TikTok</span></div>
+</div>
+<div class="stars">★★★★★</div>
+<p class="testimonial">«Снимали TikTok с Go2 — 5 млн просмотров за сутки. Робот — магнит для алгоритмов!»</p>
+</div>
+</div>
+</div>
+
+<div class="wrap gap" id="form">
+<div class="card-grad" style="padding:40px;text-align:center">
+<h2 style="margin-bottom:8px">📩 Забронируйте прямо сейчас</h2>
+<p style="margin-bottom:24px;opacity:.9;font-size:16px">Оставьте заявку — мы перезвоним в течение 15 минут</p>
+<div style="max-width:500px;margin:0 auto">
+<input type="text" placeholder="Ваше имя" style="background:rgba(255,255,255,.9);border:none">
+<input type="tel" placeholder="+7 (___) ___-__-__" style="background:rgba(255,255,255,.9);border:none">
+<input type="email" placeholder="Email (необязательно)" style="background:rgba(255,255,255,.9);border:none">
+<button style="display:block;width:100%;padding:16px;background:white;color:#3182CE;border:none;border-radius:12px;font-size:18px;font-weight:700;cursor:pointer">📨 Отправить заявку</button>
+</div>
+</div>
+</div>
+
+<footer>
+<div class="wrap">
+<div style="font-size:24px;font-weight:800;margin-bottom:12px">🤖 Go2 Rent</div>
+<p style="opacity:.7;margin-bottom:16px">Аренда робота-собаки Unitree Go2 в Москве и МО</p>
+<p style="opacity:.5;font-size:14px">© 2026 Go2 Rent. Все права защищены.</p>
+<p style="margin-top:8px"><a href="#">Политика конфиденциальности</a> · <a href="#">Договор оферты</a></p>
+</div>
+</footer>
+
+</body>
+</html>

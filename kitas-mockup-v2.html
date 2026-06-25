@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KITAS — ВНЖ в Индонезии | Ваш тропический дом</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #FBF9F6;
+            --accent1: #C9773E;
+            --accent2: #2E6F53;
+            --sand: #E8D5B7;
+            --text: #1A1A2E;
+            --text-light: #5A5A6E;
+            --white: #FFFFFF;
+            --shadow: 0 8px 32px rgba(26, 26, 46, 0.08);
+            --shadow-hover: 0 16px 48px rgba(26, 26, 46, 0.14);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --transition: 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .section-sub {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            max-width: 640px;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 36px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 1.05rem;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--accent1);
+            color: white;
+            box-shadow: 0 4px 20px rgba(201, 119, 62, 0.3);
+        }
+        .btn-primary:hover {
+            background: #b46630;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(201, 119, 62, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--accent2);
+            color: white;
+            box-shadow: 0 4px 20px rgba(46, 111, 83, 0.3);
+        }
+        .btn-secondary:hover {
+            background: #235d44;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(46, 111, 83, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent1);
+            border: 2px solid var(--accent1);
+        }
+        .btn-outline:hover {
+            background: var(--accent1);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* ===== SCROLL REVEAL BASE ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 16px 0;
+            background: rgba(251, 249, 246, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            transition: var(--transition);
+        }
+        header .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent2);
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo span {
+            color: var(--accent1);
+        }
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+        nav a {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-light);
+            transition: color 0.3s;
+            position: relative;
+        }
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent1);
+            transition: width 0.3s;
+        }
+        nav a:hover {
+            color: var(--accent1);
+        }
+        nav a:hover::after {
+            width: 100%;
+        }
+        .nav-cta {
+            padding: 12px 28px;
+            font-size: 0.95rem;
+        }
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .mobile-menu {
+            display: none;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            padding: 160px 0 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201,119,62,0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            left: -5%;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(46,111,83,0.06) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero .container {
+            position: relative;
+            z-index: 1;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        .hero-content h1 {
+            font-size: clamp(3rem, 6vw, 6rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -1px;
+            margin-bottom: 24px;
+        }
+        .hero-content h1 .highlight {
+            color: var(--accent1);
+            font-style: italic;
+        }
+        .hero-content h1 .highlight-green {
+            color: var(--accent2);
+        }
+        .hero-content .subtitle {
+            font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+            line-height: 1.7;
+            color: var(--text-light);
+            margin-bottom: 32px;
+            max-width: 520px;
+        }
+        .hero-cta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 48px;
+        }
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .stat-item {
+            text-align: left;
+        }
+        .stat-item .number {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 3vw, 2.8rem);
+            font-weight: 700;
+            color: var(--accent2);
+            display: block;
+        }
+        .stat-item .label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+        .hero-visual {
+            position: relative;
+        }
+        .hero-visual .bento-deco {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .bento-deco .tile {
+            border-radius: var(--radius);
+            padding: 28px;
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        .bento-deco .tile-1 {
+            background: linear-gradient(135deg, var(--accent1), #b46630);
+            color: white;
+            grid-row: span 2;
+            min-height: 340px;
+        }
+        .bento-deco .tile-1 .big-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+        .bento-deco .tile-2 {
+            background: var(--accent2);
+            color: white;
+        }
+        .bento-deco .tile-3 {
+            background: var(--sand);
+            color: var(--text);
+        }
+        .bento-deco .tile-3 .big-icon {
+            font-size: 2rem;
+        }
+
+        /* ===== PROBLEM → SOLUTION ===== */
+        .problem-solution {
+            padding: 80px 0;
+        }
+        .ps-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: stretch;
+        }
+        .ps-block {
+            padding: 48px 40px;
+            border-radius: var(--radius);
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .ps-problem {
+            background: linear-gradient(135deg, #f5ede4, #f0e4d6);
+            border: 1px solid rgba(201,119,62,0.1);
+        }
+        .ps-problem .icon-big {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+        .ps-problem h2 {
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+            margin-bottom: 16px;
+        }
+        .ps-problem ul {
+            list-style: none;
+        }
+        .ps-problem ul li {
+            padding: 8px 0;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-light);
+        }
+        .ps-problem ul li i {
+            color: var(--accent1);
+            width: 20px;
+        }
+        .ps-solution {
+            background: linear-gradient(135deg, var(--accent2), #1f5a42);
+            color: white;
+        }
+        .ps-solution .icon-big {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+        .ps-solution h2 {
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+            margin-bottom: 16px;
+        }
+        .ps-solution p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            opacity: 0.9;
+        }
+
+        /* ===== KITAS TYPES (Bento Grid) ===== */
+        .kitas-types {
+            padding: 80px 0;
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .bento-card {
+            border-radius: var(--radius);
+            padding: 32px 28px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+        .bento-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0;
+            transition: opacity 0.5s;
+            border-radius: var(--radius);
+        }
+        .bento-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+        .bento-card .card-icon {
+            font-size: 2rem;
+            margin-bottom: 16px;
+        }
+        .bento-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+        .bento-card p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            opacity: 0.75;
+        }
+        .bento-card .tag {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            align-self: flex-start;
+        }
+        .bento-card.tall {
+            grid-row: span 2;
+            min-height: 420px;
+        }
+        .bento-card.wide {
+            grid-column: span 2;
+        }
+        .bento-card.bg-bronze {
+            background: linear-gradient(135deg, #f5ede4, #f0e4d6);
+            border: 1px solid rgba(201,119,62,0.12);
+        }
+        .bento-card.bg-bronze h3 { color: var(--accent1); }
+        .bento-card.bg-bronze .tag { background: var(--accent1); color: white; }
+        .bento-card.bg-green {
+            background: linear-gradient(135deg, #eaf5f0, #dceee5);
+            border: 1px solid rgba(46,111,83,0.12);
+        }
+        .bento-card.bg-green h3 { color: var(--accent2); }
+        .bento-card.bg-green .tag { background: var(--accent2); color: white; }
+        .bento-card.bg-sand {
+            background: var(--sand);
+            border: 1px solid rgba(232,213,183,0.3);
+        }
+        .bento-card.bg-sand h3 { color: var(--accent1); }
+        .bento-card.bg-sand .tag { background: var(--accent1); color: white; }
+        .bento-card.bg-dark {
+            background: var(--text);
+            color: white;
+        }
+        .bento-card.bg-dark .tag { background: var(--accent1); color: white; }
+        .bento-card.bg-dark h3 { color: white; }
+        .bento-card.bg-dark p { opacity: 0.7; }
+
+        /* ===== ADVANTAGES ===== */
+        .advantages {
+            padding: 80px 0;
+        }
+        .adv-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .adv-item {
+            display: grid;
+            grid-template-columns: 60px 1fr;
+            gap: 24px;
+            align-items: start;
+            padding: 28px 32px;
+            background: white;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(0,0,0,0.04);
+            transition: var(--transition);
+        }
+        .adv-item:hover {
+            transform: translateX(8px);
+            box-shadow: var(--shadow);
+        }
+        .adv-item .adv-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        .adv-item .adv-icon.ic-brown { background: var(--accent1); }
+        .adv-item .adv-icon.ic-green { background: var(--accent2); }
+        .adv-item .adv-icon.ic-sand { background: #d4bf9e; }
+        .adv-item h3 {
+            font-size: 1.15rem;
+            margin-bottom: 4px;
+        }
+        .adv-item p {
+            font-size: 0.95rem;
+            color: var(--text-light);
+        }
+
+        /* ===== HOW IT WORKS ===== */
+        .how-it-works {
+            padding: 80px 0;
+        }
+        .steps-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .step-card {
+            display: grid;
+            grid-template-columns: 56px 1fr;
+            gap: 20px;
+            padding: 28px 24px;
+            background: white;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(0,0,0,0.04);
+            transition: var(--transition);
+            position: relative;
+        }
+        .step-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+        .step-card .step-num {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white;
+        }
+        .step-card .step-num.s1 { background: var(--accent1); }
+        .step-card .step-num.s2 { background: var(--accent2); }
+        .step-card .step-num.s3 { background: #b46630; }
+        .step-card .step-num.s4 { background: #1f5a42; }
+        .step-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+        .step-card p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        .step-card.step-right {
+            transform: translateX(40px);
+        }
+
+        /* ===== ARTICLES ===== */
+        .articles {
+            padding: 80px 0;
+        }
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .article-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 32px 28px;
+            border: 1px solid rgba(0,0,0,0.04);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .article-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-hover);
+        }
+        .article-card .art-icon {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            color: var(--accent1);
+        }
+        .article-card h3 {
+            font-size: 1.15rem;
+            margin-bottom: 8px;
+        }
+        .article-card p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+        .article-card .art-link {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent2);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ===== REVIEWS ===== */
+        .reviews {
+            padding: 80px 0;
+            background: linear-gradient(180deg, var(--bg) 0%, rgba(232,213,183,0.2) 100%);
+        }
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .review-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 32px;
+            border: 1px solid rgba(0,0,0,0.04);
+            transition: var(--transition);
+        }
+        .review-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+        .review-card .stars {
+            color: #f5b342;
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+        .review-card blockquote {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-light);
+            margin-bottom: 16px;
+            font-style: italic;
+        }
+        .review-card .author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .review-card .author .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+        }
+        .review-card .author .name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .review-card .author .role {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* ===== FAQ ===== */
+        .faq {
+            padding: 80px 0;
+        }
+        .faq-list {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        .faq-item {
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+        }
+        .faq-question {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            background: none;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            text-align: left;
+            transition: color 0.3s;
+        }
+        .faq-question:hover {
+            color: var(--accent1);
+        }
+        .faq-question i {
+            transition: transform 0.4s ease;
+            font-size: 0.9rem;
+            color: var(--accent1);
+        }
+        .faq-question.active i {
+            transform: rotate(180deg);
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.5s ease;
+        }
+        .faq-answer.open {
+            max-height: 300px;
+        }
+        .faq-answer p {
+            padding: 0 0 20px;
+            font-size: 0.95rem;
+            color: var(--text-light);
+            line-height: 1.7;
+        }
+
+        /* ===== FORM ===== */
+        .contact-form {
+            padding: 80px 0;
+            background: linear-gradient(135deg, var(--accent2), #1f5a42);
+            color: white;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+        }
+        .form-info h2 {
+            font-size: clamp(2rem, 3.5vw, 2.8rem);
+            margin-bottom: 16px;
+        }
+        .form-info p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            opacity: 0.85;
+        }
+        .form-info .form-benefits {
+            margin-top: 24px;
+            list-style: none;
+        }
+        .form-info .form-benefits li {
+            padding: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .form-info .form-benefits li i {
+            color: var(--sand);
+        }
+        form {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius);
+            padding: 36px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+            opacity: 0.8;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.06);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+        }
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--sand);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        form .btn {
+            width: 100%;
+            justify-content: center;
+            background: var(--accent1);
+            color: white;
+            font-size: 1.1rem;
+            padding: 18px 36px;
+        }
+        form .btn:hover {
+            background: #b46630;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            padding: 48px 0 24px;
+            background: var(--text);
+            color: rgba(255,255,255,0.7);
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 32px;
+        }
+        .footer-brand .logo {
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+        }
+        .footer-brand p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            max-width: 300px;
+        }
+        .footer-col h4 {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .footer-col a {
+            display: block;
+            padding: 4px 0;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+        .footer-col a:hover {
+            color: var(--accent1);
+        }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.85rem;
+        }
+        .footer-bottom .socials {
+            display: flex;
+            gap: 16px;
+        }
+        .footer-bottom .socials a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .footer-bottom .socials a:hover {
+            background: var(--accent1);
+            border-color: var(--accent1);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            .hero-stats {
+                justify-items: center;
+                text-align: center;
+            }
+            .hero-content .subtitle {
+                max-width: 100%;
+            }
+            .bento-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .bento-card.tall {
+                grid-row: span 1;
+                min-height: auto;
+            }
+            .bento-card.wide {
+                grid-column: span 2;
+            }
+            .ps-grid {
+                grid-template-columns: 1fr;
+            }
+            .articles-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .reviews-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+            .step-card.step-right {
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 640px) {
+            nav {
+                display: none;
+            }
+            .mobile-toggle {
+                display: block;
+            }
+            .mobile-menu.open {
+                display: flex;
+                flex-direction: column;
+                padding: 16px 20px;
+                gap: 16px;
+                background: var(--bg);
+                border-bottom: 1px solid rgba(0,0,0,0.04);
+            }
+            .mobile-menu.open a {
+                font-size: 1rem;
+                font-weight: 500;
+                color: var(--text);
+            }
+            .mobile-menu.open .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .hero {
+                padding: 120px 0 48px;
+            }
+            .hero-cta {
+                flex-direction: column;
+            }
+            .hero-cta .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .hero-stats {
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 12px;
+            }
+            .stat-item {
+                text-align: center;
+            }
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+            .bento-card.wide {
+                grid-column: span 1;
+            }
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+            .reviews-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+            .hero-visual .bento-deco {
+                grid-template-columns: 1fr 1fr;
+            }
+            .bento-deco .tile-1 {
+                min-height: 200px;
+                grid-row: span 1;
+            }
+            .section-title {
+                font-size: 1.8rem;
+            }
+            .ps-block {
+                padding: 32px 24px;
+                min-height: auto;
+            }
+            form {
+                padding: 24px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .container {
+                padding: 0 14px;
+            }
+            .hero-stats {
+                grid-template-columns: 1fr;
+            }
+            .btn {
+                padding: 14px 24px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+    <div class="container">
+        <div class="logo">KITAS<span>.</span></div>
+        <nav>
+            <a href="#types">Виды KITAS</a>
+            <a href="#how">Как получить</a>
+            <a href="#articles">Статьи</a>
+            <a href="#faq">FAQ</a>
+            <a href="#contact" class="btn btn-primary nav-cta"><i class="fa-regular fa-message"></i> Консультация</a>
+        </nav>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Меню">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#types">Виды KITAS</a>
+        <a href="#how">Как получить</a>
+        <a href="#articles">Статьи</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact" class="btn btn-primary">Консультация</a>
+    </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="hero">
+    <div class="container">
+        <div class="hero-grid">
+            <div class="hero-content">
+                <h1 class="reveal">
+                    ВНЖ Индонезии<br>
+                    <span class="highlight">без бюрократии</span><br>
+                    <span class="highlight-green">с тропическим</span> сервисом
+                </h1>
+                <p class="subtitle reveal">
+                    Мечтаете о доме на Бали, но документы кажутся лабиринтом?
+                    Мы — ваш гид. Проведём за руку от заявки до готового KITAS.
+                    Честно, прозрачно, без посредников.
+                </p>
+                <div class="hero-cta reveal">
+                    <a href="#contact" class="btn btn-primary"><i class="fa-regular fa-paper-plane"></i> Получить консультацию</a>
+                    <a href="#types" class="btn btn-outline"><i class="fa-regular fa-eye"></i> Смотреть варианты</a>
+                </div>
+                <div class="hero-stats reveal">
+                    <div class="stat-item">
+                        <span class="number stat-count" data-target="847">0</span>
+                        <span class="label">выданных KITAS</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="number stat-count" data-target="98">0</span>
+                        <span class="label">% успешных кейсов</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="number stat-count" data-target="5">0</span>
+                        <span class="label">лет на рынке</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual reveal">
+                <div class="bento-deco">
+                    <div class="tile tile-1">
+                        <div class="big-icon">🏝️</div>
+                        <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;">Ваш второй дом</h3>
+                        <p style="opacity:0.85;font-size:0.9rem;">Бали, Джакарта, Ява — мы рядом</p>
+                    </div>
+                    <div class="tile tile-2">
+                        <div class="big-icon" style="font-size:2rem;">🌿</div>
+                        <p style="font-size:0.85rem;margin-top:6px;">Без визита<br>в посольство</p>
+                    </div>
+                    <div class="tile tile-3">
+                        <div class="big-icon">⚡</div>
+                        <p style="font-size:0.85rem;margin-top:6px;">От 2 недель</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PROBLEM → SOLUTION ===== -->
+<section class="problem-solution" id="story">
+    <div class="container">
+        <div class="ps-grid">
+            <div class="ps-block ps-problem reveal">
+                <div class="icon-big">😤</div>
+                <h2>Получить ВНЖ в Индонезии — это ад?</h2>
+                <ul>
+                    <li><i class="fa-solid fa-xmark"></i> Бюрократия: 12 инстанций, 30 справок</li>
+                    <li><i class="fa-solid fa-xmark"></i> Языковой барьер — всё на бахаса</li>
+                    <li><i class="fa-solid fa-xmark"></i> Мошенники: 40% заявок — впустую</li>
+                    <li><i class="fa-solid fa-xmark"></i> Сроки: полгода нервотрёпки</li>
+                </ul>
+            </div>
+            <div class="ps-block ps-solution reveal">
+                <div class="icon-big">✨</div>
+                <h2>Мы берём всё на себя</h2>
+                <p>Наша команда юристов и иммиграционных специалистов работает в Индонезии уже 5 лет. Мы провели более 800 успешных кейсов. Вы просто заполняете анкету — остальное мы делаем за вас. От консультации до получения пластиковой карты.</p>
+                <a href="#contact" class="btn btn-primary" style="margin-top:24px;background:white;color:var(--accent2);box-shadow:none;">
+                    <i class="fa-regular fa-circle-check"></i> Начать сейчас
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== KITAS TYPES (Bento Grid) ===== -->
+<section class="kitas-types" id="types">
+    <div class="container">
+        <div class="reveal">
+            <h2 class="section-title">Виды KITAS</h2>
+            <p class="section-sub">Выберите свой формат жизни в Индонезии — от удалённой работы до инвестиций</p>
+        </div>
+        <div class="bento-grid">
+            <div class="bento-card tall bg-bronze reveal">
+                <div class="card-icon">💻</div>
+                <h3>Digital Nomad KITAS</h3>
+                <p>Для удалёнщиков и фрилансеров. Работайте на Бали легально.</p>
+                <div class="tag">от $1,200/год</div>
+            </div>
+            <div class="bento-card bg-green reveal">
+                <div class="card-icon">❤️</div>
+                <h3>KITAS Виза жены</h3>
+                <p>Для супругов граждан Индонезии. Самый популярный тип.</p>
+                <div class="tag">от $800/год</div>
+            </div>
+            <div class="bento-card bg-sand reveal">
+                <div class="card-icon">💰</div>
+                <h3>Инвестиционный KITAS</h3>
+                <p>Для бизнесменов и инвесторов от $50,000.</p>
+                <div class="tag">от $2,500</div>
+            </div>
+            <div class="bento-card bg-green reveal">
+                <div class="card-icon">🎓</div>
+                <h3>Студенческий KITAS</h3>
+                <p>Для учёбы в университетах Индонезии.</p>
+                <div class="tag">от $600/год</div>
+            </div>
+            <div class="bento-card wide bg-dark reveal">
+                <div class="card-icon">🌟</div>
+                <h3>Ритритмент KITAS</h3>
+                <p>Пенсионная виза для тех, кто хочет встретить старость в раю. От 55 лет. Продление каждый год без выезда.</p>
+                <div class="tag">от $900/год</div>
+            </div>
+            <div class="bento-card bg-bronze reveal">
+                <div class="card-icon">🏢</div>
+                <h3>Рабочий KITAS</h3>
+                <p>Для трудоустройства в индонезийской компании.</p>
+                <div class="tag">от $1,500/год</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== ADVANTAGES ===== -->
+<section class="advantages" id="advantages">
+    <div class="container">
+        <div class="reveal">
+            <h2 class="section-title">Почему выбирают нас</h2>
+            <p class="section-sub">Не просто агентство — ваш партнёр в Индонезии</p>
+        </div>
+        <div class="adv-list">
+            <div class="adv-item reveal">
+                <div class="adv-icon ic-brown">🛡️</div>
+                <div>
+                    <h3>Юридическая гарантия</h3>
+                    <p>Работаем только с аккредитованными иммиграционными агентами Индонезии. Возврат денег при отказе.</p>
+                </div>
+            </div>
+            <div class="adv-item reveal">
+                <div class="adv-icon ic-green">🌐</div>
+                <div>
+                    <h3>Русскоязычная поддержка 24/7</h3>
+                    <p>Личный менеджер говорит на русском, английском и бахаса. Никаких языковых барьеров.</p>
+                </div>
+            </div>
+            <div class="adv-item reveal">
+                <div class="adv-icon ic-sand">⚡</div>
+                <div>
+                    <h3>Скорость: от 2 недель</h3>
+                    <p>Средний срок оформления KITAS — 21 день. Срочные кейсы — от 14 дней.</p>
+                </div>
+            </div>
+            <div class="adv-item reveal">
+                <div class="adv-icon ic-brown">🤝</div>
+                <div>
+                    <h3>Полное сопровождение</h3>
+                    <p>Встреча в аэропорту, помощь с жильём, открытие счёта, страховка — всё включено.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="how-it-works" id="how">
+    <div class="container">
+        <div class="reveal">
+            <h2 class="section-title">Как получить KITAS</h2>
+            <p class="section-sub">Всего 4 шага — и вы легально живёте в Индонезии</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card reveal">
+                <div class="step-num s1">1</div>
+                <div>
+                    <h3>Заявка</h3>
+                    <p>Заполняете короткую форму на сайте. Мы связываемся с вами за 15 минут.</p>
+                </div>
+            </div>
+            <div class="step-card step-right reveal">
+                <div class="step-num s2">2</div>
+                <div>
+                    <h3>Консультация</h3>
+                    <p>Бесплатно разбираем ваш кейс, подбираем оптимальный тип KITAS.</p>
+                </div>
+            </div>
+            <div class="step-card reveal">
+                <div class="step-num s3">3</div>
+                <div>
+                    <h3>Сбор документов</h3>
+                    <p>Готовим пакет, переводим, заверяем. Вам не нужно ничего делать.</p>
+                </div>
+            </div>
+            <div class="step-card step-right reveal">
+                <div class="step-num s4">4</div>
+                <div>
+                    <h3>KITAS готов</h3>
+                    <p>Получаете карту. Мы поздравляем вас с новым домом! 🏝️</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== ARTICLES ===== -->
+<section class="articles" id="articles">
+    <div class="container">
+        <div class="reveal">
+            <h2 class="section-title">Полезные статьи</h2>
+            <p class="section-sub">Гайды и лайфхаки по переезду в Индонезию</p>
+        </div>
+        <div class="articles-grid">
+            <div class="article-card reveal">
+                <div class="art-icon">📋</div>
+                <h3>Полный гайд по KITAS 2025–2026</h3>
+                <p>Всё, что нужно знать о типах ВНЖ, сроках, стоимости и подводных камнях.</p>
+                <div class="art-link">Читать <i class="fa-solid fa-arrow-right"></i></div>
+            </div>
+            <div class="article-card reveal">
+                <div class="art-icon">🏠</div>
+                <h3>Где жить на Бали: районы 2026</h3>
+                <p>Чангу, Убуд, Санур или Букит — выбираем идеальное место для экспата.</p>
+                <div class="art-link">Читать <i class="fa-solid fa-arrow-right"></i></div>
+            </div>
+            <div class="article-card reveal">
+                <div class="art-icon">💰</div>
+                <h3>Налоги для экспатов в Индонезии</h3>
+                <p>Разбираемся в налоговой системе: что платить, как оптимизировать.</p>
+                <div class="art-link">Читать <i class="fa-solid fa-arrow-right"></i></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== REVIEWS ===== -->
+<section class="reviews" id="reviews">
+    <div class="container">
+        <div class="reveal">
+            <h2 class="section-title">Отзывы клиентов</h2>
+            <p class="section-sub">Реальные истории людей, которые уже живут в Индонезии</p>
+        </div>
+        <div class="reviews-grid">
+            <div class="review-card reveal">
+                <div class="stars">★★★★★</div>
+                <blockquote>«Думал, что KITAS — это что-то нереальное. Оказалось, просто нужен правильный человек рядом. Ребята сделали всё за 3 недели. Теперь работаю с ноутбуком на пляже Чангу. Спасибо!»</blockquote>
+                <div class="author">
+                    <div class="avatar" style="background:var(--accent1);">А</div>
+                    <div>
+                        <div class="name">Алексей, 34</div>
+                        <div class="role">Digital Nomad, Digital KITAS</div>
+                    </div>
+                </div>
+            </div>
+            <div class="review-card reveal">
+                <div class="stars">★★★★★</div>
+                <blockquote>«Переезжали с мужем и двумя детьми. Боялись, что будут проблемы. Нам помогли с каждым шагом — от школы для детей до медицинской страховки. Очень человечный подход.»</blockquote>
+                <div class="author">
+                    <div class="avatar" style="background:var(--accent2);">Е</div>
+                    <div>
+                        <div class="name">Елена, 41</div>
+                        <div class="role">Ритритмент KITAS</div>
+                    </div>
+                </div>
+            </div>
+            <div class="review-card reveal">
+                <div class="stars">★★★★★</div>
+                <blockquote>«Сравнивал с тремя другими агентствами. Здесь — самые прозрачные цены и реальный сервис. Менеджер была на связи даже в 2 часа ночи по местному времени. Рекомендую.»</blockquote>
+                <div class="author">
+                    <div class="avatar" style="background:#b46630;">М</div>
+                    <div>
+                        <div class="name">Михаил, 29</div>
+                        <div class="role">Рабочий KITAS</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="faq" id="faq">
+    <div class="container">
+        <div class="reveal">
+            <h2 class="section-title" style="text-align:center;">Частые вопросы</h2>
+            <p class="section-sub" style="text-align:center;margin-left:auto;margin-right:auto;">Отвечаем на то, что волнует чаще всего</p>
+        </div>
+        <div class="faq-list">
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Сколько стоит KITAS и какие скрытые платежи?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Стоимость зависит от типа KITAS. Мы называем полную сумму сразу — без скрытых комиссий. В среднем: от $800 до $2,500 в год, включая государственные пошлины, переводы и наши услуги. Никаких "срочных доплат" — только честная цена.</p>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Могу ли я работать с KITAS в индонезийской компании?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Да, для этого существует Рабочий KITAS. Он позволяет легально трудоустроиться в индонезийской компании. Если вы работаете удалённо на зарубежного работодателя — подойдёт Digital Nomad KITAS.</p>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Что будет, если в KITAS откажут?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Мы возвращаем деньги. Процент успешных кейсов — 98%. Перед подачей мы проводим аудит вашей ситуации и гарантируем результат. Если видим риски — честно говорим об этом до оплаты.</p>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Нужно ли личное присутствие в Индонезии?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>В большинстве случаев — да, для сдачи биометрии. Но мы организуем процесс так, чтобы вы прилетели всего на 1-2 дня. Всю бумажную работу берём на себя. Для некоторых типов KITAS возможен полностью удалённый формат.</p>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Как продлевать KITAS и можно ли это делать без выезда?
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Мы продлеваем KITAS за вас. В большинстве случаев выезжать из страны не нужно — всё делается через иммиграционный офис на Бали или в Джакарте. Мы напоминаем о продлении за 2 месяца до окончания.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FORM ===== -->
+<section class="contact-form" id="contact">
+    <div class="container">
+        <div class="form-grid">
+            <div class="form-info reveal">
+                <h2>Начните новую жизнь</h2>
+                <p>Заполните форму — мы свяжемся с вами в течение 15 минут. <strong>Первая консультация бесплатно.</strong></p>
+                <ul class="form-benefits">
+                    <li><i class="fa-solid fa-check-circle"></i> Бесплатный разбор вашей ситуации</li>
+                    <li><i class="fa-solid fa-check-circle"></i> Прозрачный расчёт стоимости</li>
+                    <li><i class="fa-solid fa-check-circle"></i> Ответ за 15 минут</li>
+                </ul>
+            </div>
+            <form class="reveal">
+                <div class="form-group">
+                    <label for="name">Ваше имя</label>
+                    <input type="text" id="name" placeholder="Александр" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email или Telegram</label>
+                    <input type="text" id="email" placeholder="@username или email@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="type">Интересует</label>
+                    <select id="type">
+                        <option>Digital Nomad KITAS</option>
+                        <option>KITAS Виза жены/мужа</option>
+                        <option>Инвестиционный KITAS</option>
+                        <option>Ритритмент KITAS</option>
+                        <option>Не знаю — нужна консультация</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="msg">Комментарий (необязательно)</label>
+                    <textarea id="msg" placeholder="Расскажите о вашей ситуации..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fa-regular fa-paper-plane"></i> Получить консультацию</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="logo">KITAS<span>.</span></div>
+                <p>Ваш надёжный партнёр по оформлению ВНЖ в Индонезии. Работаем легально, прозрачно и с душой.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Услуги</h4>
+                <a href="#">Digital Nomad KITAS</a>
+                <a href="#">Виза жены/мужа</a>
+                <a href="#">Инвестиционный KITAS</a>
+                <a href="#">Ритритмент KITAS</a>
+            </div>
+            <div class="footer-col">
+                <h4>Информация</h4>
+                <a href="#">О компании</a>
+                <a href="#">Статьи</a>
+                <a href="#">Отзывы</a>
+                <a href="#">FAQ</a>
+            </div>
+            <div class="footer-col">
+                <h4>Контакты</h4>
+                <a href="#">Telegram: @kitas_agent</a>
+                <a href="#">WhatsApp: +62 8XX-XXXX</a>
+                <a href="#">Email: hello@kitas.id</a>
+                <a href="#">Бали, Индонезия</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 KITAS. Все права защищены.</span>
+            <div class="socials">
+                <a href="#" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+// ===== MOBILE TOGGLE =====
+document.getElementById('mobileToggle').addEventListener('click', function() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+});
+
+// ===== SCROLL REVEAL =====
+function isInView(el) {
+    const rect = el.getBoundingClientRect();
+    return rect.top < window.innerHeight - 80;
+}
+
+function checkReveals() {
+    document.querySelectorAll('.reveal').forEach(el => {
+        if (isInView(el) && !el.classList.contains('visible')) {
+            el.classList.add('visible');
+        }
+    });
+}
+
+// Initial check
+setTimeout(checkReveals, 200);
+window.addEventListener('scroll', checkReveals);
+
+// ===== ANIMATED COUNTERS =====
+function animateCounters() {
+    document.querySelectorAll('.stat-count').forEach(el => {
+        const target = parseInt(el.getAttribute('data-target'));
+        const current = parseInt(el.innerText);
+        if (current < target && isInView(el)) {
+            const increment = Math.ceil(target / 40);
+            const newVal = Math.min(current + increment, target);
+            el.innerText = newVal;
+        }
+    });
+}
+
+let counterInterval;
+function startCounters() {
+    if (counterInterval) return;
+    counterInterval = setInterval(() => {
+        animateCounters();
+        // stop when all done
+        let allDone = true;
+        document.querySelectorAll('.stat-count').forEach(el => {
+            const target = parseInt(el.getAttribute('data-target'));
+            const current = parseInt(el.innerText);
+            if (current < target) allDone = false;
+        });
+        if (allDone) {
+            clearInterval(counterInterval);
+            counterInterval = null;
+        }
+    }, 60);
+}
+
+// Trigger counters when hero stats become visible
+const heroStats = document.querySelector('.hero-stats');
+if (heroStats) {
+    const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                // Reset counters
+                document.querySelectorAll('.stat-count').forEach(el => {
+                    el.innerText = '0';
+                });
+                startCounters();
+            }
+        });
+    }, { threshold: 0.3 });
+    obs.observe(heroStats);
+}
+
+// ===== FAQ ACCORDION =====
+document.querySelectorAll('.faq-question').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const isActive = this.classList.contains('active');
+        // Close all
+        document.querySelectorAll('.faq-question').forEach(q => q.classList.remove('active'));
+        document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+        // Open this one if it wasn't active
+        if (!isActive) {
+            this.classList.add('active');
+            this.nextElementSibling.classList.add('open');
+        }
+    });
+});
+</script>
+</body>
+</html>

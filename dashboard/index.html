@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Бизнес-Машина — Дашборд</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#F5F7FA;--card:#FFF;--text:#1A202C;--muted:#718096;--blue:#3182CE;--teal:#4FD1C5;--green:#38A169;--red:#E53E3E;--yellow:#ECC94B;--shadow:0 2px 8px rgba(0,0,0,0.06);--radius:14px;--r-sm:10px;--sidebar-w:220px}
+body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--text);font-size:16px;min-height:100vh;overflow-x:hidden}
+.main-wrap{max-width:960px;margin:0 auto;min-height:100vh}
+
+/* ===== SIDEBAR ===== */
+.sidebar{position:fixed;top:0;left:-260px;width:260px;height:100%;background:var(--card);z-index:200;box-shadow:2px 0 14px rgba(0,0,0,0.1);transition:left 0.25s ease;overflow-y:auto;padding:0}
+.sidebar.open{left:0}
+.s-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.35);z-index:150}
+.s-overlay.show{display:block}
+.s-logo{padding:18px 16px 6px;font-size:18px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.s-ver{font-size:10px;color:var(--muted);padding:0 16px 12px}
+.s-div{height:1px;background:#EDF2F7;margin:4px 14px}
+.s-grp{font-size:10px;color:#A0AEC0;padding:12px 16px 4px;font-weight:600;letter-spacing:0.5px}
+.s-item{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:13px;color:#4A5568;cursor:pointer;transition:all 0.15s;border-left:3px solid transparent;border-radius:0 8px 8px 0;margin:1px 8px}
+.s-item:hover{background:#F7FAFC;color:var(--text)}
+.s-item.active{background:#EBF8FF;color:var(--blue);border-left-color:var(--blue);font-weight:600}
+.s-user{padding:16px;border-top:1px solid #EDF2F7;margin-top:16px;display:flex;align-items:center;gap:10px}
+.s-user .u-avatar{width:28px;height:28px;border-radius:50%;background:#E2E8F0}
+.s-user .u-name{font-size:12px;font-weight:500}
+.s-user .u-role{font-size:10px;color:var(--muted)}
+
+/* ===== BURGER ===== */
+.burger{position:fixed;top:10px;left:10px;z-index:100;width:36px;height:36px;background:var(--card);border-radius:10px;border:none;box-shadow:0 1px 4px rgba(0,0,0,0.1);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:all 0.2s}
+.burger:active{transform:scale(0.92)}
+.burger span{display:block;width:18px;height:2px;background:#4A5568;border-radius:1px;transition:all 0.25s}
+.burger.open span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+
+/* ===== LAYOUT ===== */
+.page{display:none;padding:12px;padding-top:56px;max-width:600px;margin:0 auto}
+.page.active{display:block}
+.top-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.top-bar h1{font-size:19px;font-weight:700;flex:1}
+.top-upd{font-size:10px;background:#EDF2F7;padding:3px 8px;border-radius:8px;color:var(--muted);white-space:nowrap}
+
+/* ===== PULSE PAGE ===== */
+
+/* Alert bar */
+.alert-bar{background:#F0FFF4;border:1px solid #C6F6D5;border-radius:var(--r-sm);padding:8px 12px;margin-bottom:10px;font-size:12px;color:#22543D;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.alert-bar .a-dot{width:8px;height:8px;border-radius:50%;min-width:8px}
+.alert-bar .a-dot.green{background:var(--green)}
+.alert-bar .a-dot.red{background:var(--red)}
+
+/* KPI grid */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.kpi-card{background:var(--card);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);cursor:pointer;transition:all 0.15s}
+.kpi-card:active{transform:scale(0.97)}
+.kpi-card .kc-icon{font-size:20px;margin-bottom:2px}
+.kpi-card .kc-label{font-size:10px;color:var(--muted);font-weight:500}
+.kpi-card .kc-val{font-size:22px;font-weight:700;margin:1px 0;line-height:1.2}
+.kpi-card .kc-sub{font-size:10px;color:var(--muted)}
+.kpi-card .kc-bar{height:3px;border-radius:2px;margin-top:5px;background:#E2E8F0;overflow:hidden}
+.kpi-card .kc-bar .fill{height:100%;border-radius:2px}
+
+/* Section titles */
+.sec-t{font-size:13px;font-weight:600;color:#4A5568;margin:12px 0 6px;display:flex;align-items:center;gap:6px}
+.sec-t .st-more{font-size:10px;color:var(--muted);font-weight:400;margin-left:auto}
+
+/* C-list items */
+.c-list{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.c-item{background:var(--card);border-radius:var(--r-sm);padding:10px 12px;box-shadow:var(--shadow);cursor:pointer;transition:all 0.15s}
+.c-item:active{transform:scale(0.98)}
+.ci-top{display:flex;align-items:center;gap:6px}
+.ci-icon{font-size:18px;width:26px;text-align:center}
+.ci-title{font-weight:600;font-size:13px;flex:1}
+.ci-badge{font-size:10px;padding:2px 6px;border-radius:5px;font-weight:500;white-space:nowrap}
+.ci-sub{font-size:11px;color:var(--muted);margin-top:1px;margin-left:32px}
+.ci-bar{height:3px;background:#E2E8F0;border-radius:2px;margin-top:4px;overflow:hidden}
+.ci-bar .fill{height:100%;border-radius:2px}
+
+/* Agent mini-grid */
+.a-mini{background:var(--card);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);margin-bottom:10px}
+.a-mini .am-row{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:12px}
+.a-mini .am-row .ad{width:7px;height:7px;border-radius:50%;min-width:7px}
+.a-mini .am-name{font-weight:500;flex:1}
+.a-mini .am-sub{font-size:10px;color:var(--muted)}
+.a-mini .am-bar{height:2px;background:#E2E8F0;border-radius:2px;margin:6px 0 2px;overflow:hidden}
+.a-mini .am-bar .fill{height:100%}
+
+/* Charts page */
+.chart-box{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:10px}
+.chart-box .ch-t{font-size:13px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.chart-box .ch-st{font-size:10px;color:var(--muted);margin-bottom:6px}
+.chart-box canvas{width:100%;height:120px;border-radius:6px;background:#FAFBFC}
+
+/* Footer */
+.footer{text-align:center;font-size:10px;color:#A0AEC0;margin-top:16px;padding:6px}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.45);z-index:300;justify-content:center;align-items:flex-end}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border-radius:18px 18px 0 0;padding:20px;max-width:500px;width:100%;max-height:70vh;overflow-y:auto;animation:slideUp 0.25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal .m-icon{font-size:28px;margin-bottom:2px}
+.modal h2{font-size:17px;color:var(--text);margin-bottom:2px}
+.modal .m-sub{font-size:11px;color:var(--muted);margin-bottom:8px}
+.modal .m-body{font-size:13px;color:#4A5568;line-height:1.6;white-space:pre-line}
+.modal .m-body b{color:var(--text)}
+.modal .m-body i{color:var(--muted)}
+.modal .close-btn{background:#EDF2F7;border:none;border-radius:12px;padding:12px;margin-top:12px;font-size:14px;cursor:pointer;width:100%;color:#4A5568;font-weight:600;text-align:center}
+
+@media(min-width:768px){
+  .sidebar{left:0;width:220px}
+  .burger{display:none}
+  .page{max-width:900px;padding:20px;padding-left:240px;padding-top:20px}
+  .kpi-grid{grid-template-columns:1fr 1fr 1fr}
+  .a-mini .am-row{font-size:13px}
+}
+@media(min-width:1200px){.main-wrap{margin:0 auto}}
+
+/* Colors */
+.bg-green{background:var(--green)}.bg-blue{background:var(--blue)}.bg-yellow{background:var(--yellow)}.bg-red{background:var(--red)}.bg-gray{background:#A0AEC0}
+.badge-green{background:#C6F6D5;color:#22543D}.badge-blue{background:#BEE3F8;color:#2A4365}.badge-yellow{background:#FEFCBF;color:#744210}.badge-red{background:#FED7D7;color:#9B2C2C}
+</style>
+</head>
+<body>
+<div class="main-wrap">
+
+<!-- SIDEBAR -->
+<div class="s-overlay" id="sOverlay" onclick="toggleSidebar()"></div>
+<div class="sidebar" id="sidebar">
+  <div class="s-logo">🏢 Бизнес-Машина</div>
+  <div class="s-ver">v3.0 · живые данные</div>
+  <div class="s-div"></div>
+  <div class="s-grp">БИЗНЕС</div>
+  <div class="s-item active" data-page="pulse" onclick="switchPage('pulse',this)">🏠 Пульс бизнеса</div>
+  <div class="s-item" data-page="projects" onclick="switchPage('projects',this)">📋 Проекты</div>
+  <div class="s-item" data-page="agents" onclick="switchPage('agents',this)">🤖 Агенты</div>
+  <div class="s-item" data-page="finance" onclick="switchPage('finance',this)">💰 Финансы</div>
+  <div class="s-item" data-page="pipeline" onclick="switchPage('pipeline',this)">🔄 Pipeline идей</div>
+  <div class="s-div"></div>
+  <div class="s-grp">ТЕХНИКА</div>
+  <div class="s-item" data-page="monitoring" onclick="switchPage('monitoring',this)">🛡 Мониторинг</div>
+  <div class="s-item" data-page="system" onclick="switchPage('system',this)">⚙️ Система</div>
+  <div class="s-user">
+    <div class="u-avatar"></div>
+    <div><div class="u-name">Андрей Вишня</div><div class="u-role">владелец</div></div>
+  </div>
+</div>
+
+<!-- BURGER -->
+<button class="burger" id="burgerBtn" onclick="toggleSidebar()" aria-label="Меню"><span></span><span></span><span></span></button>
+
+<!-- ===== PAGE: PULSE ===== -->
+<div class="page active" id="page-pulse">
+  <div class="top-bar"><h1>🏠 Пульс бизнеса</h1><span class="top-upd" id="updBadge1">—</span></div>
+  <div class="alert-bar" id="alertBar"></div>
+  <div class="kpi-grid" id="kpiGrid"></div>
+  <div class="sec-t">🤖 Статус агентов</div>
+  <div class="a-mini" id="agentMini"></div>
+  <div class="sec-t">💡 Последние возможности <span class="st-more" id="oppCount">—</span></div>
+  <div class="c-list" id="pulseOpps"></div>
+  <div class="sec-t">💰 Финансы <span class="st-more">месяц</span></div>
+  <div class="c-list" id="pulseFinance"></div>
+  <div class="footer">Бизнес-Машина v3.0 · <span id="footerTime">—</span></div>
+</div>
+
+<!-- ===== PAGE: PROJECTS ===== -->
+<div class="page" id="page-projects">
+  <div class="top-bar"><h1>📋 Проекты</h1><span class="top-upd" id="updBadge2">—</span></div>
+  <div class="c-list" id="projList"></div>
+</div>
+
+<!-- ===== PAGE: AGENTS ===== -->
+<div class="page" id="page-agents">
+  <div class="top-bar"><h1>🤖 Команда агентов</h1><span class="top-upd" id="updBadge3">—</span></div>
+  <div class="c-list" id="agentList"></div>
+</div>
+
+<!-- ===== PAGE: FINANCE ===== -->
+<div class="page" id="page-finance">
+  <div class="top-bar"><h1>💰 Финансы</h1><span class="top-upd" id="updBadge4">—</span></div>
+  <div id="finContent"></div>
+</div>
+
+<!-- ===== PAGE: PIPELINE ===== -->
+<div class="page" id="page-pipeline">
+  <div class="top-bar"><h1>🔄 Pipeline идей</h1><span class="top-upd" id="updBadge5">—</span></div>
+  <div class="kpi-grid" id="pipeKpi"></div>
+  <div class="sec-t">📌 Все идеи</div>
+  <div class="c-list" id="pipeList"></div>
+</div>
+
+<!-- ===== PAGE: MONITORING ===== -->
+<div class="page" id="page-monitoring">
+  <div class="top-bar"><h1>🛡 Мониторинг</h1><span class="top-upd" id="updBadge6">—</span></div>
+  <div class="kpi-grid" id="monKpi"></div>
+  <div class="chart-box"><div class="ch-t">⚡ Загрузка CPU (24ч)</div><div class="ch-st" id="cpuStats">—</div><canvas id="cpuChart"></canvas></div>
+  <div class="chart-box"><div class="ch-t">🧠 RAM (24ч)</div><div class="ch-st" id="ramStats">—</div><canvas id="ramChart"></canvas></div>
+  <div class="chart-box"><div class="ch-t">💾 Диск (24ч)</div><div class="ch-st" id="diskStats">—</div><canvas id="diskChart"></canvas></div>
+  <div class="sec-t">🐳 Docker-контейнеры</div>
+  <div class="c-list" id="monDocker"></div>
+</div>
+
+<!-- ===== PAGE: SYSTEM ===== -->
+<div class="page" id="page-system">
+  <div class="top-bar"><h1>⚙️ Система</h1><span class="top-upd" id="updBadge7">—</span></div>
+  <div class="sec-t">⏰ Cron-задачи</div>
+  <div class="c-list" id="sysCron"></div>
+  <div class="sec-t">⚙️ Механизмы</div>
+  <div class="c-list" id="sysMech"></div>
+  <div class="sec-t">📊 Активность</div>
+  <div class="c-list" id="sysActivity"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="m-icon" id="mIcon"></div>
+    <h2 id="mTitle"></h2>
+    <div class="m-sub" id="mSub"></div>
+    <div class="m-body" id="mBody"></div>
+    <button class="close-btn" onclick="closeModal()">Понятно</button>
+  </div>
+</div>
+
+<script>
+let data = null, history = null, autoReload = null;
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sOverlay').classList.toggle('show');
+  document.getElementById('burgerBtn').classList.toggle('open');
+}
+
+function switchPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.s-item').forEach(s => s.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if (el) el.classList.add('active');
+  toggleSidebar();
+  if (name === 'monitoring' && history && history.length > 1) drawCharts();
+}
+
+function infoModal(icon, title, sub, body) {
+  document.getElementById('mIcon').textContent = icon;
+  document.getElementById('mTitle').textContent = title;
+  document.getElementById('mSub').textContent = sub || '';
+  document.getElementById('mBody').innerHTML = body;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal'))
+    document.getElementById('modal').classList.remove('show');
+}
+
+function fmtAgo(iso) {
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso), n = new Date();
+    const diff = Math.floor((n - d) / 1000);
+    if (diff < 60) return 'только что';
+    if (diff < 3600) return `${Math.floor(diff/60)} мин`;
+    if (diff < 86400) return `${Math.floor(diff/3600)} ч`;
+    return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+  } catch(e) { return iso; }
+}
+
+function parseLoad(s) { if (!s) return 0; try { return parseFloat(s.split(' ')[0]); } catch { return 0; } }
+function loadColor(v,w=0.7,c=0.9) { return v>=c?'red':v>=w?'yellow':'green'; }
+
+const HELP = {
+  cpu:'Загрузка процессора. Если >80% — сервер перегружен. Load Average — сколько задач в очереди.',
+  ram:'Оперативная память. RAM — рабочий стол сервера. Чем больше свободно, тем быстрее работа.',
+  disk:'Дисковое пространство. >85% — срочно чистить! /tmp, Docker-образы, логи.',
+  docker:'Все Docker-контейнеры на сервере. Если не "Up" — сервис не работает.',
+  pipeline:'Конвейер идей: Scout находит → RLM оценивает → approve/reject. Чем больше идей, тем активнее бизнес.',
+  agents:'Агенты — AI-сотрудники. Always-on работают 24/7, on-demand включаются по задаче.'
+};
+
+async function loadData() {
+  try {
+    const [dr, hr] = await Promise.all([
+      fetch('data.json?'+Date.now()).then(r=>r.json()),
+      fetch('history.json?'+Date.now()).then(r=>r.json()).catch(()=>[])
+    ]);
+    data = dr; history = hr;
+    renderAll();
+  } catch(e) {
+    document.querySelectorAll('.top-upd').forEach(el => el.textContent = '⚠️');
+  }
+}
+
+function renderAll() {
+  if (!data) return;
+  const d = data, s = d.server||{}, pl = d.pipeline||{}, dc = d.docker||{};
+  const cores = parseInt(s.cpu_cores)||4;
+  const load1 = parseLoad(s.cpu_load);
+  const loadPct = Math.min(Math.round((load1/cores)*100),999);
+  const diskPct = parseInt(s.disk_pct)||0;
+  const ramU = s.ram_used||'—', ramT = s.ram||'—';
+  const now = new Date().toLocaleString('ru-RU');
+
+  document.querySelectorAll('.top-upd').forEach(el => el.textContent = `🔄 ${fmtAgo(d.updated_at)}`);
+  document.getElementById('footerTime').textContent = d.updated_at ? new Date(d.updated_at).toLocaleString('ru-RU') : '—';
+  document.getElementById('oppCount').textContent = `${pl.total_opportunities||0} идей`;
+
+  // ALERT BAR
+  const alerts = [];
+  if (diskPct > 85) alerts.push('🔴 Диск почти заполнен');
+  if (loadPct > 80) alerts.push('🔴 Высокая нагрузка CPU');
+  if ((pl.failed_tasks_count||0) > 0) alerts.push(`🔴 ${pl.failed_tasks_count} упавших задач`);
+  if (dc.total && dc.running < dc.total) alerts.push('🔴 Не все Docker контейнеры работают');
+  if (alerts.length === 0) alerts.push('✅ Всё хорошо');
+
+  document.getElementById('alertBar').innerHTML =
+    `<div class="a-dot ${alerts.length===1?'green':'red'}"></div>${alerts.join(' · ')}`;
+
+  // KPI GRID
+  const kpis = [
+    {icon:'💰',label:'Расходы/день',val:'~€0.89',col:'bg-blue',sub:'бюджет: €30/мес',tip:'Финансовый показатель. Расходы на API + сервер.',desc:`DeepSeek: ~$0.50/день\nСервер: ~€0.27/день\nИтого в месяц: ~$25`},
+    {icon:'📋',label:'Прогресс',val:'60%',col:'bg-green',sub:'3/5 проектов активны',tip:'Средний прогресс по всем проектам.',desc:`Лестницы: 60%\nТеннис: 50%\nRoboDog: 0%\nHermes: 80%\nVPN: 100%`},
+    {icon:'💡',label:'Pipeline',val:`${pl.total_opportunities||0}→${pl.approved||0}`,col:'bg-blue',sub:`Score: ${pl.avg_score||0}`,tip:HELP.pipeline,desc:HELP.pipeline+`\n\nВсего: ${pl.total_opportunities}\nProposed: ${pl.proposed}\nApproved: ${pl.approved}\nКонверсия: ${pl.total_opportunities?Math.round(pl.approved/pl.total_opportunities*100):0}%`},
+    {icon:'🤖',label:'Агенты',val:`${d.agents.filter(a=>a.mode==='always-on').length}/10`,col:'bg-green',sub:'4 always-on · 6 on-demand',tip:HELP.agents,desc:HELP.agents+`\n\nВсегда-on: Hermes, Chief, Keeper, Master Keys\nПо запросу: Scout, RLM, Critic, Synth, Copy, Designer`},
+    {icon:'🐳',label:'Docker',val:`${dc.total||0}/${dc.running||0}`,col:dc.running===dc.total?'bg-green':'bg-yellow',sub:'все работают',tip:HELP.docker,desc:HELP.docker+`\n\nВсего: ${dc.total}\nРаботает: ${dc.running}\nTraefik CPU: ${dc.traefik_cpu||'?'}`},
+    {icon:'⚡',label:'CPU',val:`${loadPct}%`,col:loadPct>80?'bg-red':loadPct>50?'bg-yellow':'bg-green',sub:`Load: ${s.cpu_load}`,tip:HELP.cpu,desc:HELP.cpu+`\n\nЗагрузка: ${loadPct}%\nLoad Average: ${s.cpu_load}\nЯдер: ${cores}\nHermes CPU: ${d.hermes?.hermes_cpu_pct||0}%`}
+  ];
+
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k =>
+    `<div class="kpi-card" onclick='infoModal("${k.icon}","${k.label}","${k.tip}","${k.desc}")'>
+      <div class="kc-icon">${k.icon}</div>
+      <div class="kc-label">${k.label}</div>
+      <div class="kc-val" style="color:${k.col==='bg-red'?'var(--red)':k.col==='bg-yellow'?'var(--yellow)':'var(--blue)'}">${k.val}</div>
+      <div class="kc-sub">${k.sub}</div>
+      ${k.label==='CPU'||k.label==='Прогресс'?`<div class="kc-bar"><div class="fill" style="width:${k.label==='CPU'?loadPct:60}%;background:${loadPct>80?'var(--red)':'var(--blue)'}"></div></div>`:''}
+    </div>`
+  ).join('');
+
+  // AGENT MINI
+  const aOn = d.agents.filter(a=>a.status==='online').length;
+  document.getElementById('agentMini').innerHTML = d.agents.slice(0,8).map(a =>
+    `<div class="am-row" onclick='infoModal("${a.emoji}","${a.name}","${a.role}","Режим: ${a.mode==='always-on'?'🟢 24/7':'🟡 По запросу'}\\nСтатус: ${a.status}\\nПамять: ${a.ram}\\n\\n${a.desc}")'>
+      <div class="ad ${a.mode==='always-on'?'bg-green':'bg-yellow'}"></div>
+      <span class="am-name">${a.emoji} ${a.name}</span>
+      <span class="am-sub">${a.ram}</span>
+    </div>`
+  ).join('');
+  document.getElementById('agentMini').insertAdjacentHTML('beforeend',
+    `<div class="am-bar"><div class="fill" style="width:${Math.round(aOn/d.agents.length*100)}%;background:var(--blue)"></div></div>
+    <div style="font-size:10px;color:var(--muted);text-align:right">${aOn}/${d.agents.length} онлайн</div>`);
+
+  // PULSE OPPORTUNITIES
+  const opps = d.state?.opportunities||[];
+  document.getElementById('pulseOpps').innerHTML = opps.length > 0
+    ? opps.slice(-3).reverse().map(o =>
+      `<div class="c-item" onclick='infoModal("💡","${o.title.replace(/'/g,"")}","Score: ${o.score}","Статус: ${o.status}\\nScore: ${o.score}/100\\nТип: ${o.type||'—'}\\n\\n${o.description||''}")'>
+        <div class="ci-top">
+          <span class="ci-icon">💡</span>
+          <span class="ci-title">${o.title}</span>
+          <span class="ci-badge ${o.status==='approved'?'badge-green':o.status==='proposed'?'badge-yellow':'badge-gray'}">${o.score}</span>
+        </div>
+        <div class="ci-sub">${(o.description||'').substring(0,70)}… · ${fmtAgo(o.created_at)}</div>
+      </div>`).join('')
+    : '<div style="color:var(--muted);font-size:13px;text-align:center;padding:12px">Пока нет идей</div>';
+
+  // PULSE FINANCE
+  const fin = d.finances||[];
+  document.getElementById('pulseFinance').innerHTML = fin.map(f =>
+    `<div class="c-item" onclick='infoModal("💰","${f.source}","${f.amount}","${f.source}\\n${f.amount}\\nСтатус: ${f.status}")'>
+      <div class="ci-top">
+        <span class="ci-icon">💰</span>
+        <span class="ci-title">${f.source}</span>
+        <span class="ci-badge badge-green">${f.amount}</span>
+      </div>
+    </div>`
+  ).join('');
+
+  // ===== PROJECTS PAGE =====
+  document.getElementById('projList').innerHTML = (d.projects||[]).map(p =>
+    `<div class="c-item" onclick='infoModal("📋","${p.name}","${p.status}","Статус: ${p.status}\\nСайт: ${p.site}\\nТехнологии: ${p.tech}\\nЗадачи: ${p.done}/${p.tasks}\\n\\n${p.note}")'>
+      <div class="ci-top">
+        <span class="ci-icon">📋</span>
+        <span class="ci-title">${p.name}</span>
+        <span class="ci-badge ${p.status==='активен'?'badge-green':p.status==='стабилен'||p.status==='работает'?'badge-blue':'badge-gray'}">${p.status}</span>
+      </div>
+      <div class="ci-sub">${p.tech} · ${p.done}/${p.tasks} задач</div>
+      ${p.tasks>0?`<div class="ci-bar"><div class="fill" style="width:${Math.round(p.done/p.tasks*100)}%;background:${p.done===p.tasks?'var(--green)':'var(--blue)'}"></div></div>`:''}
+    </div>`
+  ).join('');
+
+  // ===== AGENTS PAGE =====
+  document.getElementById('agentList').innerHTML = d.agents.map(a =>
+    `<div class="c-item" onclick='infoModal("${a.emoji}","${a.name}","${a.role}","<b>${a.desc}</b>\\n\\nРежим: ${a.mode==='always-on'?'🟢 Всегда включён 24/7':'🟡 Включается по запросу'}\\nСтатус: ${a.status==='online'?'✅ Работает':'⛔ Офлайн'}\\nПамять/CPU: ${a.ram}")'>
+      <div class="ci-top">
+        <span class="ci-icon">${a.emoji}</span>
+        <span class="ci-title">${a.name}</span>
+        <span class="ci-badge ${a.mode==='always-on'?'badge-green':'badge-yellow'}">${a.mode==='always-on'?'24/7':'по запросу'}</span>
+      </div>
+      <div class="ci-sub">${a.role} · ${a.ram}</div>
+    </div>`
+  ).join('');
+
+  // ===== FINANCE PAGE =====
+  document.getElementById('finContent').innerHTML = `
+    <div class="kpi-grid" style="grid-template-columns:1fr 1fr">
+      <div class="kpi-card stat-card" onclick='infoModal("💰","Всего в месяц","","Глубокий сон: ~$15/мес\\nСервер: €8/мес\\nДомен: ~700₽/год\\nИтого: ~$25/мес")'>
+        <div class="kc-val" style="color:var(--blue);font-size:24px">~$25</div>
+        <div class="kc-sub">в месяц</div>
+      </div>
+      <div class="kpi-card stat-card" onclick='infoModal("💰","Бюджет","","Бюджет: $30/мес\\nОсталось: $5/мес\\nПрогноз: ✅ OK")'>
+        <div class="kc-val" style="color:var(--green);font-size:24px">$30</div>
+        <div class="kc-sub">бюджет/мес</div>
+      </div>
+    </div>
+    <div class="c-list">${fin.map(f =>
+      `<div class="c-item" style="cursor:default"><div class="ci-top">
+        <span class="ci-icon">💰</span><span class="ci-title">${f.source}</span>
+        <span class="ci-badge badge-green">${f.amount}</span>
+      </div></div>`
+    ).join('')}</div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;padding:8px">Расчёт приблизительный. DeepSeek — переменные расходы.</div>`;
+
+  // ===== PIPELINE PAGE =====
+  document.getElementById('pipeKpi').innerHTML = `
+    <div class="kpi-card stat-card" onclick='infoModal("💡","Всего идей","",HELP.pipeline)'>
+      <div class="kc-val" style="color:var(--blue);font-size:24px">${pl.total_opportunities||0}</div>
+      <div class="kc-sub">всего идей</div>
+    </div>
+    <div class="kpi-card stat-card" onclick='infoModal("✅","Принято","","Из ${pl.total_opportunities} идей принято: ${pl.approved}")'>
+      <div class="kc-val" style="color:var(--green);font-size:24px">${pl.approved||0}</div>
+      <div class="kc-sub">approved</div>
+    </div>
+    <div class="kpi-card stat-card" onclick='infoModal("📊","Средний Score","","${pl.avg_score||0}/100")'>
+      <div class="kc-val" style="color:${(pl.avg_score||0)>70?'var(--green)':'var(--yellow)'};font-size:24px">${pl.avg_score||0}</div>
+      <div class="kc-sub">avg Score</div>
+    </div>
+  `;
+  document.getElementById('pipeList').innerHTML = opps.length > 0
+    ? opps.map(o =>
+      `<div class="c-item" onclick='infoModal("💡","${o.title.replace(/'/g,"")}","Score: ${o.score} · ${o.status}","<b>Score:</b> ${o.score}/100\\n<b>Статус:</b> ${o.status}\\n<b>Тип:</b> ${o.type||'—'}\\n\\n${o.description||''}")'>
+        <div class="ci-top">
+          <span class="ci-icon">💡</span>
+          <span class="ci-title">${o.title}</span>
+          <span class="ci-badge ${o.status==='approved'?'badge-green':o.status==='proposed'?'badge-yellow':'badge-gray'}">${o.score}</span>
+        </div>
+        <div class="ci-sub">${o.status} · ${fmtAgo(o.created_at)} · ${o.type||'—'}</div>
+      </div>`).join('')
+    : '<div style="color:var(--muted);text-align:center;padding:12px">Пока нет идей. Scout ищет!</div>';
+
+  // ===== MONITORING PAGE =====
+  const monKpis = [
+    {icon:'🧠',label:'RAM',val:`${s.ram_used||'—'}`,col:'bg-green',sub:`из ${s.ram}`,tip:HELP.ram,desc:`Занято: ${s.ram_used} из ${s.ram}\nДоступно: ${s.ram_avail}\nСвоп: ${s.swap_total} (использовано ${s.swap_used})`},
+    {icon:'💾',label:'Диск',val:`${s.disk_free||'—'}`,col:diskPct>80?'bg-red':diskPct>60?'bg-yellow':'bg-green',sub:`${s.disk_pct} занято`,tip:HELP.disk,desc:`Свободно: ${s.disk_free} из ${s.disk_total}\nЗанято: ${s.disk_used} (${s.disk_pct})`},
+    {icon:'⏱',label:'Uptime',val:`${(s.uptime||'').replace('up ','')}`,col:'bg-blue',sub:`${s.cpu_cores} ядра`,tip:'Время безотказной работы.',desc:`Сервер работает: ${s.uptime}\nЯдер: ${s.cpu_cores}\nHermes CPU: ${d.hermes?.hermes_cpu_pct||0}%`}
+  ];
+  document.getElementById('monKpi').innerHTML = monKpis.map(k =>
+    `<div class="kpi-card" onclick='infoModal("${k.icon}","${k.label}","${k.tip}","${k.desc}")'>
+      <div class="kc-icon">${k.icon}</div><div class="kc-label">${k.label}</div>
+      <div class="kc-val" style="font-size:20px">${k.val}</div>
+      <div class="kc-sub">${k.sub}</div>
+    </div>`
+  ).join('');
+
+  // DOCKER
+  const containers = dc.list||[];
+  if (containers.length > 0) {
+    const grps = {};
+    containers.forEach(c => {
+      const n = c.name||'?';
+      const g = n.startsWith('traefik')?'🌐 Traefik':n.startsWith('acetennis')?'🎾 Теннис':n.startsWith('stairs')?'🪜 Лестницы':n==='hermes'?'🧠 Hermes':'📦 Прочее';
+      if (!grps[g]) grps[g] = []; grps[g].push(c);
+    });
+    document.getElementById('monDocker').innerHTML = Object.entries(grps).map(([g,items]) =>
+      items.map(c =>
+        `<div class="c-item" style="padding:8px 12px" onclick='infoModal("🐳","${(c.name||'').replace(/^.*?\.\d+\./,'').replace(/\..+$/,'')}","Docker","Полное имя: ${c.name}\\nСтатус: ${c.status}\\nПорты: ${c.ports||'нет'}")'>
+          <div class="ci-top">
+            <span style="width:8px;height:8px;border-radius:50%;background:${(c.status||'').includes('Up')?'var(--green)':'var(--yellow)'};min-width:8px"></span>
+            <span class="ci-title" style="font-size:12px">${g} · ${(c.name||'').replace(/^.*?\.\d+\./,'').replace(/\..+$/,'')}</span>
+            <span class="ci-sub" style="margin:0">${(c.status||'').replace(/^Up /,'')}</span>
+          </div>
+        </div>`).join('')
+    ).join('');
+  } else {
+    document.getElementById('monDocker').innerHTML = '<div style="color:var(--muted);text-align:center;padding:12px">Нет данных</div>';
+  }
+
+  // ===== SYSTEM PAGE =====
+  document.getElementById('sysCron').innerHTML = (d.cron||[]).length > 0
+    ? d.cron.map(c => `<div class="c-item" onclick='infoModal("⏰","${c.name}","${c.schedule}","Расписание: ${c.schedule}\\nТип: ${c.type}\\nПоследний: ${fmtAgo(c.last_run)}\\nСтатус: ${c.last_status||'—'}")'>
+        <div class="ci-top">
+          <span class="ci-icon">⏰</span>
+          <span class="ci-title" style="font-size:12px">${c.name}</span>
+          <span class="ci-badge ${c.type==='no_agent'?'badge-green':c.type==='profile'?'badge-blue':'badge-yellow'}">${c.type}</span>
+        </div>
+        <div class="ci-sub">${c.schedule}${c.last_status?` · ${c.last_status}`:''}</div>
+      </div>`).join('')
+    : '<div style="color:var(--muted);text-align:center;padding:12px">Нет данных</div>';
+
+  document.getElementById('sysMech').innerHTML = [
+    {n:'Opportunity Pipeline',s:'active',d:'Scout → Score → RLM → approve'},
+    {n:'HITL (Telegram)',s:'active',d:'Кнопки подтверждения для критических действий'},
+    {n:'Event Sourcing',s:'active',d:'Логирование всех событий'},
+    {n:'Recovery Queue',s:'active',d:'Автовосстановление упавших задач'},
+    {n:'Dashboard v3',s:'active',d:'Живые данные + графики + sidebar'}
+  ].map(m => `<div class="c-item" onclick='infoModal("⚙️","${m.n}","${m.s}","${m.d}")'>
+    <div class="ci-top">
+      <span style="width:8px;height:8px;border-radius:50%;background:${m.s==='active'?'var(--green)':'var(--yellow)'};min-width:8px"></span>
+      <span class="ci-title" style="font-size:12px">${m.n}</span>
+      <span class="ci-badge badge-green">${m.s}</span>
+    </div>
+    <div class="ci-sub">${m.d}</div>
+  </div>`).join('');
+
+  const perf = d.state?.agent_performance||{};
+  const activeAgents = Object.entries(perf).filter(([,p])=>(p.tasks_completed||0)>0);
+  document.getElementById('sysActivity').innerHTML = `
+    <div class="kpi-grid" style="grid-template-columns:1fr 1fr">
+      <div class="kpi-card stat-card"><div class="kc-val" style="font-size:20px">${pl.events_today||0}</div><div class="kc-sub">событий сегодня</div></div>
+      <div class="kpi-card stat-card"><div class="kc-val" style="font-size:20px;color:${(pl.failed_tasks_count||0)>0?'var(--red)':'var(--green)'}">${pl.failed_tasks_count||0}</div><div class="kc-sub">упавших задач</div></div>
+    </div>
+    ${activeAgents.length > 0 ? activeAgents.map(([id,p]) =>
+      `<div class="c-item" style="cursor:default"><div class="ci-top">
+        <span style="font-size:16px">🤖</span>
+        <span class="ci-title">${id}</span>
+        <span class="ci-badge badge-green">${p.tasks_completed||0} задач</span>
+      </div>
+      <div class="ci-sub">Score: ${p.success_score||0} · ${fmtAgo(p.last_updated)}</div></div>`
+    ).join('') : '<div style="color:var(--muted);text-align:center;padding:12px">Агенты пока не выполняли задач</div>'}
+  `;
+
+  // CHARTS (if monitoring page is active)
+  if (document.getElementById('page-monitoring').classList.contains('active') && history && history.length > 1) drawCharts();
+}
+
+// ===== CHARTS =====
+function drawCharts() {
+  if (!history || history.length < 2) {
+    ['cpuStats','ramStats','diskStats'].forEach(id => document.getElementById(id).textContent='Нужно больше данных');
+    return;
+  }
+  drawLine('cpuChart','cpu',['#E53E3E','#DD6B20','#38A169'],'%');
+  drawLine('ramChart','ram',['#3182CE','#4FD1C5'],'GiB');
+  drawLine('diskChart','disk',['#38A169','#E53E3E'],'%');
+
+  const l = history[history.length-1], p = history[Math.max(0,history.length-13)];
+  document.getElementById('cpuStats').textContent = `Сейчас: ${l.cpu}% · Час назад: ${p.cpu}% · ${history.length} точек`;
+  document.getElementById('ramStats').textContent = `Сейчас: ${l.ram} GiB · Час назад: ${p.ram} GiB · ${history.length} точек`;
+  document.getElementById('diskStats').textContent = `Сейчас: ${l.disk}% · Час назад: ${p.disk}% · ${history.length} точек`;
+}
+
+function drawLine(canvasId, key, colors, unit) {
+  const c = document.getElementById(canvasId);
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width = c.clientWidth * (window.devicePixelRatio||1);
+  const h = c.height = c.clientHeight * (window.devicePixelRatio||1);
+  ctx.scale(window.devicePixelRatio||1, window.devicePixelRatio||1);
+  const cw = c.clientWidth, ch = c.clientHeight, pad = 8;
+  const vals = history.map(p => p[key]);
+  const min = Math.min(...vals), max = Math.max(...vals), range = max-min||1;
+
+  ctx.clearRect(0,0,cw,ch);
+  // Grid
+  ctx.strokeStyle = '#EDF2F7'; ctx.lineWidth = 1;
+  for (let i=0;i<4;i++){const y=pad+(ch-pad*2)*(i/3);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(cw-pad,y);ctx.stroke()}
+  // Area
+  ctx.beginPath();
+  vals.forEach((v,i)=>{const x=pad+(cw-pad*2)*(i/(vals.length-1)),y=pad+(ch-pad*2)*(1-(v-min)/range);i===0?ctx.moveTo(x,ch-pad):ctx.lineTo(x,y)});
+  ctx.lineTo(pad+(cw-pad*2),ch-pad); ctx.closePath();
+  const g=ctx.createLinearGradient(0,pad,0,ch-pad); g.addColorStop(0,colors[0]+'30'); g.addColorStop(1,colors[0]+'05');
+  ctx.fillStyle=g; ctx.fill();
+  // Line
+  ctx.beginPath();
+  vals.forEach((v,i)=>{const x=pad+(cw-pad*2)*(i/(vals.length-1)),y=pad+(ch-pad*2)*(1-(v-min)/range);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+  ctx.strokeStyle=colors[0]; ctx.lineWidth=2; ctx.lineJoin='round'; ctx.stroke();
+  // Last dot
+  const lx=cw-pad, ly=pad+(ch-pad*2)*(1-(vals[vals.length-1]-min)/range);
+  ctx.beginPath(); ctx.arc(lx,ly,4,0,Math.PI*2); ctx.fillStyle=colors[0]; ctx.fill();
+  ctx.strokeStyle='white'; ctx.lineWidth=2; ctx.stroke();
+  // Label
+  ctx.fillStyle=colors[0]; ctx.font='bold 10px -apple-system,sans-serif'; ctx.textAlign='right';
+  ctx.fillText(vals[vals.length-1]+unit, cw-pad-10, pad+10);
+}
+
+loadData();
+autoReload = setInterval(loadData, 300000);
+</script>
+</div>
+</body>
+</html>

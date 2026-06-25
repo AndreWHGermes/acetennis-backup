@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robot Dog Admin - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Golos Text', sans-serif;
+            background: #0D0D0D;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: #1A1A1A;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2A2A2A;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-left .icon {
+            font-size: 24px;
+        }
+        .header h1 {
+            font-size: 18px;
+            color: #0088FF;
+            font-weight: 700;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header .status-indicator {
+            font-size: 13px;
+            color: #888;
+        }
+        .logout-btn {
+            padding: 8px 16px;
+            background: transparent;
+            color: #FF4444;
+            border: 1px solid #FF4444;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Golos Text', sans-serif;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        .logout-btn:hover {
+            background: #FF4444;
+            color: #fff;
+        }
+
+        /* Layout */
+        .dashboard {
+            display: flex;
+            height: calc(100vh - 54px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+            background: #1A1A1A;
+            padding: 16px;
+            border-right: 1px solid #2A2A2A;
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-buttons {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .filter-btn {
+            padding: 6px 14px;
+            background: #2A2A2A;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: #aaa;
+            cursor: pointer;
+            font-family: 'Golos Text', sans-serif;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        .filter-btn.active {
+            background: #0088FF;
+            border-color: #0088FF;
+            color: #fff;
+        }
+        .filter-btn:hover:not(.active) {
+            border-color: #0088FF;
+            color: #fff;
+        }
+        .page-count {
+            font-size: 12px;
+            color: #555;
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+        .page-list {
+            list-style: none;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .page-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .page-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .page-list::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        .page-item {
+            padding: 10px 12px;
+            margin-bottom: 2px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .page-item:hover {
+            background: #2A2A2A;
+        }
+        .page-item.active {
+            background: rgba(0,136,255,0.15);
+            border: 1px solid rgba(0,136,255,0.3);
+        }
+        .page-item .page-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .type-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .type-badge.page {
+            background: rgba(0,136,255,0.2);
+            color: #0088FF;
+        }
+        .type-badge.blog {
+            background: rgba(0,204,102,0.2);
+            color: #00CC66;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 24px;
+            overflow: hidden;
+        }
+        .main-content .no-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #555;
+        }
+        .main-content .no-page .icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        .main-content .no-page p {
+            font-size: 16px;
+        }
+
+        /* Editor area */
+        .editor-area {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
+        .editor-area.active {
+            display: flex;
+        }
+        .editor-toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        .editor-toolbar .file-label {
+            font-size: 13px;
+            color: #888;
+            background: #1A1A1A;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid #2A2A2A;
+        }
+        .editor-toolbar .file-label span {
+            color: #0088FF;
+        }
+
+        .editor-container {
+            display: flex;
+            gap: 16px;
+            flex: 1;
+            min-height: 0;
+        }
+        .editor-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .editor-panel .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .editor-panel .panel-header h3 {
+            font-size: 13px;
+            color: #888;
+            font-weight: 500;
+        }
+        .editor-panel .panel-header .char-count {
+            font-size: 12px;
+            color: #555;
+        }
+        .editor-textarea {
+            flex: 1;
+            background: #1A1A1A;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            padding: 12px;
+            resize: none;
+            min-height: 200px;
+            tab-size: 2;
+        }
+        .editor-textarea:focus {
+            outline: none;
+            border-color: #0088FF;
+        }
+
+        .preview-panel {
+            flex: 1;
+            background: #1A1A1A;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 12px;
+            overflow-y: auto;
+            min-width: 0;
+        }
+        .preview-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+        .preview-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .preview-panel::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        .preview-panel .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .preview-panel .panel-header h3 {
+            font-size: 13px;
+            color: #888;
+            font-weight: 500;
+        }
+        .preview-content {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #ddd;
+        }
+        .preview-content h2 { font-size: 22px; font-weight: 700; margin: 24px 0 12px; color: #fff; }
+        .preview-content h3 { font-size: 18px; font-weight: 600; margin: 20px 0 10px; color: #fff; }
+        .preview-content h4 { font-size: 16px; font-weight: 600; margin: 16px 0 8px; color: #fff; }
+        .preview-content p { margin: 10px 0; }
+        .preview-content ul, .preview-content ol { margin: 10px 0; padding-left: 24px; }
+        .preview-content li { margin: 4px 0; }
+        .preview-content li::marker { color: #0088FF; }
+        .preview-content strong { color: #fff; }
+        .preview-content code { 
+            background: #2A2A2A; 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            font-size: 13px; 
+            font-family: 'Consolas', monospace;
+        }
+        .preview-content pre { 
+            background: #2A2A2A; 
+            padding: 16px; 
+            border-radius: 8px; 
+            overflow-x: auto;
+            margin: 12px 0;
+        }
+        .preview-content pre code {
+            background: none;
+            padding: 0;
+        }
+        .preview-content img { 
+            max-width: 100%; 
+            border-radius: 8px; 
+            margin: 12px 0; 
+        }
+        .preview-content a { color: #0088FF; text-decoration: none; }
+        .preview-content a:hover { text-decoration: underline; }
+        .preview-content blockquote { 
+            border-left: 3px solid #0088FF; 
+            padding-left: 16px; 
+            color: #999; 
+            margin: 12px 0;
+        }
+        .preview-content hr {
+            border: none;
+            border-top: 1px solid #2A2A2A;
+            margin: 24px 0;
+        }
+        .preview-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 13px;
+        }
+        .preview-content th, .preview-content td {
+            padding: 10px 14px;
+            border: 1px solid #2A2A2A;
+            text-align: left;
+        }
+        .preview-content th {
+            background: #222;
+            font-weight: 700;
+            color: #fff;
+        }
+        .preview-content td {
+            color: #ccc;
+        }
+
+        /* Actions bar */
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .save-btn {
+            padding: 10px 24px;
+            background: #0088FF;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Golos Text', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .save-btn:hover {
+            background: #0070DD;
+            transform: translateY(-1px);
+        }
+        .save-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .publish-btn {
+            padding: 10px 24px;
+            background: #00CC66;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Golos Text', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .publish-btn:hover {
+            background: #00B359;
+            transform: translateY(-1px);
+        }
+        .publish-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .status {
+            font-size: 13px;
+            color: #888;
+            margin-left: 4px;
+            transition: all 0.3s;
+        }
+        .status.success {
+            color: #00CC66;
+        }
+        .status.error {
+            color: #FF4444;
+        }
+        .status.loading {
+            color: #0088FF;
+        }
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #555;
+            border-top: 2px solid #0088FF;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Upload zone */
+        .upload-section {
+            margin-top: 14px;
+        }
+        .upload-section summary {
+            cursor: pointer;
+            font-size: 13px;
+            color: #888;
+            padding: 6px 0;
+            user-select: none;
+        }
+        .upload-section summary:hover {
+            color: #0088FF;
+        }
+        .upload-zone {
+            border: 2px dashed #333;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .upload-zone.dragover {
+            border-color: #0088FF;
+            background: rgba(0,136,255,0.08);
+        }
+        .upload-zone .icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+        .upload-zone p {
+            color: #888;
+            font-size: 13px;
+        }
+        .upload-zone .hint {
+            font-size: 11px;
+            color: #555;
+            margin-top: 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                min-width: unset;
+                max-height: 200px;
+                border-right: none;
+                border-bottom: 1px solid #2A2A2A;
+            }
+            .editor-container {
+                flex-direction: column;
+            }
+            .editor-panel {
+                min-height: 200px;
+            }
+            .main-content {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <span class="icon">🐕</span>
+            <h1>Robot Dog Admin</h1>
+        </div>
+        <div class="header-right">
+            <span class="status-indicator" id="headerStatus">● Готов</span>
+            <button class="logout-btn" id="logoutBtn">Выйти</button>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="sidebar">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">Все</button>
+                <button class="filter-btn" data-filter="pages">Страницы</button>
+                <button class="filter-btn" data-filter="blog">Блог</button>
+            </div>
+            <div class="page-count" id="pageCount">Загрузка...</div>
+            <ul class="page-list" id="pageList"></ul>
+        </div>
+
+        <div class="main-content">
+            <!-- No page selected -->
+            <div class="no-page" id="noPage">
+                <div class="icon">📝</div>
+                <p>Выберите страницу для редактирования</p>
+            </div>
+
+            <!-- Editor area -->
+            <div class="editor-area" id="editorArea">
+                <div class="editor-toolbar">
+                    <span class="file-label">📄 <span id="currentFileName">Файл не выбран</span></span>
+                </div>
+                <div class="editor-container">
+                    <div class="editor-panel">
+                        <div class="panel-header">
+                            <h3>Markdown</h3>
+                            <span class="char-count" id="charCount">0 символов</span>
+                        </div>
+                        <textarea class="editor-textarea" id="editor" placeholder="Выберите страницу из списка слева для редактирования..." spellcheck="false"></textarea>
+                    </div>
+                    <div class="preview-panel">
+                        <div class="panel-header">
+                            <h3>Предпросмотр</h3>
+                        </div>
+                        <div class="preview-content" id="preview">
+                            <p style="color:#555;text-align:center;padding-top:40px">👁 Предпросмотр обновляется автоматически</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="save-btn" id="saveBtn" disabled>💾 Сохранить</button>
+                    <button class="publish-btn" id="publishBtn">🚀 Опубликовать сайт</button>
+                    <span class="status" id="status"></span>
+                </div>
+
+                <div class="upload-section">
+                    <details>
+                        <summary>📁 Загрузить изображение</summary>
+                        <div class="upload-zone" id="uploadZone">
+                            <div class="icon">🖼</div>
+                            <p>Перетащите изображение сюда или нажмите для выбора</p>
+                            <div class="hint">PNG, JPG, WebP до 10 MB</div>
+                            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = null;
+        let pages = [];
+
+        // Markdown → HTML
+        function mdToHtml(md) {
+            if (!md) return '';
+            let lines = md.split('\n');
+            let html = '';
+            let i = 0;
+            let inTable = false;
+            let tableHeaders = [];
+            let tableRows = [];
+            let inCode = false;
+            let codeLines = [];
+
+            while (i < lines.length) {
+                let line = lines[i];
+                let s = line.trim();
+
+                // Code block
+                if (s.startsWith('```')) {
+                    if (inCode) {
+                        html += '<pre><code>' + escHtml(codeLines.join('\n')) + '</code></pre>\n';
+                        codeLines = [];
+                        inCode = false;
+                    } else {
+                        inCode = true;
+                    }
+                    i++;
+                    continue;
+                }
+                if (inCode) {
+                    codeLines.push(line);
+                    i++;
+                    continue;
+                }
+
+                // Table - flush pending
+                if (inTable && !(s.startsWith('|') && s.endsWith('|') && s.split('|').length >= 3)) {
+                    html += renderTable(tableHeaders, tableRows);
+                    tableHeaders = [];
+                    tableRows = [];
+                    inTable = false;
+                }
+
+                // Table row
+                if (s.startsWith('|') && s.endsWith('|') && s.split('|').length >= 3) {
+                    let cells = s.split('|').filter(c => c !== '').map(c => c.trim());
+                    // Check if separator row
+                    if (/^[\s|:\-]+$/.test(s)) {
+                        i++;
+                        continue;
+                    }
+                    if (tableHeaders.length === 0) {
+                        tableHeaders = cells;
+                    } else {
+                        tableRows.push(cells);
+                    }
+                    inTable = true;
+                    i++;
+                    continue;
+                }
+
+                // Headers
+                let hm = s.match(/^(#{1,4})\s+(.+)$/);
+                if (hm) {
+                    html += '<h' + hm[1].length + '>' + inlineMd(hm[2]) + '</h' + hm[1].length + '>\n';
+                    i++;
+                    continue;
+                }
+
+                // Horizontal rule
+                if (/^---+\s*$/.test(s)) {
+                    html += '<hr>\n';
+                    i++;
+                    continue;
+                }
+
+                // Blockquote
+                if (s.startsWith('> ')) {
+                    html += '<blockquote>' + inlineMd(s.slice(2)) + '</blockquote>\n';
+                    i++;
+                    continue;
+                }
+
+                // List item
+                if (s.startsWith('- ') || s.startsWith('* ')) {
+                    let items = [];
+                    while (i < lines.length && (lines[i].trim().startsWith('- ') || lines[i].trim().startsWith('* '))) {
+                        items.push(inlineMd(lines[i].trim().slice(2)));
+                        i++;
+                    }
+                    html += '<ul>' + items.map(it => '<li>' + it + '</li>').join('') + '</ul>\n';
+                    continue;
+                }
+
+                // Ordered list
+                if (/^\d+\.\s/.test(s)) {
+                    let items = [];
+                    while (i < lines.length && /^\d+\.\s/.test(lines[i].trim())) {
+                        items.push(inlineMd(lines[i].trim().replace(/^\d+\.\s/, '')));
+                        i++;
+                    }
+                    html += '<ol>' + items.map(it => '<li>' + it + '</li>').join('') + '</ol>\n';
+                    continue;
+                }
+
+                // Empty line
+                if (s === '') {
+                    // Don't add extra paragraphs for consecutive empty lines
+                    i++;
+                    continue;
+                }
+
+                // Regular paragraph
+                let para = '';
+                while (i < lines.length && lines[i].trim() !== '' && !lines[i].trim().startsWith('#') && !lines[i].trim().startsWith('|')) {
+                    if (para) para += ' ';
+                    para += lines[i].trim();
+                    i++;
+                }
+                if (para) {
+                    html += '<p>' + inlineMd(para) + '</p>\n';
+                }
+            }
+
+            // Flush remaining table
+            if (inTable) {
+                html += renderTable(tableHeaders, tableRows);
+            }
+
+            return html;
+        }
+
+        function renderTable(headers, rows) {
+            if (!headers || headers.length === 0) return '';
+            let h = '<table>\n<thead>\n<tr>';
+            for (let cell of headers) {
+                h += '<th>' + inlineMd(cell) + '</th>';
+            }
+            h += '</tr>\n</thead>\n<tbody>\n';
+            for (let row of rows) {
+                h += '<tr>';
+                for (let cell of row) {
+                    h += '<td>' + inlineMd(cell) + '</td>';
+                }
+                h += '</tr>\n';
+            }
+            h += '</tbody>\n</table>\n';
+            return h;
+        }
+
+        function inlineMd(text) {
+            text = text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" loading="lazy">');
+            text = text.replace(/\*\*\*(.+?)\*\*\*/g, '<b><i>$1</i></b>');
+            text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
+            text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+            text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+            text = text.replace(/~~(.+?)~~/g, '<del>$1</del>');
+            return text;
+        }
+
+        function escHtml(text) {
+            return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        // Load pages
+        async function loadPages() {
+            try {
+                const response = await fetch('/api/pages');
+                if (response.status === 401) {
+                    window.location.href = '/';
+                    return;
+                }
+                const data = await response.json();
+                pages = data.pages;
+                renderPages('all');
+            } catch (err) {
+                console.error('Error loading pages:', err);
+                document.getElementById('pageCount').textContent = 'Ошибка загрузки';
+            }
+        }
+
+        // Render pages
+        function renderPages(filter) {
+            const list = document.getElementById('pageList');
+            const filtered = filter === 'all' ? pages : pages.filter(p => p.type === filter);
+            document.getElementById('pageCount').textContent = filtered.length + ' ' + noun(filtered.length, ['файл', 'файла', 'файлов']);
+            
+            if (filtered.length === 0) {
+                list.innerHTML = '<li style="padding:20px;text-align:center;color:#555;font-size:13px;">Нет файлов</li>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(page => `
+                <li class="page-item ${currentPage?.path === page.path ? 'active' : ''}" data-path="${page.path}">
+                    <span class="page-name">${page.name}</span>
+                    <span class="type-badge ${page.type}">${page.type === 'page' ? 'Страница' : 'Блог'}</span>
+                </li>
+            `).join('');
+
+            document.querySelectorAll('.page-item').forEach(item => {
+                item.addEventListener('click', () => loadPage(item.dataset.path));
+            });
+        }
+
+        function noun(n, forms) {
+            n = Math.abs(n) % 100;
+            let n1 = n % 10;
+            if (n > 10 && n < 20) return forms[2];
+            if (n1 > 1 && n1 < 5) return forms[1];
+            if (n1 === 1) return forms[0];
+            return forms[2];
+        }
+
+        // Load page content
+        async function loadPage(path) {
+            try {
+                const response = await fetch('/api/page?path=' + encodeURIComponent(path));
+                if (!response.ok) throw new Error('Failed to load page');
+                
+                const data = await response.json();
+                document.getElementById('editor').value = data.content;
+                updatePreview();
+                updateCharCount();
+                currentPage = { path };
+                document.getElementById('currentFileName').textContent = path;
+                document.getElementById('saveBtn').disabled = false;
+                document.getElementById('editorArea').classList.add('active');
+                document.getElementById('noPage').style.display = 'none';
+                
+                document.querySelectorAll('.page-item').forEach(item => {
+                    item.classList.toggle('active', item.dataset.path === path);
+                });
+                setStatus('Загружено', 'success');
+            } catch (err) {
+                console.error('Error loading page:', err);
+                setStatus('Ошибка загрузки', 'error');
+            }
+        }
+
+        // Update preview
+        function updatePreview() {
+            const md = document.getElementById('editor').value;
+            document.getElementById('preview').innerHTML = mdToHtml(md) || '<p style="color:#555;text-align:center;padding-top:40px">Введите Markdown для предпросмотра</p>';
+        }
+
+        function updateCharCount() {
+            const len = document.getElementById('editor').value.length;
+            document.getElementById('charCount').textContent = len + ' символ' + (len % 10 === 1 && len % 100 !== 11 ? '' : 'ов');
+        }
+
+        // Save page
+        async function savePage() {
+            if (!currentPage) return;
+            const content = document.getElementById('editor').value;
+            setStatus('Сохранение...', 'loading');
+            
+            try {
+                const response = await fetch('/api/page?path=' + encodeURIComponent(currentPage.path), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content })
+                });
+                if (response.ok) {
+                    setStatus('✅ Сохранено', 'success');
+                } else {
+                    setStatus('❌ Ошибка сохранения', 'error');
+                }
+            } catch (err) {
+                setStatus('❌ Ошибка соединения', 'error');
+            }
+        }
+
+        // Publish
+        async function publishSite() {
+            const btn = document.getElementById('publishBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Публикация...';
+            setStatus('Сборка и деплой...', 'loading');
+
+            try {
+                const response = await fetch('/api/publish', { method: 'POST' });
+                if (response.ok) {
+                    setStatus('✅ Сайт опубликован!', 'success');
+                } else {
+                    const err = await response.json().catch(() => ({}));
+                    setStatus('❌ Ошибка: ' + (err.error || 'неизвестная'), 'error');
+                }
+            } catch (err) {
+                setStatus('❌ Ошибка публикации', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🚀 Опубликовать сайт';
+            }
+        }
+
+        // Upload image
+        async function uploadImage(file) {
+            const formData = new FormData();
+            formData.append('image', file);
+            setStatus('Загрузка...', 'loading');
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    const editor = document.getElementById('editor');
+                    const cursorPos = editor.selectionStart;
+                    const textBefore = editor.value.substring(0, cursorPos);
+                    const textAfter = editor.value.substring(cursorPos);
+                    const imgMd = '![' + file.name.replace(/\.[^.]+$/, '') + '](' + data.url + ')';
+                    editor.value = textBefore + imgMd + textAfter;
+                    updatePreview();
+                    updateCharCount();
+                    setStatus('✅ Изображение загружено: ' + data.url, 'success');
+                } else {
+                    setStatus('❌ Ошибка загрузки', 'error');
+                }
+            } catch (err) {
+                setStatus('❌ Ошибка соединения', 'error');
+            }
+        }
+
+        // Set status
+        function setStatus(msg, type) {
+            const el = document.getElementById('status');
+            el.textContent = msg;
+            el.className = 'status ' + (type || '');
+            if (type !== 'loading') {
+                setTimeout(() => {
+                    if (el.textContent === msg) {
+                        el.textContent = '';
+                        el.className = 'status';
+                    }
+                }, 4000);
+            }
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPages();
+
+            // Filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderPages(btn.dataset.filter);
+                });
+            });
+
+            // Editor events
+            const editor = document.getElementById('editor');
+            editor.addEventListener('input', () => {
+                updatePreview();
+                updateCharCount();
+            });
+
+            // Save
+            document.getElementById('saveBtn').addEventListener('click', savePage);
+
+            // Publish
+            document.getElementById('publishBtn').addEventListener('click', publishSite);
+
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                await fetch('/api/logout', { method: 'POST' });
+                window.location.href = '/';
+            });
+
+            // Upload
+            const uploadZone = document.getElementById('uploadZone');
+            const fileInput = document.getElementById('fileInput');
+            uploadZone.addEventListener('click', () => fileInput.click());
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('dragover');
+            });
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                if (e.dataTransfer.files.length > 0) {
+                    uploadImage(e.dataTransfer.files[0]);
+                }
+            });
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files.length > 0) {
+                    uploadImage(fileInput.files[0]);
+                    fileInput.value = '';
+                }
+            });
+
+            // Ctrl+S
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                    e.preventDefault();
+                    savePage();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

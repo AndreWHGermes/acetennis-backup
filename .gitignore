@@ -1,0 +1,73 @@
+# === Secrets & Auth ===
+auth.json
+auth.lock
+*.token
+*.key
+*.pem
+**/pairing/
+**/.env
+
+# === SSH Keys ===
+**/.ssh/
+id_*
+
+# === Large / Binary / DB ===
+*.db
+*.sqlite
+*.sqlite3
+**/audio_cache/
+**/image_cache/
+**/models_dev_cache.json
+
+# === Node / Python dependencies ===
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+*.egg
+
+# === Cache & Temp ===
+.cache/
+*.log
+*.tmp
+*.swp
+*.bak
+*.backup
+.DS_Store
+Thumbs.db
+
+# === Hermes Runtime (session-specific) ===
+**/sessions/
+**/cron/
+**/hooks/
+**/logs/
+**/memories/
+.skills_prompt_snapshot.json
+
+# === Third-party distributions ===
+yonote-dist/
+admin/node_modules/
+tools/node_modules/
+
+# === Large data ===
+rag/.venv/
+home/.cache/
+home/.npm/
+home/.local/
+
+# === State files (regenerated at runtime) ===
+state.db.empty.*
+backups/
+
+# === Restored profiles (permission issues) ===
+profiles.restored/
+
+# === Secure vault ===
+secure-vault/
+vault/
+
+# === Git itself ===
+.git/

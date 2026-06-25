@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Padel School — Школа паддл-тенниса на Хасанской | Санкт-Петербург</title>
+    <meta name="description" content="Школа паддл-тенниса (padel) на Хасанской. Индивидуальные и групповые занятия, обучение с нуля, детские группы, корпоративы. Крытые корты, профессиональные тренеры.">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        :root{
+            --bg:#FAF8F6;
+            --surface:#FFFFFF;
+            --border:#E8E2DC;
+            --text:#1A1614;
+            --text-secondary:#6B6258;
+            --text-tertiary:#9A9086;
+            --accent:#1A6B5A;
+            --accent-hover:#145347;
+            --accent-light:#E8F2EF;
+            --accent-soft:#1A6B5A0D;
+            --gold:#B8934A;
+            --gold-light:#F5EDD4;
+            --radius:12px;
+            --radius-sm:8px;
+            --radius-full:9999px;
+            --shadow-sm:0 1px 3px rgba(0,0,0,0.04);
+            --shadow:0 4px 20px rgba(0,0,0,0.05);
+            --shadow-lg:0 12px 40px rgba(0,0,0,0.08);
+            --max-w:1160px;
+        }
+        html{scroll-behavior:smooth;font-size:16px}
+        body{
+            font-family:'Inter',-apple-system,sans-serif;
+            background:var(--bg);color:var(--text);
+            line-height:1.6;-webkit-font-smoothing:antialiased
+        }
+        .container{width:100%;max-width:var(--max-w);margin:0 auto;padding:0 24px}
+        img{max-width:100%;height:auto;display:block}
+        a{text-decoration:none;color:inherit}
+        
+        /* Header */
+        .header{
+            position:fixed;top:0;left:0;right:0;z-index:100;
+            background:rgba(250,248,246,0.88);backdrop-filter:blur(16px);
+            border-bottom:1px solid var(--border);
+            padding:12px 0
+        }
+        .header-inner{display:flex;align-items:center;justify-content:space-between}
+        .logo{font-size:1.25rem;font-weight:800;letter-spacing:-0.5px}
+        .logo span{color:var(--accent)}
+        .nav{display:flex;gap:24px;align-items:center}
+        .nav a{font-size:0.875rem;font-weight:500;color:var(--text-secondary);transition:color .2s}
+        .nav a:hover{color:var(--accent)}
+        
+        /* Buttons */
+        .btn{
+            display:inline-flex;align-items:center;gap:8px;
+            font-family:'Inter',sans-serif;font-weight:600;font-size:0.9rem;
+            padding:12px 28px;border-radius:var(--radius-full);
+            border:none;cursor:pointer;
+            transition:all .3s cubic-bezier(.25,.46,.45,.94)
+        }
+        .btn-primary{background:var(--accent);color:#fff}
+        .btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}
+        .btn-outline{
+            background:transparent;color:var(--text);
+            border:1px solid var(--border)
+        }
+        .btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+        
+        /* Hero */
+        .hero{
+            min-height:100vh;display:flex;align-items:center;
+            padding-top:80px;position:relative;overflow:hidden
+        }
+        .hero-bg{
+            position:absolute;inset:0;z-index:0;
+            background:linear-gradient(135deg, var(--accent-light) 0%, var(--bg) 50%, transparent 70%)
+        }
+        .hero-content{position:relative;z-index:1;max-width:680px;padding:60px 0}
+        .hero-badge{
+            display:inline-flex;align-items:center;gap:6px;
+            padding:6px 14px;border:1px solid var(--border);border-radius:var(--radius-full);
+            font-size:0.775rem;font-weight:600;color:var(--text-secondary);margin-bottom:20px
+        }
+        .hero h1{
+            font-size:clamp(2.5rem,5.5vw,4rem);
+            font-weight:900;line-height:1.05;
+            letter-spacing:-1.5px;margin-bottom:16px
+        }
+        .hero h1 span{color:var(--accent)}
+        .hero p{
+            font-size:1.05rem;color:var(--text-secondary);
+            max-width:480px;line-height:1.7;margin-bottom:32px
+        }
+        .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+        .hero-stats{
+            display:flex;gap:32px;margin-top:40px;
+            padding-top:24px;border-top:1px solid var(--border)
+        }
+        .hero-stat-value{
+            font-size:1.5rem;font-weight:700;color:var(--accent);line-height:1
+        }
+        .hero-stat-label{font-size:0.8rem;color:var(--text-tertiary);margin-top:4px}
+        
+        /* Sections */
+        .section{padding:clamp(60px,8vw,100px) 0}
+        .section-label{
+            font-size:0.75rem;font-weight:700;letter-spacing:2.5px;
+            text-transform:uppercase;color:var(--accent);margin-bottom:12px;display:block
+        }
+        h2{
+            font-size:clamp(1.6rem,3.5vw,2.8rem);
+            font-weight:800;line-height:1.1;
+            letter-spacing:-0.5px;margin-bottom:12px
+        }
+        .section-desc{
+            font-size:1rem;color:var(--text-secondary);
+            max-width:540px;line-height:1.65;margin-bottom:40px
+        }
+        
+        /* Cards grid */
+        .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+        .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+        .card{
+            background:var(--surface);border-radius:var(--radius);
+            border:1px solid var(--border);padding:32px 28px;
+            transition:all .3s
+        }
+        .card:hover{box-shadow:var(--shadow);border-color:transparent;transform:translateY(-2px)}
+        .card-icon{width:40px;height:40px;border-radius:var(--radius-sm);background:var(--accent-light);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+        .card-icon svg{width:20px;height:20px;color:var(--accent)}
+        .card h3{font-size:1.1rem;font-weight:700;margin-bottom:8px}
+        .card p{font-size:0.875rem;color:var(--text-secondary);line-height:1.6}
+        
+        /* Pricing */
+        .pricing-card{
+            background:var(--surface);border-radius:var(--radius);
+            border:1px solid var(--border);padding:36px 32px;text-align:center
+        }
+        .pricing-card.featured{
+            border-color:var(--accent);position:relative
+        }
+        .pricing-badge{
+            position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+            background:var(--accent);color:#fff;
+            padding:4px 16px;border-radius:var(--radius-full);
+            font-size:0.75rem;font-weight:600
+        }
+        .pricing-price{
+            font-size:2.5rem;font-weight:800;color:var(--accent);
+            letter-spacing:-1px;margin:12px 0 4px
+        }
+        .pricing-price span{font-size:1rem;font-weight:400;color:var(--text-tertiary)}
+        .pricing-desc{font-size:0.85rem;color:var(--text-secondary);margin-bottom:20px}
+        .pricing-features{list-style:none;margin:0 0 24px;text-align:left}
+        .pricing-features li{
+            padding:8px 0;font-size:0.875rem;
+            display:flex;align-items:center;gap:10px;
+            border-bottom:1px solid var(--border)
+        }
+        .pricing-features li:last-child{border-bottom:none}
+        
+        /* Reviews */
+        .review-card{
+            background:var(--surface);border-radius:var(--radius);
+            border:1px solid var(--border);padding:28px
+        }
+        .review-stars{display:flex;gap:2px;margin-bottom:10px}
+        .review-text{font-size:0.9rem;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;font-style:italic}
+        .review-author{font-size:0.825rem;font-weight:600}
+        .review-author span{color:var(--text-tertiary);font-weight:400}
+        
+        /* FAQ */
+        .faq-item{border-bottom:1px solid var(--border);padding:0}
+        .faq-question{
+            width:100%;display:flex;justify-content:space-between;align-items:center;
+            padding:20px 0;background:none;border:none;
+            font-size:1rem;font-weight:600;cursor:pointer;
+            font-family:'Inter',sans-serif;color:var(--text);text-align:left
+        }
+        .faq-question svg{width:20px;height:20px;color:var(--text-tertiary);transition:transform .3s;flex-shrink:0}
+        .faq-item.active .faq-question svg{transform:rotate(45deg)}
+        .faq-answer{max-height:0;overflow:hidden;transition:all .3s}
+        .faq-item.active .faq-answer{max-height:300px;padding-bottom:20px}
+        .faq-answer p{font-size:0.9rem;color:var(--text-secondary);line-height:1.7}
+        
+        /* CTA */
+        .cta-block{
+            background:var(--accent);border-radius:var(--radius);
+            padding:clamp(40px,6vw,64px);color:#fff;text-align:center
+        }
+        .cta-block h2{color:#fff}
+        .cta-block p{color:rgba(255,255,255,0.75);max-width:480px;margin:0 auto 28px}
+        .cta-block .btn{background:#fff;color:var(--accent)}
+        .cta-block .btn:hover{background:rgba(255,255,255,0.9)}
+        .cta-block .btn-outline{border-color:rgba(255,255,255,0.3);color:#fff}
+        .cta-block .btn-outline:hover{border-color:#fff}
+        
+        /* Footer */
+        .footer{
+            border-top:1px solid var(--border);padding:40px 0 24px;
+            display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px
+        }
+        .footer-brand p{font-size:0.85rem;color:var(--text-tertiary);max-width:300px;margin-top:8px}
+        .footer-col h5{font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-secondary);margin-bottom:12px}
+        .footer-col ul{list-style:none}
+        .footer-col ul li{margin-bottom:8px}
+        .footer-col ul li a{font-size:0.85rem;color:var(--text-tertiary);transition:color .2s}
+        .footer-col ul li a:hover{color:var(--accent)}
+        .footer-bottom{
+            grid-column:1/-1;padding-top:20px;margin-top:20px;
+            border-top:1px solid var(--border);
+            display:flex;justify-content:space-between;
+            font-size:0.8rem;color:var(--text-tertiary)
+        }
+        
+        /* Responsive */
+        @media(max-width:768px){
+            .grid-3,.grid-2{grid-template-columns:1fr}
+            .hero-stats{flex-direction:column;gap:16px}
+            .nav{display:none}
+            .footer{grid-template-columns:1fr 1fr}
+        }
+        
+        /* SVG inline icons */
+        .icon{width:20px;height:20px;flex-shrink:0}
+        .icon-sm{width:16px;height:16px}
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <div class="logo">Padel<span>.</span></div>
+            <nav class="nav">
+                <a href="#about">О школе</a>
+                <a href="#programs">Программы</a>
+                <a href="#pricing">Цены</a>
+                <a href="#reviews">Отзывы</a>
+                <a href="#faq">FAQ</a>
+                <a href="#contact" class="btn btn-primary" style="padding:8px 20px;font-size:0.8rem">Записаться</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="container hero-content">
+            <div class="hero-badge">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                Открытие сезона 2026
+            </div>
+            <h1>Школа паддл-тенниса<br><span>на Хасанской</span></h1>
+            <p>Крытые корты, профессиональные тренеры, обучение с нуля. Индивидуальные и групповые занятия для взрослых и детей в Санкт-Петербурге.</p>
+            <div class="hero-actions">
+                <a href="#signup" class="btn btn-primary">Записаться на пробный</a>
+                <a href="#programs" class="btn btn-outline">Программы</a>
+            </div>
+            <div class="hero-stats">
+                <div>
+                    <div class="hero-stat-value">4+</div>
+                    <div class="hero-stat-label">года работы</div>
+                </div>
+                <div>
+                    <div class="hero-stat-value">500+</div>
+                    <div class="hero-stat-label">учеников</div>
+                </div>
+                <div>
+                    <div class="hero-stat-value">98%</div>
+                    <div class="hero-stat-label">довольных</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="about">
+        <div class="container">
+            <span class="section-label">О школе</span>
+            <h2>Первый шаг в паддл-теннис</h2>
+            <p class="section-desc">Паддл — один из самых быстрорастущих видов спорта в мире. Мы делаем его доступным в Санкт-Петербурге.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                    </div>
+                    <h3>Крытые корты</h3>
+                    <p>Современное покрытие, профессиональное освещение. Играйте круглый год в любую погоду.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <h3>Про-тренеры</h3>
+                    <p>Сертифицированные инструкторы с опытом работы от 5 лет. Индивидуальный подход к каждому ученику.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M3 21v-2a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v2"/></svg>
+                    </div>
+                    <h3>Все уровни</h3>
+                    <p>От новичков до профи. Детские группы с 6 лет, взрослые — без ограничения возраста.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="programs" style="background:var(--accent-soft)">
+        <div class="container">
+            <span class="section-label">Программы</span>
+            <h2>Выберите свой формат</h2>
+            <p class="section-desc">Подберём программу под ваш уровень, цели и расписание.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Индивидуальные</h3>
+                    <p style="font-size:0.8rem;color:var(--text-tertiary);margin-bottom:12px">Персональное внимание к каждому движению. Результат в 2 раза быстрее.</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+                        <span style="padding:4px 12px;background:var(--accent-light);border-radius:var(--radius-sm);font-size:0.775rem;color:var(--accent);font-weight:500">1 занятие</span>
+                        <span style="padding:4px 12px;background:var(--accent-light);border-radius:var(--radius-sm);font-size:0.775rem;color:var(--accent);font-weight:500">5 занятий</span>
+                        <span style="padding:4px 12px;background:var(--accent-light);border-radius:var(--radius-sm);font-size:0.775rem;color:var(--accent);font-weight:500">10 занятий</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Групповые</h3>
+                    <p style="font-size:0.8rem;color:var(--text-tertiary);margin-bottom:12px">Тренировки в мини-группах до 4 человек. Игра и обучение одновременно.</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+                        <span style="padding:4px 12px;background:var(--accent-light);border-radius:var(--radius-sm);font-size:0.775rem;color:var(--accent);font-weight:500">2 раза/нед</span>
+                        <span style="padding:4px 12px;background:var(--accent-light);border-radius:var(--radius-sm);font-size:0.775rem;color:var(--accent);font-weight:500">3 раза/нед</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Детские</h3>
+                    <p style="font-size:0.8rem;color:var(--text-tertiary);margin-bottom:12px">Группы от 6 до 14 лет. Игровая методика, развитие координации.</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+                        <span style="padding:4px 12px;background:var(--accent-light);border-radius:var(--radius-sm);font-size:0.775rem;color:var(--accent);font-weight:500">6-9 лет</span>
+                        <span style="padding:4px 12px;background:var(--accent-light);border-radius:var(--radius-sm);font-size:0.775rem;color:var(--accent);font-weight:500">10-14 лет</span>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align:center;margin-top:32px">
+                <a href="#signup" class="btn btn-primary">Подобрать программу</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="pricing">
+        <div class="container">
+            <span class="section-label">Цены</span>
+            <h2>Прозрачные тарифы</h2>
+            <p class="section-desc">Без скрытых платежей и абонементов. Оплата по факту или пакетами со скидкой.</p>
+            <div class="grid-3">
+                <div class="pricing-card">
+                    <h3 style="font-size:1.1rem;font-weight:700">Индивидуально</h3>
+                    <div class="pricing-price">2 500 <span>₽</span></div>
+                    <div class="pricing-desc">за 1 занятие 60 мин</div>
+                    <ul class="pricing-features">
+                        <li>Тренер-профессионал</li>
+                        <li>Видеоанализ техники</li>
+                        <li>Гибкое расписание</li>
+                        <li>Снаряжение предоставляется</li>
+                    </ul>
+                    <a href="#signup" class="btn btn-outline" style="width:100%">Записаться</a>
+                </div>
+                <div class="pricing-card featured">
+                    <div class="pricing-badge">Популярное</div>
+                    <h3 style="font-size:1.1rem;font-weight:700">Групповые</h3>
+                    <div class="pricing-price">1 500 <span>₽</span></div>
+                    <div class="pricing-desc">за 1 занятие 90 мин</div>
+                    <ul class="pricing-features">
+                        <li>Группа до 4 человек</li>
+                        <li>Игровая практика</li>
+                        <li>Турниры внутри школы</li>
+                        <li>Снаряжение предоставляется</li>
+                    </ul>
+                    <a href="#signup" class="btn btn-primary" style="width:100%">Записаться</a>
+                </div>
+                <div class="pricing-card">
+                    <h3 style="font-size:1.1rem;font-weight:700">Абонемент</h3>
+                    <div class="pricing-price">12 000 <span>₽</span></div>
+                    <div class="pricing-desc">8 занятий в месяц</div>
+                    <ul class="pricing-features">
+                        <li>Экономия до 25%</li>
+                        <li>Любой формат</li>
+                        <li>Перенос пропусков</li>
+                        <li>Приоритетная запись</li>
+                    </ul>
+                    <a href="#signup" class="btn btn-outline" style="width:100%">Купить</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="reviews" style="background:var(--accent-soft)">
+        <div class="container">
+            <span class="section-label">Отзывы</span>
+            <h2>Что говорят ученики</h2>
+            <div class="grid-2">
+                <div class="review-card">
+                    <div class="review-stars">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <p class="review-text">Отличная школа! Пришёл с нуля, через месяц уверенно играл. Тренеры объясняют доходчиво, атмосфера дружеская.</p>
+                    <div class="review-author">Алексей <span>· занимается 3 месяца</span></div>
+                </div>
+                <div class="review-card">
+                    <div class="review-stars">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <p class="review-text">Вожу сына уже полгода. Ребёнок в восторге, прогресс очевидный. Отдельное спасибо за терпение к детям!</p>
+                    <div class="review-author">Марина <span>· ребёнок занимается 6 месяцев</span></div>
+                </div>
+                <div class="review-card">
+                    <div class="review-stars">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <p class="review-text">Ходим парой на групповые — отлично проводим время. Цены адекватные, корты хорошие, тренеры знают своё дело.</p>
+                    <div class="review-author">Дмитрий и Елена <span>· занимаются 2 месяца</span></div>
+                </div>
+                <div class="review-card">
+                    <div class="review-stars">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="#B8934A" stroke="#B8934A" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <p class="review-text">Корпоратив организовали — все коллеги в восторге! Арендовали корты, тренер провёл мастер-класс. Будем регулярно.</p>
+                    <div class="review-author">Иван <span>· корпоративный клиент</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="faq">
+        <div class="container">
+            <span class="section-label">FAQ</span>
+            <h2>Частые вопросы</h2>
+            <div style="max-width:720px">
+                <div class="faq-item active">
+                    <button class="faq-question">Нужна ли спортивная подготовка? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+                    <div class="faq-answer"><p>Нет, паддл-теннис доступен с любым уровнем подготовки. 80% наших учеников начинали с нуля. Базовая техника осваивается за 2-3 занятия.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Что нужно взять с собой? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+                    <div class="faq-answer"><p>Спортивную одежду и обувь для зала. Ракетки и мячи предоставляются. Есть раздевалки и душ.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Есть ли возрастные ограничения? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+                    <div class="faq-answer"><p>Детские группы — с 6 лет. Для взрослых верхней планки нет. В школе занимаются ученики от 6 до 65+ лет.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Как проходят пробные занятия? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+                    <div class="faq-answer"><p>Первое занятие — бесплатно. Пробуете игру, знакомитесь с тренером, оцениваете корты. Если нравится — записываетесь на абонемент.</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="contact">
+        <div class="container">
+            <div class="cta-block">
+                <span class="section-label" style="color:rgba(255,255,255,0.6)">Запись</span>
+                <h2>Приходите на пробную тренировку</h2>
+                <p>Бесплатное занятие — знакомство с тренером, кортом и атмосферой школы. Без обязательств.</p>
+                <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+                    <a href="#" class="btn">Записаться на пробную</a>
+                    <a href="#" class="btn btn-outline">+7 (812) 123-45-67</a>
+                </div>
+                <p style="margin-top:16px;font-size:0.8rem;color:rgba(255,255,255,0.5)">Хасанская улица, Санкт-Петербург. Работаем ежедневно с 8:00 до 23:00</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <footer class="footer">
+            <div class="footer-brand">
+                <div class="logo">Padel<span>.</span></div>
+                <p>Школа паддл-тенниса на Хасанской. Профессиональное обучение, крытые корты, дружеская атмосфера.</p>
+            </div>
+            <div class="footer-col">
+                <h5>Программы</h5>
+                <ul>
+                    <li><a href="#">Индивидуальные</a></li>
+                    <li><a href="#">Групповые</a></li>
+                    <li><a href="#">Детские</a></li>
+                    <li><a href="#">Корпоративы</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Инфо</h5>
+                <ul>
+                    <li><a href="#">О школе</a></li>
+                    <li><a href="#">Цены</a></li>
+                    <li><a href="#">Отзывы</a></li>
+                    <li><a href="#">FAQ</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Контакты</h5>
+                <ul>
+                    <li><a href="#">@padel_school</a></li>
+                    <li><a href="#">+7 (812) 123-45-67</a></li>
+                    <li><a href="#">Хасанская ул.</a></li>
+                </ul>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 Padel School</span>
+                <span>Санкт-Петербург</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.querySelectorAll('.faq-question').forEach(btn => {
+            btn.addEventListener('click', () => btn.parentElement.classList.toggle('active'));
+        });
+    </script>
+</body>
+</html>

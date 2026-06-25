@@ -1,0 +1,203 @@
+---
+name: system-resilience
+description: >-
+  Prevent and diagnose system overloads on Linux/Docker hosts. Covers container
+  resource limits, load guard systems, zombie Swarm service cleanup, crash
+  diagnostics, and runaway-process detection. Designed for agent containers
+  that share a host with other workloads.
+tags:
+  - docker
+  - cpu
+  - load
+  - crash
+  - swarm
+  - limits
+  - watchdog
+---
+
+# System Resilience — защита от перегрузок и падений
+
+## Когда использовать
+
+- Система упала / контейнер перезапустился — нужно понять почему
+- Высокая нагрузка CPU (load average > 3-4 на 4 ядра)
+- Docker daemon жрёт CPU
+- Нужно поставить лимиты на контейнер, чтобы не сожрал весь хост
+- Висят «зомби-сервисы», которые постоянно перезапускаются
+
+## TL;DR — что проверить первым делом
+
+### Контейнер без лимитов?
+```bash
+ssh host docker inspect <container> --format '{{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}'
+# 0 0 = нет лимитов!
+```
+
+### Есть Swarm-сервисы, которые постоянно падают?
+```bash
+ssh host docker service ls  # ищём 0/1 или 0/2 реплики
+ssh host docker service ps <name> --format '{{.Name}} {{.CurrentState}} {{.Error}}'
+```
+
+### systemd-udevd или dockerd едят CPU?
+```bash
+ssh host ps aux | grep -E 'udevd|dockerd'
+```
+
+## Фаза 1: Диагностика причины перегрузки
+
+### Проверка лимитов контейнера
+Контейнер без CPU-лимита может занять все ядра хоста:
+```bash
+# Внутри контейнера
+cat /sys/fs/cgroup/cpu.max
+# Если "max 100000" — лимита НЕТ
+
+# С хоста
+docker inspect <container> --format '{{json .HostConfig}}' \
+  | python3 -c "import sys,json; d=json.load(sys.stdin); print(f'CPUs={d.get(\"NanoCpus\",0)/1e9} Mem={d.get(\"Memory\",0)/1024/1024} MB')"
+```
+
+### Источники высокой нагрузки (по убыванию вероятности)
+
+1. **Docker Swarm «зомби»** — сервисы с 0 реплик, постоянно пытающиеся перезапуститься
+   - Признак: dockerd > 20% CPU, `docker service ls` показывает 0/1 реплики
+   - Каждая неудачная попытка перезапуска — всплеск CPU
+2. **systemd-udevd в цикле** — обработчик устройств зациклился (обычно из-за кривого udev-правила)
+3. **Много параллельных сессий агента** — каждая сессия использует Python + API-вызовы
+4. **Docker daemon overhead** — Swarm raft consensus, перебалансировка
+
+### Как найти зомби-сервисы
+```bash
+# Список всех сервисов
+docker service ls
+
+# Детали конкретного (статус + ошибка)
+docker service ps <name> --format '{{.Name}} {{.CurrentState}} {{.Error}}'
+
+# Если ошибка "invalid mount config" или "pull access denied"
+# и сервис пытается перезапускаться каждые 5-10 секунд — это зомби
+```
+
+## Фаза 2: Применение ресурсных лимитов
+
+### На ходу (без перезапуска)
+```bash
+# CPU limit (2.5 из 4 ядер)
+docker update --cpus="2.5" <container>
+
+# Memory limit (ВАЖНО: memory + memory-swap ОДНИМ ВЫЗОВОМ)
+docker update --memory="6G" --memory-swap="6G" <container>
+```
+
+**PITFALL:** Memory limit нельзя поставить отдельно от memory-swap. Ошибка:
+```
+Error: Memory limit should be smaller than already set memoryswap limit
+```
+Решение: всегда ставь `--memory` и `--memory-swap` одним вызовом.
+
+### В docker-compose.yml
+```yaml
+services:
+  gateway:
+    deploy:
+      resources:
+        limits:
+          cpus: "2.5"
+          memory: 6G
+        reservations:
+          cpus: "0.5"
+          memory: 2G
+```
+
+### Правило большого пальца
+На 4-ядерном VPS: контейнеру агента не больше **2.5 CPU**, чтобы у хоста всегда было минимум 1 ядро на систему + другие контейнеры.
+
+## Фаза 3: Load Guard — защита от перегрузки
+
+Создай скрипт `load-guard.sh`, который проверяет текущую нагрузку и возвращает код:
+
+```bash
+# Пороги
+CPU_LOAD_WARN=3.0    # load > 3 → жёлтый
+CPU_LOAD_CRIT=5.0    # load > 5 → красный
+
+LOAD_1=$(cat /proc/loadavg | awk '{print $1}')
+HERMES_COUNT=$(ps aux | grep -c "[h]ermes.*gateway run")
+
+# Возврат: 0=зелёный 1=жёлтый 2=красный
+# JSON-вывод: {"level":"...","load_1m":...,"hermes_processes":...}
+```
+
+### Интеграция
+- **system-maintenance.sh**: вызывает load-guard, при yellow/red пропускает некритичные задачи
+- **cron**: добавить load-watchdog.sh (no_agent=true, каждые 5 мин) для пассивного мониторинга
+
+## Фаза 4: Удаление зомби-сервисов
+
+```bash
+# Убедись что сервис не нужен (работающие аналоги есть)
+docker service inspect <name> --format '{{.Spec.Name}} {{.Endpoint.Spec.Mode}}'
+
+# Удали
+docker service rm <name> <name2>
+```
+
+## Pitfalls
+
+- **MemorySwap**: в Docker нельзя обновить memory без memory-swap — всегда ставь вместе
+- **Swarm vs Compose**: Swarm-сервисы и Compose-контейнеры — разные сущности. `docker service ls` ≠ `docker ps`
+- **Не путай нагрузку контейнера и хоста**: `docker stats` показывает только внутри контейнера
+- **load average ≠ CPU%**: load 10 на 4 ядрах — очередь из 10 процессов, CPU может быть 60% (не 1000%)
+- **После удаления Traefik/Swarm service**: проверь что Caddy/nginx перенастроены, иначе сайты могут отвечать пустотой
+
+## Verification
+
+После применения лимитов и удаления зомби:
+```bash
+# Проверить лимиты
+docker inspect <c> --format '{{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}'
+ssh host cat /proc/loadavg
+docker service ls | grep -c "0/"
+ssh host ps aux | grep dockerd
+
+# Проверить что сайты всё ещё работают (после удаления Swarm/Traefik!)
+curl -sI http://example.com 2>/dev/null
+# Если Content-Length: 0 — маршрутизация сломана, нужно обновить Caddy/nginx
+```
+
+## Пост-краш: проверка целостности системы
+
+После падения контейнера обязательно проверить:
+
+### База данных (state.db)
+```bash
+# Размер и целостность
+ls -la /opt/data/state.db*
+
+# FTS5 индексы (могут не перестроиться после краша)
+python3 -c "import sqlite3; db=sqlite3.connect('/opt/data/state.db'); c=db.cursor(); c.execute('SELECT count(*) FROM messages_fts_data'); print(f'FTS5 entries: {c.fetchone()[0]}')"
+# Если 0 — поиск по сессиям не работает, но данные в messages целы
+
+# Количество сессий и сообщений
+python3 -c "import sqlite3; db=sqlite3.connect('/opt/data/state.db'); c=db.cursor(); c.execute('SELECT count(*) FROM sessions'); print(f'Sessions: {c.fetchone()[0]}'); c.execute('SELECT count(*) FROM messages'); print(f'Messages: {c.fetchone()[0]}')"
+```
+
+### Профили агентов
+```bash
+# Все SOUL.md на месте
+find /opt/data/profiles -name "SOUL.md" -not -path "*/cache/*" | sort
+# Все профили с ненулевым размером
+for p in /opt/data/profiles/*/; do echo "$(basename $p): $(stat -c%s "$p/SOUL.md" 2>/dev/null || echo 0) bytes"; done
+```
+
+### Сейф ключей
+```bash
+python3 -c "import json; d=json.load(open('/opt/data/vault/keys.json')); print(f'Keys: {len(d.get(\"keys\",{}))}')"
+```
+
+### Cron-задачи
+```bash
+# Проверить какие с ошибками
+python3 -c "import json; data=json.load(open('/opt/data/cron/jobs.json')); [print(j.get('name',''), j.get('last_status','')) for j in data.get('jobs',[]) if j.get('last_status') == 'error']"
+```

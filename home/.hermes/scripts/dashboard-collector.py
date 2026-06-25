@@ -1,0 +1,1 @@
+/opt/data/dashboard/collector.py

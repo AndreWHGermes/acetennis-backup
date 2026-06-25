@@ -1,0 +1,446 @@
+{
+  "updated_at": "2026-06-23T20:59:23Z",
+  "updated_ago": "7s",
+  "agents": [
+    {
+      "id": "hermes",
+      "name": "Hermes",
+      "role": "Оркестратор / Шлюз",
+      "emoji": "🧠",
+      "status": "online",
+      "mode": "always-on",
+      "ram": "4.5% CPU",
+      "desc": "Главный агент. В личном чате — оркестратор. В супергруппе — шлюз."
+    },
+    {
+      "id": "cp",
+      "name": "Chief Programmer",
+      "role": "Главный Программист",
+      "emoji": "👨‍💻",
+      "status": "online",
+      "mode": "always-on",
+      "ram": "~150 МБ",
+      "desc": "Пишет код через Cloud Code (DeepSeek). Terminal, Git, файлы."
+    },
+    {
+      "id": "keeper",
+      "name": "Keeper",
+      "role": "Хранитель",
+      "emoji": "📜",
+      "status": "online",
+      "mode": "always-on",
+      "ram": "~150 МБ",
+      "desc": "Память системы. State-файлы, бэкапы GitHub, Weekly Review."
+    },
+    {
+      "id": "mk",
+      "name": "Master Keys",
+      "role": "Мастер Ключей",
+      "emoji": "🔑",
+      "status": "online",
+      "mode": "always-on",
+      "ram": "~150 МБ",
+      "desc": "Хранит ключи в Vault. Ежедневная проверка. Dead key detection."
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "role": "Скаут-Исследователь",
+      "emoji": "🔍",
+      "status": "online",
+      "mode": "on-demand",
+      "ram": "0 МБ",
+      "desc": "Ищет инструменты, Opportunity Score. Мониторинг 2 раза в день."
+    },
+    {
+      "id": "rlm",
+      "name": "RLM Analyst",
+      "role": "RLM Аналитик",
+      "emoji": "🔬",
+      "status": "online",
+      "mode": "on-demand",
+      "ram": "0 МБ",
+      "desc": "Расчёты, Risk Score. Рекурсивное дробление задач."
+    },
+    {
+      "id": "critic",
+      "name": "Critic",
+      "role": "Критик",
+      "emoji": "🎯",
+      "status": "online",
+      "mode": "on-demand",
+      "ram": "0 МБ",
+      "desc": "Оценка качества по 10-балльной шкале."
+    },
+    {
+      "id": "synth",
+      "name": "Synthesizer",
+      "role": "Синтезатор",
+      "emoji": "🧩",
+      "status": "online",
+      "mode": "on-demand",
+      "ram": "0 МБ",
+      "desc": "Собирает мнения критиков, даёт итог."
+    },
+    {
+      "id": "copy",
+      "name": "Copywriter",
+      "role": "Копирайтер",
+      "emoji": "✍️",
+      "status": "online",
+      "mode": "on-demand",
+      "ram": "0 МБ",
+      "desc": "Тексты, статьи, лендинги, SEO. Humanizer."
+    },
+    {
+      "id": "design",
+      "name": "Designer",
+      "role": "Дизайнер",
+      "emoji": "🎨",
+      "status": "online",
+      "mode": "on-demand",
+      "ram": "0 МБ",
+      "desc": "Дизайн-системы: DESIGN.md → реализация → REVIEW."
+    }
+  ],
+  "server": {
+    "ram": "7.8Gi",
+    "ram_used": "3.6Gi",
+    "ram_avail": "4.2Gi",
+    "disk": "79G",
+    "disk_used": "46G",
+    "disk_free": "30G",
+    "disk_pct": "61%",
+    "cpu_load": "13.70 11.06 9.12",
+    "cpu_cores": "4",
+    "swap_total": "4.0Gi",
+    "swap_used": "78Mi",
+    "uptime": "up 10 hours, 58 minutes",
+    "docker_containers": "0"
+  },
+  "host": {
+    "load": "13.70 11.06 9.12",
+    "ram_total": "7.8Gi",
+    "ram_used": "3.2Gi",
+    "ram_avail": "4.2Gi",
+    "disk_total": "79G",
+    "disk_used": "46G",
+    "disk_free": "30G",
+    "disk_pct": "61%",
+    "uptime": "up 10 hours, 59 minutes"
+  },
+  "docker": {
+    "total": 11,
+    "running": 11,
+    "traefik_cpu": "117.17%",
+    "swarm": "Swarm: active",
+    "list": [
+      {
+        "name": "traefik_traefik.1.cqbkx7su45iia0441tg29ij3t",
+        "status": "Up 5 hours",
+        "ports": "80/tcp"
+      },
+      {
+        "name": "acetennis-hasura_acetennis-hasura.1.uvlcqzpy6k9hawvs9o99lyt9l",
+        "status": "Up 11 hours",
+        "ports": ""
+      },
+      {
+        "name": "acetennis-app_acetennis-app.1.2hgtjlnwqrqeb80zk55ihdkrj",
+        "status": "Up 11 hours",
+        "ports": "80/tcp"
+      },
+      {
+        "name": "acetennis-backend_acetennis-backend.1.nuszbm6ahs3urftrhn6tp4icf",
+        "status": "Up 11 hours",
+        "ports": ""
+      },
+      {
+        "name": "acetennis-backend_acetennis-redis.1.btfv22dzygg8ij4itinjxpxy3",
+        "status": "Up 11 hours",
+        "ports": "6379/tcp"
+      },
+      {
+        "name": "acetennis-frontend_acetennis-frontend.1.v9q4s4hq92aj644ugojigkmo3",
+        "status": "Up 11 hours",
+        "ports": ""
+      },
+      {
+        "name": "acetennis-hasura_acetennis-postgres.1.ygzlmziekuqzyp5mullu2l68s",
+        "status": "Up 11 hours",
+        "ports": "5432/tcp"
+      },
+      {
+        "name": "hermes",
+        "status": "Up 9 hours",
+        "ports": ""
+      },
+      {
+        "name": "stairs-frontend",
+        "status": "Up 11 hours",
+        "ports": "0.0.0.0:8760->80/tcp, [::]:8760->80/tcp"
+      },
+      {
+        "name": "stairs-php",
+        "status": "Up 11 hours",
+        "ports": "127.0.0.1:8081->80/tcp"
+      },
+      {
+        "name": "stairs-mysql",
+        "status": "Up 11 hours",
+        "ports": "33060/tcp, 127.0.0.1:3307->3306/tcp"
+      }
+    ]
+  },
+  "hermes": {
+    "processes": [
+      {
+        "pid": "16767",
+        "cpu": "3.5",
+        "mem": "4.5",
+        "cmd": "/opt/hermes/.venv/bin/python3"
+      },
+      {
+        "pid": "16778",
+        "cpu": "0.0",
+        "mem": "0.3",
+        "cmd": "/usr/local/bin/node"
+      },
+      {
+        "pid": "36242",
+        "cpu": "0.2",
+        "mem": "0.1",
+        "cmd": "/opt/hermes/node_modules/agent-browser/bin/agent-browser-linux-x64"
+      },
+      {
+        "pid": "36248",
+        "cpu": "0.4",
+        "mem": "1.0",
+        "cmd": "/opt/hermes/.playwright/chromium_headless_shell-1223/chrome-headless-shell-linux64/chrome-headless-shell"
+      },
+      {
+        "pid": "36250",
+        "cpu": "0.0",
+        "mem": "0.4",
+        "cmd": "/opt/hermes/.playwright/chromium_headless_shell-1223/chrome-headless-shell-linux64/chrome-headless-shell"
+      },
+      {
+        "pid": "36251",
+        "cpu": "0.0",
+        "mem": "0.4",
+        "cmd": "/opt/hermes/.playwright/chromium_headless_shell-1223/chrome-headless-shell-linux64/chrome-headless-shell"
+      },
+      {
+        "pid": "36271",
+        "cpu": "0.1",
+        "mem": "0.7",
+        "cmd": "/opt/hermes/.playwright/chromium_headless_shell-1223/chrome-headless-shell-linux64/chrome-headless-shell"
+      },
+      {
+        "pid": "36273",
+        "cpu": "0.1",
+        "mem": "0.7",
+        "cmd": "/opt/hermes/.playwright/chromium_headless_shell-1223/chrome-headless-shell-linux64/chrome-headless-shell"
+      },
+      {
+        "pid": "36275",
+        "cpu": "0.4",
+        "mem": "1.4",
+        "cmd": "/opt/hermes/.playwright/chromium_headless_shell-1223/chrome-headless-shell-linux64/chrome-headless-shell"
+      },
+      {
+        "pid": "36555",
+        "cpu": "0.4",
+        "mem": "0.0",
+        "cmd": "/usr/bin/bash"
+      },
+      {
+        "pid": "36557",
+        "cpu": "0.9",
+        "mem": "0.1",
+        "cmd": "/opt/hermes/.venv/bin/python3"
+      }
+    ],
+    "hermes_cpu_pct": "3.5",
+    "hermes_mem_pct": "4.5"
+  },
+  "projects": [
+    {
+      "name": "Лестницы на заказ",
+      "status": "активен",
+      "site": "spbstairs.info",
+      "tech": "CRM v4.0, Python",
+      "tasks": 5,
+      "done": 3,
+      "note": "Текущий проект"
+    },
+    {
+      "name": "Теннис (acetennis)",
+      "status": "стабилен",
+      "site": "acetennis.ru",
+      "tech": "Hasura + PostgreSQL",
+      "tasks": 2,
+      "done": 1,
+      "note": "Контейнеров: 6"
+    },
+    {
+      "name": "RoboDog лендинг",
+      "status": "активен",
+      "site": "robodog.91.132.57.16.nip.io:8085",
+      "tech": "WordPress",
+      "tasks": 1,
+      "done": 0,
+      "note": "Нужен контент"
+    },
+    {
+      "name": "VPN-сервер",
+      "status": "работает",
+      "site": "—",
+      "tech": "WireGuard",
+      "tasks": 0,
+      "done": 0,
+      "note": "Стабилен"
+    },
+    {
+      "name": "Hermes Agent",
+      "status": "активен",
+      "site": "—",
+      "tech": "Hermes + DeepSeek",
+      "tasks": 10,
+      "done": 8,
+      "note": "11 контейнеров на хосте"
+    }
+  ],
+  "finances": [
+    {
+      "source": "DeepSeek API",
+      "amount": "~$0.50/день",
+      "status": "ок"
+    },
+    {
+      "source": "Google Gemini",
+      "amount": "бесплатно",
+      "status": "ок"
+    },
+    {
+      "source": "Сервер Hetzner",
+      "amount": "€8/мес",
+      "status": "ок"
+    },
+    {
+      "source": "Домен spbstairs.info",
+      "amount": "~700₽/год",
+      "status": "ок"
+    },
+    {
+      "source": "SSL (Let's Encrypt)",
+      "amount": "бесплатно",
+      "status": "ок"
+    }
+  ],
+  "pipeline": {
+    "total_opportunities": 2,
+    "proposed": 1,
+    "approved": 1,
+    "rejected": 0,
+    "avg_score": 80.0,
+    "events_today": 5,
+    "failed_tasks_count": 0,
+    "scout_tasks_done": 1,
+    "analyst_tasks_done": 1
+  },
+  "cron": [],
+  "state": {
+    "failed_tasks": [],
+    "opportunities": [
+      {
+        "id": "opp_test_20260622_191349",
+        "title": "Тест: найти 5 конкурентов для ниши деревянных лестниц",
+        "description": "Тестовое задание для проверки контура Скаут→Аналитик.",
+        "score": 75,
+        "type": "research",
+        "status": "proposed",
+        "created_at": "2026-06-22T19:13:49Z",
+        "hitl_sent": false
+      },
+      {
+        "id": "opp_wood_toys_20260623_115420",
+        "title": "Интернет-магазин деревянных конструкторов",
+        "description": "Бизнес по продаже деревянных конструкторов для детей: от идеи до запуска интернет-магазина. Ниша: развивающие деревянные игрушки-конструкторы (аналоги Ugears, Wooden City, Robotime). ЦА: родители 25-45 лет, DIY-энтузиасты. Каналы: интернет-магазин + маркетплейсы.",
+        "score": 85,
+        "type": "business",
+        "status": "approved",
+        "created_at": "2026-06-23T11:54:20Z",
+        "hitl_sent": true
+      }
+    ],
+    "agent_performance": {
+      "scout": {
+        "tasks_completed": 1,
+        "acceptance_rate": 0.0,
+        "avg_cost_rub": 0.0,
+        "avg_time_sec": 0,
+        "success_score": 85,
+        "last_updated": "2026-06-22T19:13:49Z"
+      },
+      "analyst": {
+        "tasks_completed": 1,
+        "acceptance_rate": 100.0,
+        "avg_cost_rub": 0.0,
+        "avg_time_sec": 0,
+        "success_score": 0,
+        "last_updated": "2026-06-22T19:13:49Z"
+      },
+      "cto": {
+        "tasks_completed": 0,
+        "acceptance_rate": 0.0,
+        "avg_cost_rub": 0.0,
+        "avg_time_sec": 0,
+        "success_score": 0,
+        "last_updated": "2026-06-22T19:11:03Z"
+      },
+      "copywriter": {
+        "tasks_completed": 0,
+        "acceptance_rate": 0.0,
+        "avg_cost_rub": 0.0,
+        "avg_time_sec": 0,
+        "success_score": 0,
+        "last_updated": "2026-06-22T19:11:03Z"
+      },
+      "designer": {
+        "tasks_completed": 0,
+        "acceptance_rate": 0.0,
+        "avg_cost_rub": 0.0,
+        "avg_time_sec": 0,
+        "success_score": 0,
+        "last_updated": "2026-06-22T19:11:03Z"
+      },
+      "keeper": {
+        "tasks_completed": 0,
+        "acceptance_rate": 0.0,
+        "avg_cost_rub": 0.0,
+        "avg_time_sec": 0,
+        "success_score": 0,
+        "last_updated": "2026-06-22T19:11:03Z"
+      },
+      "critic": {
+        "tasks_completed": 0,
+        "acceptance_rate": 0.0,
+        "avg_cost_rub": 0.0,
+        "avg_time_sec": 0,
+        "success_score": 0,
+        "last_updated": "2026-06-22T19:11:03Z"
+      },
+      "synthesizer": {
+        "tasks_completed": 0,
+        "acceptance_rate": 0.0,
+        "avg_cost_rub": 0.0,
+        "avg_time_sec": 0,
+        "success_score": 0,
+        "last_updated": "2026-06-22T19:11:03Z"
+      }
+    },
+    "events_today": 5
+  },
+  "build_time": 7.44
+}

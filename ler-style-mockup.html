@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Макет в стиле LER — Демо</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Golos Text', sans-serif;
+  background: #000;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+/* Header / Hero */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 60px;
+  overflow: hidden;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.navbar__logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: rgba(255,255,255,0.6);
+}
+
+.navbar__logo svg { flex-shrink: 0; }
+
+.navbar__links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.navbar__links a {
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+.navbar__links a:hover { color: #70EF35; }
+
+.header_phone a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Hero Content */
+.hero__content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  flex: 1;
+  align-items: center;
+  padding: 60px 0;
+}
+
+.hero__left { max-width: 600px; }
+
+.hero__title {
+  font-size: 58px;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+
+.hero__title span { color: #70EF35; }
+
+.hero__subtitle {
+  font-size: 20px;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 40px;
+  line-height: 1.5;
+}
+
+.hero__price {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #70EF35;
+  border: 1px solid rgba(112, 239, 53, 0.3);
+  border-radius: 100px;
+  padding: 12px 28px;
+  margin-bottom: 40px;
+}
+
+.hero__buttons {
+  display: flex;
+  gap: 16px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 40px;
+  border-radius: 100px;
+  font-family: 'Golos Text', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+}
+
+.btn--primary {
+  background: #70EF35;
+  color: #000;
+}
+
+.btn--primary:hover {
+  background: #5cd620;
+  transform: translateY(-2px);
+}
+
+.btn--outline {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.btn--outline:hover {
+  border-color: #70EF35;
+  color: #70EF35;
+}
+
+/* Hero Right — картинка с облачками */
+.hero__right {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero__image-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+}
+
+.hero__main-img {
+  width: 100%;
+  height: auto;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  aspect-ratio: 4/3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero__main-img::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 30% 50%, rgba(112,239,53,0.08) 0%, transparent 50%);
+}
+
+/* Speech bubbles */
+.speech-bubble {
+  position: absolute;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: float 3s ease-in-out infinite;
+  white-space: nowrap;
+}
+
+.speech-bubble .arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(112,239,53,0.15);
+}
+
+.speech-bubble--1 {
+  top: 10%;
+  right: -20px;
+  animation-delay: 0s;
+}
+
+.speech-bubble--2 {
+  bottom: 30%;
+  left: -40px;
+  animation-delay: 1.5s;
+}
+
+.speech-bubble--3 {
+  bottom: 5%;
+  right: 10%;
+  animation-delay: 0.8s;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Stats / Features Section */
+.section {
+  padding: 100px 60px;
+}
+
+.section__label {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #70EF35;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.section__title {
+  font-size: 42px;
+  font-weight: 800;
+  margin-bottom: 60px;
+  max-width: 600px;
+  line-height: 1.15;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.feature-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 24px;
+  padding: 40px;
+  transition: all 0.3s;
+}
+
+.feature-card:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(112,239,53,0.2);
+  transform: translateY(-4px);
+}
+
+.feature-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: rgba(112,239,53,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 24px;
+}
+
+.feature-card__title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.feature-card__desc {
+  font-size: 16px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.6;
+}
+
+/* Tariffs */
+.tariffs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.tariff-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 24px;
+  padding: 40px;
+  text-align: center;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.tariff-card--popular {
+  border-color: rgba(112,239,53,0.3);
+  background: rgba(112,239,53,0.04);
+}
+
+.tariff-card--popular::before {
+  content: 'Популярный';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #70EF35;
+  color: #000;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 20px;
+  border-radius: 100px;
+}
+
+.tariff-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(112,239,53,0.4);
+}
+
+.tariff-card__name {
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 16px;
+}
+
+.tariff-card__price {
+  font-size: 48px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.tariff-card__price span {
+  font-size: 18px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.4);
+}
+
+.tariff-card__period {
+  font-size: 14px;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 32px;
+}
+
+.tariff-card__features {
+  list-style: none;
+  text-align: left;
+  margin-bottom: 32px;
+}
+
+.tariff-card__features li {
+  padding: 10px 0;
+  font-size: 15px;
+  color: rgba(255,255,255,0.7);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tariff-card__features li::before {
+  content: '✓';
+  color: #70EF35;
+  font-weight: 700;
+}
+
+/* Gallery */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.gallery-item {
+  aspect-ratio: 4/3;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.gallery-item:hover {
+  border-color: #70EF35;
+  transform: scale(1.02);
+}
+
+.gallery-item--wide {
+  grid-column: span 2;
+}
+
+/* FAQ */
+.faq-list {
+  max-width: 800px;
+}
+
+.faq-item {
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 24px 0;
+}
+
+.faq-item__question {
+  font-size: 18px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  color: #fff;
+}
+
+.faq-item__question::after {
+  content: '+';
+  font-size: 24px;
+  color: rgba(255,255,255,0.3);
+  transition: transform 0.3s;
+}
+
+.faq-item__answer {
+  font-size: 16px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.6;
+  margin-top: 16px;
+  display: none;
+}
+
+/* Footer / Contacts */
+.footer {
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer__phone {
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+}
+
+.footer__social {
+  display: flex;
+  gap: 16px;
+}
+
+.footer__social a {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-decoration: none;
+  transition: all 0.3s;
+  font-size: 18px;
+}
+
+.footer__social a:hover {
+  border-color: #70EF35;
+  color: #70EF35;
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate {
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards;
+}
+
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+
+/* Mobile */
+@media (max-width: 768px) {
+  .hero { padding: 20px; }
+  .section { padding: 60px 20px; }
+  .footer { padding: 30px 20px; flex-direction: column; gap: 20px; text-align: center; }
+  
+  .navbar__links { display: none; }
+  .hero__content { grid-template-columns: 1fr; gap: 40px; }
+  .hero__title { font-size: 36px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .tariffs-grid { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: 1fr; }
+  .gallery-item--wide { grid-column: span 1; }
+  .speech-bubble { display: none; }
+  .hero__buttons { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <nav class="navbar animate">
+    <div class="navbar__logo">
+      <svg width="13" height="16" viewBox="0 0 13 16" fill="none">
+        <path d="M6.5 7.6a2.02 2.02 0 0 1-2-2 2.02 2.02 0 0 1 2-2 2.02 2.02 0 0 1 2 2c0 .26-.05.52-.15.76a2 2 0 0 1-.43.64 2 2 0 0 1-.64.43c-.24.1-.5.15-.76.15ZM6.5.08A5.55 5.55 0 0 0 .96 5.63C.96 9.78 6.5 15.92 6.5 15.92s5.54-6.14 5.54-10.29A5.55 5.55 0 0 0 6.5.08Z" fill="#70EF35"/>
+      </svg>
+      <span>Москва и вся Россия</span>
+    </div>
+    <ul class="navbar__links">
+      <li><a href="#">Применение</a></li>
+      <li><a href="#">Фишки</a></li>
+      <li><a href="#">Тарифы</a></li>
+      <li><a href="#">Галерея</a></li>
+      <li><a href="#">FAQ</a></li>
+      <li><a href="#">Контакты</a></li>
+    </ul>
+    <div class="header_phone">
+      <a href="tel:+79990038726">+7 (999) 003-87-26</a>
+    </div>
+  </nav>
+
+  <div class="hero__content">
+    <div class="hero__left">
+      <div class="hero__price animate delay-1">АРЕНДА ОТ 8 000 ₽</div>
+      <h1 class="hero__title animate delay-2">
+        Аренда робота-собаки <span>в Москве</span>
+      </h1>
+      <p class="hero__subtitle animate delay-3">
+        Технологичное шоу для вашего мероприятия. 
+        Робот-собака Unitree Go2 PRO — ходит, бегает, 
+        выполняет трюки и привлекает внимание гостей.
+      </p>
+      <div class="hero__buttons animate delay-4">
+        <a href="#" class="btn btn--primary">Заказать</a>
+        <a href="#" class="btn btn--outline">Смотреть видео</a>
+      </div>
+    </div>
+
+    <div class="hero__right animate delay-3">
+      <div class="hero__image-wrapper">
+        <div class="hero__main-img">
+          🐕‍🦺
+          <div style="position:relative; z-index:1; text-align:center;">
+            <div style="font-size:80px; line-height:1;">🦾</div>
+            <div style="font-size:14px; color:rgba(255,255,255,0.4); margin-top:12px;">Unitree Go2 PRO</div>
+          </div>
+        </div>
+        <div class="speech-bubble speech-bubble--1">
+          Привет! 👋
+          <span class="arrow">→</span>
+        </div>
+        <div class="speech-bubble speech-bubble--2">
+          <span class="arrow">←</span>
+          Могу делать трюки!
+        </div>
+        <div class="speech-bubble speech-bubble--3">
+          Забрендируюсь под вас
+          <span class="arrow">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="border-top:1px solid rgba(255,255,255,0.06);">
+  <div class="section__label animate">Применение</div>
+  <h2 class="section__title animate delay-1">Где используют робота-собаку</h2>
+  <div class="features-grid">
+    <div class="feature-card animate delay-1">
+      <div class="feature-card__icon">🎪</div>
+      <div class="feature-card__title">Мероприятия и выставки</div>
+      <div class="feature-card__desc">Привлекает внимание посетителей, создаёт ажиотаж у стенда и генерирует лиды.</div>
+    </div>
+    <div class="feature-card animate delay-2">
+      <div class="feature-card__icon">🎂</div>
+      <div class="feature-card__title">Дни рождения и праздники</div>
+      <div class="feature-card__desc">Уникальное развлечение для гостей любого возраста. Фото и видео с роботом — хит соцсетей.</div>
+    </div>
+    <div class="feature-card animate delay-3">
+      <div class="feature-card__icon">📺</div>
+      <div class="feature-card__title">Съёмки и спецэффекты</div>
+      <div class="feature-card__desc">Идеально для кино, рекламы и контента. Программируемые движения и сценарии.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="border-top:1px solid rgba(255,255,255,0.06);">
+  <div class="section__label animate">Фишки</div>
+  <h2 class="section__title animate delay-1">Что умеет наш робот-собака</h2>
+  <div class="features-grid">
+    <div class="feature-card animate delay-1">
+      <div class="feature-card__icon">🏃</div>
+      <div class="feature-card__title">Скорость до 4.7 м/с</div>
+      <div class="feature-card__desc">Быстрее большинства собак — эффектные забеги и динамичные шоу.</div>
+    </div>
+    <div class="feature-card animate delay-2">
+      <div class="feature-card__icon">🎯</div>
+      <div class="feature-card__title">Трюки и акробатика</div>
+      <div class="feature-card__desc">Кувырки, стойка на двух лапах, танцы — программируем под ваше мероприятие.</div>
+    </div>
+    <div class="feature-card animate delay-3">
+      <div class="feature-card__icon">🎨</div>
+      <div class="feature-card__title">Брендирование корпуса</div>
+      <div class="feature-card__desc">Нанесём логотип и цвета вашей компании — идеальный промо-инструмент.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="border-top:1px solid rgba(255,255,255,0.06);">
+  <div class="section__label animate">Тарифы</div>
+  <h2 class="section__title animate delay-1">Стоимость аренды</h2>
+  <div class="tariffs-grid">
+    <div class="tariff-card animate delay-1">
+      <div class="tariff-card__name">Старт</div>
+      <div class="tariff-card__price">8 000 <span>₽</span></div>
+      <div class="tariff-card__period">1 час</div>
+      <ul class="tariff-card__features">
+        <li>Базовые движения</li>
+        <li>Оператор входит в стоимость</li>
+        <li>Фото с гостями</li>
+      </ul>
+      <a href="#" class="btn btn--outline" style="width:100%;">Заказать</a>
+    </div>
+    <div class="tariff-card tariff-card--popular animate delay-2">
+      <div class="tariff-card__name">Оптимум</div>
+      <div class="tariff-card__price">21 000 <span>₽</span></div>
+      <div class="tariff-card__period">3 часа</div>
+      <ul class="tariff-card__features">
+        <li>Все движения и трюки</li>
+        <li>Интерактив с гостями</li>
+        <li>Программирование сценария</li>
+        <li>Видеосъёмка</li>
+      </ul>
+      <a href="#" class="btn btn--primary" style="width:100%;">Заказать</a>
+    </div>
+    <div class="tariff-card animate delay-3">
+      <div class="tariff-card__name">Премиум</div>
+      <div class="tariff-card__price">55 000 <span>₽</span></div>
+      <div class="tariff-card__period">Весь день</div>
+      <ul class="tariff-card__features">
+        <li>Всё из тарифа Оптимум</li>
+        <li>Брендирование корпуса</li>
+        <li>Озвучка до 10 фраз</li>
+        <li>Индивидуальное шоу</li>
+      </ul>
+      <a href="#" class="btn btn--outline" style="width:100%;">Заказать</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="border-top:1px solid rgba(255,255,255,0.06);">
+  <div class="section__label animate">Галерея</div>
+  <h2 class="section__title animate delay-1">Фото и видео с мероприятий</h2>
+  <div class="gallery-grid">
+    <div class="gallery-item animate delay-1">📸</div>
+    <div class="gallery-item animate delay-2">🎥</div>
+    <div class="gallery-item animate delay-3">📸</div>
+    <div class="gallery-item animate delay-1">🎥</div>
+    <div class="gallery-item animate delay-2">📸</div>
+    <div class="gallery-item animate delay-3">📸</div>
+  </div>
+</section>
+
+<section class="section" style="border-top:1px solid rgba(255,255,255,0.06);">
+  <div class="section__label animate">FAQ</div>
+  <h2 class="section__title animate delay-1">Частые вопросы</h2>
+  <div class="faq-list">
+    <div class="faq-item animate delay-1">
+      <div class="faq-item__question" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='block'?'none':'block'">Сколько весит робот?</div>
+      <div class="faq-item__answer">Робот-собака Unitree Go2 PRO весит всего 15 кг. Компактный и мобильный.</div>
+    </div>
+    <div class="faq-item animate delay-2">
+      <div class="faq-item__question" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='block'?'none':'block'">Нужен ли оператор?</div>
+      <div class="faq-item__answer">Да, роботом управляет опытный оператор. Он входит в стоимость аренды.</div>
+    </div>
+    <div class="faq-item animate delay-3">
+      <div class="faq-item__question" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='block'?'none':'block'">Как долго работает без подзарядки?</div>
+      <div class="faq-item__answer">До 2 часов активной работы. Полного заряда хватает на стандартное мероприятие.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div>
+    <div class="navbar__logo" style="margin-bottom:12px;">
+      <svg width="13" height="16" viewBox="0 0 13 16" fill="none">
+        <path d="M6.5 7.6a2.02 2.02 0 0 1-2-2 2.02 2.02 0 0 1 2-2 2.02 2.02 0 0 1 2 2c0 .26-.05.52-.15.76a2 2 0 0 1-.43.64 2 2 0 0 1-.64.43c-.24.1-.5.15-.76.15ZM6.5.08A5.55 5.55 0 0 0 .96 5.63C.96 9.78 6.5 15.92 6.5 15.92s5.54-6.14 5.54-10.29A5.55 5.55 0 0 0 6.5.08Z" fill="#70EF35"/>
+      </svg>
+      <span>LER-company</span>
+    </div>
+    <div style="font-size:14px; color:rgba(255,255,255,0.4);">Аренда робота-собаки в Москве</div>
+  </div>
+  <a class="footer__phone" href="tel:+79990038726">+7 (999) 003-87-26</a>
+  <div class="footer__social">
+    <a href="#">TG</a>
+    <a href="#">WA</a>
+    <a href="#">YT</a>
+  </div>
+</footer>
+
+</body>
+</html>

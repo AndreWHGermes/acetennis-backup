@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "version": "1.0",
+    "created": "2026-06-24"
+  },
+  "feedbacks": [
+    {
+      "chain_id": "kitas_research_001",
+      "pipeline": [
+        "business-assistant",
+        "scout",
+        "rlm-analyst",
+        "synthesizer",
+        "critic"
+      ],
+      "user_score": 4,
+      "comment": "Хорошее исследование, но не хватило конкурентов",
+      "timestamp": "2026-06-23T12:00:00"
+    },
+    {
+      "chain_id": "generic_research",
+      "pipeline": [
+        "business-assistant",
+        "scout",
+        "rlm-analyst",
+        "synthesizer",
+        "critic"
+      ],
+      "user_score": 5,
+      "comment": "Отличная работа",
+      "timestamp": "2026-06-22T15:30:00"
+    },
+    {
+      "chain_id": "generic_research",
+      "pipeline": [
+        "business-assistant",
+        "scout",
+        "rlm-analyst",
+        "synthesizer",
+        "critic"
+      ],
+      "user_score": 5,
+      "comment": "Отлично!",
+      "timestamp": "2026-06-24T09:57:43.878513"
+    }
+  ]
+}

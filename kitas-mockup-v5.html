@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KITAS — ВНЖ Индонезии. Официальное оформление</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ===================== RESET & BASE ===================== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  background:#FBF9F6;color:#1A1A2E;line-height:1.6;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased
+}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+.container{width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
+.section{padding:clamp(60px,10vw,120px) 0;position:relative;overflow:hidden}
+.section-label{
+  font-family:'Inter',sans-serif;font-size:clamp(11px,1vw,13px);
+  font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:#C9773E;margin-bottom:12px;display:block
+}
+h2{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,4.5vw,3.5rem);
+  font-weight:700;line-height:1.15;color:#1A1A2E;margin-bottom:20px
+}
+.section-desc{
+  font-size:clamp(1rem,1.3vw,1.2rem);
+  color:#5A5A72;max-width:600px;line-height:1.7
+}
+
+/* ===================== BUTTONS ===================== */
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:'Inter',sans-serif;font-weight:600;font-size:clamp(0.95rem,1.2vw,1.1rem);
+  padding:clamp(14px,1.6vw,18px) clamp(28px,3vw,40px);
+  border-radius:50px;border:none;cursor:pointer;
+  transition:all .4s cubic-bezier(.25,.46,.45,.94);
+  position:relative;overflow:hidden
+}
+.btn-primary{
+  background:linear-gradient(135deg,#C9773E,#B8652E);
+  color:#fff;box-shadow:0 8px 32px rgba(201,119,62,.3)
+}
+.btn-primary:hover{
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:0 12px 40px rgba(201,119,62,.45)
+}
+.btn-secondary{
+  background:transparent;color:#1A1A2E;
+  border:2px solid rgba(26,26,46,.15)
+}
+.btn-secondary:hover{
+  border-color:#C9773E;color:#C9773E;
+  transform:translateY(-3px)
+}
+.btn-green{
+  background:linear-gradient(135deg,#2E6F53,#23573F);
+  color:#fff;box-shadow:0 8px 32px rgba(46,111,83,.3)
+}
+.btn-green:hover{
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:0 12px 40px rgba(46,111,83,.45)
+}
+.btn-sm{
+  padding:10px 24px;font-size:clamp(0.8rem,0.9vw,0.9rem)
+}
+
+/* ===================== NAV ===================== */
+.site-header{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:clamp(12px,1.5vw,18px) 0;
+  background:rgba(251,249,246,.8);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid rgba(26,26,46,.06);
+  transition:all .3s ease
+}
+.header-inner{display:flex;align-items:center;justify-content:space-between}
+.logo{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.4rem,2vw,1.8rem);
+  font-weight:700;color:#1A1A2E;letter-spacing:-.5px
+}
+.logo span{color:#C9773E}
+.nav-links{display:flex;align-items:center;gap:clamp(16px,2.5vw,32px)}
+.nav-links a{
+  font-size:clamp(0.85rem,1vw,0.95rem);
+  font-weight:500;color:#5A5A72;
+  transition:color .3s;position:relative
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;
+  width:0;height:2px;background:#C9773E;
+  transition:width .3s;border-radius:2px
+}
+.nav-links a:hover{color:#C9773E}
+.nav-links a:hover::after{width:100%}
+.nav-toggle{display:none;background:none;border:none;font-size:1.5rem;color:#1A1A2E;cursor:pointer}
+
+@media(max-width:768px){
+  .nav-toggle{display:block}
+  .nav-links{
+    position:fixed;top:70px;left:0;right:0;
+    background:rgba(251,249,246,.98);
+    backdrop-filter:blur(20px);
+    flex-direction:column;padding:24px;
+    gap:20px;border-bottom:1px solid rgba(26,26,46,.08);
+    transform:translateY(-120%);opacity:0;
+    transition:all .4s ease;pointer-events:none
+  }
+  .nav-links.open{transform:translateY(0);opacity:1;pointer-events:all}
+  .nav-links .btn{width:100%;justify-content:center}
+}
+
+/* ===================== HERO ===================== */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  position:relative;padding-top:80px;
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 20%, rgba(201,119,62,.12) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 90% 80%, rgba(46,111,83,.1) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 50% 50%, rgba(232,213,183,.2) 0%, transparent 50%),
+    linear-gradient(135deg,#FBF9F6 0%,#F5F0E8 50%,#FBF9F6 100%);
+}
+.hero-content{position:relative;z-index:2}
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.5rem,6vw,5.5rem);
+  font-weight:800;line-height:1.05;color:#1A1A2E;
+  margin-bottom:24px;letter-spacing:-1.5px
+}
+.hero h1 .highlight{
+  background:linear-gradient(135deg,#C9773E,#E8A87C);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text
+}
+.hero-sub{
+  font-size:clamp(1.05rem,1.4vw,1.3rem);
+  color:#5A5A72;max-width:560px;line-height:1.7;
+  margin-bottom:36px
+}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:60px}
+.hero-stats{
+  display:flex;gap:clamp(24px,4vw,60px);flex-wrap:wrap
+}
+.stat-item{text-align:left}
+.stat-num{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.8rem,3vw,2.8rem);
+  font-weight:700;color:#1A1A2E;line-height:1
+}
+.stat-label{
+  font-size:clamp(0.8rem,0.9vw,0.9rem);
+  color:#5A5A72;margin-top:6px;font-weight:500
+}
+
+/* SVG wave at bottom of hero */
+.hero-wave{
+  position:absolute;bottom:-2px;left:0;right:0;
+  width:100%;height:clamp(60px,8vw,120px);
+  z-index:1
+}
+
+/* ===================== SCROLL REVEAL ===================== */
+.reveal{opacity:0;transform:translateY(50px);transition:all .7s cubic-bezier(.25,.46,.45,.94)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}
+.reveal-delay-5{transition-delay:.5s}
+
+/* ===================== PROBLEM/SOLUTION ===================== */
+.problem-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,60px);
+  align-items:start
+}
+@media(max-width:768px){.problem-grid{grid-template-columns:1fr}}
+.problem-col h3,.solution-col h3{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.5rem,2.2vw,2rem);
+  margin-bottom:28px
+}
+.problem-item{
+  display:flex;gap:16px;padding:20px;border-radius:16px;
+  background:rgba(201,119,62,.06);margin-bottom:16px;
+  border-left:3px solid #C9773E;transition:all .3s
+}
+.problem-item:hover{transform:translateX(6px);background:rgba(201,119,62,.1)}
+.problem-item .icon{font-size:1.4rem;color:#C9773E;flex-shrink:0;margin-top:2px}
+.problem-item h4{font-size:1rem;font-weight:600;margin-bottom:4px}
+.problem-item p{font-size:0.9rem;color:#5A5A72;line-height:1.6}
+
+.solution-item{
+  display:flex;gap:16px;padding:20px;border-radius:16px;
+  background:rgba(46,111,83,.06);margin-bottom:16px;
+  border-left:3px solid #2E6F53;transition:all .3s
+}
+.solution-item:hover{transform:translateX(6px);background:rgba(46,111,83,.1)}
+.solution-item .icon{font-size:1.4rem;color:#2E6F53;flex-shrink:0;margin-top:2px}
+.solution-item h4{font-size:1rem;font-weight:600;margin-bottom:4px}
+.solution-item p{font-size:0.9rem;color:#5A5A72;line-height:1.6}
+
+/* ===================== BENTO GRID (KITAS TYPES) ===================== */
+.bento-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:clamp(12px,1.5vw,20px)
+}
+@media(max-width:1024px){.bento-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.bento-grid{grid-template-columns:1fr}}
+.bento-card{
+  border-radius:20px;padding:clamp(20px,2vw,32px);
+  background:#fff;border:1px solid rgba(26,26,46,.06);
+  transition:all .5s cubic-bezier(.25,.46,.45,.94);
+  display:flex;flex-direction:column;position:relative;overflow:hidden
+}
+.bento-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  border-radius:20px 20px 0 0
+}
+.bento-card:hover{
+  transform:translateY(-8px);
+  box-shadow:0 20px 60px rgba(26,26,46,.1)
+}
+.bento-card .card-icon{
+  font-size:clamp(1.8rem,2.5vw,2.5rem);
+  margin-bottom:16px
+}
+.bento-card h4{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.1rem,1.4vw,1.3rem);
+  font-weight:700;margin-bottom:8px
+}
+.bento-card p{
+  font-size:clamp(0.8rem,0.9vw,0.9rem);
+  color:#5A5A72;line-height:1.6;flex-grow:1
+}
+.bento-card .price{
+  font-size:clamp(1.3rem,1.6vw,1.6rem);
+  font-weight:700;color:#C9773E;margin:16px 0 8px
+}
+.bento-card .price span{
+  font-size:0.8rem;font-weight:400;color:#5A5A72
+}
+.bento-card .btn{margin-top:12px}
+
+/* Bento sizes */
+.bento-tall{
+  grid-row:span 2
+}
+.bento-wide{
+  grid-column:span 2
+}
+@media(max-width:1024px){
+  .bento-tall{grid-row:span 1}
+  .bento-wide{grid-column:span 1}
+}
+
+/* Accent colors per card */
+.accent-terracotta::before{background:linear-gradient(90deg,#C9773E,#E8A87C)}
+.accent-green::before{background:linear-gradient(90deg,#2E6F53,#4A9B7A)}
+.accent-sand::before{background:linear-gradient(90deg,#E8D5B7,#D4B896)}
+.accent-deep::before{background:linear-gradient(90deg,#1A1A2E,#3A3A5E)}
+
+/* ===================== ADVANTAGES ===================== */
+.advantages-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:clamp(12px,1.5vw,24px)
+}
+@media(max-width:1024px){.advantages-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.advantages-grid{grid-template-columns:1fr}}
+.adv-card{
+  background:#fff;border-radius:20px;padding:clamp(20px,2.5vw,32px);
+  border:1px solid rgba(26,26,46,.06);
+  transition:all .4s;text-align:center
+}
+.adv-card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 16px 48px rgba(26,26,46,.08)
+}
+.adv-card .icon-wrap{
+  width:clamp(56px,5vw,72px);height:clamp(56px,5vw,72px);
+  border-radius:16px;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(1.4rem,1.8vw,2rem);margin:0 auto 20px
+}
+.adv-card h4{font-size:clamp(1rem,1.2vw,1.15rem);font-weight:700;margin-bottom:8px}
+.adv-card p{font-size:clamp(0.8rem,0.9vw,0.85rem);color:#5A5A72;line-height:1.6}
+.bg-terracotta{background:rgba(201,119,62,.1);color:#C9773E}
+.bg-green{background:rgba(46,111,83,.1);color:#2E6F53}
+.bg-sand{background:rgba(232,213,183,.3);color:#A08050}
+.bg-dark{background:rgba(26,26,46,.08);color:#1A1A2E}
+
+/* ===================== STEPS ===================== */
+.steps-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:clamp(16px,2vw,30px);max-width:900px;margin:0 auto
+}
+@media(max-width:768px){.steps-grid{grid-template-columns:1fr}}
+.step-card{
+  display:flex;gap:20px;padding:clamp(20px,2.5vw,30px);
+  background:#fff;border-radius:20px;
+  border:1px solid rgba(26,26,46,.06);
+  transition:all .4s;align-items:flex-start
+}
+.step-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 12px 40px rgba(26,26,46,.08)
+}
+.step-num{
+  width:clamp(48px,4vw,60px);height:clamp(48px,4vw,60px);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(1.2rem,1.5vw,1.6rem);font-weight:700;
+  flex-shrink:0
+}
+.step-content h4{font-size:clamp(1rem,1.2vw,1.15rem);font-weight:700;margin-bottom:6px}
+.step-content p{font-size:clamp(0.8rem,0.9vw,0.88rem);color:#5A5A72;line-height:1.6}
+
+/* ===================== ARTICLES ===================== */
+.articles-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:clamp(16px,2vw,30px)
+}
+@media(max-width:1024px){.articles-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.articles-grid{grid-template-columns:1fr}}
+.article-card{
+  border-radius:20px;overflow:hidden;
+  background:#fff;border:1px solid rgba(26,26,46,.06);
+  transition:all .4s
+}
+.article-card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 16px 48px rgba(26,26,46,.08)
+}
+.article-preview{
+  height:clamp(160px,18vw,220px);
+  display:flex;align-items:flex-end;padding:24px;position:relative
+}
+.article-preview .tag{
+  font-size:11px;font-weight:600;text-transform:uppercase;
+  letter-spacing:1px;background:rgba(255,255,255,.2);
+  backdrop-filter:blur(10px);padding:4px 12px;
+  border-radius:20px;color:#fff
+}
+.article-body{padding:clamp(16px,1.5vw,24px)}
+.article-body h4{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1rem,1.2vw,1.15rem);
+  font-weight:700;margin-bottom:8px;line-height:1.3
+}
+.article-body p{
+  font-size:clamp(0.8rem,0.9vw,0.85rem);
+  color:#5A5A72;line-height:1.6;margin-bottom:12px
+}
+.article-body .read-more{
+  font-size:0.85rem;font-weight:600;color:#C9773E;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:gap .3s
+}
+.article-body .read-more:hover{gap:10px}
+
+/* ===================== REVIEWS ===================== */
+.reviews-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:clamp(16px,2vw,30px)
+}
+@media(max-width:1024px){.reviews-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.reviews-grid{grid-template-columns:1fr}}
+.review-card{
+  background:#fff;border-radius:20px;padding:clamp(20px,2.5vw,32px);
+  border:1px solid rgba(26,26,46,.06);
+  transition:all .4s
+}
+.review-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 12px 40px rgba(26,26,46,.08)
+}
+.review-stars{color:#E8C84A;font-size:0.9rem;margin-bottom:12px;letter-spacing:2px}
+.review-text{
+  font-size:clamp(0.88rem,1vw,0.95rem);
+  color:#5A5A72;line-height:1.7;margin-bottom:20px;
+  font-style:italic
+}
+.review-author{display:flex;align-items:center;gap:12px}
+.review-avatar{
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:0.9rem;color:#fff;flex-shrink:0
+}
+.review-name{font-weight:600;font-size:0.95rem}
+.review-role{font-size:0.8rem;color:#5A5A72}
+
+/* ===================== FAQ ===================== */
+.faq-list{max-width:800px;margin:0 auto}
+.faq-item{
+  border-radius:16px;margin-bottom:12px;
+  background:#fff;border:1px solid rgba(26,26,46,.06);
+  overflow:hidden;transition:all .3s
+}
+.faq-item:hover{border-color:rgba(201,119,62,.2)}
+.faq-question{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:clamp(16px,2vw,24px) clamp(20px,2.5vw,28px);
+  background:none;border:none;cursor:pointer;
+  font-family:'Inter',sans-serif;
+  font-size:clamp(0.95rem,1.1vw,1.05rem);
+  font-weight:600;color:#1A1A2E;text-align:left;
+  transition:color .3s;gap:16px
+}
+.faq-question .faq-icon{
+  font-size:0.8rem;color:#C9773E;
+  transition:transform .4s;flex-shrink:0
+}
+.faq-item.active .faq-question .faq-icon{
+  transform:rotate(180deg)
+}
+.faq-answer{
+  max-height:0;overflow:hidden;
+  transition:max-height .5s cubic-bezier(.25,.46,.45,.94),padding .4s;
+  padding:0 clamp(20px,2.5vw,28px)
+}
+.faq-item.active .faq-answer{
+  max-height:300px;
+  padding:0 clamp(20px,2.5vw,28px) clamp(16px,2vw,24px)
+}
+.faq-answer p{
+  font-size:clamp(0.85rem,0.95vw,0.93rem);
+  color:#5A5A72;line-height:1.7
+}
+
+/* ===================== FORM ===================== */
+.form-section{
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 80%, rgba(201,119,62,.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 20%, rgba(46,111,83,.06) 0%, transparent 50%),
+    linear-gradient(135deg,#FBF9F6,#F0EAE0,#FBF9F6)
+}
+.form-card{
+  max-width:680px;margin:0 auto;
+  background:#fff;border-radius:24px;padding:clamp(28px,3.5vw,48px);
+  border:1px solid rgba(26,26,46,.06);
+  box-shadow:0 8px 40px rgba(26,26,46,.04)
+}
+.form-group{margin-bottom:20px}
+.form-group label{
+  display:block;font-size:0.88rem;
+  font-weight:600;color:#1A1A2E;margin-bottom:8px
+}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;padding:14px 18px;
+  border:1.5px solid rgba(26,26,46,.1);
+  border-radius:14px;font-family:'Inter',sans-serif;
+  font-size:0.95rem;color:#1A1A2E;
+  background:#FBF9F6;transition:all .3s;
+  outline:none
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+  border-color:#C9773E;box-shadow:0 0 0 4px rgba(201,119,62,.1);
+  background:#fff
+}
+.form-group textarea{min-height:120px;resize:vertical}
+.form-card .btn{width:100%;justify-content:center;margin-top:8px}
+
+/* ===================== FOOTER ===================== */
+.footer{
+  background:#1A1A2E;color:rgba(255,255,255,.8);
+  padding:clamp(40px,5vw,80px) 0 clamp(24px,3vw,40px)
+}
+.footer-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:clamp(24px,3vw,48px);
+  padding-bottom:clamp(32px,4vw,60px);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  margin-bottom:clamp(24px,3vw,32px)
+}
+@media(max-width:1024px){.footer-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.footer-grid{grid-template-columns:1fr}}
+.footer-col h4{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;color:#fff;margin-bottom:20px;
+  font-weight:600
+}
+.footer-col ul{list-style:none}
+.footer-col ul li{margin-bottom:10px}
+.footer-col ul li a{
+  font-size:0.88rem;color:rgba(255,255,255,.6);
+  transition:color .3s;display:inline-flex;align-items:center;gap:8px
+}
+.footer-col ul li a:hover{color:#E8D5B7}
+.footer-bottom{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:12px
+}
+.footer-bottom p{font-size:0.82rem;color:rgba(255,255,255,.4)}
+.footer-social{display:flex;gap:16px}
+.footer-social a{
+  width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);
+  transition:all .3s;font-size:1rem
+}
+.footer-social a:hover{
+  background:#C9773E;color:#fff;transform:translateY(-3px)
+}
+
+/* ===================== SECTION MESH BG VARIATIONS ===================== */
+.mesh-light{
+  background:
+    radial-gradient(ellipse 70% 40% at 10% 30%, rgba(201,119,62,.08) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 35% at 90% 60%, rgba(46,111,83,.06) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 50% 80%, rgba(232,213,183,.12) 0%, transparent 40%)
+}
+.mesh-warm{
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 20%, rgba(201,119,62,.1) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 70%, rgba(232,213,183,.15) 0%, transparent 50%),
+    linear-gradient(135deg,#FBF9F6,#F5F0E8)
+}
+.mesh-green{
+  background:
+    radial-gradient(ellipse 60% 45% at 80% 20%, rgba(46,111,83,.08) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 35% at 20% 80%, rgba(201,119,62,.06) 0%, transparent 40%)
+}
+
+/* ===================== UTILITY ===================== */
+.text-center{text-align:center}
+.mx-auto{margin-left:auto;margin-right:auto}
+.mb-8{margin-bottom:8px}
+.mb-12{margin-bottom:12px}
+.mb-16{margin-bottom:16px}
+.mb-24{margin-bottom:24px}
+.mb-40{margin-bottom:clamp(24px,4vw,48px)}
+.mb-60{margin-bottom:clamp(32px,5vw,60px)}
+</style>
+</head>
+<body>
+
+<!-- ======================== HEADER ======================== -->
+<header class="site-header" id="header">
+  <div class="container header-inner">
+    <a href="#" class="logo">KITAS<span>.</span></a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#types">Виды KITAS</a>
+      <a href="#steps">Как получить</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact" class="btn btn-primary btn-sm">Консультация</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="Меню">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ======================== HERO ======================== -->
+<section class="hero" id="hero">
+  <div class="container hero-content">
+    <div class="reveal visible">
+      <h1>
+        ВНЖ Индонезии<br>
+        <span class="highlight">без бюрократии</span>
+      </h1>
+      <p class="hero-sub">
+        KITAS — официальный вид на жительство в Индонезии. 
+        Полное сопровождение: от подачи до получения. 
+        98% одобрений, 7+ лет опыта.
+      </p>
+      <div class="hero-btns">
+        <a href="#contact" class="btn btn-primary">
+          Получить консультацию <i class="fa-solid fa-arrow-right"></i>
+        </a>
+        <a href="#types" class="btn btn-secondary">
+          Виды KITAS <i class="fa-solid fa-chevron-right"></i>
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num" data-count="500">0</div>
+          <div class="stat-label">Оформленных KITAS</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-count="98">0</div>
+          <div class="stat-label">% одобрений</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-count="7">0</div>
+          <div class="stat-label">Лет на рынке</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+    <path d="M0,40 C240,100 480,0 720,40 C960,80 1200,20 1440,60 L1440,120 L0,120 Z" fill="#FBF9F6"/>
+  </svg>
+</section>
+
+<!-- ======================== PROBLEM → SOLUTION ======================== -->
+<section class="section mesh-warm" id="problem">
+  <div class="container">
+    <span class="section-label reveal">Проблема → Решение</span>
+    <h2 class="reveal reveal-delay-1">Почему многие теряют<br>время и деньги</h2>
+    <div class="problem-grid">
+      <div class="problem-col reveal reveal-delay-2">
+        <h3>Типичные проблемы</h3>
+        <div class="problem-item">
+          <div class="icon"><i class="fa-solid fa-file-shield"></i></div>
+          <div>
+            <h4>Бюрократический лабиринт</h4>
+            <p>Десятки инстанций, 15+ документов, переводы и апостили — без знающего проводника легко запутаться</p>
+          </div>
+        </div>
+        <div class="problem-item">
+          <div class="icon"><i class="fa-solid fa-user-secret"></i></div>
+          <div>
+            <h4>Недобросовестные посредники</h4>
+            <p>До 40% «помощников» работают без лицензии, подделывают документы или исчезают после оплаты</p>
+          </div>
+        </div>
+        <div class="problem-item">
+          <div class="icon"><i class="fa-solid fa-clock"></i></div>
+          <div>
+            <h4>Растянутые сроки</h4>
+            <p>Самостоятельное оформление занимает 3–6 месяцев. Каждая ошибка в документах откатывает процесс на недели</p>
+          </div>
+        </div>
+      </div>
+      <div class="solution-col reveal reveal-delay-3">
+        <h3>Как мы решаем</h3>
+        <div class="solution-item">
+          <div class="icon"><i class="fa-solid fa-check-circle"></i></div>
+          <div>
+            <h4>Полный документооборот за вас</h4>
+            <p>Собираем, проверяем и подаём все документы. Работаем только с легальными спонсорами</p>
+          </div>
+        </div>
+        <div class="solution-item">
+          <div class="icon"><i class="fa-solid fa-certificate"></i></div>
+          <div>
+            <h4>Лицензированные партнёры</h4>
+            <p>Официальные спонсоры с регистрацией в иммиграционной службе Индонезии. Прозрачный договор</p>
+          </div>
+        </div>
+        <div class="solution-item">
+          <div class="icon"><i class="fa-solid fa-gauge-high"></i></div>
+          <div>
+            <h4>Гарантированные сроки</h4>
+            <p>Оформление за 30–45 дней. Чёткий трекинг статуса на каждом этапе. Личный менеджер 24/7</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== TYPES / BENTO ======================== -->
+<section class="section mesh-light" id="types">
+  <div class="container">
+    <span class="section-label reveal">Виды KITAS</span>
+    <h2 class="reveal reveal-delay-1">Выберите подходящий<br>тип ВНЖ</h2>
+    <div class="bento-grid">
+      <!-- Tall 1 -->
+      <div class="bento-card bento-tall accent-terracotta reveal reveal-delay-1">
+        <div class="card-icon"><i class="fa-solid fa-briefcase"></i></div>
+        <h4>Рабочий KITAS</h4>
+        <p>Для официального трудоустройства в индонезийской компании. Включает IMTA (разрешение на работу).</p>
+        <div class="price">от $1,200 <span>/год</span></div>
+        <a href="#contact" class="btn btn-primary btn-sm">Узнать <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+
+      <!-- Wide 1 -->
+      <div class="bento-card bento-wide accent-green reveal reveal-delay-2">
+        <div class="card-icon"><i class="fa-solid fa-hand-holding-heart"></i></div>
+        <h4>Инвестиционный KITAS</h4>
+        <p>Для инвесторов и владельцев бизнеса. От $50,000 инвестиций. Включает возможность управления компанией и приглашения семьи.</p>
+        <div class="price">от $2,800 <span>/год</span></div>
+        <a href="#contact" class="btn btn-green btn-sm">Узнать <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+
+      <!-- Normal 1 -->
+      <div class="bento-card accent-sand reveal reveal-delay-3">
+        <div class="card-icon"><i class="fa-solid fa-family"></i></div>
+        <h4>Семейный KITAS</h4>
+        <p>Для членов семьи (супруг/а, дети) держателя основного KITAS или гражданина Индонезии.</p>
+        <div class="price">от $800 <span>/год</span></div>
+        <a href="#contact" class="btn btn-primary btn-sm">Узнать <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+
+      <!-- Normal 2 -->
+      <div class="bento-card accent-deep reveal reveal-delay-3">
+        <div class="card-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+        <h4>Студенческий KITAS</h4>
+        <p>Для обучения в индонезиских университетах. Включает спонсорство от учебного заведения.</p>
+        <div class="price">от $600 <span>/год</span></div>
+        <a href="#contact" class="btn btn-green btn-sm">Узнать <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+
+      <!-- Tall 2 -->
+      <div class="bento-card bento-tall accent-green reveal reveal-delay-4">
+        <div class="card-icon"><i class="fa-solid fa-umbrella-beach"></i></div>
+        <h4>Пенсионный KITAS</h4>
+        <p>Для лиц от 55 лет и старше. Подтверждение дохода от $1,500/мес. Медицинская страховка включена.</p>
+        <div class="price">от $1,000 <span>/год</span></div>
+        <a href="#contact" class="btn btn-primary btn-sm">Узнать <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+
+      <!-- Wide 2 -->
+      <div class="bento-card bento-wide accent-terracotta reveal reveal-delay-4">
+        <div class="card-icon"><i class="fa-solid fa-globe"></i></div>
+        <h4>Digital Nomad KITAS</h4>
+        <p>Новый тип ВНЖ для удалённых специалистов. Работайте на зарубежные компании, живя на Бали. До 5 лет.</p>
+        <div class="price">от $1,500 <span>/год</span></div>
+        <a href="#contact" class="btn btn-green btn-sm">Узнать <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== ADVANTAGES ======================== -->
+<section class="section mesh-green" id="advantages">
+  <div class="container">
+    <span class="section-label reveal">Преимущества</span>
+    <h2 class="reveal reveal-delay-1">Почему выбирают нас</h2>
+    <div class="advantages-grid">
+      <div class="adv-card reveal reveal-delay-1">
+        <div class="icon-wrap bg-terracotta"><i class="fa-solid fa-gavel"></i></div>
+        <h4>Юридическая чистота</h4>
+        <p>Каждый KITAS оформляется строго по закону. Полное юридическое сопровождение и проверка спонсора.</p>
+      </div>
+      <div class="adv-card reveal reveal-delay-2">
+        <div class="icon-wrap bg-green"><i class="fa-solid fa-headset"></i></div>
+        <h4>Поддержка 24/7</h4>
+        <p>Личный менеджер отвечает на любые вопросы в Telegram и WhatsApp. Помощь на всех этапах.</p>
+      </div>
+      <div class="adv-card reveal reveal-delay-3">
+        <div class="icon-wrap bg-sand"><i class="fa-solid fa-shield-check"></i></div>
+        <h4>Гарантия возврата</h4>
+        <p>Если отказ — вернём деньги за вычетом госпошлин. Зафиксировано в договоре.</p>
+      </div>
+      <div class="adv-card reveal reveal-delay-4">
+        <div class="icon-wrap bg-dark"><i class="fa-solid fa-rocket"></i></div>
+        <h4>Экспресс-оформление</h4>
+        <p>Срочный KITAS за 14 дней для тех, кто уже в Индонезии. Премиальное сопровождение.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== STEPS ======================== -->
+<section class="section mesh-light" id="steps">
+  <div class="container">
+    <span class="section-label reveal">Как получить</span>
+    <h2 class="text-center reveal reveal-delay-1">4 шага к вашему ВНЖ</h2>
+    <div class="steps-grid">
+      <div class="step-card reveal reveal-delay-1">
+        <div class="step-num" style="background:rgba(201,119,62,.12);color:#C9773E">1</div>
+        <div class="step-content">
+          <h4>Консультация</h4>
+          <p>Оставьте заявку, мы подберём оптимальный тип KITAS под ваши цели и бюджет</p>
+        </div>
+      </div>
+      <div class="step-card reveal reveal-delay-2">
+        <div class="step-num" style="background:rgba(46,111,83,.12);color:#2E6F53">2</div>
+        <div class="step-content">
+          <h4>Подготовка документов</h4>
+          <p>Наши юристы собирают пакет: нотариальные переводы, апостили, справки</p>
+        </div>
+      </div>
+      <div class="step-card reveal reveal-delay-3">
+        <div class="step-num" style="background:rgba(232,213,183,.4);color:#A08050">3</div>
+        <div class="step-content">
+          <h4>Подача в иммиграцию</h4>
+          <p>Спонсор подаёт документы. Вы получаете уникальный номер отслеживания</p>
+        </div>
+      </div>
+      <div class="step-card reveal reveal-delay-4">
+        <div class="step-num" style="background:rgba(26,26,46,.08);color:#1A1A2E">4</div>
+        <div class="step-content">
+          <h4>Получение KITAS</h4>
+          <p>Готовый ВНЖ доставляется курьером. Вы вносите биометрию и живёте легально</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== ARTICLES ======================== -->
+<section class="section mesh-green" id="articles">
+  <div class="container">
+    <span class="section-label reveal">Статьи</span>
+    <h2 class="reveal reveal-delay-1">Полезные материалы</h2>
+    <div class="articles-grid">
+      <div class="article-card reveal reveal-delay-1">
+        <div class="article-preview" style="background:linear-gradient(135deg,#C9773E,#E8A87C,#D4A373)">
+          <span class="tag">Гайд</span>
+        </div>
+        <div class="article-body">
+          <h4>KITAS vs KITAP: в чём разница?</h4>
+          <p>Подробное сравнение временного и постоянного ВНЖ. Сроки, стоимость, требования.</p>
+          <a href="#" class="read-more">Читать <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      </div>
+      <div class="article-card reveal reveal-delay-2">
+        <div class="article-preview" style="background:linear-gradient(135deg,#2E6F53,#4A9B7A,#6BBF8A)">
+          <span class="tag">Советы</span>
+        </div>
+        <div class="article-body">
+          <h4>10 ошибок при оформлении ВНЖ</h4>
+          <p>Как не потерять время и деньги. Реальные кейсы из нашей практики.</p>
+          <a href="#" class="read-more">Читать <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      </div>
+      <div class="article-card reveal reveal-delay-3">
+        <div class="article-preview" style="background:linear-gradient(135deg,#1A1A2E,#3A3A5E,#5A5A8E)">
+          <span class="tag">Новости</span>
+        </div>
+        <div class="article-body">
+          <h4>Новые правила 2026: цифровой номад</h4>
+          <p>Индонезия запускает новую визу для удалённых работников. Что изменилось.</p>
+          <a href="#" class="read-more">Читать <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== REVIEWS ======================== -->
+<section class="section mesh-light" id="reviews">
+  <div class="container">
+    <span class="section-label reveal">Отзывы</span>
+    <h2 class="reveal reveal-delay-1">Нам доверяют</h2>
+    <div class="reviews-grid">
+      <div class="review-card reveal reveal-delay-1">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">«Оформлял рабочий KITAS через компанию. Сделали всё за 35 дней. Личный менеджер был на связи каждый день. Очень доволен!»</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#C9773E,#E8A87C)">АМ</div>
+          <div>
+            <div class="review-name">Алексей М.</div>
+            <div class="review-role">IT-директор, Джакарта</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card reveal reveal-delay-2">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">«Переехала на Бали с семьёй. Сделали инвестиционный KITAS. Вся семья получила ВНЖ. Процесс был прозрачным и понятным. Спасибо!»</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#2E6F53,#4A9B7A)">ЕК</div>
+          <div>
+            <div class="review-name">Елена К.</div>
+            <div class="review-role">Предприниматель, Бали</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card reveal reveal-delay-3">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">«Пенсионный KITAS за 40 дней. Думал будет сложно, но ребята всё взяли на себя. Очень рекомендую тем, кто хочет переехать на пенсию в Азию.»</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#1A1A2E,#3A3A5E)">СП</div>
+          <div>
+            <div class="review-name">Сергей П.</div>
+            <div class="review-role">Пенсионер, Чангу</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== FAQ ======================== -->
+<section class="section mesh-warm" id="faq">
+  <div class="container">
+    <span class="section-label reveal">FAQ</span>
+    <h2 class="text-center reveal reveal-delay-1">Частые вопросы</h2>
+    <div class="faq-list">
+      <div class="faq-item reveal reveal-delay-1">
+        <button class="faq-question">
+          <span>Сколько времени занимает оформление KITAS?</span>
+          <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-answer">
+          <p>Стандартный срок — 30–45 рабочих дней с момента подачи полного пакета документов. Экспресс-оформление возможно за 14 дней для тех, кто уже находится в Индонезии.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal reveal-delay-2">
+        <button class="faq-question">
+          <span>Какие документы нужны для оформления?</span>
+          <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-answer">
+          <p>Основной пакет: загранпаспорт (срок действия от 18 мес.), цветные фото, справка о несудимости (апостилированная), медицинская страховка, подтверждение дохода или спонсорское письмо от индонезийской компании.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal reveal-delay-3">
+        <button class="faq-question">
+          <span>Могу ли я работать с KITAS?</span>
+          <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-answer">
+          <p>Только если у вас рабочий KITAS (с IMTA) или инвестиционный KITAS. Студенческий и пенсионный KITAS не дают права на работу. Digital Nomad KITAS разрешает работу только на зарубежные компании.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal reveal-delay-4">
+        <button class="faq-question">
+          <span>Можно ли продлить KITAS?</span>
+          <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-answer">
+          <p>Да, большинство типов KITAS продлевается ежегодно. После 5 лет непрерывного проживания можно подать на KITAP (постоянный ВНЖ). Мы сопровождаем продление на всех этапах.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal reveal-delay-5">
+        <button class="faq-question">
+          <span>Что будет, если откажут в выдаче KITAS?</span>
+          <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-answer">
+          <p>Мы возвращаем стоимость услуг за вычетом госпошлин и невозвратных сборов. Условия прописаны в договоре. На практике наш процент одобрения — 98%, отказы случаются крайне редко.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== FORM ======================== -->
+<section class="section form-section" id="contact">
+  <div class="container">
+    <span class="section-label reveal">Консультация</span>
+    <h2 class="text-center reveal reveal-delay-1">Получите бесплатную<br>консультацию</h2>
+    <p class="section-desc text-center mx-auto mb-40 reveal reveal-delay-2">
+      Оставьте заявку — мы перезвоним в течение 2 часов 
+      и подберём оптимальный тип KITAS для вас
+    </p>
+    <div class="form-card reveal reveal-delay-3">
+      <form id="contactForm">
+        <div class="form-group">
+          <label for="name">Ваше имя</label>
+          <input type="text" id="name" placeholder="Александр" required>
+        </div>
+        <div class="form-group">
+          <label for="contact">Email или Telegram</label>
+          <input type="text" id="contact" placeholder="@username или email@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="type">Тип KITAS</label>
+          <select id="type">
+            <option value="">Выберите тип ВНЖ</option>
+            <option value="work">Рабочий KITAS</option>
+            <option value="invest">Инвестиционный KITAS</option>
+            <option value="family">Семейный KITAS</option>
+            <option value="student">Студенческий KITAS</option>
+            <option value="retire">Пенсионный KITAS</option>
+            <option value="nomad">Digital Nomad KITAS</option>
+            <option value="dontknow">Не знаю / Нужна консультация</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="comment">Комментарий</label>
+          <textarea id="comment" placeholder="Расскажите о вашей ситуации: цель переезда, сроки, бюджет…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          Отправить заявку <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== FOOTER ======================== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Услуги</h4>
+        <ul>
+          <li><a href="#">Рабочий KITAS</a></li>
+          <li><a href="#">Инвестиционный KITAS</a></li>
+          <li><a href="#">Семейный KITAS</a></li>
+          <li><a href="#">Студенческий KITAS</a></li>
+          <li><a href="#">Пенсионный KITAS</a></li>
+          <li><a href="#">Digital Nomad KITAS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Информация</h4>
+        <ul>
+          <li><a href="#">Блог и статьи</a></li>
+          <li><a href="#">Частые вопросы</a></li>
+          <li><a href="#">Отзывы клиентов</a></li>
+          <li><a href="#">Гайд по ВНЖ</a></li>
+          <li><a href="#">Политика конфиденциальности</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Контакты</h4>
+        <ul>
+          <li><a href="#"><i class="fa-brands fa-telegram"></i> @kitas_indonesia</a></li>
+          <li><a href="#"><i class="fa-brands fa-whatsapp"></i> +62 812-3456-7890</a></li>
+          <li><a href="#"><i class="fa-regular fa-envelope"></i> hello@kitas.id</a></li>
+          <li><a href="#"><i class="fa-regular fa-building"></i> Джакарта, Индонезия</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Соцсети</h4>
+        <ul>
+          <li><a href="#"><i class="fa-brands fa-instagram"></i> Instagram</a></li>
+          <li><a href="#"><i class="fa-brands fa-youtube"></i> YouTube</a></li>
+          <li><a href="#"><i class="fa-brands fa-tiktok"></i> TikTok</a></li>
+          <li><a href="#"><i class="fa-brands fa-facebook"></i> Facebook</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 KITAS. Все права защищены. Лицензия IMTA № 1234/2026</p>
+      <div class="footer-social">
+        <a href="#" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ======================== JAVASCRIPT ======================== -->
+<script>
+(function(){
+  'use strict';
+
+  // -------- Mobile nav toggle --------
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  if(navToggle && navLinks){
+    navToggle.addEventListener('click', function(e){
+      e.stopPropagation();
+      navLinks.classList.toggle('open');
+      const icon = navToggle.querySelector('i');
+      if(icon){
+        icon.className = navLinks.classList.contains('open')
+          ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+      }
+    });
+    // Close on link click
+    navLinks.querySelectorAll('a').forEach(function(link){
+      link.addEventListener('click', function(){
+        navLinks.classList.remove('open');
+        const icon = navToggle.querySelector('i');
+        if(icon) icon.className = 'fa-solid fa-bars';
+      });
+    });
+    // Close on outside click
+    document.addEventListener('click', function(e){
+      if(!navLinks.contains(e.target) && !navToggle.contains(e.target)){
+        navLinks.classList.remove('open');
+        const icon = navToggle.querySelector('i');
+        if(icon) icon.className = 'fa-solid fa-bars';
+      }
+    });
+  }
+
+  // -------- Scroll Reveal --------
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  revealEls.forEach(function(el){ revealObserver.observe(el); });
+
+  // -------- Animated Counters --------
+  const counterEls = document.querySelectorAll('.stat-num');
+  const counterObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        const el = entry.target;
+        const target = parseInt(el.getAttribute('data-count'), 10);
+        let current = 0;
+        const duration = 2000;
+        const step = Math.max(1, Math.floor(target / 60));
+        const startTime = performance.now();
+        function update(now){
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          current = Math.floor(progress * target);
+          el.textContent = current;
+          if(progress < 1) requestAnimationFrame(update);
+          else el.textContent = target;
+        }
+        requestAnimationFrame(update);
+        counterObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  counterEls.forEach(function(el){ counterObserver.observe(el); });
+
+  // -------- FAQ Accordion --------
+  const faqItems = document.querySelectorAll('.faq-item');
+  faqItems.forEach(function(item){
+    const btn = item.querySelector('.faq-question');
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      const isActive = item.classList.contains('active');
+      // Close all
+      faqItems.forEach(function(i){ i.classList.remove('active'); });
+      if(!isActive) item.classList.add('active');
+    });
+  });
+
+  // -------- Form submit mock --------
+  const form = document.getElementById('contactForm');
+  if(form){
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      const btn = form.querySelector('button[type="submit"]');
+      if(btn){
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Отправляем...';
+        btn.disabled = true;
+        setTimeout(function(){
+          btn.innerHTML = '<i class="fa-solid fa-check"></i> Заявка отправлена!';
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-green');
+          setTimeout(function(){
+            btn.innerHTML = orig;
+            btn.classList.remove('btn-green');
+            btn.classList.add('btn-primary');
+            btn.disabled = false;
+            form.reset();
+          }, 2500);
+        }, 1500);
+      }
+    });
+  }
+
+  // -------- Sticky header blur enhancement --------
+  const header = document.getElementById('header');
+  let lastScroll = 0;
+  window.addEventListener('scroll', function(){
+    const currentScroll = window.pageYOffset;
+    if(currentScroll > 50){
+      header.style.background = 'rgba(251,249,246,.92)';
+    } else {
+      header.style.background = 'rgba(251,249,246,.8)';
+    }
+    lastScroll = currentScroll;
+  });
+
+})();
+</script>
+</body>
+</html>

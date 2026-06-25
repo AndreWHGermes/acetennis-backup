@@ -1,0 +1,1 @@
+{"pid": 156, "kind": "hermes-gateway", "argv": ["/opt/hermes/.venv/bin/hermes", "gateway", "run", "--replace", "--no-supervise"], "start_time": 12900934}

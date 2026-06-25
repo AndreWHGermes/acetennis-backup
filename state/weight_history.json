@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "version": "1.0",
+    "created": "2026-06-24",
+    "description": "История голосований — какая расстановка весов к каким результатам привела"
+  },
+  "votings": [
+    {
+      "id": "vote_001",
+      "timestamp": "2026-06-24T09:00:00",
+      "query": "Нужен сайт для продажи лестниц, хотим привлекать клиентов через SEO и контекстную рекламу",
+      "intent": {
+        "type": "website",
+        "domain": "stairs",
+        "goal": "sales"
+      },
+      "weights": {
+        "growth-agent": 100.0,
+        "designer": 19.3,
+        "copywriter": 25.9,
+        "chief-programmer": 41.0,
+        "business-assistant": 24.7
+      },
+      "selected_chain": "generic_website_2026_chain",
+      "lead": "growth-agent",
+      "source": "tf-idf",
+      "user_score": null,
+      "critic_scores": {},
+      "notes": "Первый тест новой архитектуры. Growth Agent стал лидом."
+    },
+    {
+      "id": "vote_0002",
+      "timestamp": "2026-06-24T09:59:25.382097",
+      "query": "Нужен сайт для продажи лестниц",
+      "intent": {
+        "type": "website",
+        "domain": "stairs",
+        "goal": "sales"
+      },
+      "weights": {
+        "growth-agent": 100,
+        "designer": 82.6,
+        "copywriter": 98.9,
+        "chief-programmer": 41.0
+      },
+      "selected_chain": "generic_website_2026",
+      "lead": "growth-agent",
+      "source": "tf-idf",
+      "user_score": 4.0,
+      "critic_scores": {
+        "designer": 8.5
+      },
+      "notes": ""
+    }
+  ]
+}

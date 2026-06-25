@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""RAG Memory Server для Бизнес-Машины.
+HTTP API для добавления документов и поиска по смыслу.
+Хранит векторную БД в /opt/data/rag/chroma_db
+Использует multilingual-e5-small (понимает русский)
+"""
+
+import json
+import os
+import sys
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from pathlib import Path
+
+RAG_DIR = Path("/opt/data/rag")
+CHROMA_DIR = RAG_DIR / "chroma_db"
+DOCUMENTS_DIR = RAG_DIR / "documents"
+HOST = "0.0.0.0"
+PORT = 8769
+
+# Embedding модель — легковесная, 50 языков, хорошо понимает русский
+EMBED_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+
+# Глобальные объекты (инициализируем один раз)
+collection = None
+embedder = None
+
+
+def init_rag():
+    """Поднять ChromaDB + embedding модель."""
+    global collection, embedder
+
+    print(f"[rag] Loading embedding model: {EMBED_MODEL} ...")
+    from fastembed import TextEmbedding
+    embedder = TextEmbedding(model_name=EMBED_MODEL)
+
+    print(f"[rag] Opening ChromaDB at {CHROMA_DIR} ...")
+    import chromadb
+    client = chromadb.PersistentClient(path=str(CHROMA_DIR))
+    collection = client.get_or_create_collection(
+        name="business_machine",
+        metadata={"hnsw:space": "cosine"}
+    )
+    print(f"[rag] Ready! Collection has {collection.count()} chunks.")
+
+
+def chunk_text(text, chunk_size=512, overlap=64):
+    """Разбить текст на куски с перекрытием."""
+    words = text.split()
+    chunks = []
+    i = 0
+    while i < len(words):
+        chunk = " ".join(words[i:i + chunk_size])
+        if chunk:
+            chunks.append(chunk)
+        i += chunk_size - overlap
+    return chunks
+
+
+def add_document(filepath):
+    """Загрузить файл и добавить его куски в векторную БД."""
+    path = Path(filepath)
+    if not path.exists():
+        return {"error": f"File not found: {filepath}"}
+
+    text = path.read_text(encoding="utf-8", errors="replace")
+    chunks = chunk_text(text)
+    doc_name = path.name
+
+    # Сначала удалим старые чанки этого документа
+    collection.delete(where={"source": doc_name})
+
+    batch_size = 100
+    added = 0
+    for i in range(0, len(chunks), batch_size):
+        batch = chunks[i:i + batch_size]
+        ids = [f"{doc_name}_{i + j}" for j in range(len(batch))]
+        metadatas = [{"source": doc_name, "chunk": i + j} for j in range(len(batch))]
+        embeddings = list(embedder.embed(batch))
+        collection.add(
+            ids=ids,
+            documents=batch,
+            embeddings=embeddings,
+            metadatas=metadatas
+        )
+        added += len(batch)
+
+    print(f"[rag] Added {added} chunks from {doc_name}")
+    return {"added": added, "source": doc_name, "total": collection.count()}
+
+
+def add_directory(dirpath):
+    """Загрузить все текстовые файлы из папки."""
+    path = Path(dirpath)
+    results = []
+    for f in sorted(path.glob("*")):
+        if f.suffix in (".txt", ".md", ".json", ".html", ".py", ".sh", ".yaml", ".yml", ".toml", ".cfg", ".conf", ".csv", ".xml", ".log"):
+            res = add_document(f)
+            results.append(res)
+    return results
+
+
+def search_documents(query, n_results=5):
+    """Поиск по смыслу."""
+    if collection.count() == 0:
+        return {"results": [], "total": 0}
+
+    query_emb = list(embedder.embed([query]))
+    results = collection.query(query_embeddings=query_emb, n_results=n_results)
+
+    hits = []
+    for i in range(len(results["ids"][0])):
+        hits.append({
+            "id": results["ids"][0][i],
+            "source": results["metadatas"][0][i]["source"],
+            "score": round(1 - results["distances"][0][i], 3),
+            "text": results["documents"][0][i][:300] + "..."
+        })
+
+    return {"results": hits, "total": collection.count()}
+
+
+def status():
+    """Статус хранилища."""
+    return {
+        "total_chunks": collection.count(),
+        "model": EMBED_MODEL,
+        "chroma_dir": str(CHROMA_DIR),
+        "documents_dir": str(DOCUMENTS_DIR)
+    }
+
+
+class RAGHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/status":
+            self.send_json(status())
+        elif self.path.startswith("/search?q="):
+            query = self.path.split("?q=", 1)[1]
+            import urllib.parse
+            query = urllib.parse.unquote(query)
+            self.send_json(search_documents(query))
+        else:
+            self.send_json({"error": "not found"}, 404)
+
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(length).decode("utf-8")
+        try:
+            data = json.loads(body)
+        except:
+            data = {}
+
+        if self.path == "/add":
+            if "file" in data:
+                res = add_document(data["file"])
+                self.send_json(res)
+            elif "directory" in data:
+                res = add_directory(data["directory"])
+                self.send_json({"results": res})
+            elif "text" in data:
+                # Добавить произвольный текст
+                doc_name = data.get("name", f"inline_{hash(data['text'])}.txt")
+                tmp_path = DOCUMENTS_DIR / doc_name
+                DOCUMENTS_DIR.mkdir(parents=True, exist_ok=True)
+                tmp_path.write_text(data["text"], encoding="utf-8")
+                res = add_document(tmp_path)
+                self.send_json(res)
+            else:
+                self.send_json({"error": "need 'file', 'directory' or 'text'"}, 400)
+        else:
+            self.send_json({"error": "not found"}, 404)
+
+    def send_json(self, data, code=200):
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8"))
+
+    def log_message(self, format, *args):
+        print(f"[rag] {self.client_address[0]} - {format % args}")
+
+
+def main():
+    print(f"[rag] Starting RAG Memory Server on {HOST}:{PORT}")
+    print(f"[rag] Documents dir: {DOCUMENTS_DIR}")
+    print(f"[rag] ChromaDB dir: {CHROMA_DIR}")
+    init_rag()
+    server = HTTPServer((HOST, PORT), RAGHandler)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("[rag] Stopped.")
+
+
+if __name__ == "__main__":
+    main()

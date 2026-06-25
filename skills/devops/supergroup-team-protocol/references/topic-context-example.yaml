@@ -1,0 +1,54 @@
+# Пример Topic Context — проект KITAS (Визы Индонезии)
+# Сохранён в /opt/data/topics/6/context.yaml
+# Создан: 2026-06-24 в ходе работы над новым динамическим протоколом
+
+topic_id: 6
+thread_id: 6
+project: "Визы Индонезии (KITAS)"
+stage: research_done
+work_type: mixed
+goal: "Сайт/сервис для привлечения клиентов на визы KITAS"
+target_audience: "Русскоязычные digital nomads 25-40, релокация на Бали"
+current_phase: planning_next_steps
+lead: business-assistant
+
+history:
+  - "2026-06-23 22:52: БА → Scout → RLM → Synth — полное исследование (5 файлов, ~124 KB)"
+  - "2026-06-24 08:14: Сессия прервана падением системы"
+  - "2026-06-24 06:15+ : Восстановление, обсуждение динамического протокола"
+
+artifacts:
+  - "/opt/data/kitas-final-report.md"        # 31 KB — финальный отчёт
+  - "/opt/data/kitas-research.md"            # 29 KB — сырые данные
+  - "/opt/data/competitors-kitas.md"         # 22 KB — конкуренты
+  - "/opt/data/rlm-analysis-kitas.md"        # 32 KB — анализ рынка
+  - "/opt/data/research-plan-kitas.md"       # 10 KB — план
+
+agent_weights_last:
+  business-assistant: 95
+  scout: 85
+  rlm-analyst: 70
+  designer: 40
+  copywriter: 30
+  chief-programmer: 10
+  critic: 45
+  synthesizer: 50
+  keeper: 5
+  master-keys: 0
+
+pipeline_suggested:
+  - phase: "Доисследование (если нужно)"
+    lead: scout
+    agents: [scout, rlm-analyst]
+  - phase: "План сайта/сервиса"
+    lead: business-assistant
+    agents: [business-assistant, rlm-analyst]
+  - phase: "Дизайн"
+    lead: designer
+    agents: [designer, copywriter]
+  - phase: "Вёрстка"
+    lead: chief-programmer
+    agents: [chief-programmer]
+  - phase: "Финальная сборка + QA"
+    lead: synthesizer
+    agents: [synthesizer, critic]

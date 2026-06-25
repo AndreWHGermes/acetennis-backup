@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hermes Design Catalog — полный каталог всех возможностей</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&family=Plus+Jakarta+Sans:wght@500..800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:#F5F7FA;color:#1A1A2E;line-height:1.6;overflow-x:hidden}
+:root{--bg:#F5F7FA;--card:#FFF;--soft:#EBEFF5;--text:#1A1A2E;--sec:#5A5A7A;--muted:#9494B0;--blue:#3182CE;--teal:#4FD1C5;--orange:#F6AD55;--purple:#9F7AEA;--red:#F56565;--green:#68D391;--pink:#F687B3;--border:#E2E8F0;--bl:#F0F2F5;--rs:8px;--rm:12px;--rl:20px;--rxl:28px;--sh:0 1px 3px rgba(0,0,0,.08);--sh-md:0 4px 12px rgba(0,0,0,.07);--sh-lg:0 8px 32px rgba(0,0,0,.1);--font-d:'Plus Jakarta Sans','Inter',sans-serif;--font-serif:'Instrument Serif',Georgia,serif;--mw:1200px}
+.container{max-width:var(--mw);margin:0 auto;padding:0 20px}
+.cat{padding:80px 0}
+@media(max-width:768px){.cat{padding:40px 0}}
+.tl{font-family:var(--font-d);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:8px}
+.th{font-family:var(--font-d);font-size:36px;font-weight:800;line-height:1.1;margin-bottom:12px}
+@media(max-width:768px){.th{font-size:24px}}
+.td{font-size:15px;color:var(--sec);max-width:600px;line-height:1.7;margin-bottom:32px}
+.sdv{display:flex;align-items:center;gap:16px;max-width:var(--mw);margin:0 auto;padding:0 20px}
+.sdv-l{flex:1;height:1px;background:var(--border)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:768px){.g2,.g3,.g4,.g5{grid-template-columns:1fr 1fr}}
+
+/* ID badge */
+.id-b{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;font-family:'Inter',sans-serif;margin-bottom:6px;letter-spacing:-.01em}
+.id-s{background:rgba(49,130,206,.08);color:var(--blue);border:1px solid rgba(49,130,206,.12)}
+.id-cat{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.id-cat span{background:var(--blue);color:#fff;padding:1px 8px;border-radius:4px;font-size:10px}
+
+/* ITEM CARD */
+.item{background:var(--card);border-radius:var(--rm);padding:16px;border:1px solid var(--border);transition:all .2s;position:relative}
+.item:hover{box-shadow:var(--sh-md);border-color:var(--blue)}
+.item .pv{min-height:60px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;border-radius:6px;position:relative;font-size:13px}
+.item .nm{font-size:13px;font-weight:700;margin-bottom:2px}
+.item .ds{font-size:11px;color:var(--sec);line-height:1.4}
+
+/* CATEGORY HEADER */
+.sec-h{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding:20px 24px;background:var(--card);border-radius:var(--rm);border:1px solid var(--border)}
+.sec-h .num{font-family:var(--font-d);font-size:36px;font-weight:800;color:var(--blue);line-height:1;width:60px;flex-shrink:0}
+.sec-h .info{flex:1}
+.sec-h .info h2{font-family:var(--font-d);font-size:22px;font-weight:800;margin-bottom:4px}
+.sec-h .info p{font-size:13px;color:var(--sec)}
+.sec-h .count{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+
+/* COMPONENT PREVIEWS */
+.pv-btn{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:var(--rs);font-size:12px;font-weight:600;font-family:'Inter',sans-serif;border:none;cursor:default;transition:all .2s;text-decoration:none}
+.btn-p{background:linear-gradient(135deg,#3182CE,#2B6CB0);color:#fff}
+.btn-s{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn-o{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.btn-g{background:transparent;color:var(--sec);border:none}
+.btn-d{background:linear-gradient(135deg,#F56565,#E53E3E);color:#fff}
+.btn-suc{background:linear-gradient(135deg,#68D391,#48BB78);color:#fff}
+.btn-w{background:linear-gradient(135deg,#F6AD55,#ED8936);color:#fff}
+.btn-pu{background:linear-gradient(135deg,#9F7AEA,#805AD5);color:#fff}
+.btn-pi{background:linear-gradient(135deg,#F687B3,#D53F8C);color:#fff}
+.btn-sm{padding:5px 12px;font-size:11px;border-radius:5px}
+.btn-lg{padding:10px 24px;font-size:14px}
+
+/* Card previews */
+.pv-card{padding:16px;border-radius:var(--rs);width:100%;text-align:center;font-size:12px;font-weight:600}
+.cs{box-shadow:var(--sh);border:1px solid var(--border)}
+.cb2{border:2px solid var(--border)}
+.cg{background:linear-gradient(135deg,#EBF4FF,#E6FFFA)}
+.cgl{background:rgba(255,255,255,.5);backdrop-filter:blur(16px)}
+.ca{border-left:3px solid var(--blue);box-shadow:var(--sh)}
+.cd{border:2px dashed var(--border)}
+
+/* Avatar */
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0}
+.av-sm{width:26px;height:26px;font-size:10px}.av-lg{width:48px;height:48px;font-size:17px}
+
+/* Badge */
+.bdg{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:100px;font-size:9px;font-weight:600}
+.bdg-b{background:rgba(49,130,206,.1);color:#3182CE}.bdg-g{background:rgba(104,211,145,.12);color:#276749}.bdg-o{background:rgba(246,173,85,.12);color:#9C4221}
+.bdg-r{background:rgba(245,101,101,.1);color:#C53030}.bdg-p{background:rgba(159,122,234,.1);color:#6B46C1}
+
+/* Toggle */
+.tgl{display:inline-flex;align-items:center;gap:6px;cursor:default}
+.tgl input{display:none}
+.tgl-s{width:30px;height:17px;background:var(--border);border-radius:17px;position:relative;transition:.25s;flex-shrink:0}
+.tgl-s::after{content:'';width:13px;height:13px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:.25s}
+.tgl.on .tgl-s{background:var(--blue)}
+.tgl.on .tgl-s::after{left:15px}
+
+/* Tag */
+.tag{display:inline-flex;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:500;border:1px solid var(--border);background:var(--card)}
+.tag-f{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* Progress */
+.prw{height:5px;background:var(--soft);border-radius:5px;overflow:hidden;width:100%}
+.prf{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--blue),var(--teal))}
+
+/* Stepper */
+.stp{display:flex;gap:0;align-items:center;width:100%}
+.st{display:flex;align-items:center;gap:4px;flex:1;position:relative}
+.st:last-child{flex:0}
+.st-n{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:var(--soft);color:var(--muted);flex-shrink:0}
+.st.act .st-n{background:var(--blue);color:#fff}
+.st.done .st-n{background:var(--green);color:#fff}
+.st-lb{font-size:9px;font-weight:600;color:var(--muted)}
+.st::after{content:'';flex:1;height:1.5px;background:var(--border);margin:0 4px}
+.st:last-child::after{display:none}
+
+/* Pagination */
+.pag{display:flex;gap:3px}
+.pag a{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;border:1px solid var(--border);background:var(--card)}
+.pag a.act{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* Palette */
+.pal{display:grid;grid-template-columns:repeat(5,1fr);height:36px;border-radius:5px;overflow:hidden;width:100%}
+
+/* Section on/off */
+.rec{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700}
+.rec-y{background:rgba(104,211,145,.12);color:#276749}
+.rec-n{background:rgba(245,101,101,.08);color:#C53030}
+.rec-m{background:rgba(246,173,85,.12);color:#9C4221}
+
+/* Layout demo */
+.ld{display:grid;gap:4px;padding:8px}
+.ld div{background:rgba(49,130,206,.08);border-radius:4px;height:20px;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--muted)}
+
+/* row full */
+.rf{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* Typography demo */
+.ty-d{font-family:var(--font-d)}.ty-i{font-family:'Inter',sans-serif}.ty-s{font-family:var(--font-serif)}
+
+/* FOOTER */
+.ft{background:#1A1A2E;color:#9494B0;padding:40px 0 28px;margin-top:40px}
+.ft-g{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px;max-width:var(--mw);margin:0 auto;padding:0 20px}
+.ft-b .fl{font-family:var(--font-d);font-size:16px;font-weight:800;background:linear-gradient(135deg,#3182CE,#4FD1C5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px}
+.ft-b p{font-size:11px;line-height:1.6}
+.ft h5{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;margin-bottom:10px}
+.ft a{display:block;font-size:11px;padding:2px 0}
+.ft-b2{border-top:1px solid rgba(255,255,255,.06);margin-top:24px;padding-top:14px;text-align:center;font-size:10px}
+
+/* Alert */
+.al{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;font-size:11px;line-height:1.4}
+.al svg{width:12px;height:12px;flex-shrink:0}
+.ai{background:rgba(49,130,206,.08);color:#2B6CB0}
+.as2{background:rgba(104,211,145,.1);color:#276749}
+.aw{background:rgba(246,173,85,.1);color:#9C4221}
+.ae{background:rgba(245,101,101,.08);color:#C53030}
+</style>
+</head>
+<body>
+
+<div class="container" style="padding-top:80px;padding-bottom:40px;text-align:center">
+<div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:8px">🎯 Полный каталог · 200+ элементов</div>
+<h1 style="font-family:var(--font-d);font-size:clamp(32px,6vw,56px);font-weight:800;line-height:1.05;margin-bottom:12px">База всех визуальных<br>дизайн-возможностей</h1>
+<p style="font-size:16px;color:var(--sec);max-width:560px;margin:0 auto 24px;line-height:1.7">Каждый элемент пронумерован для обратной связи. Отмечайте: <span class="rec rec-y">номер — использовать</span> <span class="rec rec-n">номер — не использовать</span></p>
+<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+<a href="#sec1" style="display:inline-flex;padding:8px 18px;background:linear-gradient(135deg,#3182CE,#2B6CB0);color:#fff;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none">Смотреть каталог</a>
+<a href="#sec15" style="display:inline-flex;padding:8px 18px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;text-decoration:none">Стандарты дизайна</a>
+</div>
+<div style="display:flex;justify-content:center;gap:24px;margin-top:28px;flex-wrap:wrap">
+<div style="text-align:center"><div style="font-family:var(--font-d);font-size:28px;font-weight:800;color:var(--blue)">15</div><div style="font-size:11px;color:var(--muted)">Категорий</div></div>
+<div style="text-align:center"><div style="font-family:var(--font-d);font-size:28px;font-weight:800;color:var(--blue)">200+</div><div style="font-size:11px;color:var(--muted)">Элементов</div></div>
+<div style="text-align:center"><div style="font-family:var(--font-d);font-size:28px;font-weight:800;color:var(--blue)">5</div><div style="font-size:11px;color:var(--muted)">Design стандартов</div></div>
+</div>
+</div>
+
+<div class="sdv"><div class="sdv-l"></div></div>
+
+<!-- ===== 1. COLORS ===== -->
+<section class="cat" id="sec1">
+<div class="container">
+<div class="sec-h"><div class="num">01</div><div class="info"><h2>🎨 Цветовые решения</h2><p>Палитры, градиенты, фоновые паттерны — 18 элементов</p></div><div class="count">18 шт</div></div>
+
+<div class="tl" style="margin-bottom:8px">1.1 — 1.6 · Цветовые палитры (60-20-10-8-2)</div>
+<div class="g3" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">1.1</span><div class="pv"><div class="pal"><div style="background:#F0F4FF"></div><div style="background:#3182CE"></div><div style="background:#2B6CB0"></div><div style="background:#4FD1C5"></div><div style="background:#1A365D"></div></div></div><div class="nm">Ocean Blue</div><div class="ds">Классическая синяя — для бизнеса, доверия</div></div>
+<div class="item"><span class="id-b id-s">1.2</span><div class="pv"><div class="pal"><div style="background:#F0FFF4"></div><div style="background:#48BB78"></div><div style="background:#38A169"></div><div style="background:#68D391"></div><div style="background:#22543D"></div></div></div><div class="nm">Forest Green</div><div class="ds">Природная зелень — эко, здоровье, спорт</div></div>
+<div class="item"><span class="id-b id-s">1.3</span><div class="pv"><div class="pal"><div style="background:#FFFAF0"></div><div style="background:#F6AD55"></div><div style="background:#ED8936"></div><div style="background:#F687B3"></div><div style="background:#9C4221"></div></div></div><div class="nm">Sunset Warm</div><div class="ds">Тёплая — уют, еда, путешествия, кафе</div></div>
+<div class="item"><span class="id-b id-s">1.4</span><div class="pv"><div class="pal"><div style="background:#FAF5FF"></div><div style="background:#9F7AEA"></div><div style="background:#805AD5"></div><div style="background:#F687B3"></div><div style="background:#44337A"></div></div></div><div class="nm">Aurora Purple</div><div class="ds">Креатив, премиум, бьюти, дизайн</div></div>
+<div class="item"><span class="id-b id-s">1.5</span><div class="pv"><div class="pal"><div style="background:#FFF5F5"></div><div style="background:#F56565"></div><div style="background:#E53E3E"></div><div style="background:#F6AD55"></div><div style="background:#742A2A"></div></div></div><div class="nm">Ember Red</div><div class="ds">Энергия, срочно, акция, доставка</div></div>
+<div class="item"><span class="id-b id-s">1.6</span><div class="pv"><div class="pal"><div style="background:#F7FAFC"></div><div style="background:#2D3748"></div><div style="background:#4A5568"></div><div style="background:#3182CE"></div><div style="background:#1A202C"></div></div></div><div class="nm">Midnight Mono</div><div class="ds">Монохром — технологии, дашборды</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">1.7 — 1.12 · Градиенты (линейные, радиальные, сложные)</div>
+<div class="g3" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">1.7</span><div class="pv"><div style="height:50px;border-radius:6px;background:linear-gradient(135deg,#3182CE,#4FD1C5)"></div></div><div class="nm">Linear Blue-Teal</div><div class="ds">Плавный переход синий → бирюзовый</div></div>
+<div class="item"><span class="id-b id-s">1.8</span><div class="pv"><div style="height:50px;border-radius:6px;background:linear-gradient(135deg,#9F7AEA,#F687B3)"></div></div><div class="nm">Linear Purple-Pink</div><div class="ds">Фиолетовый → розовый, премиум</div></div>
+<div class="item"><span class="id-b id-s">1.9</span><div class="pv"><div style="height:50px;border-radius:6px;background:radial-gradient(circle at 30% 30%,rgba(49,130,206,.3),transparent 80%)"></div></div><div class="nm">Radial Glow</div><div class="ds">Свечение из угла, мягкий акцент</div></div>
+<div class="item"><span class="id-b id-s">1.10</span><div class="pv"><div style="height:50px;border-radius:6px;background:linear-gradient(90deg,#3182CE,#4FD1C5,#9F7AEA,#F687B3)"></div></div><div class="nm">Multi Gradient</div><div class="ds">Многоцветный — для акцентных блоков</div></div>
+<div class="item"><span class="id-b id-s">1.11</span><div class="pv"><div style="height:50px;border-radius:6px;background:linear-gradient(135deg,#1A1A2E,#2D3748)"></div></div><div class="nm">Dark Premium</div><div class="ds">Тёмный градиент — футер, нав</div></div>
+<div class="item"><span class="id-b id-s">1.12</span><div class="pv"><div style="height:50px;border-radius:6px;background:radial-gradient(circle at 50% 50%,rgba(79,209,197,.2) 0,transparent 60%),radial-gradient(circle at 80% 20%,rgba(49,130,206,.15) 0,transparent 50%)"></div></div><div class="nm">Dual Glow</div><div class="ds">Два источника свечения — глубина</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">1.13 — 1.18 · Фоновые паттерны</div>
+<div class="g3">
+<div class="item"><span class="id-b id-s">1.13</span><div class="pv"><div style="height:50px;border-radius:6px;background:repeating-linear-gradient(45deg,transparent,transparent 6px,rgba(49,130,206,.05) 6px,rgba(49,130,206,.05) 12px)"></div></div><div class="nm">Stripes</div><div class="ds">Наклонные полосы, диагональный паттерн</div></div>
+<div class="item"><span class="id-b id-s">1.14</span><div class="pv"><div style="height:50px;border-radius:6px;background:repeating-conic-gradient(rgba(49,130,206,.04) 0% 25%,transparent 0% 50%) 0 0/16px 16px"></div></div><div class="nm">Conic Dots</div><div class="ds">Точечный паттерн, техничный вид</div></div>
+<div class="item"><span class="id-b id-s">1.15</span><div class="pv"><div style="height:50px;border-radius:6px;background:linear-gradient(135deg,#F0F4FF 25%,transparent 25%),linear-gradient(225deg,#F0F4FF 25%,transparent 25%),linear-gradient(315deg,#F0F4FF 25%,transparent 25%),linear-gradient(45deg,#F0F4FF 25%,transparent 25%);background-size:24px 24px"></div></div><div class="nm">Checkerboard</div><div class="ds">Шахматная доска — для бэкграунда</div></div>
+<div class="item"><span class="id-b id-s">1.16</span><div class="pv"><div style="height:50px;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--teal),var(--purple));opacity:.08"></div></div><div class="nm">Gradient Overlay</div><div class="ds">Цветная полупрозрачная подложка</div></div>
+<div class="item"><span class="id-b id-s">1.17</span><div class="pv"><div style="height:50px;border-radius:6px;background:#fff;box-shadow:inset 0 0 30px rgba(49,130,206,.06)"></div></div><div class="nm">Inner Glow</div><div class="ds">Внутреннее свечение — мягкий фон</div></div>
+<div class="item"><span class="id-b id-s">1.18</span><div class="pv"><div style="height:50px;border-radius:6px;background:linear-gradient(180deg,var(--bg),#F0F4FF)"></div></div><div class="nm">Soft Fade</div><div class="ds">Плавный переход фона сверху вниз</div></div>
+</div>
+</div>
+</section>
+
+<div class="sdv"><div class="sdv-l"></div></div>
+
+<!-- ===== 2. TYPOGRAPHY ===== -->
+<section class="cat" id="sec2">
+<div class="container">
+<div class="sec-h"><div class="num">02</div><div class="info"><h2>🔤 Типографика</h2><p>Заголовки, текст, насыщенность, акценты — 20 элементов</p></div><div class="count">20 шт</div></div>
+
+<div class="tl" style="margin-bottom:8px">2.1 — 2.7 · Заголовки (Plus Jakarta Sans)</div>
+<div class="g3" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">2.1</span><div class="pv" style="min-height:40px"><span style="font-family:var(--font-d);font-size:36px;font-weight:800;line-height:1">72px D1</span></div><div class="nm">Display 1</div><div class="ds">Самый крупный. Для Hero. 72px, Black 800</div></div>
+<div class="item"><span class="id-b id-s">2.2</span><div class="pv" style="min-height:40px"><span style="font-family:var(--font-d);font-size:28px;font-weight:700;line-height:1">56px D2</span></div><div class="nm">Display 2</div><div class="ds">Bold 700. Для подзаголовков в Hero</div></div>
+<div class="item"><span class="id-b id-s">2.3</span><div class="pv" style="min-height:36px"><span style="font-family:var(--font-d);font-size:22px;font-weight:800">H1 42px</span></div><div class="nm">Heading 1</div><div class="ds">Заголовок секции. Black 800</div></div>
+<div class="item"><span class="id-b id-s">2.4</span><div class="pv" style="min-height:32px"><span style="font-family:var(--font-d);font-size:18px;font-weight:700">H2 32px</span></div><div class="nm">Heading 2</div><div class="ds">Подзаголовок секции. Bold 700</div></div>
+<div class="item"><span class="id-b id-s">2.5</span><div class="pv" style="min-height:28px"><span style="font-family:var(--font-d);font-size:16px;font-weight:700">H3 24px</span></div><div class="nm">Heading 3</div><div class="ds">Заголовок карточки. Bold 700</div></div>
+<div class="item"><span class="id-b id-s">2.6</span><div class="pv" style="min-height:24px"><span style="font-family:var(--font-d);font-size:14px;font-weight:600">H4 20px</span></div><div class="nm">Heading 4</div><div class="ds">Подзаголовок карточки. Semibold 600</div></div>
+<div class="item"><span class="id-b id-s">2.7</span><div class="pv" style="min-height:20px"><span style="font-family:var(--font-d);font-size:12px;font-weight:600">H5 15px</span></div><div class="nm">Heading 5</div><div class="ds">Мелкий заголовок. Semibold 600</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">2.8 — 2.12 · Текст (Inter)</div>
+<div class="g3" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">2.8</span><div class="pv"><span style="font-size:15px">18px Body Large</span></div><div class="nm">Body Large</div><div class="ds">Лид-абзацы, вводный текст</div></div>
+<div class="item"><span class="id-b id-s">2.9</span><div class="pv"><span style="font-size:14px">15px Body Regular</span></div><div class="nm">Body</div><div class="ds">Основной текст, абзацы</div></div>
+<div class="item"><span class="id-b id-s">2.10</span><div class="pv"><span style="font-size:12px;color:var(--sec)">13px Body Small</span></div><div class="nm">Body Small</div><div class="ds">Вспомогательный текст</div></div>
+<div class="item"><span class="id-b id-s">2.11</span><div class="pv"><span style="font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)">11px CAPTION</span></div><div class="nm">Caption</div><div class="ds">Метки, подписи, uppercase</div></div>
+<div class="item"><span class="id-b id-s">2.12</span><div class="pv"><span style="font-size:20px;font-family:var(--font-serif);font-style:italic">Instrument Serif</span></div><div class="nm">Editorial/Serif</div><div class="ds">Для премиум, luxury, editorial</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">2.13 — 2.20 · Специальные стили</div>
+<div class="g4">
+<div class="item"><span class="id-b id-s">2.13</span><div class="pv"><span style="font-weight:300">Light 300</span></div><div class="nm">Light вес</div></div>
+<div class="item"><span class="id-b id-s">2.14</span><div class="pv"><span>Regular 400</span></div><div class="nm">Regular вес</div></div>
+<div class="item"><span class="id-b id-s">2.15</span><div class="pv"><span style="font-weight:500">Medium 500</span></div><div class="nm">Medium вес</div></div>
+<div class="item"><span class="id-b id-s">2.16</span><div class="pv"><span style="font-weight:600">Semibold 600</span></div><div class="nm">Semibold вес</div></div>
+<div class="item"><span class="id-b id-s">2.17</span><div class="pv"><span style="font-weight:700">Bold 700</span></div><div class="nm">Bold вес</div></div>
+<div class="item"><span class="id-b id-s">2.18</span><div class="pv"><span style="font-weight:800">Black 800</span></div><div class="nm">Black вес</div></div>
+<div class="item"><span class="id-b id-s">2.19</span><div class="pv"><span style="background:linear-gradient(135deg,#3182CE,#4FD1C5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:700">Gradient</span></div><div class="nm">Gradient Text</div></div>
+<div class="item"><span class="id-b id-s">2.20</span><div class="pv"><span style="color:var(--blue);font-weight:600">Blue</span> <span style="color:var(--teal);font-weight:600">Teal</span> <span style="color:var(--purple)">Purple</span></div><div class="nm">Colored Text</div></div>
+</div>
+</div>
+</section>
+
+<div class="sdv"><div class="sdv-l"></div></div>
+
+<!-- ===== 3. BUTTONS ===== -->
+<section class="cat" id="sec3">
+<div class="container">
+<div class="sec-h"><div class="num">03</div><div class="info"><h2>🔘 Кнопки</h2><p>7 цветов, 3 размера, 4 стиля, с иконками — 16 элементов</p></div><div class="count">16 шт</div></div>
+
+<div class="tl" style="margin-bottom:8px">3.1 — 3.9 · Цветовые варианты</div>
+<div class="g3" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">3.1</span><div class="pv"><div class="rf"><button class="btn btn-p">Primary</button></div></div><div class="nm">Primary Blue</div><div class="ds">Главное действие. Градиент синего</div></div>
+<div class="item"><span class="id-b id-s">3.2</span><div class="pv"><div class="rf"><button class="btn btn-s">Secondary</button></div></div><div class="nm">Secondary White</div><div class="ds">Второстепенное. Белая с бордером</div></div>
+<div class="item"><span class="id-b id-s">3.3</span><div class="pv"><div class="rf"><button class="btn btn-o">Outline</button></div></div><div class="nm">Outline Blue</div><div class="ds">Прозрачная, рамка 2px. Наведение → заливка</div></div>
+<div class="item"><span class="id-b id-s">3.4</span><div class="pv"><div class="rf"><button class="btn btn-g">Ghost</button></div></div><div class="nm">Ghost</div><div class="ds">Прозрачная до наведения. Для навигации</div></div>
+<div class="item"><span class="id-b id-s">3.5</span><div class="pv"><div class="rf"><button class="btn btn-d">Danger</button></div></div><div class="nm">Danger Red</div><div class="ds">Удаление, опасное действие</div></div>
+<div class="item"><span class="id-b id-s">3.6</span><div class="pv"><div class="rf"><button class="btn btn-suc">Success</button></div></div><div class="nm">Success Green</div><div class="ds">Подтверждение, сохранение</div></div>
+<div class="item"><span class="id-b id-s">3.7</span><div class="pv"><div class="rf"><button class="btn btn-w">Warning</button></div></div><div class="nm">Warning Orange</div><div class="ds">Предупреждение, внимание</div></div>
+<div class="item"><span class="id-b id-s">3.8</span><div class="pv"><div class="rf"><button class="btn btn-pu">Purple</button></div></div><div class="nm">Purple Accent</div><div class="ds">Креатив, премиум-действие</div></div>
+<div class="item"><span class="id-b id-s">3.9</span><div class="pv"><div class="rf"><button class="btn btn-pi">Pink</button></div></div><div class="nm">Pink Accent</div><div class="ds">Бьюти, мода, женская аудитория</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">3.10 — 3.16 · Размеры, иконки, состояния</div>
+<div class="g3">
+<div class="item"><span class="id-b id-s">3.10</span><div class="pv"><div class="rf"><button class="btn btn-p btn-sm">Small</button></div></div><div class="nm">Small (32px)</div><div class="ds">Компактная, для таблиц, тегов</div></div>
+<div class="item"><span class="id-b id-s">3.11</span><div class="pv"><div class="rf"><button class="btn btn-p">Medium</button></div></div><div class="nm">Medium (40px)</div><div class="ds">Стандартный размер, CTA</div></div>
+<div class="item"><span class="id-b id-s">3.12</span><div class="pv"><div class="rf"><button class="btn btn-p btn-lg">Large</button></div></div><div class="nm">Large (48px)</div><div class="ds">Крупная, главный CTA на странице</div></div>
+<div class="item"><span class="id-b id-s">3.13</span><div class="pv"><div class="rf"><button class="btn btn-p">★ Star</button></div></div><div class="nm">С иконкой слева</div><div class="ds">Иконка перед текстом</div></div>
+<div class="item"><span class="id-b id-s">3.14</span><div class="pv"><div class="rf"><button class="btn btn-p">Next →</button></div></div><div class="nm">С иконкой справа</div><div class="ds">Иконка после текста. Для переходов</div></div>
+<div class="item"><span class="id-b id-s">3.15</span><div class="pv"><div class="rf" style="width:100%"><button class="btn btn-p" style="width:100%;justify-content:center">Full Width</button></div></div><div class="nm">Full Width</div><div class="ds">На всю ширину — в формах, корзине</div></div>
+<div class="item"><span class="id-b id-s">3.16</span><div class="pv"><div class="rf"><button class="btn btn-p" style="opacity:.7;pointer-events:none">Загрузка...</button></div></div><div class="nm">Loading State</div><div class="ds">Спиннер/пульсация, отключена</div></div>
+</div>
+</div>
+</section>
+
+<div class="sdv"><div class="sdv-l"></div></div>
+
+<!-- ===== 4. CARDS ===== -->
+<section class="cat" id="sec4">
+<div class="container">
+<div class="sec-h"><div class="num">04</div><div class="info"><h2>📇 Карточки</h2><p>6 базовых стилей + 3 hover-эффекта + 11 border-стилей — 20 элементов</p></div><div class="count">20 шт</div></div>
+
+<div class="tl" style="margin-bottom:8px">4.1 — 4.7 · Базовые стили карточек</div>
+<div class="g3" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">4.1</span><div class="pv"><div class="pv-card cs"><span style="font-size:20px">📦</span><br>Classic Shadow</div></div><div class="nm">Classic Shadow</div><div class="ds">Тень + бордер. Универсальная</div></div>
+<div class="item"><span class="id-b id-s">4.2</span><div class="pv"><div class="pv-card cb2"><span style="font-size:20px">📦</span><br>Border Only</div></div><div class="nm">Border Only</div><div class="ds">Только рамка 2px. Минимализм</div></div>
+<div class="item"><span class="id-b id-s">4.3</span><div class="pv"><div class="pv-card cg"><span style="font-size:20px">🎨</span><br>Gradient BG</div></div><div class="nm">Gradient Background</div><div class="ds">Цветной фон, для акцентных блоков</div></div>
+<div class="item"><span class="id-b id-s">4.4</span><div class="pv"><div class="pv-card cgl"><span style="font-size:20px">🪟</span><br>Glassmorphism</div></div><div class="nm">Glassmorphism</div><div class="ds">Blur-эффект, полупрозрачность</div></div>
+<div class="item"><span class="id-b id-s">4.5</span><div class="pv"><div class="pv-card ca"><span style="font-size:20px">📌</span><br>Accent Left</div></div><div class="nm">Accent Left</div><div class="ds">Цветная полоса слева</div></div>
+<div class="item"><span class="id-b id-s">4.6</span><div class="pv"><div class="pv-card cs" style="display:flex;gap:10px;align-items:center;justify-content:center"><span style="font-size:24px;flex-shrink:0">⚡</span><span>Icon + Text</span></div></div><div class="nm">Iconified</div><div class="ds">С иконкой слева. Для фич</div></div>
+<div class="item"><span class="id-b id-s">4.7</span><div class="pv"><div class="pv-card cd"><span style="font-size:20px">📄</span><br>Dashed</div></div><div class="nm">Dashed Border</div><div class="ds">Пунктирная рамка. Для загрузки</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">4.8 — 4.10 · Hover-эффекты для карточек</div>
+<div class="g3" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">4.8</span><div class="pv" style="min-height:80px"><div style="padding:16px;border-radius:6px;border:1px solid var(--border);background:var(--card);transition:all .3s;text-align:center;font-size:13px;font-weight:600" class="h-lift">Hover Lift</div></div><div class="nm">Hover Lift</div><div class="ds">translateY(-4px) + тень</div></div>
+<div class="item"><span class="id-b id-s">4.9</span><div class="pv" style="min-height:80px"><div style="padding:16px;border-radius:6px;border:1px solid var(--border);background:var(--card);transition:all .3s;text-align:center;font-size:13px;font-weight:600" class="h-scale">Hover Scale</div></div><div class="nm">Hover Scale</div><div class="ds">scale(1.02) + тень</div></div>
+<div class="item"><span class="id-b id-s">4.10</span><div class="pv" style="min-height:80px"><div style="padding:16px;border-radius:6px;border:1px solid var(--border);background:var(--card);transition:all .3s;text-align:center;font-size:13px;font-weight:600" class="h-depth">Hover Depth</div></div><div class="nm">Hover Deep Shadow</div><div class="ds">Сильная тень 48px + подъём</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">4.11 — 4.20 · Стили рамок</div>
+<div class="g5">
+<div class="item"><span class="id-b id-s">4.11</span><div class="pv"><div style="height:40px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted)">Solid</div></div><div class="nm" style="font-size:11px">Solid 2px</div></div>
+<div class="item"><span class="id-b id-s">4.12</span><div class="pv"><div style="height:40px;border-radius:6px;border:2px solid;border-image:linear-gradient(135deg,var(--blue),var(--teal)) 1;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted)">Gradient</div></div><div class="nm" style="font-size:11px">Gradient Border</div></div>
+<div class="item"><span class="id-b id-s">4.13</span><div class="pv"><div style="height:40px;border-radius:6px;border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted)">Dashed</div></div><div class="nm" style="font-size:11px">Dashed 2px</div></div>
+<div class="item"><span class="id-b id-s">4.14</span><div class="pv"><div style="height:40px;border-radius:6px;border:2px dotted var(--teal);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted)">Dotted</div></div><div class="nm" style="font-size:11px">Dotted</div></div>
+<div class="item"><span class="id-b id-s">4.15</span><div class="pv"><div style="height:40px;border-radius:6px;box-shadow:0 0 0 2px var(--border),0 0 0 4px var(--card),0 0 0 6px var(--soft);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted)">Double</div></div><div class="nm" style="font-size:11px">Double Frame</div></div>
+<div class="item"><span class="id-b id-s">4.16</span><div class="pv"><div style="height:40px;border-radius:6px;border:3px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted)">Thick 3px</div></div><div class="nm" style="font-size:11px">Thick 3px</div></div>
+<div class="item"><span class="id-b id-s">4.17</span><div class="pv"><div style="height:40px;border-radius:6px;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--blue),var(--teal)) border-box;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted)">Grad Fill</div></div><div class="nm" style="font-size:11px">Gradient Fill</div></div>
+<div class="item"><span class="id-b id-s">4.18</span><div class="pv"><div style="height:40px;border-radius:6px;position:relative;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted);border:1px solid var(--border);overflow:hidden"><div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--teal))"></div>Bot Accent</div></div><div class="nm" style="font-size:11px">Bottom Accent</div></div>
+<div class="item"><span class="id-b id-s">4.19</span><div class="pv"><div style="height:40px;border-radius:6px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted);position:relative;overflow:hidden">✨ Corner</div></div><div class="nm" style="font-size:11px">Corner Badge</div></div>
+<div class="item"><span class="id-b id-s">4.20</span><div class="pv"><div style="height:40px;border-radius:6px;background:rgba(255,255,255,.3);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted)">Glass</div></div><div class="nm" style="font-size:11px">Glass Frame</div></div>
+</div>
+</div>
+</section>
+
+<div class="sdv"><div class="sdv-l"></div></div>
+
+<!-- ===== 5. UI COMPONENTS ===== -->
+<section class="cat" id="sec5">
+<div class="container">
+<div class="sec-h"><div class="num">05</div><div class="info"><h2>🧩 UI-компоненты</h2><p>Аватары, badges, тогглы, формы, навигация — 25 элементов</p></div><div class="count">25 шт</div></div>
+
+<div class="tl" style="margin-bottom:8px">5.1 — 5.4 · Аватары</div>
+<div class="g4" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">5.1</span><div class="pv"><div class="av" style="background:linear-gradient(135deg,#3182CE,#4FD1C5);margin:0 auto">AB</div></div><div class="nm">Avatar Small</div><div class="ds">26px, для комментариев</div></div>
+<div class="item"><span class="id-b id-s">5.2</span><div class="pv"><div class="av av-lg" style="background:linear-gradient(135deg,#9F7AEA,#F687B3);margin:0 auto">EF</div></div><div class="nm">Avatar Medium</div><div class="ds">36px, стандарт. Для отзывов, списков</div></div>
+<div class="item"><span class="id-b id-s">5.3</span><div class="pv"><div class="av av-lg" style="background:linear-gradient(135deg,#F56565,#ED8936);margin:0 auto">CD</div></div><div class="nm">Avatar Large</div><div class="ds">48px, для профиля, команды</div></div>
+<div class="item"><span class="id-b id-s">5.4</span><div class="pv"><div class="av-grp" style="justify-content:center"><div class="av av-sm" style="background:linear-gradient(135deg,#3182CE,#4FD1C5)">A</div><div class="av av-sm" style="background:linear-gradient(135deg,#F56565,#ED8936)">B</div><div class="av av-sm" style="background:linear-gradient(135deg,#9F7AEA,#F687B3)">C</div></div></div><div class="nm">Avatar Stacked</div><div class="ds">Группа с перекрытием</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">5.5 — 5.11 · Badges и статусы</div>
+<div class="g3" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">5.5</span><div class="pv"><div class="rf"><span class="bdg bdg-b">Active</span></div></div><div class="nm">Badge Active</div><div class="ds">Синий — активно, работает</div></div>
+<div class="item"><span class="id-b id-s">5.6</span><div class="pv"><div class="rf"><span class="bdg bdg-g">Completed</span></div></div><div class="nm">Badge Completed</div><div class="ds">Зелёный — завершено</div></div>
+<div class="item"><span class="id-b id-s">5.7</span><div class="pv"><div class="rf"><span class="bdg bdg-o">Pending</span></div></div><div class="nm">Badge Pending</div><div class="ds">Оранжевый — в ожидании</div></div>
+<div class="item"><span class="id-b id-s">5.8</span><div class="pv"><div class="rf"><span class="bdg bdg-r">Error</span></div></div><div class="nm">Badge Error</div><div class="ds">Красный — ошибка, провал</div></div>
+<div class="item"><span class="id-b id-s">5.9</span><div class="pv"><div class="rf"><span class="bdg bdg-p">Premium</span></div></div><div class="nm">Badge Premium</div><div class="ds">Фиолетовый — премиум, про</div></div>
+<div class="item"><span class="id-b id-s">5.10</span><div class="pv"><div class="rf"><span class="bdg" style="background:rgba(79,209,197,.1);color:#2C7A7B">New</span></div></div><div class="nm">Badge New</div><div class="ds">Бирюзовый — новый, свежий</div></div>
+<div class="item"><span class="id-b id-s">5.11</span><div class="pv"><div class="rf"><div style="display:flex;gap:4px"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag tag-f">React</span></div></div></div><div class="nm">Tags</div><div class="ds">Обычный и fill-стиль</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">5.12 — 5.20 · Элементы форм</div>
+<div class="g3" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">5.12</span><div class="pv"><div class="tgl on"><div class="tgl-s"></div><span style="font-size:10px">On</span></div><div class="tgl" style="margin-left:12px"><div class="tgl-s"></div><span style="font-size:10px">Off</span></div></div><div class="nm">Toggle Switch</div><div class="ds">Вкл/Выкл с анимацией</div></div>
+<div class="item"><span class="id-b id-s">5.13</span><div class="pv"><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked style="accent-color:var(--blue);width:16px;height:16px"><span style="font-size:11px">Чекбокс</span></div></div><div class="nm">Checkbox</div><div class="ds">Согласие, выбор</div></div>
+<div class="item"><span class="id-b id-s">5.14</span><div class="pv"><div style="display:flex;gap:8px;align-items:center"><input type="radio" checked style="accent-color:var(--blue)"><span style="font-size:11px">Радио</span></div></div><div class="nm">Radio Button</div><div class="ds">Выбор одного из</div></div>
+<div class="item"><span class="id-b id-s">5.15</span><div class="pv"><input class="fi" placeholder="Input text" style="font-size:11px;padding:7px 10px"></div><div class="nm">Text Input</div><div class="ds">Базовое поле ввода</div></div>
+<div class="item"><span class="id-b id-s">5.16</span><div class="pv"><input class="fi" placeholder="your@email.com" style="font-size:11px;padding:7px 10px"></div><div class="nm">Email Input</div><div class="ds">С валидацией email</div></div>
+<div class="item"><span class="id-b id-s">5.17</span><div class="pv"><input class="fi" placeholder="········" style="font-size:11px;padding:7px 10px"></div><div class="nm">Password Input</div><div class="ds">Скрытый ввод</div></div>
+<div class="item"><span class="id-b id-s">5.18</span><div class="pv"><div style="background:var(--card);border:1.5px solid var(--border);border-radius:100px;padding:4px 4px 4px 12px;display:flex;max-width:180px"><input placeholder="Поиск..." style="border:none;outline:none;font-size:11px;flex:1;font-family:'Inter',sans-serif;background:transparent"><div style="width:28px;height:28px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px">⌕</div></div></div><div class="nm">Search Bar</div><div class="ds">С круглой кнопкой поиска</div></div>
+<div class="item"><span class="id-b id-s">5.19</span><div class="pv"><div style="display:inline-flex;background:var(--soft);padding:2px;border-radius:5px;gap:1px"><button style="padding:5px 10px;font-size:9px;font-weight:600;border:none;border-radius:4px;background:#fff;font-family:'Inter',sans-serif">День</button><button style="padding:5px 10px;font-size:9px;font-weight:600;border:none;border-radius:4px;background:transparent;font-family:'Inter',sans-serif;color:var(--sec)">Нед</button><button style="padding:5px 10px;font-size:9px;font-weight:600;border:none;border-radius:4px;background:transparent;font-family:'Inter',sans-serif;color:var(--sec)">Меc</button></div></div><div class="nm">Segmented Control</div><div class="ds">Переключение режимов</div></div>
+<div class="item"><span class="id-b id-s">5.20</span><div class="pv"><div style="display:flex;gap:4px;width:100%"><div style="flex:1;position:relative;height:6px;background:var(--soft);border-radius:6px"><div style="position:absolute;height:100%;width:60%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:6px"></div><div style="position:absolute;top:50%;left:60%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--blue);box-shadow:var(--sh)"></div></div></div></div><div class="nm">Range Slider</div><div class="ds">Выбор диапазона значений</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">5.21 — 5.25 · Навигация</div>
+<div class="g3">
+<div class="item"><span class="id-b id-s">5.21</span><div class="pv"><div class="pag" style="justify-content:center"><a class="act">1</a><a>2</a><a>3</a><span style="padding:0 3px;font-size:9px;color:var(--muted)">...</span><a>9</a></div></div><div class="nm">Pagination</div><div class="ds">Постраничная навигация</div></div>
+<div class="item"><span class="id-b id-s">5.22</span><div class="pv"><div class="stp"><div class="st done"><div class="st-n">✓</div><span class="st-lb">Шаг 1</span></div><div class="st act"><div class="st-n">2</div><span class="st-lb">Шаг 2</span></div><div class="st"><div class="st-n">3</div><span class="st-lb">Шаг 3</span></div></div></div><div class="nm">Stepper</div><div class="ds">Многошаговая форма</div></div>
+<div class="item"><span class="id-b id-s">5.23</span><div class="pv"><div style="display:flex;gap:3px;font-size:11px;color:var(--muted)"><span>Главная</span><span>/</span><span>Каталог</span><span>/</span><span style="color:var(--text);font-weight:600">Товар</span></div></div><div class="nm">Breadcrumbs</div><div class="ds">Хлебные крошки</div></div>
+<div class="item"><span class="id-b id-s">5.24</span><div class="pv"><div style="display:flex;gap:4px"><div style="padding:5px 10px;font-size:10px;font-weight:600;background:var(--soft);border-radius:5px">Вкладка 1</div><div style="padding:5px 10px;font-size:10px;font-weight:600;border-radius:5px">Вкладка 2</div><div style="padding:5px 10px;font-size:10px;font-weight:600;border-radius:5px">Вкладка 3</div></div></div><div class="nm">Tabs</div><div class="ds">Вкладки с активным состоянием</div></div>
+<div class="item"><span class="id-b id-s">5.25</span><div class="pv"><div style="display:flex;gap:2px;justify-content:center"><div style="padding:4px 10px;font-size:9px;font-weight:500;background:var(--soft);border-radius:4px;color:var(--text)">⚙ Профиль</div><div style="padding:4px 10px;font-size:9px;font-weight:500;border-radius:4px;color:var(--sec)">⚙ Настройки</div></div></div><div class="nm">Menu / Dropdown</div><div class="ds">Горизонтальное меню</div></div>
+</div>
+</div>
+</section>
+
+<div class="sdv"><div class="sdv-l"></div></div>
+
+<!-- ===== 6. SECTIONS ===== -->
+<section class="cat" id="sec6">
+<div class="container">
+<div class="sec-h"><div class="num">06</div><div class="info"><h2>📐 Типовые секции сайта</h2><p>Hero, фичи, команда, цены, CTA — 22 элемента</p></div><div class="count">22 шт</div></div>
+
+<div class="tl" style="margin-bottom:8px">6.1 — 6.4 · Hero-секции</div>
+<div class="g2" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">6.1</span><div class="pv"><div style="padding:20px;background:linear-gradient(180deg,#F0F4FF,var(--bg));border-radius:6px;text-align:center;min-height:80px"><div style="font-family:var(--font-d);font-size:18px;font-weight:800;background:linear-gradient(135deg,#1A1A2E,#3182CE,#4FD1C5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Градиентный заголовок</div><div style="font-size:11px;color:var(--sec);margin:6px 0 10px">Подпись hero</div><button class="btn btn-p btn-sm">CTA →</button></div></div><div class="nm">Hero Classic</div><div class="ds">Центрированный, градиентный текст, CTA</div></div>
+<div class="item"><span class="id-b id-s">6.2</span><div class="pv"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;background:var(--card);border-radius:6px;min-height:80px"><div><div style="font-family:var(--font-d);font-size:16px;font-weight:800">Split Hero</div><div style="font-size:10px;color:var(--sec)">Текст слева</div><button class="btn btn-p btn-sm" style="margin-top:6px">CTA</button></div><div style="background:linear-gradient(135deg,rgba(49,130,206,.05),rgba(79,209,197,.05));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:20px">📊</div></div></div><div class="nm">Hero Split</div><div class="ds">Текст + визуал, для SaaS</div></div>
+<div class="item"><span class="id-b id-s">6.3</span><div class="pv"><div style="padding:20px;text-align:center;border-radius:6px;background:var(--card);min-height:80px"><div style="font-family:var(--font-d);font-size:22px;font-weight:700">Минимум</div><div style="font-size:11px;color:var(--sec);margin:6px 0">Только суть. Для премиума</div><button class="btn btn-o btn-sm">→</button></div></div><div class="nm">Hero Minimal</div><div class="ds">Только заголовок + CTA</div></div>
+<div class="item"><span class="id-b id-s">6.4</span><div class="pv"><div style="padding:16px;background:linear-gradient(135deg,#EBF4FF,#E6FFFA);border-radius:6px;min-height:80px"><div style="font-family:var(--font-d);font-size:16px;font-weight:800">Подпишись</div><div style="font-size:10px;color:var(--sec);margin:4px 0 8px">Новости раз в неделю</div><div style="display:flex;gap:6px"><input placeholder="email" style="flex:1;padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:10px;font-family:'Inter',sans-serif;background:#fff"><button class="btn btn-p btn-sm">→</button></div></div></div><div class="nm">Hero Subscribe</div><div class="ds">С формой подписки</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">6.5 — 6.14 · Контентные секции</div>
+<div class="g3" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">6.5</span><div class="pv"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px"><div style="text-align:center"><div style="width:32px;height:32px;border-radius:50%;border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--blue);margin:0 auto 4px">1</div><div style="font-size:9px;font-weight:600">Анализ</div></div><div style="text-align:center"><div style="width:32px;height:32px;border-radius:50%;border:2px solid var(--teal);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--teal);margin:0 auto 4px">2</div><div style="font-size:9px;font-weight:600">Дизайн</div></div><div style="text-align:center"><div style="width:32px;height:32px;border-radius:50%;border:2px solid var(--purple);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--purple);margin:0 auto 4px">3</div><div style="font-size:9px;font-weight:600">Код</div></div></div></div><div class="nm">How It Works</div><div class="ds">3 шага с соединительной линией</div></div>
+<div class="item"><span class="id-b id-s">6.6</span><div class="pv"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px"><div style="padding:10px;border-radius:4px;border:1px solid var(--border);text-align:center"><div style="font-size:10px;font-weight:700">4 колонки</div><div style="font-size:8px;color:var(--sec)">Features Grid</div></div><div style="padding:10px;border-radius:4px;border:1px solid var(--border);text-align:center"><div style="font-size:10px;font-weight:700">Функция</div><div style="font-size:8px;color:var(--sec)">Преимущества</div></div></div></div><div class="nm">Features Grid</div><div class="ds">Сетка преимуществ 2-4 колонки</div></div>
+<div class="item"><span class="id-b id-s">6.7</span><div class="pv"><div style="padding:8px"><div style="text-align:center;font-family:var(--font-d);font-size:28px;font-weight:800;color:var(--muted);line-height:1">01</div><div style="font-size:10px;font-weight:700;margin:4px 0 2px;text-align:center">Скорость</div><div style="font-size:8px;color:var(--sec);text-align:center">>90 PageSpeed</div></div></div><div class="nm">Features Numbered</div><div class="ds">Пронумерованные фичи</div></div>
+<div class="item"><span class="id-b id-s">6.8</span><div class="pv"><div style="display:flex;gap:8px;padding:8px"><div style="text-align:center;flex:1"><div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#3182CE,#4FD1C5);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;margin:0 auto 4px">AB</div><div style="font-size:9px;font-weight:600">Андрей</div><div style="font-size:8px;color:var(--muted)">CEO</div></div><div style="text-align:center;flex:1"><div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#F56565,#ED8936);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;margin:0 auto 4px">ФК</div><div style="font-size:9px;font-weight:600">Фёдор</div><div style="font-size:8px;color:var(--muted)">Dev</div></div></div></div><div class="nm">Team Cards</div><div class="ds">Команда с аватарами и ролью</div></div>
+<div class="item"><span class="id-b id-s">6.9</span><div class="pv"><div style="display:flex;gap:16px;justify-content:center;padding:8px;flex-wrap:wrap"><span style="font-family:var(--font-d);font-size:14px;font-weight:700;opacity:.4">Stripe</span><span style="font-family:var(--font-d);font-size:14px;font-weight:700;opacity:.4">Vercel</span><span style="font-family:var(--font-d);font-size:14px;font-weight:700;opacity:.4">Linear</span></div></div><div class="nm">Logo Cloud</div><div class="ds">Логотипы партнёров</div></div>
+<div class="item"><span class="id-b id-s">6.10</span><div class="pv"><div style="display:flex;gap:12px;justify-content:center;padding:8px"><div style="text-align:center"><div style="font-family:var(--font-d);font-size:24px;font-weight:800;color:var(--blue)">99%</div><div style="font-size:9px;color:var(--sec)">Uptime</div></div><div style="text-align:center"><div style="font-family:var(--font-d);font-size:24px;font-weight:800;color:var(--teal)">2.5K+</div><div style="font-size:9px;color:var(--sec)">Клиентов</div></div></div></div><div class="nm">Stats / Metrics</div><div class="ds">Крупные цифры с подписями</div></div>
+<div class="item"><span class="id-b id-s">6.11</span><div class="pv"><div style="padding:8px"><div style="display:flex;gap:8px"><div style="flex:1;padding:10px;border-radius:4px;border:1px solid var(--border)"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--blue)">Дизайн</div><div style="font-size:11px;font-weight:700">Тренды 2026</div><div style="font-size:8px;color:var(--sec)">Bento, Microanim</div></div></div></div></div><div class="nm">Blog Cards</div><div class="ds">Карточки статей с категорией</div></div>
+<div class="item"><span class="id-b id-s">6.12</span><div class="pv"><div style="padding:8px"><div style="display:flex;gap:8px;justify-content:center"><div style="text-align:center;flex:1;padding:12px;border:1px solid var(--border);border-radius:6px"><div style="font-size:11px;font-weight:700">Базовый</div><div style="font-family:var(--font-d);font-size:20px;font-weight:800">0₽</div></div><div style="text-align:center;flex:1;padding:12px;border:2px solid var(--blue);border-radius:6px;position:relative"><div style="font-size:11px;font-weight:700">Про</div><div style="font-family:var(--font-d);font-size:20px;font-weight:800">2 990₽</div></div></div></div></div><div class="nm">Pricing Table</div><div class="ds">3 тарифа, featured с бейджем</div></div>
+<div class="item"><span class="id-b id-s">6.13</span><div class="pv"><div style="padding:12px;background:linear-gradient(135deg,var(--blue),#2B6CB0);border-radius:6px;text-align:center;color:#fff"><div style="font-family:var(--font-d);font-size:16px;font-weight:800">Готовы начать?</div><div style="font-size:10px;opacity:.85;margin:4px 0 8px">Сделаем за 48 часов</div><button class="btn btn-sm" style="background:#fff;color:var(--blue)">Заказать</button></div></div><div class="nm">CTA Block</div><div class="ds">Призыв к действию (3 стиля)</div></div>
+<div class="item"><span class="id-b id-s">6.14</span><div class="pv"><div style="display:flex;gap:8px;padding:8px"><div style="flex:1"><div style="font-family:var(--font-d);font-size:13px;font-weight:700">Контакты</div><div style="font-size:9px;color:var(--sec)">hello@example.com</div></div><div style="flex:1"><div style="font-size:9px;font-weight:600">Имя</div><input placeholder="Ваше имя" style="width:100%;padding:4px 6px;border:1.5px solid var(--border);border-radius:4px;font-size:9px;font-family:'Inter',sans-serif"></div></div></div><div class="nm">Contact Section</div><div class="ds">Форма + контакты (2 колонки)</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">6.15 — 6.22 · Дополнительные блоки</div>
+<div class="g4">
+<div class="item"><span class="id-b id-s">6.15</span><div class="pv" style="min-height:50px"><div class="al ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Info alert</div></div><div class="nm" style="font-size:11px">Alerts (4 типа)</div></div>
+<div class="item"><span class="id-b id-s">6.16</span><div class="pv" style="min-height:50px"><div style="display:flex;gap:6px"><div style="width:6px;height:6px;border-radius:50%;background:var(--blue);margin-top:4px;flex-shrink:0"></div><div><div style="font-size:9px;font-weight:600">Запуск</div><div style="font-size:8px;color:var(--sec)">Март 2026</div></div></div></div><div class="nm" style="font-size:11px">Timeline</div></div>
+<div class="item"><span class="id-b id-s">6.17</span><div class="pv" style="min-height:50px"><div style="display:flex;gap:6px;padding:6px"><div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#3182CE,#4FD1C5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0">AB</div><div><div style="font-size:9px;font-weight:600">Отличная работа!</div><div style="font-size:8px;color:var(--sec)">Андрей, 2ч назад</div></div></div></div><div class="nm" style="font-size:11px">Comment Block</div></div>
+<div class="item"><span class="id-b id-s">6.18</span><div class="pv" style="min-height:50px"><div style="display:flex;gap:12px;justify-content:center"><div style="text-align:center"><div style="font-family:var(--font-d);font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">12</div><div style="font-size:8px;color:var(--muted);text-transform:uppercase">дней</div></div><div style="text-align:center"><div style="font-family:var(--font-d);font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">08</div><div style="font-size:8px;color:var(--muted);text-transform:uppercase">часов</div></div></div></div><div class="nm" style="font-size:11px">Countdown</div></div>
+<div class="item"><span class="id-b id-s">6.19</span><div class="pv" style="min-height:50px"><div style="background:#1A1A2E;border-radius:4px;padding:8px;color:#E2E8F0;font-family:monospace;font-size:8px"><span style="color:#5A5A7A">// code</span> <span style="color:#9F7AEA">function</span></div></div><div class="nm" style="font-size:11px">Code Block</div></div>
+<div class="item"><span class="id-b id-s">6.20</span><div class="pv" style="min-height:50px"><div style="padding:8px;border:2px dashed var(--border);border-radius:6px;text-align:center;font-size:9px;color:var(--muted)">📁 Dropzone</div></div><div class="nm" style="font-size:11px">Dropzone</div></div>
+<div class="item"><span class="id-b id-s">6.21</span><div class="pv" style="min-height:50px"><div class="rf" style="justify-content:center"><span class="bdg bdg-b">🍪 Cookie bar</span></div></div><div class="nm" style="font-size:11px">Cookie Consent</div></div>
+<div class="item"><span class="id-b id-s">6.22</span><div class="pv" style="min-height:50px"><div style="display:flex;gap:4px;justify-content:center"><div style="padding:5px 8px;background:var(--soft);border-radius:4px;text-align:center"><div style="font-size:9px">🏠</div><div style="font-size:7px;color:var(--sec)">Главная</div></div><div style="padding:5px 8px;text-align:center"><div style="font-size:9px;opacity:.5">👤</div><div style="font-size:7px;color:var(--muted)">Профиль</div></div><div style="padding:5px 8px;text-align:center"><div style="font-size:9px;opacity:.5">⚙</div><div style="font-size:7px;color:var(--muted)">Настройки</div></div></div></div><div class="nm" style="font-size:11px">Mobile Bottom Nav</div></div>
+</div>
+</div>
+</section>
+
+<div class="sdv"><div class="sdv-l"></div></div>
+
+<!-- ===== 7. ANIMATIONS ===== -->
+<section class="cat">
+<div class="container">
+<div class="sec-h"><div class="num">07</div><div class="info"><h2>✨ Анимации и эффекты</h2><p>Hover-эффекты, loader, progress — 12 элементов</p></div><div class="count">12 шт</div></div>
+
+<div class="tl" style="margin-bottom:8px">7.1 — 7.10 · Hover-анимации</div>
+<div class="g3" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">7.1</span><div class="pv"><div style="height:50px;border-radius:6px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);transition:all .3s" class="h-scale">Scale 1.05</div></div><div class="nm">Scale on Hover</div></div>
+<div class="item"><span class="id-b id-s">7.2</span><div class="pv"><div style="height:50px;border-radius:6px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);transition:all .3s" class="h-lift">Float -8px</div></div><div class="nm">TranslateY Hover</div></div>
+<div class="item"><span class="id-b id-s">7.3</span><div class="pv"><div style="height:50px;border-radius:6px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);transition:all .3s" class="r-hover">Rotate 2°</div></div><div class="nm">Rotate Hover</div></div>
+<div class="item"><span class="id-b id-s">7.4</span><div class="pv"><div style="height:50px;border-radius:6px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);transition:all .3s" class="s-hover">Skew -2°</div></div><div class="nm">Skew Hover</div></div>
+<div class="item"><span class="id-b id-s">7.5</span><div class="pv"><div style="height:50px;border-radius:6px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);transition:all .5s cubic-bezier(.68,-.55,.27,1.55)" class="h-scale">Bounce</div></div><div class="nm">Bounce Elastic</div></div>
+<div class="item"><span class="id-b id-s">7.6</span><div class="pv"><div style="height:50px;border-radius:6px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);position:relative;overflow:hidden" class="sweep">Shine Sweep</div></div><div class="nm">Shine/Sweep</div></div>
+<div class="item"><span class="id-b id-s">7.7</span><div class="pv"><div style="height:50px;border-radius:6px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);transition:all .3s" class="d-hover">Depth Shadow</div></div><div class="nm">Shadow Depth</div></div>
+<div class="item"><span class="id-b id-s">7.8</span><div class="pv"><div style="height:50px;border-radius:6px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);animation:pg 2s infinite">Glow Pulse</div></div><div class="nm">Glow Pulse</div><div class="ds">@keyframes pulse-glow</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">7.9 — 7.12 · Loader и Progress</div>
+<div class="g4">
+<div class="item"><span class="id-b id-s">7.9</span><div class="pv"><div style="display:flex;gap:5px;justify-content:center;padding:12px"><div style="width:7px;height:7px;border-radius:50%;background:var(--blue);animation:ld 1.2s infinite"></div><div style="width:7px;height:7px;border-radius:50%;background:var(--teal);animation:ld 1.2s infinite;animation-delay:.2s"></div><div style="width:7px;height:7px;border-radius:50%;background:var(--purple);animation:ld 1.2s infinite;animation-delay:.4s"></div></div></div><div class="nm">Loader Dots</div></div>
+<div class="item"><span class="id-b id-s">7.10</span><div class="pv"><div style="padding:8px"><div class="prw"><div class="prf" style="width:75%;animation:fW 2s ease infinite"></div></div></div></div><div class="nm">Progress Bar</div></div>
+<div class="item"><span class="id-b id-s">7.11</span><div class="pv"><div style="display:flex;gap:4px;padding:8px"><div style="flex:1;height:6px;background:var(--soft);border-radius:3px;overflow:hidden"><div style="width:60%;height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:3px"></div></div></div></div><div class="nm">Multi Progress</div></div>
+<div class="item"><span class="id-b id-s">7.12</span><div class="pv"><div style="height:30px;border-radius:4px;background:linear-gradient(90deg,var(--soft) 25%,var(--bl) 50%,var(--soft) 75%);background-size:200% 100%;animation:sk 1.5s infinite;width:100%"></div></div><div class="nm">Skeleton Loader</div></div>
+</div>
+</div>
+</section>
+
+<div class="sdv"><div class="sdv-l"></div></div>
+
+<!-- ===== 8. DATA ===== -->
+<section class="cat">
+<div class="container">
+<div class="sec-h"><div class="num">08</div><div class="info"><h2>📊 Дашборды и данные</h2><p>Графики, таблицы, метрики — 7 элементов</p></div><div class="count">7 шт</div></div>
+
+<div class="g3">
+<div class="item"><span class="id-b id-s">8.1</span><div class="pv"><div style="padding:8px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:9px;color:var(--muted)">Выручка</span><span style="font-family:var(--font-d);font-size:20px;font-weight:800;color:var(--blue)">2.4M</span></div><div style="display:flex;gap:4px;align-items:center"><span style="font-size:8px;padding:1px 4px;border-radius:3px;background:rgba(104,211,145,.12);color:#276749">↑ 12.5%</span><span style="font-size:8px;color:var(--muted)">за месяц</span></div></div></div><div class="nm">Dashboard Metric</div><div class="ds">Цифра + тренд вверх/вниз</div></div>
+<div class="item"><span class="id-b id-s">8.2</span><div class="pv"><div style="display:flex;align-items:flex-end;gap:4px;height:60px;padding:6px"><div style="flex:1;height:35%;background:var(--blue);border-radius:2px 2px 0 0"></div><div style="flex:1;height:55%;background:var(--teal);border-radius:2px 2px 0 0"></div><div style="flex:1;height:80%;background:var(--blue);border-radius:2px 2px 0 0"></div><div style="flex:1;height:50%;background:var(--teal);border-radius:2px 2px 0 0"></div><div style="flex:1;height:75%;background:var(--purple);border-radius:2px 2px 0 0"></div></div></div><div class="nm">Bar Chart</div><div class="ds">Столбчатый график</div></div>
+<div class="item"><span class="id-b id-s">8.3</span><div class="pv"><div style="font-size:10px"><div style="display:flex;justify-content:space-between;padding:4px 6px;background:var(--soft);border-radius:3px;font-weight:600;margin-bottom:2px"><span>Проект</span><span>Статус</span></div><div style="display:flex;justify-content:space-between;padding:3px 6px;border-bottom:1px solid var(--bl)"><span>Сайт</span><span class="bdg bdg-g">Актив</span></div><div style="display:flex;justify-content:space-between;padding:3px 6px"><span>CRM</span><span class="bdg bdg-o">В работе</span></div></div></div><div class="nm">Data Table</div><div class="ds">Таблица с статусами</div></div>
+<div class="item"><span class="id-b id-s">8.4</span><div class="pv"><div style="display:flex;gap:12px;justify-content:center;padding:8px"><div style="text-align:center"><div style="font-family:var(--font-d);font-size:26px;font-weight:800;color:var(--blue)">99.9%</div><div style="font-size:9px;color:var(--sec)">Uptime</div></div><div style="text-align:center"><div style="font-family:var(--font-d);font-size:26px;font-weight:800;color:var(--teal)">2.5K</div><div style="font-size:9px;color:var(--sec)">Клиенты</div></div></div></div><div class="nm">Stat Cards</div><div class="ds">Крупные цифры</div></div>
+<div class="item"><span class="id-b id-s">8.5</span><div class="pv"><div style="background:#1A1A2E;border-radius:4px;padding:10px;color:#E2E8F0;font-family:monospace;font-size:8px;line-height:1.5"><span style="color:#5A5A7A">// Код</span><br><span style="color:#9F7AEA">function</span> <span style="color:#4FD1C5">hello</span>() {<br>&nbsp;&nbsp;<span style="color:#68D391">"Привет"</span><br>}</div></div><div class="nm">Code Block</div><div class="ds">Подсветка синтаксиса</div></div>
+<div class="item"><span class="id-b id-s">8.6</span><div class="pv"><div style="padding:6px;background:var(--card);border-radius:4px;border:1px solid var(--border)"><div style="display:flex;gap:8px"><div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#3182CE,#4FD1C5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0">AB</div><div style="flex:1"><div style="display:flex;justify-content:space-between"><span style="font-size:10px;font-weight:600">Андрей</span><span style="font-size:8px;color:var(--muted)">2ч</span></div><div style="font-size:9px;color:var(--sec)">Отличная работа!</div><div style="display:flex;gap:8px;margin-top:4px"><span style="font-size:8px;color:var(--muted)">❤ 12</span><span style="font-size:8px;color:var(--muted)">💬 3</span></div></div></div></div></div><div class="nm">Comment UI</div><div class="ds">Блок комментария</div></div>
+<div class="item"><span class="id-b id-s">8.7</span><div class="pv"><div style="padding:8px"><div style="display:flex;gap:6px"><input placeholder="your@email.com" style="flex:1;padding:5px 8px;border:1.5px solid var(--border);border-radius:4px;font-size:9px;font-family:'Inter',sans-serif"><button class="btn btn-p btn-sm">→</button></div></div></div><div class="nm">Subscribe Form</div><div class="ds">Подписка на новости</div></div>
+</div>
+</div>
+</section>
+
+<div class="sdv"><div class="sdv-l"></div></div>
+
+<!-- ===== 9. ECOMMERCE ===== -->
+<section class="cat">
+<div class="container">
+<div class="sec-h"><div class="num">09</div><div class="info"><h2>🛒 E-commerce</h2><p>Карточки товаров с ценой, скидкой, рейтингом — 5 элементов</p></div><div class="count">5 шт</div></div>
+
+<div class="g3">
+<div class="item"><span class="id-b id-s">9.1</span><div class="pv"><div style="padding:8px"><div style="height:60px;background:linear-gradient(135deg,rgba(49,130,206,.08),rgba(79,209,197,.08));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:6px">🎧</div><div style="font-size:11px;font-weight:700">Наушники Pro</div><div style="font-family:var(--font-d);font-size:18px;font-weight:800">2 390 ₽</div></div></div><div class="nm">Product Card</div><div class="ds">Изображение + название + цена</div></div>
+<div class="item"><span class="id-b id-s">9.2</span><div class="pv"><div style="padding:8px;position:relative"><div style="position:absolute;top:4px;left:4px;background:var(--red);color:#fff;padding:1px 6px;border-radius:100px;font-size:7px;font-weight:700">-20%</div><div style="height:60px;background:linear-gradient(135deg,rgba(49,130,206,.08),rgba(79,209,197,.08));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:6px">⌚</div><div style="font-size:11px;font-weight:700">Часы Smart</div><div style="font-size:13px;font-weight:700"><span style="font-size:10px;color:var(--muted);text-decoration:line-through">2 990₽</span> 2 390₽</div></div></div><div class="nm">With Discount</div><div class="ds">Тег скидки + старая цена</div></div>
+<div class="item"><span class="id-b id-s">9.3</span><div class="pv"><div style="padding:8px;position:relative"><div style="position:absolute;top:4px;left:4px;background:var(--teal);color:#fff;padding:1px 6px;border-radius:100px;font-size:7px;font-weight:700">New</div><div style="height:60px;background:linear-gradient(135deg,rgba(246,173,85,.08),rgba(246,135,179,.08));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:6px">📱</div><div style="font-size:11px;font-weight:700">Кейс Premium</div><div style="font-family:var(--font-d);font-size:18px;font-weight:800">990 ₽</div></div></div><div class="nm">With "New" Tag</div><div class="ds">Бирюзовый тег New</div></div>
+<div class="item"><span class="id-b id-s">9.4</span><div class="pv"><div style="padding:8px"><div style="height:60px;background:linear-gradient(135deg,rgba(159,122,234,.08),rgba(246,135,179,.08));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:6px">📷</div><div style="font-size:11px;font-weight:700">Камера Pro</div><div style="display:flex;gap:2px;margin:2px 0">★★★★☆</div><div style="font-family:var(--font-d);font-size:18px;font-weight:800">45 990 ₽</div></div></div><div class="nm">With Rating</div><div class="ds">Звёздный рейтинг</div></div>
+<div class="item"><span class="id-b id-s">9.5</span><div class="pv"><div style="padding:8px"><div style="display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--bl)"><div style="font-size:16px">🛒</div><div style="flex:1"><div style="font-size:10px;font-weight:600">Наушники × 1</div><div style="font-size:9px;color:var(--sec)">2 390 ₽</div></div></div><div style="display:flex;gap:8px;align-items:center;padding:4px 0"><div style="font-size:16px">🛒</div><div style="flex:1"><div style="font-size:10px;font-weight:600">Чехол × 2</div><div style="font-size:9px;color:var(--sec)">1 980 ₽</div></div></div><div style="display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid var(--border);font-weight:700;font-size:11px"><span>Итого</span><span>4 370 ₽</span></div></div></div><div class="nm">Cart Summary</div><div class="ds">Корзина с итогом</div></div>
+</div>
+</div>
+</section>
+
+<div class="sdv"><div class="sdv-l"></div></div>
+
+<!-- ===== 10. MEDIA & SOCIAL ===== -->
+<section class="cat">
+<div class="container">
+<div class="sec-h"><div class="num">10</div><div class="info"><h2>🎬 Медиа и социальные блоки</h2><p>Галерея, карусель, соц-кнопки, тосты, модалка — 8 элементов</p></div><div class="count">8 шт</div></div>
+
+<div class="g4">
+<div class="item"><span class="id-b id-s">10.1</span><div class="pv"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><div style="height:30px;background:linear-gradient(135deg,rgba(49,130,206,.1),rgba(79,209,197,.1));border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px">🏞</div><div style="height:30px;background:linear-gradient(135deg,rgba(246,173,85,.1),rgba(246,135,179,.1));border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px">🎨</div></div></div><div class="nm">Gallery Grid</div><div class="ds">Сетка изображений</div></div>
+<div class="item"><span class="id-b id-s">10.2</span><div class="pv"><div style="display:flex;gap:6px;overflow-x:auto;padding:4px"><div style="min-width:80px;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:4px;flex-shrink:0"><div style="font-size:10px;font-weight:600">Slide 1</div></div><div style="min-width:80px;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:4px;flex-shrink:0"><div style="font-size:10px;font-weight:600">Slide 2</div></div></div></div><div class="nm">Carousel</div><div class="ds">Горизонтальный скролл</div></div>
+<div class="item"><span class="id-b id-s">10.3</span><div class="pv"><div class="rf" style="justify-content:center"><div style="width:28px;height:28px;border-radius:50%;background:#0088CC;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">✈</div><div style="width:28px;height:28px;border-radius:50%;background:#333;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">⌘</div><div style="width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">✉</div></div></div><div class="nm">Social Buttons</div><div class="ds">Telegram, GitHub, Email</div></div>
+<div class="item"><span class="id-b id-s">10.4</span><div class="pv"><div style="position:relative;height:70px"><div style="position:absolute;bottom:4px;right:4px;display:flex;flex-direction:column;gap:4px"><div style="padding:4px 8px;border-radius:4px;background:#F0FFF4;border:1px solid rgba(104,211,145,.3);display:flex;align-items:center;gap:4px;font-size:8px;color:#276749">✓ Сохранено</div><div style="padding:4px 8px;border-radius:4px;background:#F0F4FF;border:1px solid rgba(49,130,206,.2);display:flex;align-items:center;gap:4px;font-size:8px;color:#3182CE">ℹ Новое</div></div></div></div><div class="nm">Toast Notifications</div><div class="ds">Всплывающие сбоку</div></div>
+<div class="item"><span class="id-b id-s">10.5</span><div class="pv"><div style="padding:16px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:6px;position:relative;overflow:hidden;min-height:70px"><div style="font-size:11px;font-weight:700">Modal Demo</div><div style="font-size:8px;color:var(--sec);margin:4px 0">С overlay и backdrop</div></div></div><div class="nm">Modal/Dialog</div><div class="ds">Окно с затемнением</div></div>
+<div class="item"><span class="id-b id-s">10.6</span><div class="pv"><div style="position:relative;display:flex;gap:6px;align-items:center"><div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#3182CE,#4FD1C5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700">A</div><div><div style="font-size:10px;font-weight:600">Новое сообщение</div><div style="font-size:8px;color:var(--sec)">Текст сообщения...</div></div></div></div><div class="nm">Chat Bubble</div><div class="ds">Элемент чата</div></div>
+<div class="item"><span class="id-b id-s">10.7</span><div class="pv"><div style="display:flex;gap:6px"><div style="width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;background:var(--blue)">f</div><div style="width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;background:#000">X</div><div style="width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;background:linear-gradient(135deg,#833AB4,#FD1D1D)">◉</div></div></div><div class="nm">Share Buttons</div><div class="ds">Поделиться в соцсети</div></div>
+<div class="item"><span class="id-b id-s">10.8</span><div class="pv"><div style="display:flex;gap:4px;justify-content:center"><div style="padding:4px 8px;border-radius:100px;background:var(--soft);font-size:8px;font-weight:600">🔗 Поделиться</div><div style="padding:4px 8px;border-radius:100px;background:var(--soft);font-size:8px;font-weight:600">💬 28</div><div style="padding:4px 8px;border-radius:100px;background:var(--soft);font-size:8px;font-weight:600">❤ 128</div></div></div><div class="nm">Action Buttons</div><div class="ds">Лайк, коммент, шара</div></div>
+</div>
+</div>
+</section>
+
+<div class="sdv"><div class="sdv-l"></div></div>
+
+<!-- ===== 11-14. STANDARDS ===== -->
+<section class="cat" id="sec15">
+<div class="container">
+<div class="sec-h"><div class="num">11</div><div class="info"><h2>📋 Стандарты и методология дизайна</h2><p>Design Quality Standards, Cloud Design, Anti-patterns — 12 элементов</p></div><div class="count">12 шт</div></div>
+
+<div class="tl" style="margin-bottom:8px">11.1 — 11.6 · Design Quality Standards (от агента Designer)</div>
+<div class="g3" style="margin-bottom:20px">
+<div class="item"><span class="id-b id-s">11.1</span><div class="pv"><div style="padding:8px;text-align:center;background:linear-gradient(135deg,rgba(49,130,206,.06),rgba(79,209,197,.06));border-radius:6px"><div style="font-family:var(--font-d);font-size:14px;font-weight:800;color:var(--blue)">Золотое правило</div><div style="font-size:9px;color:var(--sec);margin-top:4px">Дизайн из головы — запрещён</div></div></div><div class="nm">Золотое правило</div><div class="ds">«Запрещено придумывать дизайн. Разрешено комбинировать лучшее из референсов.»</div></div>
+<div class="item"><span class="id-b id-s">11.2</span><div class="pv"><div style="padding:8px;text-align:center;background:linear-gradient(135deg,rgba(104,211,145,.06),rgba(79,209,197,.06));border-radius:6px"><div style="font-size:9px;color:var(--sec);text-align:left;line-height:1.5">❌ 10 цветов → ✅ 3 цвета<br>❌ 20 анимаций → ✅ 2-3<br>❌ 10 шрифтов → ✅ 1-2<br>❌ Сток-фото → ✅ Реальные</div></div></div><div class="nm">6 Антипаттернов</div><div class="ds">Что выглядит дёшево и как это исправить</div></div>
+<div class="item"><span class="id-b id-s">11.3</span><div class="pv"><div style="padding:8px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;font-size:8px"><div style="padding:3px;background:rgba(49,130,206,.06);border-radius:2px;font-weight:600">Визуал 0-10</div><div style="padding:3px;background:rgba(49,130,206,.06);border-radius:2px;font-weight:600">Конверсия 0-10</div><div style="padding:3px;background:rgba(79,209,197,.06);border-radius:2px;font-weight:600">Доверие 0-10</div><div style="padding:3px;background:rgba(79,209,197,.06);border-radius:2px;font-weight:600">Соврем. 0-10</div></div><div style="text-align:center;margin-top:4px;font-size:9px;font-weight:700">Итого: <span style="color:var(--blue)">X/50</span></div></div></div><div class="nm">50-балльная система</div><div class="ds">Critic оценивает 5 блоков. ≥45 — принять, <40 — возврат</div></div>
+<div class="item"><span class="id-b id-s">11.4</span><div class="pv"><div style="padding:8px"><div style="font-size:9px;line-height:1.6">1. Цвета<br>2. Шрифты<br>3. Изображения<br>4. Сетка<br>5. Карточки<br>6. Формы<br>7. CTA<br>8. Анимации<br>9. Композиция<br>10. Сложность</div></div></div><div class="nm">Design DNA (10 пунктов)</div><div class="ds">Документ до начала дизайна. Без него — запрещено строить сайт</div></div>
+<div class="item"><span class="id-b id-s">11.5</span><div class="pv"><div style="padding:8px;text-align:center;background:linear-gradient(135deg,rgba(246,173,85,.06),rgba(245,101,101,.06));border-radius:6px"><div style="font-family:var(--font-d);font-size:13px;font-weight:800;color:var(--orange);margin-bottom:4px">One Action</div><div style="font-size:9px;color:var(--sec)">Какое ОДНО действие<br>должен сделать пользователь?</div></div></div><div class="nm">One Action Principle</div><div class="ds">Growth Agent: весь сайт вокруг одного действия</div></div>
+<div class="item"><span class="id-b id-s">11.6</span><div class="pv"><div style="padding:8px"><div style="font-size:9px;line-height:1.5"><strong>L1 — Elite SaaS:</strong> Stripe, Vercel, Linear<br><strong>L2 — AI:</strong> OpenAI, Perplexity, Cursor<br><strong>L3 — Premium:</strong> Apple, Nike, Tesla</div></div></div><div class="nm">3 уровня референсов</div><div class="ds">Scout собирает 30 референсов. ТОП-10 → Designer</div></div>
+</div>
+
+<div class="tl" style="margin-bottom:8px">11.7 — 11.12 · Cloud Design + Agent возможности</div>
+<div class="g3">
+<div class="item"><span class="id-b id-s">11.7</span><div class="pv"><div style="padding:8px;text-align:center;background:linear-gradient(135deg,rgba(49,130,206,.06),rgba(79,209,197,.06));border-radius:6px"><div style="font-family:var(--font-d);font-size:16px;font-weight:800;color:var(--blue)">Cloud Design</div><div style="font-size:9px;color:var(--sec);margin-top:4px">AI-дизайн-инструмент. Генерирует компоненты и макеты по текстовому описанию. Интегрируется с Hermes через Chief Programmer.</div></div></div><div class="nm">Cloud Design</div><div class="ds">Генерация UI-компонентов через ИИ. Быстрый прототип → доработка → вёрстка</div></div>
+<div class="item"><span class="id-b id-s">11.8</span><div class="pv"><div style="padding:8px;text-align:center;border:1px solid var(--border);border-radius:6px"><div style="font-size:20px;margin-bottom:4px">🔍</div><div style="font-size:11px;font-weight:700">Scout</div><div style="font-size:9px;color:var(--sec)">Исследование рынка, 30 референсов, ROI-анализ</div></div></div><div class="nm">Scout Agent</div><div class="ds">Поиск + browser + анализ конкурентов</div></div>
+<div class="item"><span class="id-b id-s">11.9</span><div class="pv"><div style="padding:8px;text-align:center;border:1px solid var(--border);border-radius:6px"><div style="font-size:20px;margin-bottom:4px">✍️</div><div style="font-size:11px;font-weight:700">Copywriter</div><div style="font-size:9px;color:var(--sec)">Revenue подход. Schwartz, Halbert, Hormozi</div></div></div><div class="nm">Copywriter Agent</div><div class="ds">Продающие тексты после готовой структуры</div></div>
+<div class="item"><span class="id-b id-s">11.10</span><div class="pv"><div style="padding:8px;text-align:center;border:1px solid var(--border);border-radius:6px"><div style="font-size:20px;margin-bottom:4px">💻</div><div style="font-size:11px;font-weight:700">Chief Programmer</div><div style="font-size:9px;color:var(--sec)">Cloud Code, SOLID, PageSpeed > 90</div></div></div><div class="nm">Chief Programmer</div><div class="ds">Вёрстка + Cloud Design. Mobile-first, самодостаточный HTML</div></div>
+<div class="item"><span class="id-b id-s">11.11</span><div class="pv"><div style="padding:8px;text-align:center;border:1px solid var(--border);border-radius:6px"><div style="font-size:20px;margin-bottom:4px">🔍</div><div style="font-size:11px;font-weight:700">Critic QA</div><div style="font-size:9px;color:var(--sec)">50 баллов. 10 чекпоинтов. FAIL при < 40</div></div></div><div class="nm">Critic + QA</div><div class="ds">Автоматическая проверка перед выдачей</div></div>
+<div class="item"><span class="id-b id-s">11.12</span><div class="pv"><div style="padding:8px;text-align:center;border:1px solid var(--border);border-radius:6px"><div style="font-size:20px;margin-bottom:4px">🚀</div><div style="font-size:11px;font-weight:700">Full Pipeline</div><div style="font-size:9px;color:var(--sec)">BA → Scout → Designer → Copy → Chief → Critic → Деплой</div></div></div><div class="nm">Full Pipeline</div><div class="ds">10 этапов от идеи до запуска. Каждый со своим стандартом</div></div>
+</div>
+
+<div style="margin-top:20px;padding:16px;background:var(--card);border-radius:var(--rm);border:1px solid var(--border)">
+<div class="tl" style="margin-bottom:8px">Как использовать нумерацию для обратной связи</div>
+<p style="font-size:13px;color:var(--sec);line-height:1.7">
+📌 <strong>«Используй 4.1, 4.5, 6.1, 9.1, 11.1»</strong> — эти стили мне нравятся, применяй их в работе<br>
+📌 <strong>«Не используй 1.5, 3.9, 4.7, 5.6»</strong> — эти стили не подходят, исключи их<br>
+📌 <strong>«3.1 сделай как 8.1»</strong> — переделай один стиль под другой<br>
+📌 <strong>«Номер не указан — значит можно»</strong> — всё остальное на твоё усмотрение
+</p>
+</div>
+
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer class="ft">
+<div class="ft-g">
+<div class="ft-b"><div class="fl">Hermes Design Catalog</div><p>Полный каталог всех визуальных дизайн-возможностей. 15 категорий, 200+ элементов, каждый с уникальным номером для обратной связи.</p></div>
+<div><h5>Категории</h5><a href="#sec1">01 · Цвета</a><a href="#sec2">02 · Типографика</a><a href="#sec3">03 · Кнопки</a><a href="#sec4">04 · Карточки</a><a href="#sec5">05 · UI компоненты</a><a href="#sec6">06 · Секции</a></div>
+<div><h5>Категории (продолжение)</h5><a>07 · Анимации</a><a>08 · Дашборды</a><a>09 · E-commerce</a><a>10 · Медиа</a><a>11 · Стандарты</a></div>
+</div>
+<div class="ft-b2">© 2026 Hermes Design Catalog · Все элементы пронумерованы для обратной связи</div>
+</footer>
+
+<style>
+/* Hover effects for demo items */
+.h-lift:hover{transform:translateY(-4px);box-shadow:var(--sh-md);color:var(--blue)!important}
+.h-scale:hover{transform:scale(1.04);box-shadow:var(--sh-md);color:var(--blue)!important}
+.h-depth:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(49,130,206,.2);color:var(--blue)!important}
+.r-hover:hover{transform:rotate(2deg);color:var(--blue)!important}
+.s-hover:hover{transform:skewX(-2deg);color:var(--blue)!important}
+.sweep{overflow:hidden;position:relative}
+.sweep::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transition:left .5s}
+.sweep:hover::after{left:100%}
+.d-hover:hover{box-shadow:0 16px 48px rgba(49,130,206,.15);transform:translateY(-3px);color:var(--blue)!important}
+@keyframes pg{0%,100%{box-shadow:0 0 0 0 rgba(49,130,206,.15)}50%{box-shadow:0 0 0 8px rgba(49,130,206,0)}}
+@keyframes ld{0%,100%{transform:scale(1);opacity:.2}50%{transform:scale(1.3);opacity:1}}
+@keyframes fW{0%{width:10%}50%{width:75%}100%{width:10%}}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+
+</body>
+</html>

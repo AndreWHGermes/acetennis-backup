@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Бизнес-Машина — Дашборд v4</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  /* ========= LIGHT THEME CSS Variables ========= */
+  :root {
+    --bg-primary: #F5F7FA;
+    --bg-secondary: #EDF2F7;
+    --bg-card: #FFFFFF;
+    --bg-card-hover: #FAFBFC;
+    --bg-sidebar: #FFFFFF;
+    --border: #E2E8F0;
+    --border-hover: #CBD5E0;
+    --text-primary: #2D3748;
+    --text-secondary: #4A5568;
+    --text-muted: #A0AEC0;
+    --accent: #3182CE;
+    --accent-glow: rgba(49,130,206,0.08);
+    --accent-blue: #3182CE;
+    --accent-green: #38A169;
+    --accent-yellow: #D69E2E;
+    --accent-red: #E53E3E;
+    --accent-orange: #DD6B20;
+    --accent-cyan: #319795;
+    --accent-purple: #7C3AED;
+    --gradient: linear-gradient(135deg, #3182CE, #4FD1C5);
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,0.08);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --sidebar-width: 240px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    font-size: 16px; /* Increased base font */
+    line-height: 1.5;
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+  .app-layout { display: flex; min-height: 100vh; }
+
+  /* ========= Sidebar ========= */
+  .sidebar {
+    width: var(--sidebar-width);
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 100;
+    transition: var(--transition);
+    box-shadow: 2px 0 8px rgba(0,0,0,0.02);
+  }
+  .sidebar-header {
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sidebar-logo {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: var(--gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px; font-weight: 700;
+    color: #fff; flex-shrink: 0;
+  }
+  .sidebar-brand { font-size: 15px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
+  .sidebar-brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+  .sidebar-nav { flex: 1; padding: 10px 6px; overflow-y: auto; }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    cursor: pointer; transition: var(--transition);
+    color: var(--text-secondary); font-size: 15px; font-weight: 500;
+    position: relative; margin-bottom: 2px; user-select: none;
+  }
+  .nav-item:hover { background: var(--accent-glow); color: var(--accent); }
+  .nav-item.active { background: var(--accent-glow); color: var(--accent); font-weight: 600; }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: -6px; top: 50%;
+    transform: translateY(-50%); width: 3px; height: 18px;
+    background: var(--accent); border-radius: 0 3px 3px 0;
+  }
+  .nav-icon { font-size: 16px; width: 24px; text-align: center; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent-glow); color: var(--accent);
+    font-size: 11px; font-weight: 600; padding: 2px 8px;
+    border-radius: 10px; min-width: 20px; text-align: center;
+  }
+  .nav-badge.green { background: rgba(56,161,105,0.12); color: var(--accent-green); }
+  .nav-badge.yellow { background: rgba(214,158,46,0.12); color: var(--accent-yellow); }
+  .nav-badge.red { background: rgba(229,62,62,0.12); color: var(--accent-red); }
+
+  .sidebar-footer { padding: 14px 16px; border-top: 1px solid var(--border); }
+  .sidebar-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent-green);
+    animation: pulse-dot 2s infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(56,161,105,0.4); }
+    50% { opacity: 0.8; box-shadow: 0 0 0 5px rgba(56,161,105,0); }
+  }
+
+  /* ========= Main Content ========= */
+  .main-content { margin-left: var(--sidebar-width); flex: 1; padding: 0; min-height: 100vh; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 24px; border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
+  .breadcrumb a { color: var(--text-secondary); text-decoration: none; transition: var(--transition); }
+  .breadcrumb a:hover { color: var(--accent); }
+  .breadcrumb .current { color: var(--text-primary); font-weight: 600; }
+  .breadcrumb-sep { color: var(--text-muted); font-size: 12px; }
+
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .topbar-btn {
+    width: 34px; height: 34px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg-card);
+    color: var(--text-secondary); display: flex; align-items: center;
+    justify-content: center; cursor: pointer; transition: var(--transition); font-size: 16px;
+  }
+  .topbar-btn:hover { background: var(--bg-card-hover); color: var(--accent); border-color: var(--accent); }
+  .topbar-avatar {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--gradient); display: flex; align-items: center;
+    justify-content: center; font-size: 13px; font-weight: 600; color: #fff; cursor: pointer;
+  }
+
+  .page { display: none; padding: 16px 24px 32px; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .page-header { margin-bottom: 16px; }
+  .page-title { font-size: 24px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 4px; color: var(--text-primary); }
+  .page-subtitle { font-size: 14px; color: var(--text-secondary); }
+
+  /* ========= COLLAPSIBLE ========= */
+  .collapsible {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 12px;
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .collapsible-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 16px; cursor: pointer; user-select: none;
+    transition: var(--transition); font-size: 15px; font-weight: 600;
+    color: var(--text-primary); background: var(--bg-card);
+  }
+  .collapsible-header:hover { background: var(--accent-glow); }
+  .collapsible-header .arrow {
+    font-size: 12px; transition: transform 0.25s ease;
+    color: var(--text-muted); width: 18px; flex-shrink: 0;
+  }
+  .collapsible-header .arrow.open { transform: rotate(90deg); }
+  .collapsible-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease;
+    padding: 0 16px;
+  }
+  .collapsible-body.open { max-height: 5000px; padding: 0 16px 16px; }
+  .collapsible-body > :first-child { margin-top: 0; }
+  .collapsible-body > :last-child { margin-bottom: 0; box-shadow: none; }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; transition: var(--transition);
+    box-shadow: var(--shadow);
+  }
+  .card:hover { border-color: var(--border-hover); box-shadow: var(--shadow-lg); }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+  .card-value { font-size: 24px; font-weight: 700; letter-spacing: -0.3px; color: var(--text-primary); }
+  .card-change { font-size: 12px; font-weight: 500; margin-top: 3px; }
+  .card-change.up { color: var(--accent-green); }
+  .card-change.down { color: var(--accent-red); }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 0; }
+  .metrics-grid > * { height: 100%; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 0; }
+  .grid-2 > * { height: 100%; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 0; }
+  .grid-3 > * { height: 100%; }
+
+  .metric-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; transition: var(--transition);
+    position: relative; overflow: hidden; box-shadow: var(--shadow);
+    cursor: pointer; /* Make clickable for info modal */
+    display: flex; flex-direction: column; height: 100%;
+  }
+  .metric-card:hover { border-color: var(--border-hover); transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+  .metric-card .metric-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; margin-bottom: 8px; flex-shrink: 0;
+  }
+  .metric-card .metric-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 2px; }
+  .metric-card .metric-value { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; color: var(--text-primary); }
+  .metric-card .metric-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .metric-icon.purple { background: rgba(124,58,237,0.1); }
+  .metric-icon.blue { background: rgba(49,130,206,0.1); }
+  .metric-icon.green { background: rgba(56,161,105,0.1); }
+  .metric-icon.yellow { background: rgba(214,158,46,0.1); }
+  .metric-icon.red { background: rgba(229,62,62,0.1); }
+  .metric-icon.cyan { background: rgba(49,151,149,0.1); }
+
+  .progress-bar { height: 5px; background: var(--bg-secondary); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .progress-bar .fill { height: 100%; border-radius: 3px; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); background: var(--gradient); }
+  .progress-bar .fill.green { background: linear-gradient(90deg, #38A169, #48BB78); }
+  .progress-bar .fill.yellow { background: linear-gradient(90deg, #D69E2E, #ECC94B); }
+  .progress-bar .fill.red { background: linear-gradient(90deg, #E53E3E, #FC8181); }
+  .progress-bar .fill.cyan { background: linear-gradient(90deg, #319795, #4FD1C5); }
+
+  .stage-list { display: flex; flex-direction: column; gap: 8px; }
+  .stage-item {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 14px; transition: var(--transition); cursor: pointer;
+  }
+  .stage-item:hover { border-color: var(--border-hover); }
+  .stage-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .stage-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .stage-pct { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stage-desc { font-size: 12px; color: var(--text-muted); }
+  .stage-pct.done { color: var(--accent-green); }
+  .stage-pct.in-progress { color: var(--accent-yellow); }
+  .stage-pct.pending { color: var(--text-muted); }
+
+  .chart-container { position: relative; height: 220px; width: 100%; }
+  .chart-container-sm { position: relative; height: 180px; width: 100%; }
+
+  /* ========= Kanban ========= */
+  .kanban-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
+  .kanban-col { min-width: 0; }
+  .kanban-col-title {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; font-size: 13px; font-weight: 600;
+    color: var(--text-secondary); border-bottom: 2px solid var(--border); margin-bottom: 6px;
+  }
+  .kanban-col-count { font-size: 12px; background: var(--bg-secondary); padding: 1px 7px; border-radius: 8px; color: var(--text-muted); }
+  .kanban-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px; margin-bottom: 6px;
+    cursor: pointer; transition: var(--transition);
+  }
+  .kanban-card:hover { border-color: var(--border-hover); box-shadow: var(--shadow); }
+  .kanban-card-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; line-height: 1.4; color: var(--text-primary); }
+  .kanban-card-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); flex-wrap: wrap; }
+  .kanban-card-tag { font-size: 10px; padding: 2px 5px; border-radius: 4px; font-weight: 600; }
+  .tag-low { background: rgba(56,161,105,0.1); color: var(--accent-green); }
+  .tag-medium { background: rgba(214,158,46,0.1); color: var(--accent-yellow); }
+  .tag-high { background: rgba(229,62,62,0.1); color: var(--accent-red); }
+  .tag-done { background: rgba(56,161,105,0.1); color: var(--accent-green); }
+  .tag-overdue { background: rgba(229,62,62,0.12); color: var(--accent-red); }
+
+  .kanban-filters {
+    display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .kanban-filter {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 6px 12px;
+    color: var(--text-secondary); font-size: 13px;
+    cursor: pointer; transition: var(--transition);
+  }
+  .kanban-filter:hover { border-color: var(--accent); color: var(--accent); }
+  .kanban-filter.active { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+
+  /* ========= Agent Cards ========= */
+  .agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+  .agent-grid > * { height: 100%; }
+  .agent-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; transition: var(--transition); box-shadow: var(--shadow); }
+  .agent-card:hover { border-color: var(--border-hover); transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+  .agent-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .agent-avatar { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .agent-avatar.purple { background: rgba(124,58,237,0.1); }
+  .agent-avatar.blue { background: rgba(49,130,206,0.1); }
+  .agent-avatar.green { background: rgba(56,161,105,0.1); }
+  .agent-avatar.orange { background: rgba(221,107,32,0.1); }
+  .agent-avatar.cyan { background: rgba(49,151,149,0.1); }
+  .agent-avatar.red { background: rgba(229,62,62,0.1); }
+  .agent-avatar.yellow { background: rgba(214,158,46,0.1); }
+  .agent-info { flex: 1; }
+  .agent-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .agent-role { font-size: 11px; color: var(--text-muted); }
+  .agent-status { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; }
+  .agent-status.online { background: rgba(56,161,105,0.1); color: var(--accent-green); }
+  .agent-status.idle { background: rgba(214,158,46,0.1); color: var(--accent-yellow); }
+  .agent-status.offline { background: rgba(229,62,62,0.1); color: var(--accent-red); }
+  .agent-status.pending { background: rgba(124,58,237,0.1); color: var(--accent-purple); }
+  .agent-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+  /* ========= Project Cards ========= */
+  .project-item {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px;
+    transition: var(--transition); display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .project-item:hover { border-color: var(--border-hover); box-shadow: var(--shadow-lg); }
+  .project-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--accent-glow); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .project-info { flex: 1; }
+  .project-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; color: var(--text-primary); }
+  .project-id { font-size: 11px; color: var(--text-muted); }
+  .project-pct { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .project-pct.high { color: var(--accent-green); }
+  .project-pct.mid { color: var(--accent-yellow); }
+  .project-pct.low { color: var(--text-muted); }
+  .project-progress { width: 120px; }
+  .project-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* ========= System Sensors ========= */
+  .sensor-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .sensor-grid > * { height: 100%; }
+  .sensor-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column; height: 100%; }
+  .sensor-card:hover { border-color: var(--border-hover); transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+  .sensor-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .sensor-icon { font-size: 24px; flex-shrink: 0; }
+  .sensor-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+  .sensor-value { font-size: 24px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 4px; color: var(--text-primary); }
+  .sensor-bar { height: 6px; border-radius: 3px; background: var(--bg-secondary); overflow: hidden; }
+  .sensor-bar .fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+  .sensor-bar .fill.safe { background: linear-gradient(90deg, var(--accent-green), #48BB78); }
+  .sensor-bar .fill.warn { background: linear-gradient(90deg, var(--accent-yellow), #ECC94B); }
+  .sensor-bar .fill.danger { background: linear-gradient(90deg, var(--accent-red), #FC8181); }
+  .sensor-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .expense-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .expense-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .expense-stat { text-align: center; padding: 14px; background: var(--bg-secondary); border-radius: var(--radius-sm); }
+  .expense-stat-value { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+  .expense-stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .tools-grid > * { height: 100%; }
+  .tool-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; text-align: center; transition: var(--transition); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+  .tool-item:hover { border-color: var(--border-hover); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .tool-icon { font-size: 26px; margin-bottom: 6px; }
+  .tool-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .tool-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .conn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .conn-grid > * { height: 100%; }
+  .conn-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; display: flex; align-items: center; gap: 10px; transition: var(--transition); height: 100%; }
+  .conn-item:hover { border-color: var(--border-hover); box-shadow: var(--shadow); }
+  .conn-icon { font-size: 24px; flex-shrink: 0; }
+  .conn-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .conn-detail { font-size: 11px; color: var(--text-muted); }
+  .conn-status { font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 500; display: inline-block; }
+  .conn-status.connected { background: rgba(56,161,105,0.1); color: var(--accent-green); }
+  .conn-status.disconnected { background: rgba(229,62,62,0.1); color: var(--accent-red); }
+  .conn-status.inactive { background: rgba(124,58,237,0.1); color: var(--accent-purple); }
+
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .team-grid > * { height: 100%; }
+  .team-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: center; transition: var(--transition); box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; height: 100%; }
+  .team-card:hover { border-color: var(--border-hover); transform: translateY(-1px); }
+  .team-avatar { width: 44px; height: 44px; border-radius: 12px; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .team-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; color: var(--text-primary); }
+  .team-role { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .team-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+  .team-badge.admin { background: rgba(49,130,206,0.1); color: var(--accent); }
+  .team-badge.agent { background: rgba(56,161,105,0.1); color: var(--accent-green); }
+  .team-badge.viewer { background: rgba(49,130,206,0.1); color: var(--accent); }
+  .team-tg { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  .badge-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-secondary); padding: 4px 10px; border-radius: var(--radius-sm); font-size: 12px; color: var(--text-secondary); }
+  .badge.active { background: rgba(56,161,105,0.1); color: var(--accent-green); }
+
+  .focus-grid { display: flex; flex-direction: column; gap: 8px; }
+  .focus-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg-secondary); border-radius: var(--radius-sm); }
+  .focus-num { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .focus-text { flex: 1; font-size: 13px; color: var(--text-primary); }
+  .focus-assign { font-size: 11px; color: var(--text-muted); }
+
+  .health-indicator { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; }
+  .health-good { background: rgba(56,161,105,0.1); color: var(--accent-green); }
+  .health-warn { background: rgba(214,158,46,0.1); color: var(--accent-yellow); }
+  .health-bad { background: rgba(229,62,62,0.1); color: var(--accent-red); }
+
+  .demo-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+  .demo-item:hover { background: var(--bg-secondary); border-radius: var(--radius-sm); }
+
+  /* ========= INFO MODAL ========= */
+  .modal-overlay {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    animation: modalFadeIn 0.2s ease;
+  }
+  .modal-overlay.show { display: flex; }
+  @keyframes modalFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .modal-content {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    max-width: 440px;
+    width: calc(100% - 32px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    position: relative;
+    animation: modalSlideUp 0.25s ease;
+  }
+  @keyframes modalSlideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-close {
+    position: absolute; top: 12px; right: 16px;
+    font-size: 22px; color: var(--text-muted);
+    cursor: pointer; transition: var(--transition);
+    background: none; border: none; line-height: 1;
+  }
+  .modal-close:hover { color: var(--text-primary); }
+  .modal-icon { font-size: 36px; margin-bottom: 12px; }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; color: var(--text-primary); }
+  .modal-desc { font-size: 15px; color: var(--text-secondary); line-height: 1.6; }
+  .modal-stats { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-muted); }
+
+  /* ========= Responsive ========= */
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main-content { margin-left: 0; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .kanban-grid { grid-template-columns: 1fr; }
+    .sensor-grid { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .page { padding: 12px 16px 24px; }
+    .page-title { font-size: 20px; }
+    body { font-size: 15px; }
+  }
+  @media (max-width: 500px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .metrics-grid .metric-card { padding: 10px; }
+    .metric-card .metric-value { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">BM</div>
+      <div>
+        <div class="sidebar-brand">Бизнес-Машина</div>
+        <div class="sidebar-brand-sub">Дашборд v4</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <div class="nav-item active" data-page="summary" onclick="switchPage('summary')">
+        <span class="nav-icon">📊</span> Сводка
+      </div>
+      <div class="nav-item" data-page="office" onclick="switchPage('office')">
+        <span class="nav-icon">🏢</span> Офис
+      </div>
+      <div class="nav-item" data-page="tasks" onclick="switchPage('tasks')">
+        <span class="nav-icon">📋</span> Задачи
+        <span class="nav-badge" id="kanbanBadge">3</span>
+      </div>
+      <div class="nav-item" data-page="projects" onclick="switchPage('projects')">
+        <span class="nav-icon">📁</span> Проекты
+      </div>
+      <div class="nav-item" data-page="finance" onclick="switchPage('finance')">
+        <span class="nav-icon">💰</span> Финансы
+      </div>
+      <div class="nav-item" data-page="tools" onclick="switchPage('tools')">
+        <span class="nav-icon">🗄️</span> Инструменты
+      </div>
+      <div class="nav-item" data-page="connections" onclick="switchPage('connections')">
+        <span class="nav-icon">🔌</span> Подключения
+      </div>
+      <div class="nav-item" data-page="schemes" onclick="switchPage('schemes')">
+        <span class="nav-icon">🎨</span> Схемы
+      </div>
+      <div class="nav-item" data-page="team" onclick="switchPage('team')">
+        <span class="nav-icon">👥</span> Команда
+      </div>
+      <div class="nav-item" data-page="system" onclick="switchPage('system')">
+        <span class="nav-icon">⚙️</span> Система
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-status">
+        <span class="status-dot"></span>
+        <span>Обновлено: <span id="lastUpdate">—</span></span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="topbar-btn" onclick="toggleSidebar()" style="font-size:18px;">☰</button>
+        <div class="breadcrumb">
+          <a href="#">Дашборд</a>
+          <span class="breadcrumb-sep">›</span>
+          <span class="current" id="breadcrumbCurrent">Сводка</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" onclick="refreshData()" title="Обновить">🔄</button>
+        <div class="topbar-avatar">BM</div>
+      </div>
+    </header>
+
+    <!-- Pages -->
+    <div id="page-summary" class="page active">
+      <div class="page-header">
+        <h1 class="page-title" id="summaryTitle">📊 Сводка</h1>
+        <div class="page-subtitle" id="summarySubtitle">Загрузка...</div>
+      </div>
+      <div id="summaryContent"></div>
+    </div>
+
+    <div id="page-office" class="page">
+      <div class="page-header">
+        <h1 class="page-title">🏢 Офис агентов</h1>
+        <div class="page-subtitle">Все AI-помощники в одном месте</div>
+      </div>
+      <div id="officeContent"></div>
+    </div>
+
+    <div id="page-tasks" class="page">
+      <div class="page-header">
+        <h1 class="page-title">📋 Канбан-доска</h1>
+        <div class="page-subtitle">Задачи и проекты в работе</div>
+      </div>
+      <div id="tasksContent"></div>
+    </div>
+
+    <div id="page-projects" class="page">
+      <div class="page-header">
+        <h1 class="page-title">📁 Проекты</h1>
+        <div class="page-subtitle">Активные проекты и их статус</div>
+      </div>
+      <div id="projectsContent"></div>
+    </div>
+
+    <div id="page-finance" class="page">
+      <div class="page-header">
+        <h1 class="page-title">💰 Финансы</h1>
+        <div class="page-subtitle">Расходы на LLM и модели</div>
+      </div>
+      <div id="financeContent"></div>
+    </div>
+
+    <div id="page-tools" class="page">
+      <div class="page-header">
+        <h1 class="page-title">🗄️ Инструменты</h1>
+        <div class="page-subtitle">Доступные инструменты и утилиты</div>
+      </div>
+      <div id="toolsContent"></div>
+    </div>
+
+    <div id="page-connections" class="page">
+      <div class="page-header">
+        <h1 class="page-title">🔌 Подключения</h1>
+        <div class="page-subtitle">Внешние сервисы и интеграции</div>
+      </div>
+      <div id="connectionsContent"></div>
+    </div>
+
+    <div id="page-schemes" class="page">
+      <div class="page-header">
+        <h1 class="page-title">🎨 Схемы</h1>
+        <div class="page-subtitle">Архитектура и потоки данных</div>
+      </div>
+      <div id="schemesContent"></div>
+    </div>
+
+    <div id="page-team" class="page">
+      <div class="page-header">
+        <h1 class="page-title">👥 Команда</h1>
+        <div class="page-subtitle">Участники и роли</div>
+      </div>
+      <div id="teamContent"></div>
+    </div>
+
+    <div id="page-system" class="page">
+      <div class="page-header">
+        <h1 class="page-title">⚙️ Система</h1>
+        <div class="page-subtitle">Мониторинг сервера и состояния</div>
+      </div>
+      <div id="systemContent"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ========== INFO MODAL ========== -->
+<div class="modal-overlay" id="infoModal" onclick="closeModal(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-icon" id="modalIcon">ℹ️</div>
+    <div class="modal-title" id="modalTitle">Информация</div>
+    <div class="modal-desc" id="modalDesc">Описание...</div>
+    <div class="modal-stats" id="modalStats"></div>
+  </div>
+</div>
+
+<script>
+// ========== Info descriptions map ==========
+const INFO_DESCRIPTIONS = {
+  'articles': {
+    icon: '📄',
+    title: 'Статьи',
+    desc: 'Количество опубликованных статей. Каждая статья — это полезный контент, который привлекает посетителей на сайт. Больше статей = больше трафика.'
+  },
+  'projects': {
+    icon: '📁',
+    title: 'Проекты',
+    desc: 'Активные проекты Бизнес-Машины. Каждый проект — это отдельная задача или продукт, над которым работают AI-агенты.'
+  },
+  'sites': {
+    icon: '🌐',
+    title: 'Сайты',
+    desc: 'Количество сайтов, которые управляются системой. Сайты создаются и обслуживаются автоматически.'
+  },
+  'videos': {
+    icon: '🎬',
+    title: 'Видео',
+    desc: 'Готовые видеоролики, сгенерированные AI. Видеоконтент помогает привлекать внимание аудитории в соцсетях.'
+  },
+  'agents': {
+    icon: '🤖',
+    title: 'Агенты',
+    desc: 'AI-помощники, каждый отвечает за свою задачу. Они работают круглосуточно: пишут код, создают контент, управляют проектами и следят за безопасностью.'
+  },
+  'posts': {
+    icon: '📱',
+    title: 'Посты в соцсетях',
+    desc: 'Количество публикаций в социальных сетях. Регулярные посты поддерживают интерес аудитории и привлекают новых подписчиков.'
+  },
+  'ram': {
+    icon: '🧠',
+    title: 'Оперативная память (RAM)',
+    desc: 'Оперативная память сервера. Чем больше — тем быстрее работают агенты. Если память заполнена более чем на 80%, сервер может тормозить.'
+  },
+  'disk': {
+    icon: '💾',
+    title: 'Дисковое пространство',
+    desc: 'Место на жёстком диске сервера. Здесь хранятся все файлы, базы данных и код. Рекомендуется держать не менее 20% свободного места.'
+  },
+  'cpu': {
+    icon: '⚡',
+    title: 'Процессор (CPU)',
+    desc: 'Загрузка процессора. Если показатель постоянно выше 80% — сервер перегружен. Это значит, что задачи выполняются медленнее обычного.'
+  },
+  'uptime': {
+    icon: '⏱️',
+    title: 'Аптайм (время работы)',
+    desc: 'Сколько времени сервер работает без перезагрузки. Большой аптайм — признак стабильности. Если сервер часто перезагружается, это повод проверить настройки.'
+  },
+  'focus': {
+    icon: '🎯',
+    title: 'Что сегодня в фокусе',
+    desc: 'Самые важные задачи на сегодня. Команда Бизнес-Машины фокусируется на них в первую очередь, чтобы двигаться к главной цели.'
+  },
+  'roadmap': {
+    icon: '🛣️',
+    title: 'Дорожная карта',
+    desc: 'План развития Бизнес-Машины. Каждый этап приближает нас к полной автономности — когда система сможет работать без участия человека от идеи до результата.'
+  },
+  'health': {
+    icon: '🏥',
+    title: 'Здоровье системы',
+    desc: 'Общее состояние сервера. 🟢 — всё хорошо, 🟡 — есть небольшие нагрузки, 🔴 — требуется внимание. Регулярно проверяйте эти показатели.'
+  },
+  'goal': {
+    icon: '🎯',
+    title: 'Глобальная цель',
+    desc: 'Бизнес-Машина — это полная автоматизация бизнеса. Система создаёт контент, управляет проектами, общается с клиентами и масштабируется сама, без участия человека.'
+  },
+  'expenses': {
+    icon: '💰',
+    title: 'Расходы на LLM',
+    desc: 'Сколько денег тратится на AI-модели. Чем больше расходы — тем активнее работают агенты. Важно следить, чтобы затраты окупались результатами.'
+  },
+  'docker': {
+    icon: '🐳',
+    title: 'Docker',
+    desc: 'Система контейнеризации. Docker упаковывает каждое приложение в изолированную среду (контейнер), чтобы они работали стабильно и не мешали друг другу.'
+  },
+  'demons': {
+    icon: '👻',
+    title: 'Демоны',
+    desc: 'Фоновые сервисы, которые работают постоянно. Обеспечивают связь с Telegram, автоматические задачи, мониторинг и другие важные функции системы.'
+  },
+  'hermes_memory': {
+    icon: '🧠',
+    title: 'Память Hermes',
+    desc: 'Сколько информации главный AI-агент (Hermes) помнит о пользователе и проектах. Больше памяти — лучше понимание контекста и персонализация.'
+  },
+};
+
+// ========== Modal functions ==========
+function openModal(key, value) {
+  const info = INFO_DESCRIPTIONS[key];
+  if (!info) return;
+  document.getElementById('modalIcon').textContent = info.icon;
+  document.getElementById('modalTitle').textContent = info.title;
+  document.getElementById('modalDesc').textContent = info.desc;
+  const statsEl = document.getElementById('modalStats');
+  if (value !== undefined && value !== null) {
+    statsEl.textContent = '📊 Текущее значение: ' + value;
+    statsEl.style.display = 'block';
+  } else {
+    statsEl.style.display = 'none';
+  }
+  document.getElementById('infoModal').classList.add('show');
+}
+
+function closeModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('infoModal').classList.remove('show');
+}
+
+// Close on Escape key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.getElementById('infoModal').classList.remove('show');
+  }
+});
+
+// ========== Collapsible helpers ==========
+function makeCollapsible(title, contentHtml, isOpen, icon) {
+  const arrow = isOpen ? '▼' : '▶';
+  const openClass = isOpen ? 'open' : '';
+  const bodyOpen = isOpen ? ' open' : '';
+  return `<div class="collapsible">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="arrow ${openClass}">${arrow}</span>
+      ${icon || ''} ${title}
+    </div>
+    <div class="collapsible-body${bodyOpen}">${contentHtml}</div>
+  </div>`;
+}
+
+function toggleCollapsible(headerEl) {
+  const body = headerEl.nextElementSibling;
+  const arrow = headerEl.querySelector('.arrow');
+  if (body.classList.contains('open')) {
+    body.classList.remove('open');
+    arrow.classList.remove('open');
+    arrow.textContent = '▶';
+  } else {
+    body.classList.add('open');
+    arrow.classList.add('open');
+    arrow.textContent = '▼';
+  }
+}
+
+// ========== Sidebar ==========
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ========== Page switching ==========
+function switchPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  document.querySelector(`.nav-item[data-page="${pageId}"]`).classList.add('active');
+  document.getElementById('breadcrumbCurrent').textContent =
+    document.querySelector(`.nav-item[data-page="${pageId}"]`).textContent.trim();
+
+  // Close sidebar on mobile
+  if (window.innerWidth <= 900) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+
+  // Init charts
+  initPageCharts(pageId);
+
+  // Render section collapsibles if data is loaded
+  if (typeof DATA !== 'undefined' && DATA) {
+    reapplyCollapsibles(pageId);
+  }
+}
+
+function reapplyCollapsibles(pageId) {
+  // After render functions add collapsibles, we need to make sure max-height adapts
+  // This is handled by CSS transition
+}
+
+// ========== Helper ==========
+function pctClass(pct) {
+  if (pct >= 80) return 'red';
+  if (pct >= 60) return 'yellow';
+  return 'green';
+}
+function sensorClass(pct) {
+  if (pct >= 80) return 'danger';
+  if (pct >= 60) return 'warn';
+  return 'safe';
+}
+
+// ========== Data and rendering ==========
+let DATA = null;
+let chartInstances = {};
+
+function renderSummary(d) {
+  const data = d || DATA;
+  if (!data) return;
+  const summary = data.summary || {};
+  const goal = data.goal || {};
+  const plan = data.roadmap || [];
+  const focus = summary.focus || data.focus || [];
+
+  let html = '';
+
+  // === Collapsible: Глобальная цель ===
+  const goalPct = goal.pct || 0;
+  const goalPhase = goal.phase || '';
+  let goalHtml = `<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+    <div style="flex:1;min-width:160px;">
+      <div style="font-size:14px;color:var(--text-secondary);margin-bottom:4px;">${goal.title || 'Глобальная цель — Бизнес-Машина'}</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:32px;font-weight:700;letter-spacing:-1px;color:var(--accent);">${goalPct}%</span>
+        <span style="font-size:13px;color:var(--text-muted);">${goalPhase ? 'Фаза ' + goalPhase : ''}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);">${goalPct}% завершено</div>
+    </div>
+    <div class="progress-bar" style="flex:1;min-width:100px;height:8px;"><div class="fill" style="width:${goalPct}%"></div></div>
+  </div>`;
+  html += makeCollapsible('🎯 Глобальная цель', goalHtml, true, '');
+
+  // === Collapsible: Метрики ===
+  const met = summary.metrics || data.metrics || {};
+  const metricItems = [
+    { key: 'articles', icon: '📄', label: 'Статей', value: met.articles || met.articles_count || 0, iconClass: 'purple' },
+    { key: 'projects_count', icon: '📁', label: 'Проектов', value: met.projects || met.projects_count || 0, iconClass: 'blue' },
+    { key: 'sites', icon: '🌐', label: 'Сайтов', value: met.sites || met.sites_count || 0, iconClass: 'green' },
+    { key: 'videos', icon: '🎬', label: 'Видео', value: met.videos || met.videos_count || 0, iconClass: 'yellow' },
+    { key: 'agents', icon: '🤖', label: 'Агентов', value: met.agents || met.agents_count || 0, iconClass: 'cyan' },
+    { key: 'posts', icon: '📱', label: 'Постов в соцсетях', value: met.posts || met.posts_count || 0, iconClass: 'red' },
+  ];
+  let metricsHtml = '<div class="metrics-grid">';
+  metricItems.forEach(m => {
+    metricsHtml += `<div class="metric-card" onclick="openModal('${m.key}', '${m.value}')">
+      <div class="metric-icon ${m.iconClass}">${m.icon}</div>
+      <div class="metric-label">${m.label}</div>
+      <div class="metric-value">${m.value}</div>
+    </div>`;
+  });
+  metricsHtml += '</div>';
+  html += makeCollapsible('📊 Ключевые метрики', metricsHtml, false, '');
+
+  // === Collapsible: Фокус ===
+  if (focus && focus.length > 0) {
+    let focusHtml = '<div class="focus-grid">';
+    focus.forEach((f, i) => {
+      focusHtml += `<div class="focus-item">
+        <div class="focus-num">${i + 1}</div>
+        <div class="focus-text">${f.title || f}</div>
+        ${f.assignee ? `<span class="focus-assign">👤 ${f.assignee}</span>` : ''}
+      </div>`;
+    });
+    focusHtml += '</div>';
+    html += makeCollapsible('🎯 Что сегодня в фокусе', focusHtml, false, '');
+  }
+
+  // === Collapsible: Дорожная карта ===
+  if (plan && plan.length > 0) {
+    let planHtml = '<div class="stage-list">';
+    plan.forEach(s => {
+      const pct = s.pct || 0;
+      const statusClass = s.status === 'done' ? 'done' : (s.status === 'in_progress' ? 'in-progress' : 'pending');
+      planHtml += `<div class="stage-item">
+        <div class="stage-top">
+          <span class="stage-name">${s.stage}. ${s.title}</span>
+          <span class="stage-pct ${statusClass}">${pct}%</span>
+        </div>
+        <div class="stage-desc">${s.summary || ''}</div>
+        <div class="progress-bar" style="margin-top:4px;"><div class="fill ${pctClass(pct)}" style="width:${pct}%"></div></div>
+      </div>`;
+    });
+    planHtml += '</div>';
+    html += makeCollapsible('🛣️ Дорожная карта (' + plan.length + ' этапов)', planHtml, false, '');
+  }
+
+  // === Collapsible: Графики ===
+  let chartsHtml = '<div class="grid-2">';
+  chartsHtml += `<div class="card">
+    <div class="card-header"><div class="card-title">📈 Активность (неделя)</div></div>
+    <div class="chart-container"><canvas id="loadChart"></canvas></div>
+  </div>`;
+  chartsHtml += `<div class="card">
+    <div class="card-header"><div class="card-title">🎯 Загрузка по категориям</div></div>
+    <div class="chart-container"><canvas id="distributionChart"></canvas></div>
+  </div>`;
+  chartsHtml += '</div>';
+  html += makeCollapsible('📈 Аналитика', chartsHtml, false, '');
+
+  // === Collapsible: Здоровье системы ===
+  const srv = data.server || {};
+  const ramPct = srv.ram ? (srv.ram.pct || 0) : 0;
+  const diskPct = srv.disk ? (srv.disk.pct || 0) : 0;
+  const cpuPct = srv.cpu ? (srv.cpu.load || 0) : 0;
+  const healthItems = [
+    { key: 'ram', label: 'RAM', pct: ramPct, icon: '🧠' },
+    { key: 'disk', label: 'Диск', pct: diskPct, icon: '💾' },
+    { key: 'cpu', label: 'CPU', pct: cpuPct, icon: '⚡' },
+  ];
+  let healthHtml = '<div style="display:flex;gap:8px;flex-wrap:wrap;">';
+  healthItems.forEach(h => {
+    const cls = h.pct >= 80 ? 'health-bad' : (h.pct >= 60 ? 'health-warn' : 'health-good');
+    const icon = h.pct >= 80 ? '🔴' : (h.pct >= 60 ? '🟡' : '🟢');
+    healthHtml += `<div class="health-indicator ${cls}" onclick="openModal('${h.key}', '${h.pct}%')" style="cursor:pointer;">
+      ${icon} ${h.label}: ${h.pct}%
+    </div>`;
+  });
+  healthHtml += '</div>';
+  html += makeCollapsible('🏥 Здоровье системы', healthHtml, false, '');
+
+  document.getElementById('summaryContent').innerHTML = html;
+  document.getElementById('summarySubtitle').textContent = 'Обновлено: ' + (data.generated || '—');
+}
+
+function renderOffice(data) {
+  const agents = data.agents || [];
+  const cats = data.agentCategories || {};
+  const hermes = agents.find(a => a.id === 'hermes');
+  const others = agents.filter(a => a.id !== 'hermes');
+
+  let html = '';
+
+  // === Collapsible: Главный агент ===
+  if (hermes) {
+    const statusClass = hermes.status === 'online' ? 'online' : (hermes.status === 'standby' ? 'idle' : 'offline');
+    const statusText = hermes.status === 'online' ? '🟢 Онлайн' : (hermes.status === 'standby' ? '🟡 Ожидание' : '🔴 Офлайн');
+    const heroHtml = `<div class="card" style="border-color:var(--accent);">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="agent-avatar purple" style="width:48px;height:48px;font-size:24px;">${hermes.emoji || '🤖'}</div>
+        <div style="flex:1;">
+          <div style="font-size:16px;font-weight:700;">${hermes.name}</div>
+          <div style="font-size:13px;color:var(--text-muted);">${hermes.role} • ${hermes.engine || ''}</div>
+        </div>
+        <div class="agent-status ${statusClass}">${statusText}</div>
+      </div>
+      <div style="margin-top:8px;font-size:13px;color:var(--text-secondary);">${hermes.desc || ''}</div>
+    </div>`;
+    html += makeCollapsible('🤖 ' + hermes.name + ' — главный агент', heroHtml, true, '');
+  }
+
+  // === Collapsible: Все агенты ===
+  if (others.length > 0) {
+    let gridHtml = '<div class="agent-grid">';
+    others.forEach(a => {
+      const statusClass = a.status === 'online' ? 'online' : (a.status === 'standby' ? 'idle' : (a.status === 'active' ? 'online' : 'pending'));
+      const statusText = a.status === 'online' ? '🟢 Онлайн' : (a.status === 'standby' ? '🟡 Ожидание' : (a.status === 'active' ? '🟢 Активен' : '⚪ Неактивен'));
+      const colorMap = { security:'red', memory:'purple', research:'green', creation:'orange', design:'yellow', coding:'cyan' };
+      const color = colorMap[a.category] || 'blue';
+      gridHtml += `<div class="agent-card">
+        <div class="agent-card-top" onclick="openModal('agents', '${a.name} — ${statusText}')" style="cursor:pointer;">
+          <div class="agent-avatar ${color}">${a.emoji || a.icon || '🤖'}</div>
+          <div class="agent-info">
+            <div class="agent-name">${a.name}</div>
+            <div class="agent-role">${a.role || a.category || ''}</div>
+          </div>
+          <div class="agent-status ${statusClass}">${statusText}</div>
+        </div>
+        <div class="agent-desc">${a.desc || ''}</div>
+        ${a.load !== undefined ? `<div style="margin-top:6px;"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);"><span>Загрузка</span><span>${a.load}%</span></div><div class="progress-bar"><div class="fill ${pctClass(a.load)}" style="width:${a.load}%"></div></div></div>` : ''}
+      </div>`;
+    });
+    gridHtml += '</div>';
+    html += makeCollapsible('👥 Команда агентов (' + others.length + ')', gridHtml, false, '');
+  }
+
+  document.getElementById('officeContent').innerHTML = html;
+}
+
+function renderKanban(data) {
+  const kanban = data.kanban || {};
+  const columns = [
+    { key: 'backlog', title: '📥 Бэклог' },
+    { key: 'todo', title: '📝 К выполнению' },
+    { key: 'in_progress', title: '🔄 В работе' },
+    { key: 'review', title: '🔍 Проверка' },
+    { key: 'done', title: '✅ Готово' },
+  ];
+
+  let html = '';
+
+  // === Collapsible: Фильтры ===
+  const allTasks = [];
+  Object.values(kanban).forEach(arr => arr.forEach(t => allTasks.push(t)));
+  const projects = [...new Set(allTasks.map(t => t.project).filter(Boolean))];
+  const agents = [...new Set(allTasks.map(t => t.agent).filter(Boolean))];
+  const priorities = [...new Set(allTasks.map(t => t.priority).filter(Boolean))];
+
+  let filterHtml = `<button class="kanban-filter active" data-filter="all" onclick="setKanbanFilter('all')">📋 Все</button>`;
+  projects.forEach(p => {
+    filterHtml += `<button class="kanban-filter" data-filter="project" data-value="${p}" onclick="setKanbanFilter('project','${p}')">📁 ${p}</button>`;
+  });
+  agents.forEach(a => {
+    filterHtml += `<button class="kanban-filter" data-filter="agent" data-value="${a}" onclick="setKanbanFilter('agent','${a}')">👤 ${a}</button>`;
+  });
+  priorities.forEach(p => {
+    const emoji = p === 'high' ? '🔴' : (p === 'medium' ? '🟡' : '🟢');
+    filterHtml += `<button class="kanban-filter" data-filter="priority" data-value="${p}" onclick="setKanbanFilter('priority','${p}')">${emoji} ${p}</button>`;
+  });
+
+  html += makeCollapsible('🔍 Фильтры', '<div id="kanbanFilters">' + filterHtml + '</div>', false, '');
+
+  // === Collapsible: Доска ===
+  let boardHtml = '<div class="kanban-grid">';
+  columns.forEach(col => {
+    const tasks = kanban[col.key] || [];
+    boardHtml += `<div class="kanban-col">
+      <div class="kanban-col-title">
+        <span>${col.title}</span>
+        <span class="kanban-col-count">${tasks.length}</span>
+      </div>`;
+    tasks.forEach(t => {
+      const pct = t.pct;
+      const priorityClass = t.priority === 'high' ? 'tag-high' : (t.priority === 'medium' ? 'tag-medium' : (t.priority === 'done' ? 'tag-done' : 'tag-low'));
+      const priorityLabel = t.priority === 'high' ? '⚠ Высокий' : (t.priority === 'medium' ? 'Средний' : (t.priority === 'done' ? '✓ Выполнено' : 'Низкий'));
+      boardHtml += `<div class="kanban-card" data-project="${t.project || ''}" data-agent="${t.agent || ''}" data-priority="${t.priority || ''}">
+        <div class="kanban-card-title">${t.title}</div>
+        <div class="kanban-card-meta">
+          ${t.agent ? `<span>👤 ${t.agent}</span>` : ''}
+          <span class="kanban-card-tag ${priorityClass}">${priorityLabel}</span>
+          ${pct ? `<span class="kanban-card-tag tag-medium">${pct}%</span>` : ''}
+        </div>
+        ${t.desc ? `<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${t.desc}</div>` : ''}
+        ${pct ? `<div class="progress-bar"><div class="fill" style="width:${pct}%"></div></div>` : ''}
+      </div>`;
+    });
+    boardHtml += '</div>';
+  });
+  boardHtml += '</div>';
+  html += makeCollapsible('📋 Канбан-доска', boardHtml, true, '');
+
+  document.getElementById('tasksContent').innerHTML = html;
+  document.getElementById('kanbanBadge').textContent = (kanban.in_progress?.length || 0) + (kanban.review?.length || 0);
+}
+
+// Kanban filter state
+let kanbanFilter = { type: 'all', value: '' };
+function setKanbanFilter(type, value) {
+  kanbanFilter = { type, value };
+  document.querySelectorAll('.kanban-filter').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.kanban-filter').forEach(b => {
+    if (type === 'all' && b.dataset.filter === 'all') b.classList.add('active');
+    else if (b.dataset.filter === type && b.dataset.value === value) b.classList.add('active');
+  });
+  document.querySelectorAll('.kanban-card').forEach(card => {
+    if (type === 'all') { card.style.display = ''; return; }
+    const match = card.dataset[type] === value;
+    card.style.display = match ? '' : 'none';
+  });
+}
+
+function renderProjects(data) {
+  const projects = data.projects || [];
+  let html = '';
+
+  if (projects.length === 0) {
+    html += makeCollapsible('📁 Проекты', '<div style="color:var(--text-muted);padding:8px;">Нет активных проектов</div>', true, '');
+    document.getElementById('projectsContent').innerHTML = html;
+    return;
+  }
+
+  let listHtml = '';
+  projects.forEach(p => {
+    const pctClass = p.pct >= 70 ? 'high' : (p.pct >= 30 ? 'mid' : 'low');
+    const statusEmoji = p.status === 'active' ? '🟢' : '🟡';
+    listHtml += `<div class="project-item">
+      <div class="project-icon">${statusEmoji}</div>
+      <div class="project-info">
+        <div class="project-name">${p.name}</div>
+        <div class="project-id">${p.id} • Приоритет: ${p.priority || '—'}</div>
+      </div>
+      <div class="project-meta">
+        <div style="text-align:right;">
+          <div class="project-pct ${pctClass}">${p.pct}%</div>
+          <div style="font-size:11px;color:var(--text-muted);">${p.status === 'active' ? 'Активен' : 'Ожидание'}</div>
+        </div>
+        <div class="project-progress">
+          <div class="progress-bar"><div class="fill ${pctClass}" style="width:${p.pct}%"></div></div>
+        </div>
+      </div>
+    </div>`;
+    // Events
+    if (p.events && p.events.length > 0) {
+      listHtml += `<div class="card" style="margin-bottom:8px;padding:10px 14px;">`;
+      p.events.forEach(ev => {
+        listHtml += `<div class="event-item" style="font-size:12px;color:var(--text-muted);">${ev}</div>`;
+      });
+      listHtml += '</div>';
+    }
+  });
+  html += makeCollapsible('📁 Проекты (' + projects.length + ')', listHtml, true, '');
+  document.getElementById('projectsContent').innerHTML = html;
+}
+
+function renderFinance(data) {
+  const fin = data.finance || {};
+  const models = fin.models || {};
+  let html = '';
+
+  // === Collapsible: Общие расходы ===
+  let summaryHtml = `<div class="expense-grid">
+    <div class="expense-stat"><div class="expense-stat-value" style="color:var(--accent);">${fin.totalRub || 0} ₽</div><div class="expense-stat-label">Всего</div></div>
+    <div class="expense-stat"><div class="expense-stat-value">${fin.daysTracked || 0}</div><div class="expense-stat-label">Дней учёта</div></div>
+    <div class="expense-stat"><div class="expense-stat-value" style="color:var(--accent-cyan);">$${fin.totalUsd || 0}</div><div class="expense-stat-label">Всего (USD)</div></div>
+    <div class="expense-stat"><div class="expense-stat-value" style="color:var(--text-muted);">${fin.lastUpdated || '—'}</div><div class="expense-stat-label">Последнее обновление</div></div>
+  </div>`;
+  html += makeCollapsible('💰 Расходы на LLM', summaryHtml, true, '');
+
+  // === Collapsible: Модели ===
+  let modelLabels = [];
+  let modelData = [];
+  let modelColors = [];
+  const colorArr = ['#3182CE', '#38A169', '#D69E2E', '#7C3AED', '#E53E3E'];
+  let modelsHtml = '';
+  Object.entries(models).forEach(([name, m], i) => {
+    modelLabels.push(name);
+    modelData.push(m.pct || 0);
+    modelColors.push(colorArr[i % colorArr.length]);
+    modelsHtml += `<div class="focus-item">
+      <div style="flex:1;font-size:13px;">${name}</div>
+      <div style="font-size:13px;font-weight:600;color:var(--accent);">${m.rub || 0} ₽</div>
+      <div style="font-size:12px;color:var(--text-muted);">${m.pct || 0}%</div>
+    </div>`;
+  });
+  html += makeCollapsible('🤖 Распределение по моделям', modelsHtml, false, '');
+
+  // === Collapsible: Графики ===
+  let chartsHtml = '<div class="grid-2">';
+  chartsHtml += `<div class="card">
+    <div class="card-header"><div class="card-title">📈 Расходы по дням</div></div>
+    <div class="chart-container-sm"><canvas id="expenseChart"></canvas></div>
+  </div>`;
+  chartsHtml += `<div class="card">
+    <div class="card-header"><div class="card-title">🍩 Распределение по моделям</div></div>
+    <div style="display:flex;justify-content:center;padding:8px;">
+      <div style="width:160px;height:160px;"><canvas id="expenseDonutChart"></canvas></div>
+    </div>
+  </div>`;
+  chartsHtml += '</div>';
+  html += makeCollapsible('📊 Графики', chartsHtml, false, '');
+
+  // Store for chart init
+  window._financeModels = { labels: modelLabels, data: modelData, colors: modelColors };
+
+  document.getElementById('financeContent').innerHTML = html;
+}
+
+function renderTools(data) {
+  const groups = data.toolGroups || [];
+  let html = '';
+  if (groups.length === 0) {
+    html += makeCollapsible('🗄️ Инструменты', '<div style="color:var(--text-muted);padding:8px;">Нет доступных инструментов</div>', true, '');
+    document.getElementById('toolsContent').innerHTML = html;
+    return;
+  }
+  groups.forEach(g => {
+    let gridHtml = '<div class="tools-grid">';
+    (g.items || []).forEach(item => {
+      gridHtml += `<div class="tool-item">
+        <div class="tool-icon">${item.icon || '🔧'}</div>
+        <div class="tool-name">${item.name}</div>
+        ${item.desc ? `<div class="tool-desc">${item.desc}</div>` : ''}
+      </div>`;
+    });
+    gridHtml += '</div>';
+    html += makeCollapsible('🗄️ ' + g.name, gridHtml, false, '');
+  });
+  document.getElementById('toolsContent').innerHTML = html;
+}
+
+function renderConnections(data) {
+  const groups = data.connectionGroups || [];
+  let html = '';
+  if (groups.length === 0) {
+    html += makeCollapsible('🔌 Подключения', '<div style="color:var(--text-muted);padding:8px;">Нет подключений</div>', true, '');
+    document.getElementById('connectionsContent').innerHTML = html;
+    return;
+  }
+  groups.forEach(g => {
+    let gridHtml = '<div class="conn-grid">';
+    (g.items || []).forEach(item => {
+      const statusClass = item.status === 'active' ? 'connected' : (item.status === 'inactive' ? 'inactive' : 'disconnected');
+      const statusText = item.status === 'active' ? '🟢 Подключено' : (item.status === 'inactive' ? '⚪ Неактивно' : '🔴 Не подключено');
+      gridHtml += `<div class="conn-item">
+        <div class="conn-icon">${item.icon || '🔌'}</div>
+        <div style="flex:1;">
+          <div class="conn-name">${item.name}</div>
+          ${item.detail ? `<div class="conn-detail">${item.detail}</div>` : ''}
+          <div class="conn-status ${statusClass}" style="margin-top:2px;">${statusText}</div>
+        </div>
+      </div>`;
+    });
+    gridHtml += '</div>';
+    html += makeCollapsible('🔌 ' + g.name, gridHtml, false, '');
+  });
+  document.getElementById('connectionsContent').innerHTML = html;
+}
+
+function renderSchemes(data) {
+  let html = '';
+
+  // === Collapsible: Архитектура ===
+  let archHtml = '<div class="grid-2">';
+  archHtml += `<div class="card">
+    <div class="card-header"><div class="card-title">🏗️ Архитектура системы</div></div>
+    <div class="chart-container" style="height:260px;"><canvas id="architectureChart"></canvas></div>
+  </div>`;
+  archHtml += `<div class="card">
+    <div class="card-header"><div class="card-title">🔄 Поток данных</div></div>
+    <div class="chart-container" style="height:260px;"><canvas id="flowChart"></canvas></div>
+  </div>`;
+  archHtml += '</div>';
+  html += makeCollapsible('🏗️ Архитектура системы', archHtml, true, '');
+
+  // === Collapsible: Компоненты ===
+  const agents = data.agents || [];
+  const tools = data.toolGroups || [];
+  let compsHtml = '<div class="badge-group">';
+  agents.forEach(a => {
+    compsHtml += `<span class="badge ${a.status === 'online' ? 'active' : ''}">${a.emoji || '🤖'} ${a.name}</span>`;
+  });
+  tools.forEach(tg => {
+    (tg.items || []).forEach(item => {
+      compsHtml += `<span class="badge">${item.icon || '🔧'} ${item.name}</span>`;
+    });
+  });
+  compsHtml += '</div>';
+  html += makeCollapsible('📋 Ключевые компоненты', compsHtml, false, '');
+
+  document.getElementById('schemesContent').innerHTML = html;
+}
+
+function renderTeam(data) {
+  const members = data.members || [];
+  let html = '';
+  if (members.length === 0) {
+    html += makeCollapsible('👥 Команда', '<div style="color:var(--text-muted);padding:8px;">Нет данных о команде</div>', true, '');
+    document.getElementById('teamContent').innerHTML = html;
+    return;
+  }
+  let gridHtml = '<div class="team-grid">';
+  members.forEach(m => {
+    const roleClass = m.id === 'andrey' ? 'admin' : (m.id === 'hermes' || m.role?.includes('Агент') || m.role?.includes('агент') ? 'agent' : 'viewer');
+    const color = m.color || '#3182CE';
+    const initial = m.name ? m.name.charAt(0).toUpperCase() : '?';
+    gridHtml += `<div class="team-card">
+      <div class="team-avatar" style="background:${color};">${initial}</div>
+      <div class="team-name">${m.name}</div>
+      <div class="team-role">${m.role || '—'}</div>
+      <div class="team-badge ${roleClass}">${roleClass === 'admin' ? 'Админ' : (roleClass === 'agent' ? 'AI Агент' : 'Участник')}</div>
+      ${m.tg ? `<div class="team-tg">${m.tg}</div>` : ''}
+    </div>`;
+  });
+  gridHtml += '</div>';
+  html += makeCollapsible('👥 Команда (' + members.length + ')', gridHtml, true, '');
+  document.getElementById('teamContent').innerHTML = html;
+}
+
+function renderSystem(data) {
+  const srv = data.server || {};
+  const ram = srv.ram || {};
+  const disk = srv.disk || {};
+  const cpu = srv.cpu || {};
+  const mem = srv.memory || {};
+  const statedb = srv.statedb || {};
+  const docker = srv.docker || {};
+  const demons = srv.demons || [];
+
+  let html = '';
+
+  // === Collapsible: Датчики ===
+  const ramPct = ram.pct || 0;
+  const diskPct = disk.pct || 0;
+  const cpuPct = cpu.load || 0;
+  let sensorsHtml = '<div class="sensor-grid" style="margin-bottom:0;">';
+
+  // RAM
+  sensorsHtml += `<div class="sensor-card" onclick="openModal('ram', '${ramPct}% • ${ram.used || 0} / ${ram.total || 0} ГБ')">
+    <div class="sensor-header">
+      <span class="sensor-icon">🧠</span>
+      <div>
+        <div class="sensor-label">RAM</div>
+        <div class="sensor-value">${ramPct}%</div>
+      </div>
+    </div>
+    <div class="sensor-bar"><div class="fill ${sensorClass(ramPct)}" style="width:${ramPct}%"></div></div>
+    <div class="sensor-sub">${ram.used || 0} / ${ram.total || 0} ГБ</div>
+  </div>`;
+
+  // Disk
+  sensorsHtml += `<div class="sensor-card" onclick="openModal('disk', '${diskPct}% • ${disk.used || 0} / ${disk.total || 0} ГБ')">
+    <div class="sensor-header">
+      <span class="sensor-icon">💾</span>
+      <div>
+        <div class="sensor-label">Диск</div>
+        <div class="sensor-value" style="color:${diskPct >= 80 ? 'var(--accent-red)' : (diskPct >= 60 ? 'var(--accent-yellow)' : 'inherit')};">${diskPct}%</div>
+      </div>
+    </div>
+    <div class="sensor-bar"><div class="fill ${sensorClass(diskPct)}" style="width:${diskPct}%"></div></div>
+    <div class="sensor-sub">${disk.used || 0} / ${disk.total || 0} ГБ</div>
+  </div>`;
+
+  // CPU
+  sensorsHtml += `<div class="sensor-card" onclick="openModal('cpu', '${cpuPct}% загрузка')">
+    <div class="sensor-header">
+      <span class="sensor-icon">⚡</span>
+      <div>
+        <div class="sensor-label">CPU</div>
+        <div class="sensor-value" style="color:${cpuPct >= 80 ? 'var(--accent-red)' : (cpuPct >= 60 ? 'var(--accent-yellow)' : 'inherit')};">${cpuPct}%</div>
+      </div>
+    </div>
+    <div class="sensor-bar"><div class="fill ${sensorClass(cpuPct)}" style="width:${Math.min(cpuPct,100)}%"></div></div>
+    <div class="sensor-sub">${cpu.model || ''} • ${cpu.cores || 4} ядра</div>
+  </div>`;
+
+  // Uptime
+  sensorsHtml += `<div class="sensor-card" onclick="openModal('uptime', '${srv.uptime || '—'}')">
+    <div class="sensor-header">
+      <span class="sensor-icon">⏱️</span>
+      <div>
+        <div class="sensor-label">Аптайм</div>
+        <div class="sensor-value" style="font-size:20px;">${srv.uptime || '—'}</div>
+      </div>
+    </div>
+    <div class="sensor-bar"><div class="fill cyan" style="width:100%"></div></div>
+    <div class="sensor-sub">С последнего запуска • ${srv.os || ''}</div>
+  </div>`;
+
+  sensorsHtml += '</div>';
+  html += makeCollapsible('📡 Датчики сервера', sensorsHtml, true, '');
+
+  // === Collapsible: Память и Docker ===
+  let infoHtml = '<div class="grid-2">';
+
+  // Memory info
+  infoHtml += `<div class="card">
+    <div class="card-header"><div class="card-title">🧠 Память Hermes</div></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+      <span style="color:var(--text-secondary);">Использовано</span>
+      <span style="font-weight:600;">${mem.pct || 0}%</span>
+    </div>
+    <div class="progress-bar"><div class="fill ${pctClass(mem.pct || 0)}" style="width:${mem.pct || 0}%"></div></div>
+    <div class="sensor-sub" style="margin-top:4px;">${mem.used_chars || 0} / ${mem.total_chars || 0} символов</div>
+    <div style="margin-top:6px;font-size:12px;color:var(--text-muted);">Профиль пользователя: ${mem.user_pct || 0}% • ${mem.entries || 0} записей</div>
+  </div>`;
+
+  // Docker info
+  infoHtml += `<div class="card" onclick="openModal('docker', '${docker.images || 0} образов, ${docker.containers || 0} контейнеров')" style="cursor:pointer;">
+    <div class="card-header"><div class="card-title">🐳 Docker</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-secondary);">Образы</span><span>${docker.images || '—'}</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-secondary);">Контейнеры</span><span>${docker.containers || '—'}</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-secondary);">Тома</span><span>${docker.volumes || '0'}</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-secondary);">State DB</span><span>${statedb.size_mb || 0} MB</span></div>
+    </div>
+  </div>`;
+
+  infoHtml += '</div>';
+  html += makeCollapsible('🧠 Память и Docker', infoHtml, false, '');
+
+  // === Collapsible: Демоны ===
+  let demonsHtml = '';
+  demons.forEach(d => {
+    const statusDot = d.status === 'active' ? '🟢' : (d.status === 'inactive' ? '🔴' : '🟡');
+    demonsHtml += `<div class="demo-item" style="display:flex;align-items:center;gap:10px;padding:8px 12px;">
+      <span>${statusDot}</span>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;">${d.name}</div>
+        <div style="font-size:11px;color:var(--text-muted);">${d.desc || ''} ${d.port ? '• :'+d.port : ''}</div>
+      </div>
+      <span style="font-size:11px;color:var(--text-muted);">${d.config || ''}</span>
+    </div>`;
+  });
+  if (demons.length === 0) demonsHtml = '<div style="color:var(--text-muted);padding:8px;">Нет активных демонов</div>';
+  html += makeCollapsible('👻 Демоны (' + demons.length + ')', demonsHtml, false, '');
+
+  // === Collapsible: Информация о сервере ===
+  let serverHtml = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
+    <div><span style="color:var(--text-muted);">Хост:</span> ${srv.host || '—'}</div>
+    <div><span style="color:var(--text-muted);">ОС:</span> ${srv.os || '—'}</div>
+    <div><span style="color:var(--text-muted);">Последняя перезагрузка:</span> ${srv.lastReboot || '—'}</div>
+    <div><span style="color:var(--text-muted);">Inodes:</span> ${srv.inodes?.pct || 0}%</div>
+  </div>`;
+  html += makeCollapsible('ℹ️ Информация о сервере', serverHtml, false, '');
+
+  document.getElementById('systemContent').innerHTML = html;
+}
+
+// ========== Chart Initialization ==========
+function destroyChart(id) {
+  if (chartInstances[id]) {
+    try { chartInstances[id].destroy(); } catch(e) {}
+    delete chartInstances[id];
+  }
+}
+
+function initPageCharts(pageId) {
+  if (!DATA) return;
+  Chart.defaults.color = '#4A5568';
+  Chart.defaults.borderColor = '#E2E8F0';
+  Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif";
+
+  if (pageId === 'summary' || pageId === 'all') {
+    const loadCanvas = document.getElementById('loadChart');
+    const distCanvas = document.getElementById('distributionChart');
+    if (loadCanvas) {
+      destroyChart('loadChart');
+      chartInstances['loadChart'] = new Chart(loadCanvas, {
+        type: 'line',
+        data: {
+          labels: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],
+          datasets: [{
+            label: 'Запросы',
+            data: [42, 58, 75, 63, 89, 120, 145],
+            borderColor: '#3182CE',
+            backgroundColor: 'rgba(49,130,206,0.08)',
+            fill: true, tension: 0.4, pointBackgroundColor: '#3182CE', pointRadius: 3, borderWidth: 2
+          }, {
+            label: 'Сгенерировано',
+            data: [28, 35, 45, 52, 61, 78, 95],
+            borderColor: '#4FD1C5',
+            backgroundColor: 'rgba(79,209,197,0.05)',
+            fill: true, tension: 0.4, pointBackgroundColor: '#4FD1C5', pointRadius: 3, borderWidth: 2
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: true, position: 'top', labels: { usePointStyle: true, boxWidth: 6, padding: 10, color: '#4A5568' } } },
+          scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } }
+        }
+      });
+    }
+    if (distCanvas) {
+      destroyChart('distributionChart');
+      chartInstances['distributionChart'] = new Chart(distCanvas, {
+        type: 'radar',
+        data: {
+          labels: ['Контент', 'Разработка', 'Дизайн', 'Исслед.', 'Инфрастр.', 'QA'],
+          datasets: [{
+            label: 'Загрузка',
+            data: [80, 55, 50, 30, 100, 0],
+            borderColor: '#3182CE',
+            backgroundColor: 'rgba(49,130,206,0.12)',
+            pointBackgroundColor: '#3182CE',
+            borderWidth: 2
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { r: { beginAtZero: true, max: 100, grid: { color: 'rgba(0,0,0,0.06)' }, angleLines: { color: 'rgba(0,0,0,0.06)' }, pointLabels: { color: '#4A5568', font: { size: 11 } }, ticks: { display: false, backdropColor: 'transparent' } } }
+        }
+      });
+    }
+  }
+
+  if (pageId === 'finance' || pageId === 'all') {
+    const expCanvas = document.getElementById('expenseChart');
+    const donutCanvas = document.getElementById('expenseDonutChart');
+    const m = window._financeModels || { labels: ['V4 Pro','V4 Flash'], data: [97, 3], colors: ['#3182CE','#4FD1C5'] };
+    if (expCanvas) {
+      destroyChart('expenseChart');
+      chartInstances['expenseChart'] = new Chart(expCanvas, {
+        type: 'line',
+        data: {
+          labels: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],
+          datasets: [{
+            label: 'Расходы (₽)',
+            data: [609, 194, 173, 0, 0, 0, 0],
+            borderColor: '#E53E3E',
+            backgroundColor: 'rgba(229,62,62,0.06)',
+            fill: true, tension: 0.3, pointBackgroundColor: '#E53E3E', pointRadius: 3, borderWidth: 2
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } }
+        }
+      });
+    }
+    if (donutCanvas) {
+      destroyChart('expenseDonutChart');
+      chartInstances['expenseDonutChart'] = new Chart(donutCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: m.labels,
+          datasets: [{ data: m.data, backgroundColor: m.colors, borderColor: '#FFFFFF', borderWidth: 3, hoverOffset: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '70%',
+          plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 6, padding: 8, color: '#4A5568' } } }
+        }
+      });
+    }
+  }
+
+  if (pageId === 'schemes' || pageId === 'all') {
+    const archCanvas = document.getElementById('architectureChart');
+    const flowCanvas = document.getElementById('flowChart');
+    if (archCanvas) {
+      destroyChart('architectureChart');
+      chartInstances['architectureChart'] = new Chart(archCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: ['Оркестратор', 'Агенты', 'База данных', 'Веб', 'Telegram'],
+          datasets: [{ data: [30, 25, 20, 15, 10], backgroundColor: ['#3182CE','#4FD1C5','#38A169','#D69E2E','#E53E3E'], borderColor: '#FFFFFF', borderWidth: 3, hoverOffset: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '65%',
+          plugins: { legend: { display: true, position: 'bottom', labels: { usePointStyle: true, boxWidth: 6, padding: 8, color: '#4A5568' } } }
+        }
+      });
+    }
+    if (flowCanvas) {
+      destroyChart('flowChart');
+      chartInstances['flowChart'] = new Chart(flowCanvas, {
+        type: 'bar',
+        data: {
+          labels: ['Входящие', 'Обработка', 'Генерация', 'Пост-обраб.', 'Публикация'],
+          datasets: [{ label: 'Поток данных', data: [145, 120, 95, 78, 95], backgroundColor: ['rgba(49,130,206,0.6)','rgba(79,209,197,0.6)','rgba(56,161,105,0.6)','rgba(214,158,46,0.6)','rgba(49,151,149,0.6)'], borderColor: ['#3182CE','#4FD1C5','#38A169','#D69E2E','#319795'], borderWidth: 1, borderRadius: 4 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } }
+        }
+      });
+    }
+  }
+}
+
+// ========== Main Render ==========
+function renderAll(data) {
+  DATA = data;
+  renderSummary(data);
+  renderOffice(data);
+  renderKanban(data);
+  renderProjects(data);
+  renderFinance(data);
+  renderTools(data);
+  renderConnections(data);
+  renderSchemes(data);
+  renderTeam(data);
+  renderSystem(data);
+
+  // Update sidebar
+  document.getElementById('lastUpdate').textContent = data.generated || '—';
+
+  // Init charts for visible page
+  const activePage = document.querySelector('.page.active');
+  if (activePage) {
+    const id = activePage.id.replace('page-', '');
+    setTimeout(() => initPageCharts(id), 200);
+  }
+}
+
+// ========== Data Fetching ==========
+async function refreshData() {
+  try {
+    const resp = await fetch('/api/dashboard');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    renderAll(data);
+  } catch (e) {
+    console.error('Failed to fetch dashboard data:', e);
+    document.querySelectorAll('.page > div').forEach(el => {
+      if (el.id && el.id.endsWith('Content')) {
+        el.innerHTML = `<div class="card" style="border-color:var(--accent-red);">
+          <div style="color:var(--accent-red);font-weight:600;margin-bottom:6px;">❌ Ошибка загрузки данных</div>
+          <div style="font-size:13px;color:var(--text-muted);">${e.message}. Проверьте подключение к API.</div>
+        </div>`;
+      }
+    });
+  }
+}
+
+// ========== Auto-refresh ==========
+document.addEventListener('DOMContentLoaded', () => {
+  refreshData();
+  setInterval(refreshData, 60000);
+});
+</script>
+</body>
+</html>

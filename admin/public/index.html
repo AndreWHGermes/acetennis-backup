@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Админ-панель — управление сайтом</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#F5F7FA; color:#1A202C; min-height:100vh; }
+
+/* Login */
+.login-wrap { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+.login-card { background:white; border-radius:16px; padding:32px; width:100%; max-width:380px; box-shadow:0 4px 24px rgba(0,0,0,0.08); }
+.login-card h1 { font-size:22px; margin-bottom:4px; text-align:center; }
+.login-card p { color:#718096; font-size:14px; text-align:center; margin-bottom:24px; }
+.login-card input { width:100%; padding:12px 16px; border:1px solid #E2E8F0; border-radius:10px; font-size:15px; margin-bottom:12px; outline:none; transition:border-color .2s; }
+.login-card input:focus { border-color:#3182CE; box-shadow:0 0 0 3px rgba(49,130,206,0.15); }
+.login-card button { width:100%; padding:12px; background:#3182CE; color:white; border:none; border-radius:10px; font-size:16px; font-weight:600; cursor:pointer; transition:background .2s; }
+.login-card button:hover { background:#2B6CB0; }
+.login-card .error { color:#E53E3E; font-size:13px; text-align:center; margin-top:8px; display:none; }
+
+/* App layout */
+.app { display:none; }
+.app-header { background:white; border-bottom:1px solid #E2E8F0; padding:12px 20px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:50; }
+.app-header h1 { font-size:18px; flex:1; }
+.app-header .user { font-size:13px; color:#718096; }
+.app-header .logout { padding:6px 14px; border:1px solid #E2E8F0; border-radius:8px; background:none; cursor:pointer; font-size:13px; color:#4A5568; }
+.app-header .logout:hover { background:#F7FAFC; }
+
+/* Content */
+.content-wrap { display:flex; gap:0; min-height:calc(100vh - 52px); }
+
+/* Sidebar */
+.sidebar { width:240px; background:white; border-right:1px solid #E2E8F0; flex-shrink:0; overflow-y:auto; }
+.sidebar .section { padding:16px 16px 8px; font-size:11px; font-weight:700; color:#A0AEC0; letter-spacing:0.5px; text-transform:uppercase; }
+.sidebar .item { display:flex; align-items:center; gap:10px; padding:10px 16px; font-size:14px; color:#4A5568; cursor:pointer; transition:all .15s; border-left:3px solid transparent; }
+.sidebar .item:hover { background:#F7FAFC; }
+.sidebar .item.active { background:#EBF8FF; color:#2B6CB0; border-left-color:#3182CE; font-weight:600; }
+.sidebar .item .badge { margin-left:auto; background:#E2E8F0; color:#4A5568; font-size:11px; padding:2px 8px; border-radius:10px; font-weight:500; }
+
+/* Main area */
+.main { flex:1; padding:20px; overflow-y:auto; max-width:100%; }
+.main h2 { font-size:20px; margin-bottom:4px; }
+.main .desc { color:#718096; font-size:14px; margin-bottom:20px; }
+
+/* Page list */
+.page-list { display:flex; flex-direction:column; gap:4px; }
+.page-item { display:flex; align-items:center; gap:12px; padding:12px 16px; background:white; border-radius:10px; cursor:pointer; transition:all .15s; border:1px solid #E2E8F0; }
+.page-item:hover { border-color:#3182CE; box-shadow:0 2px 8px rgba(49,130,206,0.1); }
+.page-item .icon { width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; background:#EBF8FF; flex-shrink:0; }
+.page-item .info { flex:1; min-width:0; }
+.page-item .info .name { font-size:15px; font-weight:500; }
+.page-item .info .path { font-size:12px; color:#A0AEC0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.page-item .actions { display:flex; gap:6px; flex-shrink:0; }
+.page-item .actions button { padding:4px 10px; border:none; border-radius:6px; cursor:pointer; font-size:12px; }
+.page-item .actions .edit { background:#EBF8FF; color:#2B6CB0; }
+.page-item .actions .edit:hover { background:#BEE3F8; }
+.page-item .actions .del { background:#FFF5F5; color:#C53030; }
+.page-item .actions .del:hover { background:#FED7D7; }
+
+/* Editor */
+.editor-wrap { display:none; }
+.editor-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+.editor-header h2 { font-size:18px; margin-bottom:0; }
+.editor-header .path-label { font-size:13px; color:#718096; }
+.editor-header .actions { margin-left:auto; display:flex; gap:8px; }
+.editor-header .actions button { padding:8px 16px; border:none; border-radius:8px; cursor:pointer; font-size:13px; font-weight:500; }
+.editor-header .actions .save { background:#3182CE; color:white; }
+.editor-header .actions .save:hover { background:#2B6CB0; }
+.editor-header .actions .back { background:#EDF2F7; color:#4A5568; }
+.editor-header .actions .back:hover { background:#E2E8F0; }
+
+.editor-body { display:flex; gap:16px; min-height:500px; }
+.editor-body .edit-pane { flex:1; display:flex; flex-direction:column; }
+.editor-body .edit-pane textarea { flex:1; min-height:400px; padding:16px; border:1px solid #E2E8F0; border-radius:10px; font-family:'SF Mono',Monaco,Consolas,monospace; font-size:14px; line-height:1.6; resize:vertical; outline:none; }
+.editor-body .edit-pane textarea:focus { border-color:#3182CE; box-shadow:0 0 0 3px rgba(49,130,206,0.1); }
+.editor-body .preview-pane { flex:1; padding:16px; border:1px solid #E2E8F0; border-radius:10px; background:white; overflow-y:auto; line-height:1.7; font-size:14px; }
+.editor-body .preview-pane h1 { font-size:22px; margin:16px 0 8px; }
+.editor-body .preview-pane h2 { font-size:18px; margin:12px 0 6px; }
+.editor-body .preview-pane h3 { font-size:16px; margin:10px 0 4px; }
+.editor-body .preview-pane p { margin:8px 0; color:#4A5568; }
+.editor-body .preview-pane img { max-width:100%; border-radius:8px; margin:8px 0; }
+.editor-body .preview-pane ul, .editor-body .preview-pane ol { padding-left:20px; margin:8px 0; color:#4A5568; }
+.editor-body .preview-pane code { background:#F7FAFC; padding:2px 6px; border-radius:4px; font-size:13px; }
+.editor-body .preview-pane pre { background:#F7FAFC; padding:12px; border-radius:8px; overflow-x:auto; }
+.editor-body .preview-pane blockquote { border-left:3px solid #3182CE; padding:8px 16px; margin:8px 0; color:#4A5568; background:#EBF8FF; border-radius:0 8px 8px 0; }
+.editor-body .preview-pane table { border-collapse:collapse; width:100%; margin:8px 0; }
+.editor-body .preview-pane th, .editor-body .preview-pane td { border:1px solid #E2E8F0; padding:8px 12px; text-align:left; }
+.editor-body .preview-pane th { background:#F7FAFC; font-weight:600; }
+
+/* Upload */
+.upload-zone { border:2px dashed #E2E8F0; border-radius:10px; padding:24px; text-align:center; margin-bottom:16px; cursor:pointer; transition:all .2s; }
+.upload-zone:hover, .upload-zone.drag { border-color:#3182CE; background:#EBF8FF; }
+.upload-zone .icon { font-size:32px; margin-bottom:8px; }
+.upload-zone .text { font-size:14px; color:#718096; }
+.upload-zone .text b { color:#4A5568; }
+
+/* Toast */
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); padding:12px 24px; border-radius:10px; font-size:14px; z-index:999; display:none; box-shadow:0 4px 12px rgba(0,0,0,0.15); }
+.toast.success { background:#38A169; color:white; }
+.toast.error { background:#E53E3E; color:white; }
+.toast.info { background:#3182CE; color:white; }
+
+/* Publish button */
+.publish-btn { position:fixed; bottom:24px; right:24px; padding:12px 24px; background:#38A169; color:white; border:none; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 4px 16px rgba(56,161,105,0.3); z-index:50; transition:all .2s; display:flex; align-items:center; gap:8px; }
+.publish-btn:hover { background:#2F855A; box-shadow:0 6px 20px rgba(56,161,105,0.4); transform:translateY(-1px); }
+.publish-btn:disabled { opacity:0.7; cursor:not-allowed; transform:none; }
+
+/* Mobile */
+@media(max-width:768px) {
+  .sidebar { display:none; }
+  .sidebar.open { display:block; position:fixed; left:0; top:52px; bottom:0; z-index:40; box-shadow:4px 0 16px rgba(0,0,0,0.1); }
+  .editor-body { flex-direction:column; }
+  .editor-body .preview-pane { min-height:200px; max-height:400px; }
+  .mobile-menu-btn { display:block; background:none; border:none; font-size:20px; cursor:pointer; padding:4px; }
+  .publish-btn { bottom:16px; right:16px; padding:10px 20px; font-size:13px; }
+}
+@media(min-width:769px) {
+  .mobile-menu-btn { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <h1>🔐 Админ-панель</h1>
+    <p>Управление сайтом робота-собаки</p>
+    <input type="text" id="loginInput" placeholder="Логин" autocomplete="username">
+    <input type="password" id="passInput" placeholder="Пароль" autocomplete="current-password">
+    <button onclick="login()">Войти</button>
+    <div class="error" id="loginError">Неверный логин или пароль</div>
+  </div>
+</div>
+
+<!-- App -->
+<div class="app" id="app">
+  <div class="app-header">
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+    <h1>📋 Админ-панель</h1>
+    <span class="user" id="userLabel">Администратор</span>
+    <button class="logout" onclick="logout()">Выйти</button>
+  </div>
+
+  <div class="content-wrap">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="section">📄 Контент</div>
+      <div class="item active" onclick="showList('all')" id="nav-all">
+        <span>📑</span> Все страницы <span class="badge" id="countAll">0</span>
+      </div>
+      <div class="item" onclick="showList('pages')" id="nav-pages">
+        <span>📄</span> Страницы <span class="badge" id="countPages">0</span>
+      </div>
+      <div class="item" onclick="showList('blog')" id="nav-blog">
+        <span>📝</span> Блог <span class="badge" id="countBlog">0</span>
+      </div>
+      <div class="section">🛠️ Управление</div>
+      <div class="item" onclick="showSettings()" id="nav-settings">
+        <span>⚙️</span> Настройки
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main" id="mainArea">
+      <!-- Page list -->
+      <div id="listView">
+        <h2>📑 Все страницы</h2>
+        <p class="desc">Выберите страницу для редактирования</p>
+        <div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="searchInput" placeholder="🔍 Поиск страниц..." style="flex:1;min-width:200px;padding:10px 14px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;outline:none;" oninput="filterPages()">
+        </div>
+        <div class="page-list" id="pageList"></div>
+      </div>
+
+      <!-- Editor -->
+      <div class="editor-wrap" id="editorView">
+        <div class="editor-header">
+          <button class="actions back" onclick="showList()">← Назад</button>
+          <h2 id="editorTitle">Редактирование</h2>
+          <span class="path-label" id="editorPath"></span>
+          <div class="actions">
+            <button class="save" onclick="savePage()">💾 Сохранить</button>
+            <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="uploadImage(this)">
+            <button class="back" onclick="document.getElementById('imageInput').click()">🖼️ Добавить фото</button>
+          </div>
+        </div>
+        <div class="upload-zone" id="uploadZone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+          <div class="icon">📸</div>
+          <div class="text"><b>Перетащите фото</b> или нажмите «Добавить фото»</div>
+        </div>
+        <div class="editor-body">
+          <div class="edit-pane">
+            <textarea id="editorTextarea" oninput="updatePreview()" placeholder="Напишите текст в Markdown..."></textarea>
+          </div>
+          <div class="preview-pane" id="previewPane">
+            <p style="color:#A0AEC0;text-align:center;margin-top:100px;">👁️ Предварительный просмотр</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div id="settingsView" style="display:none;">
+        <h2>⚙️ Настройки</h2>
+        <p class="desc">Управление сайтом</p>
+        <div style="background:white;border-radius:12px;padding:24px;border:1px solid #E2E8F0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+            <div>
+              <div style="font-size:16px;font-weight:500;">🚀 Публикация сайта</div>
+              <div style="font-size:13px;color:#718096;margin-top:4px;">Запустить сборку и обновить сайт на сервере</div>
+            </div>
+            <button onclick="publishSite()" style="padding:10px 20px;background:#38A169;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;">🚀 Опубликовать</button>
+          </div>
+        </div>
+        <div style="background:white;border-radius:12px;padding:24px;border:1px solid #E2E8F0;margin-top:12px;">
+          <div style="font-size:16px;font-weight:500;">📊 Статистика</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+            <div style="padding:16px;background:#F7FAFC;border-radius:8px;"><span style="color:#718096;font-size:13px;">Страниц</span><br><span style="font-size:24px;font-weight:700;" id="statPages">0</span></div>
+            <div style="padding:16px;background:#F7FAFC;border-radius:8px;"><span style="color:#718096;font-size:13px;">Статей блога</span><br><span style="font-size:24px;font-weight:700;" id="statBlog">0</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Publish button (floating) -->
+<button class="publish-btn" id="publishBtn" onclick="publishSite()" style="display:none;">🚀 Опубликовать</button>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// State
+let pages = [];
+let currentEditPath = null;
+let currentFilter = 'all';
+
+// Auth check on load
+document.addEventListener('DOMContentLoaded', () => {
+  checkAuth();
+  setupKeyboardShortcuts();
+});
+
+function checkAuth() {
+  fetch('/api/pages')
+    .then(r => {
+      if (r.status === 401) showLogin();
+      else if (r.ok) { r.json().then(d => { pages = d.pages; showApp(); init(); }); }
+      else showLogin();
+    })
+    .catch(() => showLogin());
+}
+
+function showLogin() {
+  document.getElementById('loginWrap').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+function showApp() {
+  document.getElementById('loginWrap').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+}
+
+function login() {
+  const login = document.getElementById('loginInput').value;
+  const password = document.getElementById('passInput').value;
+  fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ login, password })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) { checkAuth(); }
+    else { document.getElementById('loginError').style.display = 'block'; }
+  })
+  .catch(() => { document.getElementById('loginError').style.display = 'block'; });
+}
+
+function logout() {
+  fetch('/api/logout', { method: 'POST' }).then(() => location.reload());
+}
+
+function init() {
+  updateCounts();
+  showList('all');
+  document.getElementById('publishBtn').style.display = 'flex';
+}
+
+function updateCounts() {
+  const all = pages.length;
+  const blog = pages.filter(p => p.type === 'blog').length;
+  const content = pages.filter(p => p.type === 'pages').length;
+  document.getElementById('countAll').textContent = all;
+  document.getElementById('countPages').textContent = content;
+  document.getElementById('countBlog').textContent = blog;
+  document.getElementById('statPages').textContent = content;
+  document.getElementById('statBlog').textContent = blog;
+}
+
+function showList(filter) {
+  currentFilter = filter || currentFilter;
+  document.getElementById('listView').style.display = 'block';
+  document.getElementById('editorView').style.display = 'none';
+  document.getElementById('settingsView').style.display = 'none';
+  
+  document.querySelectorAll('.sidebar .item').forEach(i => i.classList.remove('active'));
+  const navMap = { all:'nav-all', pages:'nav-pages', blog:'nav-blog' };
+  const el = document.getElementById(navMap[currentFilter]);
+  if (el) el.classList.add('active');
+
+  renderPageList();
+}
+
+function renderPageList() {
+  const list = document.getElementById('pageList');
+  const search = (document.getElementById('searchInput').value || '').toLowerCase();
+  
+  let filtered = pages;
+  if (currentFilter !== 'all') filtered = filtered.filter(p => p.type === currentFilter);
+  if (search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search) || p.path.toLowerCase().includes(search));
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:40px;color:#A0AEC0;">😕 Ничего не найдено</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(p => {
+    const icon = p.type === 'blog' ? '📝' : '📄';
+    const typeLabel = p.type === 'blog' ? 'Блог' : 'Страница';
+    return `<div class="page-item" onclick="openEditor('${p.path}')">
+      <div class="icon">${icon}</div>
+      <div class="info">
+        <div class="name">${p.name}</div>
+        <div class="path">${p.path} · ${typeLabel}</div>
+      </div>
+      <div class="actions">
+        <button class="edit" onclick="event.stopPropagation();openEditor('${p.path}')">✏️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterPages() {
+  renderPageList();
+}
+
+function openEditor(path) {
+  currentEditPath = path;
+  document.getElementById('listView').style.display = 'none';
+  document.getElementById('editorView').style.display = 'block';
+  document.getElementById('settingsView').style.display = 'none';
+  document.getElementById('editorTitle').textContent = 'Загрузка...';
+  document.getElementById('editorPath').textContent = path;
+  document.getElementById('editorTextarea').value = '';
+  document.getElementById('previewPane').innerHTML = '<p style="color:#A0AEC0;text-align:center;margin-top:100px;">⏳ Загрузка...</p>';
+
+  fetch('/api/page?path=' + encodeURIComponent(path))
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('editorTitle').textContent = path.split('/').pop().replace('.md','');
+      document.getElementById('editorTextarea').value = d.content;
+      updatePreview();
+    })
+    .catch(() => {
+      toast('Ошибка загрузки страницы', 'error');
+    });
+}
+
+function savePage() {
+  const content = document.getElementById('editorTextarea').value;
+  if (!currentEditPath) return;
+  
+  const btn = document.querySelector('.editor-header .save');
+  btn.textContent = '⏳ Сохраняю...';
+  btn.disabled = true;
+
+  fetch('/api/page?path=' + encodeURIComponent(currentEditPath), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      toast('✅ Страница сохранена', 'success');
+    } else {
+      toast('❌ Ошибка: ' + (d.error || 'неизвестная'), 'error');
+    }
+  })
+  .catch(() => toast('❌ Ошибка соединения', 'error'))
+  .finally(() => {
+    btn.textContent = '💾 Сохранить';
+    btn.disabled = false;
+  });
+}
+
+function updatePreview() {
+  const text = document.getElementById('editorTextarea').value;
+  const preview = document.getElementById('previewPane');
+  
+  // Simple Markdown to HTML renderer
+  let html = text;
+  // Escape HTML tags first
+  html = html.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  // Headers
+  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+  html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+  // Bold and italic
+  html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  // Inline code
+  html = html.replace(/`(.+?)`/g, '<code>$1</code>');
+  // Images
+  html = html.replace(/!\[(.*?)\]\((.*?)\)/g, '<img src="$2" alt="$1" loading="lazy">');
+  // Links
+  html = html.replace(/\[(.+?)\]\((.*?)\)/g, '<a href="$2" target="_blank">$1</a>');
+  // Blockquotes
+  html = html.replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>');
+  // Horizontal rules
+  html = html.replace(/^---$/gm, '<hr>');
+  // Lists
+  html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+  html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+  // Handle ordered lists (need to be more careful)
+  // Paragraphs
+  html = html.replace(/\n\n/g, '</p><p>');
+  html = '<p>' + html + '</p>';
+  // Clean up nested paragraphs from headers
+  html = html.replace(/<p><h([1-6])>/g, '<h$1>');
+  html = html.replace(/<\/h([1-6])><\/p>/g, '</h$1>');
+  html = html.replace(/<p><(ul|ol|li|blockquote|hr|img)/g, '<$1');
+  html = html.replace(/<\/(ul|ol|li|blockquote|hr)><\/p>/g, '</$1>');
+  html = html.replace(/<p><\/p>/g, '');
+  // Code blocks
+  html = html.replace(/<p>```(\w*)\n?([\s\S]*?)```<\/p>/g, '<pre><code>$2</code></pre>');
+  
+  preview.innerHTML = html;
+}
+
+function uploadImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  uploadFile(file);
+  input.value = '';
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag');
+  const files = e.dataTransfer.files;
+  if (files.length > 0) uploadFile(files[0]);
+}
+
+function uploadFile(file) {
+  if (!file.type.startsWith('image/')) {
+    toast('❌ Можно загружать только изображения', 'error');
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    toast('❌ Файл слишком большой (макс 10 МБ)', 'error');
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('image', file);
+
+  toast('⏳ Загружаю...', 'info');
+  fetch('/api/upload', { method: 'POST', body: formData })
+    .then(r => r.json())
+    .then(d => {
+      if (d.url) {
+        const imgMd = `![${file.name}](${d.url})`;
+        const ta = document.getElementById('editorTextarea');
+        const pos = ta.selectionStart || ta.value.length;
+        ta.value = ta.value.slice(0, pos) + '\n' + imgMd + '\n' + ta.value.slice(pos);
+        updatePreview();
+        toast('✅ Изображение добавлено', 'success');
+      } else {
+        toast('❌ Ошибка загрузки', 'error');
+      }
+    })
+    .catch(() => toast('❌ Ошибка соединения', 'error'));
+}
+
+function publishSite() {
+  const btn = document.getElementById('publishBtn');
+  btn.textContent = '⏳ Публикую...';
+  btn.disabled = true;
+  toast('🚀 Запуск сборки сайта...', 'info');
+
+  fetch('/api/publish', { method: 'POST' })
+    .then(r => r.json())
+    .then(d => {
+      if (d.success) {
+        toast('✅ Сайт опубликован!', 'success');
+        btn.textContent = '✅ Опубликовано';
+        setTimeout(() => { btn.textContent = '🚀 Опубликовать'; btn.disabled = false; }, 3000);
+      } else {
+        toast('❌ Ошибка: ' + (d.error || 'неизвестная'), 'error');
+        btn.textContent = '🚀 Опубликовать';
+        btn.disabled = false;
+      }
+    })
+    .catch(() => {
+      toast('❌ Ошибка соединения', 'error');
+      btn.textContent = '🚀 Опубликовать';
+      btn.disabled = false;
+    });
+}
+
+function showSettings() {
+  document.getElementById('listView').style.display = 'none';
+  document.getElementById('editorView').style.display = 'none';
+  document.getElementById('settingsView').style.display = 'block';
+  document.querySelectorAll('.sidebar .item').forEach(i => i.classList.remove('active'));
+  document.getElementById('nav-settings').classList.add('active');
+}
+
+function toggleMobileMenu() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+function setupKeyboardShortcuts() {
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      if (currentEditPath) savePage();
+    }
+  });
+}
+
+// Click on overlay to close mobile menu
+document.addEventListener('click', e => {
+  const sidebar = document.getElementById('sidebar');
+  if (window.innerWidth <= 768 && sidebar.classList.contains('open') && !e.target.closest('.sidebar') && !e.target.closest('.mobile-menu-btn')) {
+    sidebar.classList.remove('open');
+  }
+});
+</script>
+</body>
+</html>

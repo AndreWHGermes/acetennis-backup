@@ -1,0 +1,52 @@
+topic_id: 6
+thread_id: 6
+project: "Визы Индонезии (KITAS)"
+stage: design_ready
+work_type: website
+goal: "Сайт/лендинг для привлечения клиентов на визы KITAS"
+target_audience: "Русскоязычные digital nomads 25-40, релокация на Бали"
+current_phase: voting_complete
+lead: designer
+
+history:
+  - "2026-06-23 22:52: БА → Scout → RLM → Synth — исследование рынка"
+  - "2026-06-24 08:14: Прервано падением системы"
+  - "2026-06-24 06:15+: Восстановление, новый протокол Голосования Приоритета"
+  - "2026-06-24 ~09:00: Голосование Приоритета запущено. Lead: Designer"
+
+artifacts:
+  - "/opt/data/kitas-final-report.md"        # 31 KB — финальный отчёт
+  - "/opt/data/kitas-research.md"            # 29 KB — сырые данные
+  - "/opt/data/competitors-kitas.md"         # 22 KB — конкуренты
+  - "/opt/data/rlm-analysis-kitas.md"        # 32 KB — анализ рынка
+  - "/opt/data/research-plan-kitas.md"       # 10 KB — план
+
+voting_result:
+  timestamp: "2026-06-24T09:00+00:00"
+  method: "TF-IDF Vector Weighting (sklearn)"
+  cost: "0 LLM calls, 0.02s compute"
+  intent:
+    type: website
+    domain: indonesia-visa
+    goal: sales
+  weights:
+    business-assistant: 100.0
+    copywriter: 98.9
+    designer: 82.6
+    synthesizer: 76.1
+    critic: 72.8
+    chief-programmer: 71.9
+    scout: 48.0
+    rlm-analyst: 41.4
+    keeper: 34.8
+    master-keys: 37.4
+  lead: designer
+  pipeline:
+    - business-assistant (планирование)
+    - scout (доисследование если нужно)
+    - rlm-analyst (анализ)
+    - designer (дизайн)
+    - copywriter (тексты)
+    - chief-programmer (вёрстка)
+    - synthesizer (сборка)
+    - critic (ревью)

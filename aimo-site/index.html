@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аймо — Оптовые поставки салфеток и туалетной бумаги в СПб</title>
+<meta name="description" content="Аймо (Аймо СЗ) — производитель и поставщик салфеток и туалетной бумаги для бизнеса в Санкт-Петербурге. Оптовые поставки салфеток, туалетная бумага оптом B2B.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #1A1A1A;
+  background: #FFFFFF;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ===== TYPOGRAPHY ===== */
+h1, h2, h3, h4 { font-family: 'Playfair Display', serif; line-height: 1.2; }
+h1 { font-size: 36px; font-weight: 700; }
+h2 { font-size: 28px; font-weight: 700; text-align: center; margin-bottom: 40px; }
+h3 { font-size: 20px; font-weight: 600; }
+@media (min-width: 768px) {
+  h1 { font-size: 48px; }
+  h2 { font-size: 36px; }
+}
+@media (min-width: 1024px) {
+  h1 { font-size: 64px; }
+  h2 { font-size: 48px; }
+}
+
+.section { padding: 60px 0; }
+.section-label {
+  display: inline-block;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #2D6A4F;
+  margin-bottom: 12px;
+}
+
+/* ===== NAVIGATION ===== */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: rgba(255,255,255,0.98);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.nav-logo img { height: 40px; width: auto; }
+.nav-logo span {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #2D6A4F;
+}
+.nav-links {
+  display: none;
+  flex-direction: column;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #FFFFFF;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  gap: 12px;
+}
+.nav-links.open { display: flex; }
+.nav-links a {
+  font-size: 15px;
+  font-weight: 500;
+  color: #1A1A1A;
+  padding: 8px 0;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: #2D6A4F; }
+.nav-actions { display: flex; align-items: center; gap: 12px; }
+.nav-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-price {
+  background: #2D6A4F;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+  font-family: 'Inter', sans-serif;
+}
+.btn-price:hover { background: #235a42; }
+@media (min-width: 768px) {
+  .nav-links {
+    display: flex !important;
+    flex-direction: row;
+    position: static;
+    padding: 0;
+    border: none;
+    background: transparent;
+    gap: 24px;
+  }
+  .nav-links a { padding: 0; }
+  .nav-toggle { display: none; }
+}
+
+/* ===== HERO ===== */
+.hero {
+  padding: 120px 0 60px;
+  background: #FFFFFF;
+}
+.hero-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.hero-content { order: 2; }
+.hero-image { order: 1; }
+.hero-image img {
+  width: 100%;
+  border-radius: 20px;
+  object-fit: cover;
+  max-height: 400px;
+}
+.hero h1 { margin-bottom: 16px; }
+.hero-sub {
+  font-size: 16px;
+  color: #555;
+  line-height: 1.7;
+  margin-bottom: 28px;
+  max-width: 560px;
+}
+.hero-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #2D6A4F;
+  color: #fff;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+.btn-primary:hover { background: #235a42; }
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: #2D6A4F;
+  border: 2px solid #2D6A4F;
+  padding: 12px 28px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+.btn-secondary:hover { background: #2D6A4F; color: #fff; }
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-size: 28px;
+  font-weight: 800;
+  color: #2D6A4F;
+  line-height: 1.2;
+}
+.stat-label { font-size: 13px; color: #666; margin-top: 4px; }
+@media (min-width: 768px) {
+  .hero { padding: 140px 0 80px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 60px;
+  }
+  .hero-content { order: 1; }
+  .hero-image { order: 2; }
+  .hero-image img { max-height: 500px; }
+  .stat-num { font-size: 36px; }
+}
+
+/* ===== CATALOG ===== */
+.catalog { background: #F7F3EB; }
+.catalog-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+.product-card {
+  background: #FFFFFF;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.product-img {
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  background: #f0ede6;
+  padding: 12px;
+}
+.product-body { padding: 20px; }
+.product-category {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #D4A373;
+  margin-bottom: 6px;
+}
+.product-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  font-family: 'Playfair Display', serif;
+}
+.product-desc { font-size: 14px; color: #555; margin-bottom: 16px; line-height: 1.6; }
+.product-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.spec-item {
+  background: #F7F3EB;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #444;
+}
+.spec-item strong { color: #1A1A1A; }
+.pricing {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: #FEFCF3;
+  border-radius: 8px;
+}
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+.price-row .qty { color: #666; }
+.price-row .amount {
+  font-weight: 700;
+  color: #2D6A4F;
+  font-size: 16px;
+}
+.btn-order {
+  width: 100%;
+  background: #2D6A4F;
+  color: #fff;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+.btn-order:hover { background: #235a42; }
+
+/* Collapsible */
+.collapsible-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2D6A4F;
+  cursor: pointer;
+  border-top: 1px solid #eee;
+  font-family: 'Inter', sans-serif;
+  transition: background 0.2s;
+}
+.collapsible-toggle:hover { background: #f9f9f9; }
+.collapsible-toggle svg { transition: transform 0.3s; flex-shrink: 0; }
+.collapsible-toggle.active svg { transform: rotate(180deg); }
+.collapsible-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, padding 0.4s ease;
+  padding: 0 20px;
+  background: #FEFCF3;
+}
+.collapsible-content.open {
+  max-height: 800px;
+  padding: 16px 20px;
+}
+.collapsible-content p { font-size: 14px; color: #444; line-height: 1.7; }
+.collapsible-content p + p { margin-top: 10px; }
+
+@media (min-width: 768px) {
+  .catalog-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ===== OZON ===== */
+.ozon { background: #FEFCF3; }
+.ozon-desc {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 40px;
+  font-size: 16px;
+  color: #555;
+  line-height: 1.7;
+}
+.ozon-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+.ozon-card {
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+.ozon-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+}
+.ozon-logo {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 12px;
+}
+.ozon-card h4 { font-size: 18px; margin-bottom: 8px; }
+.ozon-card .ozon-price {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2D6A4F;
+  margin-bottom: 6px;
+}
+.ozon-card .ozon-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: #D4A373;
+  margin-bottom: 12px;
+}
+.ozon-card .ozon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2D6A4F;
+  border: 1px solid #2D6A4F;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: background 0.2s, color 0.2s;
+}
+.ozon-card .ozon-link:hover { background: #2D6A4F; color: #fff; }
+@media (min-width: 640px) {
+  .ozon-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ===== REVIEWS ===== */
+.reviews { background: #FFFFFF; }
+.reviews-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+.review-card {
+  background: #F7F3EB;
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+.review-stars {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.review-stars svg { fill: #D4A373; stroke: #D4A373; width: 16px; height: 16px; }
+.review-text {
+  font-size: 14px;
+  color: #444;
+  line-height: 1.7;
+  flex: 1;
+  margin-bottom: 14px;
+  font-style: italic;
+}
+.review-author { font-weight: 600; font-size: 15px; }
+.review-company { font-size: 13px; color: #777; }
+.review-date { font-size: 12px; color: #999; margin-top: 4px; }
+@media (min-width: 640px) {
+  .reviews-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1024px) {
+  .reviews-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ===== CALCULATOR ===== */
+.calculator { background: #F7F3EB; }
+.calc-form {
+  max-width: 600px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  padding: 32px;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.form-group { margin-bottom: 20px; }
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #1A1A1A;
+}
+.form-group select,
+.form-group input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: 'Inter', sans-serif;
+  background: #fff;
+  transition: border-color 0.2s;
+}
+.form-group select:focus,
+.form-group input:focus {
+  outline: none;
+  border-color: #2D6A4F;
+  box-shadow: 0 0 0 3px rgba(45,106,79,0.1);
+}
+.btn-calc {
+  width: 100%;
+  background: #2D6A4F;
+  color: #fff;
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: background 0.2s;
+}
+.btn-calc:hover { background: #235a42; }
+.calc-result {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  display: none;
+}
+.calc-result.show { display: block; }
+.calc-result.success { background: #e8f5e9; color: #1b5e20; }
+.calc-result.info { background: #fff3e0; color: #e65100; }
+.calc-result .sum-line {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2D6A4F;
+  margin-top: 8px;
+}
+.calc-result .unit-price {
+  font-size: 14px;
+  color: #555;
+}
+
+/* ===== ABOUT ===== */
+.about { background: #FFFFFF; }
+.about-text {
+  max-width: 800px;
+  margin: 0 auto;
+}
+.about-text p { font-size: 15px; color: #444; line-height: 1.8; margin-bottom: 14px; }
+
+/* ===== BENEFITS ===== */
+.benefits { background: #FEFCF3; }
+.benefits-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+.benefit-card {
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  transition: transform 0.2s;
+}
+.benefit-card:hover { transform: translateY(-4px); }
+.benefit-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  color: #2D6A4F;
+}
+.benefit-card h4 { font-size: 18px; margin-bottom: 8px; }
+.benefit-card p { font-size: 14px; color: #555; line-height: 1.6; }
+@media (min-width: 640px) {
+  .benefits-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1024px) {
+  .benefits-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ===== PROCESS ===== */
+.process { background: #FFFFFF; }
+.process-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.process-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  background: #F7F3EB;
+  border-radius: 14px;
+}
+.process-num {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  background: #2D6A4F;
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+}
+.process-step-content h4 { font-size: 17px; margin-bottom: 4px; }
+.process-step-content p { font-size: 14px; color: #555; }
+@media (min-width: 640px) {
+  .process-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ===== CTA ===== */
+.cta {
+  background: #1B4332;
+  padding: 60px 0;
+}
+.cta h2 { color: #fff; }
+.cta-form {
+  max-width: 520px;
+  margin: 0 auto;
+}
+.cta-form .form-group label { color: #ccc; }
+.cta-form input,
+.cta-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: 'Inter', sans-serif;
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+  transition: border-color 0.2s, background 0.2s;
+}
+.cta-form input::placeholder,
+.cta-form textarea::placeholder { color: rgba(255,255,255,0.5); }
+.cta-form input:focus,
+.cta-form textarea:focus {
+  outline: none;
+  border-color: #D4A373;
+  background: rgba(255,255,255,0.12);
+}
+.cta-form textarea { min-height: 100px; resize: vertical; }
+.btn-cta {
+  width: 100%;
+  background: #D4A373;
+  color: #1B4332;
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: background 0.2s;
+}
+.btn-cta:hover { background: #c49565; }
+
+/* ===== FOOTER ===== */
+footer {
+  background: #1A1A1A;
+  color: #ccc;
+  padding: 48px 0 32px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+.footer-brand img { height: 40px; width: auto; margin-bottom: 12px; }
+.footer-brand p { font-size: 14px; line-height: 1.7; color: #999; }
+.footer-col h4 {
+  color: #fff;
+  font-size: 16px;
+  margin-bottom: 16px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+}
+.footer-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #999;
+  margin-bottom: 10px;
+}
+.footer-contact-item svg { color: #D4A373; flex-shrink: 0; }
+.footer-socials {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+.footer-socials a {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  transition: border-color 0.2s, color 0.2s;
+}
+.footer-socials a:hover { border-color: #D4A373; color: #D4A373; }
+.footer-bottom {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid #333;
+  text-align: center;
+  font-size: 13px;
+  color: #666;
+}
+.footer-inn {
+  font-size: 13px;
+  color: #777;
+  margin-top: 8px;
+}
+@media (min-width: 768px) {
+  .footer-grid { grid-template-columns: 2fr 1fr 1fr; }
+}
+
+/* ===== UTILITY ===== */
+.text-center { text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+        <img src="/images/aimo-logo.svg" alt="Аймо" width="120" height="68">
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#hero">Главная</a>
+      <a href="#catalog">Каталог</a>
+      <a href="#ozon">Ozon</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#footer">Контакты</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-price" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Получить прайс</button>
+      <button class="nav-toggle" id="navToggle" aria-label="Меню">
+        <svg id="menuIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        <svg id="closeIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <span class="section-label">B2B Поставки</span>
+        <h1>Чистота и комфорт для вашего бизнеса</h1>
+        <p class="hero-sub">Профессиональные оптовые поставки салфеток и туалетной бумаги для ресторанов, отелей, клиник, фитнес-центров и офисов в Санкт-Петербурге и Ленинградской области.</p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            Смотреть каталог
+          </button>
+          <button class="btn-secondary" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Получить оптовый прайс</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-num">4+</div>
+            <div class="stat-label">года на рынке</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">50+</div>
+            <div class="stat-label">постоянных клиентов</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">24ч</div>
+            <div class="stat-label">поставка по СПб</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="/images/product1.jpg" alt="Продукция Аймо" onerror="this.style.display='none'">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CATALOG ===== -->
+<section class="section catalog" id="catalog">
+  <div class="container">
+    <span class="section-label" style="display:block;text-align:center">Каталог</span>
+    <h2>Наша продукция</h2>
+    <div class="catalog-grid">
+
+      <!-- Товар 1: Пёрышко -->
+      <div class="product-card">
+        <img class="product-img" src="/images/napkin1.png" alt="Салфетки Пёрышко 100шт" onerror="this.style.display='none'">
+        <div class="product-body">
+          <div class="product-category">Салфетки бумажные</div>
+          <h3 class="product-title">Салфетки «Пёрышко» 100шт</h3>
+          <p class="product-desc">Мягкие трёхслойные салфетки премиум-класса для ресторанов и кафе. Деликатная текстура и высокое качество.</p>
+          <div class="product-specs">
+            <div class="spec-item"><strong>Формат:</strong> 33×33 см</div>
+            <div class="spec-item"><strong>Слоёв:</strong> 3</div>
+            <div class="spec-item"><strong>Цвет:</strong> Белый</div>
+            <div class="spec-item"><strong>Упаковка:</strong> 100 шт</div>
+          </div>
+          <div class="pricing">
+            <div class="price-row"><span class="qty">от 1 короба (50 уп.)</span><span class="amount">779 ₽/уп.</span></div>
+            <div class="price-row"><span class="qty">от 3 коробов</span><span class="amount">708 ₽/уп.</span></div>
+            <div class="price-row"><span class="qty">от 5 коробов</span><span class="amount">672 ₽/уп.</span></div>
+          </div>
+          <button class="btn-order" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Заказать оптом</button>
+        </div>
+        <button class="collapsible-toggle" data-target="seo1">
+          Подробнее о товаре
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="collapsible-content" id="seo1">
+          <p>Салфетки «Пёрышко» — оптимальный выбор для предприятий HoReCa, где важны презентабельность сервировки и комфорт гостей. Благодаря трёхслойной структуре салфетки отлично впитывают влагу, не рвутся и сохраняют форму. Подходят для ресторанов, кафе, столовых, кейтеринговых компаний и кофеен.</p>
+          <p>Преимущества продукции «Аймо»: стабильно высокое качество каждой партии, экологически безопасные материалы, доступная оптовая цена. При заказе от 50 упаковок действует самая выгодная цена — 672 ₽ за упаковку. Рекомендуем комбинировать с туалетной бумагой для комплексного снабжения вашего бизнеса.</p>
+        </div>
+      </div>
+
+      <!-- Товар 2: Облачко -->
+      <div class="product-card">
+        <img class="product-img" src="/images/napkin2.webp" alt="Салфетки Облачко 120шт" onerror="this.style.display='none'">
+        <div class="product-body">
+          <div class="product-category">Салфетки бумажные</div>
+          <h3 class="product-title">Салфетки «Облачко» 120шт</h3>
+          <p class="product-desc">Ультрамягкие салфетки повышенной плотности. Идеальны для салонов красоты, клиник и спа-центров.</p>
+          <div class="product-specs">
+            <div class="spec-item"><strong>Формат:</strong> 33×33 см</div>
+            <div class="spec-item"><strong>Слоёв:</strong> 4</div>
+            <div class="spec-item"><strong>Цвет:</strong> Белый</div>
+            <div class="spec-item"><strong>Упаковка:</strong> 120 шт</div>
+          </div>
+          <div class="pricing">
+            <div class="price-row"><span class="qty">от 1 короба (40 уп.)</span><span class="amount">897 ₽/уп.</span></div>
+            <div class="price-row"><span class="qty">от 3 коробов</span><span class="amount">815 ₽/уп.</span></div>
+            <div class="price-row"><span class="qty">от 5 коробов</span><span class="amount">775 ₽/уп.</span></div>
+          </div>
+          <button class="btn-order" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Заказать оптом</button>
+        </div>
+        <button class="collapsible-toggle" data-target="seo2">
+          Подробнее о товаре
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="collapsible-content" id="seo2">
+          <p>Салфетки «Облачко» — наша премиальная линейка с четырёхслойной структурой, созданная для максимального комфорта. Благодаря повышенной плотности и мягкости они идеально подходят для салонов красоты, медицинских центров, стоматологий, спа-салонов и гостиниц премиум-класса.</p>
+          <p>Продукция прошла дерматологический контроль и подходит для чувствительной кожи. Четыре слоя обеспечивают отличную впитываемость и прочность во влажном состоянии. При заказе от 5 коробов цена снижается до 775 ₽ за упаковку, что делает «Облачко» выгодным решением для оптовых покупателей салфеток в СПб.</p>
+        </div>
+      </div>
+
+      <!-- Товар 3: Бумага 27,5м -->
+      <div class="product-card">
+        <img class="product-img" src="/images/tp_private.png" alt="Туалетная бумага 4 слоя 27,5м" onerror="this.style.display='none'">
+        <div class="product-body">
+          <div class="product-category">Туалетная бумага</div>
+          <h3 class="product-title">Туалетная бумага 4 слоя 27,5м, 6 рулонов</h3>
+          <p class="product-desc">Экономичная туалетная бумага премиум-качества для офисов и бизнес-центров. Оптимальный баланс цены и комфорта.</p>
+          <div class="product-specs">
+            <div class="spec-item"><strong>Слоёв:</strong> 4</div>
+            <div class="spec-item"><strong>Длина:</strong> 27,5 м</div>
+            <div class="spec-item"><strong>Рулонов:</strong> 6</div>
+            <div class="spec-item"><strong>Тип:</strong> Перфорированная</div>
+          </div>
+          <div class="pricing">
+            <div class="price-row"><span class="qty">от 1 короба (32 уп.)</span><span class="amount">632 ₽/уп.</span></div>
+            <div class="price-row"><span class="qty">от 3 коробов</span><span class="amount">575 ₽/уп.</span></div>
+            <div class="price-row"><span class="qty">от 5 коробов</span><span class="amount">546 ₽/уп.</span></div>
+          </div>
+          <button class="btn-order" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Заказать оптом</button>
+        </div>
+        <button class="collapsible-toggle" data-target="seo3">
+          Подробнее о товаре
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="collapsible-content" id="seo3">
+          <p>Туалетная бумага 4 слоя 27,5 м в упаковке 6 рулонов — идеальное решение для оснащения офисов, бизнес-центров, образовательных учреждений и административных зданий. Четырёхслойная структура обеспечивает комфорт и надёжность, а длина 27,5 метра позволяет снизить частоту замены рулонов.</p>
+          <p>Бумага производится из целлюлозы высшего качества, полностью растворима в воде и безопасна для систем канализации. Оптовая цена от 5 коробов составляет всего 546 ₽ за упаковку — существенная экономия при регулярных поставках. Рекомендуем для бизнесов с высокой проходимостью.</p>
+        </div>
+      </div>
+
+      <!-- Товар 4: Бумага 82,8м -->
+      <div class="product-card">
+        <img class="product-img" src="/images/tp_business.png" alt="Туалетная бумага 5 слоёв 82,8м" onerror="this.style.display='none'">
+        <div class="product-body">
+          <div class="product-category">Туалетная бумага</div>
+          <h3 class="product-title">Туалетная бумага 5 слоёв 82,8м, 1 рулон</h3>
+          <p class="product-desc">Профессиональная туалетная бумага премиум-класса для отелей, фитнес-клубов и ресторанов. Максимальная длина рулона.</p>
+          <div class="product-specs">
+            <div class="spec-item"><strong>Слоёв:</strong> 5</div>
+            <div class="spec-item"><strong>Длина:</strong> 82,8 м</div>
+            <div class="spec-item"><strong>Рулонов:</strong> 1</div>
+            <div class="spec-item"><strong>Тип:</strong> Перфорированная</div>
+          </div>
+          <div class="pricing">
+            <div class="price-row"><span class="qty">от 1 короба (30 рул.)</span><span class="amount">384 ₽/рул.</span></div>
+            <div class="price-row"><span class="qty">от 3 коробов</span><span class="amount">349 ₽/рул.</span></div>
+            <div class="price-row"><span class="qty">от 5 коробов</span><span class="amount">332 ₽/рул.</span></div>
+          </div>
+          <button class="btn-order" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Заказать оптом</button>
+        </div>
+        <button class="collapsible-toggle" data-target="seo4">
+          Подробнее о товаре
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="collapsible-content" id="seo4">
+          <p>Профессиональная туалетная бумага 5 слоёв с длиной рулона 82,8 метра — наше флагманское решение для бизнеса. Разработана специально для объектов с высокой проходимостью: отелей, фитнес-клубов, ресторанов, торговых центров и госучреждений. Огромный рулон заменяет до 15 стандартных, что значительно снижает затраты на обслуживание туалетных комнат.</p>
+          <p>Пятислойная структура обеспечивает исключительную прочность и комфорт. Продукция поставляется в удобной промышленной упаковке. При оптовом заказе от 5 коробов цена за рулон снижается до 332 ₽ — выгодное предложение для тех, кто ценит качество и экономит на обслуживании.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== OZON ===== -->
+<section class="section ozon" id="ozon">
+  <div class="container">
+    <span class="section-label" style="display:block;text-align:center">Онлайн-площадка</span>
+    <h2>Также представлены на Ozon</h2>
+    <p class="ozon-desc">Малые партии нашей продукции доступны для заказа на Ozon с быстрой доставкой по всей России. Для крупных оптовых партий — заказывайте напрямую у нас со скидкой до 15%.</p>
+    <div class="ozon-grid">
+      <div class="ozon-card" onclick="window.open('#','_blank')">
+        <svg class="ozon-logo" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#005BFF"/><text x="24" y="24" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="white">O</text></svg>
+        <h4>Салфетки «Пёрышко» на Ozon</h4>
+        <div class="ozon-price">от 849 ₽</div>
+        <div class="ozon-rating">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          4.8
+        </div>
+        <span class="ozon-link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          Смотреть на Ozon
+        </span>
+      </div>
+      <div class="ozon-card" onclick="window.open('#','_blank')">
+        <svg class="ozon-logo" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#005BFF"/><text x="24" y="24" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="white">O</text></svg>
+        <h4>Салфетки «Облачко» на Ozon</h4>
+        <div class="ozon-price">от 979 ₽</div>
+        <div class="ozon-rating">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          4.8
+        </div>
+        <span class="ozon-link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          Смотреть на Ozon
+        </span>
+      </div>
+      <div class="ozon-card" onclick="window.open('#','_blank')">
+        <svg class="ozon-logo" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#005BFF"/><text x="24" y="24" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="white">O</text></svg>
+        <h4>Туалетная бумага на Ozon</h4>
+        <div class="ozon-price">от 689 ₽</div>
+        <div class="ozon-rating">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          4.8
+        </div>
+        <span class="ozon-link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          Смотреть на Ozon
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== REVIEWS ===== -->
+<section class="section reviews" id="reviews">
+  <div class="container">
+    <span class="section-label" style="display:block;text-align:center">Отзывы</span>
+    <h2>Отзывы наших клиентов</h2>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="review-stars">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="review-text">«Работаем с Аймо уже полтора года. Салфетки отличного качества — мягкие, прочные, хорошо впитывают. Доставка всегда вовремя, менеджер на связи. Рекомендую коллегам по ресторанному бизнесу.»</p>
+        <div class="review-author">Александр Петров</div>
+        <div class="review-company">Ресторан «Северная кухня»</div>
+        <div class="review-date">Март 2026</div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="review-text">«Для нашего салона красоты важно, чтобы расходники были не только качественными, но и эстетичными. Салфетки «Облачко» — идеальный вариант. Мягкие, хорошо пахнут. К тому же очень выгодно оптом.»</p>
+        <div class="review-author">Елена Соколова</div>
+        <div class="review-company">Салон красоты «Эстетик»</div>
+        <div class="review-date">Февраль 2026</div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="review-text">«Клиника — место, где гигиена превыше всего. Сотрудничаем с Аймо по поставкам салфеток и туалетной бумаги. Вся продукция сертифицирована, качество стабильное. Отдельное спасибо за пунктуальность.»</p>
+        <div class="review-author">Мария Иванова</div>
+        <div class="review-company">Медицинский центр «Здоровье+»</div>
+        <div class="review-date">Январь 2026</div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="review-text">«В фитнес-клубе расходники расходуются быстро. Бумага 82,8 метра — вообще находка! Огромный рулон ставишь и забываешь на неделю. Качество отличное, цена адекватная. Всем доволен.»</p>
+        <div class="review-author">Дмитрий Орлов</div>
+        <div class="review-company">Фитнес-клуб «Iron Body»</div>
+        <div class="review-date">Декабрь 2025</div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="review-text">«Для отеля важно, чтобы всё было на уровне. С Аймо работаем уже год — поставляют салфетки и бумагу для всех номеров. Качество премиальное, гости довольны. Рекомендую!»</p>
+        <div class="review-author">Анна Смирнова</div>
+        <div class="review-company">Отель «Невский Гранд»</div>
+        <div class="review-date">Ноябрь 2025</div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="review-text">«Офис на 150 человек — расход бумаги колоссальный. Перешли на Аймо, заказали бумагу 4 слоя в оптовой упаковке. Экономия по сравнению с розницей вышла более 30%. Качество отличное, доставка без задержек.»</p>
+        <div class="review-author">Сергей Козлов</div>
+        <div class="review-company">Офисный центр «Бизнес Плаза»</div>
+        <div class="review-date">Октябрь 2025</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CALCULATOR ===== -->
+<section class="section calculator" id="calculator">
+  <div class="container">
+    <span class="section-label" style="display:block;text-align:center">Калькулятор</span>
+    <h2>Рассчитайте стоимость оптовой партии</h2>
+    <div class="calc-form">
+      <div class="form-group">
+        <label for="calcProduct">Товар</label>
+        <select id="calcProduct">
+          <option value="peryshko">Салфетки «Пёрышко» 100шт</option>
+          <option value="oblachko">Салфетки «Облачко» 120шт</option>
+          <option value="bumaga27">Туалетная бумага 27,5м, 6 рул.</option>
+          <option value="bumaga82">Туалетная бумага 82,8м, 1 рул.</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="calcQty">Количество упаковок</label>
+        <input type="number" id="calcQty" min="1" value="10">
+      </div>
+      <div class="form-group">
+        <label for="calcAddress">Адрес доставки</label>
+        <select id="calcAddress">
+          <option value="spb">Санкт-Петербург</option>
+          <option value="lo">Ленинградская область</option>
+        </select>
+      </div>
+      <button class="btn-calc" onclick="calculateDelivery()">Рассчитать</button>
+      <div id="calcResult" class="calc-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section class="section about" id="about">
+  <div class="container">
+    <span class="section-label" style="display:block;text-align:center">О компании</span>
+    <h2>О компании Аймо</h2>
+    <div class="about-text">
+      <button class="collapsible-toggle" data-target="aboutSeo" style="border:1px solid #eee;border-radius:10px;margin-bottom:0;padding:16px 20px;">
+        <span style="font-size:16px;font-weight:600;">Подробнее о нас</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="collapsible-content" id="aboutSeo" style="background:#fff;padding:0 20px;">
+        <p>О компании Аймо (Аймо СЗ) — производитель и поставщик салфеток и туалетной бумаги для бизнеса в Санкт-Петербурге. Мы специализируемся на оптовых поставках салфеток и туалетной бумаги оптом для предприятий HoReCa, медицинских учреждений, фитнес-клубов, офисных центров и гостиниц.</p>
+        <p>Наша миссия — обеспечить бизнесы Санкт-Петербурга и Ленинградской области качественной бумажной продукцией по оптовым ценам с быстрой доставкой. Мы работаем напрямую с производителями, что позволяет нам предлагать цены ниже рыночных при стабильно высоком качестве. Вся продукция имеет необходимые сертификаты соответствия и проходит контроль качества.</p>
+        <p>За 4+ лет работы мы сформировали базу из более 50 постоянных клиентов, которым гарантируем стабильные поставки, персональный подход и гибкие условия сотрудничества. Мы понимаем специфику B2B-сегмента и предлагаем удобную фасовку для бизнеса любого масштаба — от небольших кофеен до крупных офисных центров.</p>
+        <p>Выбирая Аймо, вы получаете надёжного партнёра, который ценит ваше время и деньги. Свяжитесь с нами для расчёта индивидуального коммерческого предложения.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BENEFITS ===== -->
+<section class="section benefits" id="benefits">
+  <div class="container">
+    <span class="section-label" style="display:block;text-align:center">Преимущества</span>
+    <h2>Почему выбирают нас</h2>
+    <div class="benefits-grid">
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.906C11.411 5.387 13 4 15 4s3.294 1.387 4.2 2.906A7 7 0 0 1 18 20h-7"/><path d="M12 20V10"/></svg>
+        </div>
+        <h4>Оптовые цены</h4>
+        <p>Прямые поставки от производителя без посредников. Скидки до 15% при заказе крупных партий. Самые выгодные цены на рынке СПб.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><polygon points="6 17 12 21 18 17"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
+        </div>
+        <h4>Стабильные поставки</h4>
+        <p>Собственный склад в СПб обеспечивает бесперебойное наличие всей продукции. Поставка в течение 24 часов по городу.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h4>Качество</h4>
+        <p>Вся продукция сертифицирована, проходит контроль качества. Используем только безопасные материалы для вашего бизнеса.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.55 4.24a1 1 0 0 0-1.1 0L2 6.5"/><path d="M2 6.5v9.38a1 1 0 0 0 .64.93l5.27 2.08a1 1 0 0 0 1.18-.35"/><path d="M22 6.5v9.38a1 1 0 0 1-.64.93l-5.27 2.08a1 1 0 0 1-1.18-.35"/><path d="M2 6.5h20"/><path d="M12 12v4"/><path d="M16 11v3"/><path d="M8 11v3"/></svg>
+        </div>
+        <h4>Удобная фасовка</h4>
+        <p>Различные форматы упаковки под любой бизнес — от небольших партий до промышленных объёмов. Индивидуальные условия.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z"/></svg>
+        </div>
+        <h4>B2B фокус</h4>
+        <p>Полностью ориентированы на бизнес-клиентов. Понимаем потребности корпоративных заказчиков и предлагаем релевантные решения.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h4>Персональный менеджер</h4>
+        <p>Закреплённый персональный менеджер, который знает ваш бизнес. Быстрая обратная связь и индивидуальные условия сотрудничества.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROCESS ===== -->
+<section class="section process" id="process">
+  <div class="container">
+    <span class="section-label" style="display:block;text-align:center">Процесс</span>
+    <h2>Как мы работаем</h2>
+    <div class="process-grid">
+      <div class="process-step">
+        <div class="process-num">1</div>
+        <div class="process-step-content">
+          <h4>Заявка</h4>
+          <p>Оставляете заявку на сайте, по телефону или в мессенджере. Наш менеджер свяжется с вами в течение 15 минут.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="process-num">2</div>
+        <div class="process-step-content">
+          <h4>Расчёт</h4>
+          <p>Рассчитываем стоимость с учётом объёма партии и условий доставки. Готовим индивидуальное коммерческое предложение.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="process-num">3</div>
+        <div class="process-step-content">
+          <h4>Согласование</h4>
+          <p>Согласовываем детали поставки, подписываем договор. Возможна оплата по безналичному расчёту с НДС.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="process-num">4</div>
+        <div class="process-step-content">
+          <h4>Поставка</h4>
+          <p>Доставляем заказ в удобное время. По СПб — в течение 24 часов. По ЛО — по согласованному графику.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta" id="cta">
+  <div class="container">
+    <h2 style="margin-bottom:16px;">Получить оптовый прайс</h2>
+    <p style="text-align:center;color:rgba(255,255,255,0.7);margin-bottom:32px;font-size:15px;">Оставьте заявку, и мы отправим вам актуальный прайс-лист со специальными ценами</p>
+    <form class="cta-form" onsubmit="event.preventDefault();alert('Спасибо! Мы свяжемся с вами в ближайшее время.');this.reset();">
+      <div class="form-group">
+        <label for="ctaName">Ваше имя</label>
+        <input type="text" id="ctaName" placeholder="Иван Иванов" required>
+      </div>
+      <div class="form-group">
+        <label for="ctaPhone">Телефон</label>
+        <input type="tel" id="ctaPhone" placeholder="+7 (999) 123-45-67" required>
+      </div>
+      <div class="form-group">
+        <label for="ctaComment">Комментарий</label>
+        <textarea id="ctaComment" placeholder="Напишите, какой товар и объём вас интересуют"></textarea>
+      </div>
+      <button type="submit" class="btn-cta">Отправить заявку</button>
+    </form>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer id="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="/images/aimo-logo.svg" alt="Аймо" width="120" height="68" style="filter:brightness(10);">
+        <p>Профессиональные оптовые поставки салфеток и туалетной бумаги для бизнеса в Санкт-Петербурге. Более 4 лет на рынке B2B-поставок.</p>
+        <div class="footer-socials">
+          <a href="#" aria-label="Telegram">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </a>
+          <a href="#" aria-label="WhatsApp">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </a>
+          <a href="#" aria-label="VK">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Контакты</h4>
+        <div class="footer-contact-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>195112, г. Санкт-Петербург, пр-кт Энергетиков, д. 4, к. 1, стр. 1, офис 302</span>
+        </div>
+        <div class="footer-contact-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>+7 (921) 450-36-17</span>
+        </div>
+        <div class="footer-contact-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>aimonw@yandex.ru</span>
+        </div>
+        <div class="footer-contact-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Пн–Пт: 9:00–18:00 (МСК)</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Информация</h4>
+        <div class="footer-contact-item" style="flex-direction:column;align-items:flex-start;gap:4px;">
+          <span>ИНН: 7806620965</span>
+          <span>ОГРН: 1247800063610</span>
+        </div>
+        <div class="footer-inn" style="margin-top:12px;">
+          <a href="#" style="color:#D4A373;text-decoration:underline;">Политика конфиденциальности</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Аймо (Аймо СЗ). Все права защищены.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+// ===== Mobile nav toggle =====
+document.getElementById('navToggle').addEventListener('click', function() {
+  const links = document.getElementById('navLinks');
+  const menuIcon = document.getElementById('menuIcon');
+  const closeIcon = document.getElementById('closeIcon');
+  links.classList.toggle('open');
+  if (links.classList.contains('open')) {
+    menuIcon.style.display = 'none';
+    closeIcon.style.display = 'block';
+  } else {
+    menuIcon.style.display = 'block';
+    closeIcon.style.display = 'none';
+  }
+});
+
+// Close nav on link click
+document.querySelectorAll('.nav-links a').forEach(function(link) {
+  link.addEventListener('click', function() {
+    const links = document.getElementById('navLinks');
+    links.classList.remove('open');
+    document.getElementById('menuIcon').style.display = 'block';
+    document.getElementById('closeIcon').style.display = 'none';
+  });
+});
+
+// ===== Collapsible =====
+document.querySelectorAll('.collapsible-toggle').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    const targetId = this.getAttribute('data-target');
+    const content = document.getElementById(targetId);
+    if (!content) return;
+
+    const isOpen = content.classList.contains('open');
+    content.classList.toggle('open');
+    this.classList.toggle('active');
+
+    // Close other collapsibles in same section? No — keep independent
+  });
+});
+
+// ===== Calculator =====
+const productPrices = {
+  peryshko: { min: 672, mid: 708, max: 779, name: 'Салфетки «Пёрышко»' },
+  oblachko: { min: 775, mid: 815, max: 897, name: 'Салфетки «Облачко»' },
+  bumaga27: { min: 546, mid: 575, max: 632, name: 'Бумага 27,5м' },
+  bumaga82: { min: 332, mid: 349, max: 384, name: 'Бумага 82,8м' }
+};
+
+function calculateDelivery() {
+  const productEl = document.getElementById('calcProduct');
+  const qtyEl = document.getElementById('calcQty');
+  const addrEl = document.getElementById('calcAddress');
+  const resultEl = document.getElementById('calcResult');
+
+  const productKey = productEl.value;
+  const qty = parseInt(qtyEl.value) || 0;
+  const addr = addrEl.value;
+  const prod = productPrices[productKey];
+
+  if (qty < 1) {
+    resultEl.className = 'calc-result show info';
+    resultEl.innerHTML = 'Пожалуйста, укажите количество упаковок.';
+    return;
+  }
+
+  // Determine price based on quantity
+  let unitPrice;
+  if (qty >= 150) { // ~5 коробов
+    unitPrice = prod.min;
+  } else if (qty >= 90) { // ~3 короба
+    unitPrice = prod.mid;
+  } else {
+    unitPrice = prod.max;
+  }
+
+  const total = qty * unitPrice;
+  let deliveryMsg = '';
+  let deliveryIcon = '';
+
+  if (addr === 'spb') {
+    if (qty >= 10) {
+      deliveryMsg = 'Бесплатная доставка по Санкт-Петербургу!';
+      deliveryIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2D6A4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg>';
+    } else {
+      deliveryMsg = 'Минимальная партия для доставки по СПб — 10 упаковок. Вы можете заказать малую партию на Ozon.';
+      deliveryIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e65100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+    }
+  } else { // Ленобласть
+    if (qty >= 20) {
+      deliveryMsg = 'Бесплатная доставка по Ленинградской области!';
+      deliveryIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2D6A4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;"><polyline points="20 6 9 17 4 12"/></svg>';
+    } else {
+      deliveryMsg = 'Доставка по ЛО — 1500₽ (бесплатно от 20 упаковок)';
+      deliveryIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e65100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><polygon points="6 17 12 21 18 17"/><line x1="12" y1="12" x2="12" y2="21"/></svg>';
+    }
+  }
+
+  const isFree = deliveryMsg.includes('Бесплатная');
+  const isError = deliveryMsg.includes('Минимальная');
+
+  resultEl.className = 'calc-result show ' + (isError ? 'info' : 'success');
+
+  let html = '<div>' + deliveryIcon + deliveryMsg + '</div>';
+  html += '<div class="sum-line">Итого: ' + total.toLocaleString('ru-RU') + ' ₽</div>';
+  html += '<div class="unit-price">Цена за единицу: ' + unitPrice.toLocaleString('ru-RU') + ' ₽</div>';
+
+  if (isFree && addr === 'lo') {
+    html += '<div class="unit-price" style="margin-top:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2D6A4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg> Доставка включена</div>';
+  }
+
+  resultEl.innerHTML = html;
+}
+</script>
+
+</body>
+</html>

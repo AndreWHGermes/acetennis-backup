@@ -1,0 +1,98 @@
+{
+  "rules": [],
+  "cases": [
+    {
+      "id": "CASE-0001",
+      "timestamp": "2026-06-24T15:20:22.937207",
+      "project_type": "website",
+      "goal": "sales",
+      "agents_used": [
+        "ba",
+        "scout",
+        "designer",
+        "chief"
+      ],
+      "chain": "ba→scout→designer→chief",
+      "critic_score": 45,
+      "user_score": 5,
+      "execution_time": 3600,
+      "result_status": "success",
+      "notes": "Тестовый кейс KITAS"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "CAND-0001",
+      "description": "AI-чат на сайте повышает конверсию на 30%",
+      "category": "websites",
+      "source": "scout",
+      "status": "candidate",
+      "created": "2026-06-24T15:20:23.151856",
+      "tests": 0,
+      "avg_score": 0
+    }
+  ],
+  "counter": 1,
+  "decisions": [
+    {
+      "id": "DEC-0001",
+      "decision": "NextJS для KITAS сайта",
+      "alternatives": [
+        "Vue",
+        "Astro"
+      ],
+      "reasoning": [
+        "SEO важно",
+        "скорость",
+        "экспертиза"
+      ],
+      "result": "success",
+      "domain": "website",
+      "created": "2026-06-24T15:24:09.339334"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "PRM-0001",
+      "agent": "designer",
+      "prompt": "Создай дизайн лендинга используя Design DNA",
+      "task_type": "website",
+      "rating": 5,
+      "uses": 0,
+      "created": "2026-06-24T15:24:09.414911"
+    },
+    {
+      "id": "PRM-0002",
+      "agent": "scout",
+      "prompt": "Собери 20 референсов для ниши",
+      "task_type": "research",
+      "rating": 4,
+      "uses": 0,
+      "created": "2026-06-24T15:24:09.485698"
+    }
+  ],
+  "experiments": [
+    {
+      "id": "EXP-0001",
+      "name": "Hero A/B test",
+      "description": "Сравнение старого и нового Hero",
+      "variant_a": "Старый Hero: заголовок + подпись + CTA",
+      "variant_b": "Новый Hero: заголовок 72px + видео + 2 CTA",
+      "category": "websites",
+      "status": "running",
+      "results_a": [],
+      "results_b": [],
+      "created": "2026-06-24T15:24:09.562523"
+    }
+  ],
+  "goals": {
+    "total_projects": 1,
+    "avg_user_rating": 5.0,
+    "avg_critic_score": 45.0,
+    "avg_speed_min": 60.0,
+    "success_rate": 100.0,
+    "rules_count": 0,
+    "decisions_count": 1,
+    "updated": "2026-06-24T15:24:09.623034"
+  }
+}

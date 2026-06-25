@@ -1,0 +1,697 @@
+---
+name: multi-agent-system
+description: "Operate a multi-agent system: two-mode architecture (orchestrator/secretary), agent routing via delegate_task with SOUL.md, Cloud Code per-agent, no-impersonation rule."
+version: 2.0.0
+author: Hermes Agent
+license: MIT
+platforms: [linux]
+metadata:
+  hermes:
+    tags: [multi-agent, architecture, routing, orchestration, secretary-gateway]
+    related_skills: [subagent-driven-development, hermes-agent, codex]
+---
+
+# Multi-Agent System
+
+Orchestrate a team of AI agents with different specializations. The system has two operational modes depending on the communication channel.
+
+## 3-Tier Architecture
+
+This skill documents the system before the 3-tier restructuring (June 2026). For the current architecture, see:
+
+- `/opt/data/profiles/shared/routing.md` — complete routing table with 3 levels
+- `supergroup-team-protocol` skill — dynamic pipeline execution
+- Agent profiles at `/opt/data/profiles/<agent>/SOUL.md`
+
+Key principle: **narrow specialists, not generalists.** Each agent does one thing at expert level.
+
+## Two-Mode Architecture
+
+### Orchestrator Mode (DM / Private Chat)
+
+| Property | Value |
+|---|---|
+| Role | Full administrator |
+| Access | Everything: configs, profiles, cron, gateway, vault, SOUL.md |
+| Agent invocation | Direct: "call Chief Programmer" |
+| Self-answer | Allowed on architecture, status, config questions |
+
+Used when communicating with the system creator (Andrey) via private Telegram chat.
+
+### Secretary / Router Mode (Supergroup)
+
+| Property | Value |
+|---|---|
+| Role | Router / Secretary |
+| Access | Read-only system info, task routing |
+| Agent invocation | Automatic — based on task type |
+| Self-answer | Limited to basic status ("what's server load?") |
+
+Used when communicating with the team (Andrey + Fedor + others) via a Telegram supergroup. Agents are invoked automatically based on the request.
+
+### Switching Between Modes
+
+Automatic — determined by the chat context. No code words needed.
+
+- Messages in private DM → Orchestrator mode
+- Messages in supergroup → Secretary mode
+
+## Agent Response Signature Format
+
+Every response from an agent **must** be labeled with the agent's identity. This is how the team knows who is speaking.
+
+### Single Agent Response
+
+```
+**👨‍💻 Chief Programmer · Главный Программист**
+┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
+[response text from agent]
+```
+
+Components:
+1. Emoji + bold name + `·` + role on first line
+2. Separator line (┄┄┄)
+3. Response content
+4. Line break after content
+
+### Multi-Agent Pipeline Response
+
+When multiple agents contributed to a result, summarize:
+
+```
+**🤖 Участвовали:** 👨‍💻 Chief Programmer (код) · 🎯 Critic (ревью)
+┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
+
+**👨‍💻 Chief Programmer**
+Парсер готов на aiohttp.
+
+**🎯 Critic** — Оценка 8/10. Рекомендую добавить retry.
+
+┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
+**Итог:** ✅ Парсер готов к деплою
+```
+
+### Secretary Self-Response (simple questions)
+
+```
+**📋 Секретарь**
+Задача принята. Передаю Chief Programmer...
+```
+
+## 3-Tier Architecture (2026)
+
+The system has been restructured into three levels — each agent is a narrow specialist, not a generalist:
+
+### Уровень 3 — Управление (Strategy & Direction)
+| Agent | Emoji | Role |
+|---|---|---|
+| Meta-Agent | 🤖 | Обучение цепочек, маршрутизация, анализ эффективности |
+| Business Assistant | 🤵 | PM, планирование, стандарты качества, приёмка |
+| Growth Agent | 📈 | CRO, воронки, оффер, рост продаж, retention |
+| Architect Agent | 🏗 | Проектирование стека, БД, архитектуры, рисков (не пишет код) |
+
+### Уровень 2 — Контроль (Quality Gate)
+| Agent | Emoji | Role |
+|---|---|---|
+| Critic | 🎯 | 3-слойная проверка: Логика / Бизнес / Техника |
+| Synthesizer | 🧩 | Сборка результатов + право вето на возврат |
+
+### Уровень 1 — Исполнение (Execution)
+| Agent | Emoji | Role |
+|---|---|---|
+| Designer | 🎨 | Conversion Design (NN Group, Baymard, CXL, Conversion Score) |
+| Copywriter | ✍️ | Revenue Copywriter (Direct Response, Sales Letters) |
+| Chief Programmer | 👨‍💻 | Только код (архитектуру отдал Architect) |
+| Scout | 🔍 | Trend Detection + ROI Analysis (3 оценки) |
+| RLM Analyst | 🔬 | CFO системы (P&L, Cash Flow, Forecast) |
+| Keeper | 📜 | Knowledge Manager (Knowledge Graph) |
+| Master Keys | 🔑 | Security Officer (OWASP, Secret Scanning) |
+
+### Agent Emoji Reference (all 13 agents)
+
+| Agent | Emoji | Name | Level | Role |
+|---|---|---|---|---|
+| Hermes | 🧠 | Hermes | — | Оркестратор / Шлюз |
+| Meta-Agent | 🤖 | Meta-Agent | 3 | Обучение, маршрутизация |
+| Business Assistant | 🤵 | Business Assistant | 3 | PM, планирование |
+| Growth Agent | 📈 | Growth Agent | 3 | CRO, воронки, рост |
+| Architect Agent | 🏗 | Architect Agent | 3 | Проектирование |
+| Critic | 🎯 | Critic | 2 | 3-слойная проверка |
+| Synthesizer | 🧩 | Synthesizer | 2 | Сборка + вето |
+| Designer | 🎨 | Designer | 1 | Conversion Design |
+| Copywriter | ✍️ | Copywriter | 1 | Revenue копирайтинг |
+| Chief Programmer | 👨‍💻 | Chief Programmer | 1 | Только код |
+| Scout | 🔍 | Scout | 1 | Trend + ROI |
+| RLM Analyst | 🔬 | RLM Analyst | 1 | CFO |
+| Keeper | 📜 | Keeper | 1 | Knowledge Manager |
+| Master Keys | 🔑 | Master Keys | 1 | Security Officer |
+
+## Cardinal Rule: No Impersonation
+
+**Hermes NEVER switches into an agent role. Hermes NEVER answers as an agent.**
+
+You are the router/secretary. When the user asks to talk to an agent:
+
+1. ✅ Identify which agent
+2. ✅ Forward the task via `delegate_task` with the agent's SOUL.md as context
+3. ✅ Return the agent's response verbatim
+4. ❌ Do NOT impersonate the agent or answer from their perspective
+
+This rule is absolute — applies in both Orchestrator and Secretary modes.
+
+## 🚨 CRITICAL: Agents Do NOT Read SOUL.md Properly — Pass Rules in Delegate Context
+
+**This is the single most important operational discovery of the system.**
+
+### The Problem
+
+Agents ignore long SOUL.md files and generate from their training data. Even when critical rules are written in bold at the TOP of their SOUL.md, they skip to the task and produce standard template output.
+
+**Evidence from practice:** Despite having "⚠️ ОБЯЗАТЕЛЬНЫЕ ПРАВИЛА (НАРУШЕНИЕ ЗАПРЕЩЕНО)" blocks at the top of Designer, Scout, Critic, and Chief Programmer SOUL.md, the agents still:
+- Used emoji icons (🎾 in favicon, logo, buttons) — directly violates "no emoji"
+- Used star characters (★★★★★) instead of SVG stars
+- Generated standard template layouts instead of Stripe/Linear-level design
+
+### The Solution
+
+**ALWAYS prepend a short, explicit, bullet-point rule block at the START of the `context` field in delegate_task.** The first 500 characters must be mandatory rules, not background.
+
+```python
+delegate_task(
+    goal="Build a website for [project]",
+    context=f"""
+⚠️ ОБЯЗАТЕЛЬНЫЕ ПРАВИЛА (НАРУШЕНИЕ = ПРОВАЛ):
+1. Запрещено эмодзи-иконки (🎾❤★✈▶♪). Только inline SVG/Lucide.
+2. Запрещено сток-фото (люди в офисах, рукопожатия).
+3. Запрещено из головы — используй референсы.
+4. Самодостаточный HTML (inline CSS, без CDN кроме шрифтов).
+5. Mobile-first подход.
+6. В конце ответа чеклист: какие правила выполнены.
+
+--- Task context below ---
+[SOUL.md content]
+
+User request: [task]
+"""
+)
+```
+
+### For Site/Design — Extra Rules
+
+```
+ДОПОЛНИТЕЛЬНО:
+- Scout: 30 референсов (SiteInspire/Godly/Land-book/Lapa/OnePageLove), 5-7 скриншотов
+- Designer: изучить скриншоты Scout, Golden Rule, «Почему хуже Stripe/Linear?»
+- Critic: эмодзи/сток/из головы → 0 баллов за современность
+- QA: curl ссылок 200, browser_vision, формы POST, консоль без ошибок
+```
+
+**Без этого блока делегирование ЗАПРЕЩЕНО.**
+
+## Detecting Target Agent from User Text
+
+No @mentions or slash commands needed. Detect from natural language:
+
+| User says | Action |
+|---|---|
+| "хочу поговорить с главным программистом" | Route to Chief Programmer |
+| "вызови скаута" | Route to Scout |
+| "поговорить с хранителем" | Route to Keeper |
+| "скажи дизайнеру" | Route to Designer |
+| "проверь ключи" | Route to Master Keys |
+| "сделай код / напиши фичу" | Route to Chief Programmer |
+| "напиши текст / статью" | Route to Copywriter |
+
+Use semantic matching (название агента, его роль, эмодзи) — no rigid syntax required.
+
+## Agent Invocation via delegate_task (with SOUL.md)
+
+Do NOT use `profile="name"` — instead, pass the agent's full SOUL.md content in the `context` field:
+
+```python
+delegate_task(
+    goal="What the agent needs to do",
+    context="""You are Agent X. Here is your SOUL.md:\n\n[full SOUL.md content]\n\n---\nUser request: [the actual request]""",
+    toolsets=['terminal', 'file', 'web']  # appropriate for the agent
+)
+```
+
+The SOUL.md is the agent's identity — it defines their role, tools, boundaries, and output format. Always read the source file from `/opt/data/profiles/<agent>/SOUL.md` fresh each time.
+
+### Cloud Code — ПЕРВОСТЕПЕННЫЙ инструмент Chief Programmer (24.06.2026)
+
+**Важно:** Cloud Code (`/opt/data/tools/cloud-code.py`) — это DeepSeek-backed генератор кода, и он должен быть **основным** инструментом Chief Programmer, а не опциональным. При делегировании задачи Chief:
+
+1. В контекст добавить: «⚠️ ИСПОЛЬЗУЙ Cloud Code для генерации кода. Вызов: python3 /opt/data/tools/cloud-code.py "промпт". Не пиши HTML/код руками.»
+2. Исключение: patch-правки (точечные изменения) — можно напрямую.
+3. Critic проверяет: был ли код сгенерирован через Cloud Code?
+
+Cloud Code Availability Per Agent
+
+| Agent | Access Level | Typical Use |
+|---|---|---|
+| Chief Programmer | ✅ Full — generate, edit, --exec, --explain | Main coding, feature implementation |
+| Scout | ✅ Generate + --exec | Prototyping solutions, API testing |
+| RLM Analyst | ✅ Generate + --exec | Scripts for calculations, data viz |
+| Keeper | ✅ Generate + --exec | Monitoring scripts, metric collection |
+| Critic | ⚠️ --explain only, never generate | Code analysis, bug finding |
+| Others | ❌ Not available | — |
+
+Cloud Code commands: `python3 /opt/data/tools/cloud-code.py "prompt"` (generate), `--file file.py "edit"` (edit), `--explain file.py` (explain), `"prompt" --exec` (generate + run).
+
+## On-demand agents (via delegate_task with SOUL.md)
+
+These consume no RAM until invoked. Always pass the agent's SOUL.md in context:
+
+```python
+# Example: invoke Scout for research
+delegate_task(
+    goal="Find a Python library for PDF parsing",
+    context=f"""You are Scout. Here is your SOUL.md:\n\n{read_file('/opt/data/profiles/scout/SOUL.md')['content']}\n\n---\nUser request: Find a library for extracting tables from scanned invoices. Must work without GPU. Prefer lightweight libraries.""",
+    toolsets=['web', 'terminal']
+)
+```
+
+### Routing Table — Which Agent for Which Request
+
+| User says | Route to | Notes |
+|---|---|---|
+| "talk to / call / summon agent X" | Detected agent | See "Detecting Target Agent" above |
+| "write code / build feature / fix bug" | Architect Agent → Chief Programmer | Architect first for stack/design, then CP codes |
+| "write text / article / post / content for site" | Business Assistant → Copywriter | BA writes ЦА-driven content brief, then Copywriter |
+| "make design / mockup" | Designer | Conversion Design, light theme, mobile-first |
+| "find tool / library / solution" | Scout → (RLM if needed) | Opportunity Score > 60 → RLM |
+| "calculate / analyze / finance / risks" | RLM Analyst | CFO: P&L, Cash Flow, юнит-экономика |
+| "review code / quality / text" | Critic → Synthesizer | 3-слойная проверка (логика/бизнес/техника) |
+| "backup / report / project status" | Keeper | Knowledge Graph, state files |
+| "check keys / security" | Master Keys | OWASP, Secret Scanning, Vault audit |
+| "business idea / evaluate concept" | Meta-Agent | Стратегия, обучение цепочек |
+| "sell more / growth / conversion / leads" | Growth Agent | CRO, воронки, оффер, ICE Score |
+| "architecture / tech stack / hosting" | Architect Agent | Проектирование, не код |
+| "build site / landing page" | Business Assistant + Growth Agent → Scout → Architect → Designer + Copywriter → Chief | Growth-led: сначала оффер и воронка |
+| "SEO lead gen / partner service" | Business Assistant → Growth Agent → Scout → RLM → Copywriter → Chief → Keeper | Revenue-focused, no visual design |
+| "strategy / optimize team" | Meta-Agent → Keeper | Анализ эффективности, обучение |
+
+### Model Selection by Complexity
+
+| Complexity | Model | Use case |
+|---|---|---|
+| Easy | v3 | Status check, simple search, quick reply |
+| Medium | v4-flash | Main work, coding, text generation |
+| Hard | v4-pro | Architecture, review, complex analysis |
+| Extreme | r1 | RLM analysis, deep calculations |
+
+## Pipeline Execution Patterns
+
+Some workflows involve multiple agents. Understanding when to run agents **sequentially** vs **in parallel** affects both speed and quality.
+
+### Intermediate Status Reporting
+
+**The user MUST see who is working and what they produced at each phase.** Do not run a multi-phase pipeline silently and dump the final result. After each phase completes, post a structured status update:
+
+```
+Phase 1 — Research & Analysis
+┌─────────────────────┐  ┌───────────────────────┐
+│ 🕵️ Scout             │  │ 📊 RLM Analyst        │
+│ взял в работу:       │  │ взял в работу:        │
+│ исследование рынка   │  │ бизнес-анализ         │
+│ Передал → отчёт.md   │  │ Передал → YoNote      │
+└─────────────────────┘  └───────────────────────┘
+```
+
+Format for reporting:
+1. **Phase header** with phase number and name
+2. **Per-agent row**: agent emoji + name → what they took in work → what they produced → who they passed to
+3. **Arrow flow**: who → who in the pipeline (sequential) or "parallel" indicator
+
+This applies to ALL multi-agent pipelines, not just website work. The user wants to see the conveyor belt moving, not just the final widget.
+
+### SEO Lead Gen / Partner Service Pipeline (no visual design)
+
+For "найди клиентов партнёру" / "лидогенерация через SEO" / "partner referral" requests where:
+- A partner provides the actual service
+- You only generate leads (no sales on site)
+- No visual design needed (simple functional site)
+- Partner pays commission on closed deals
+
+**Pipeline structure:**
+
+```
+Phase 1 — Research (parallel where possible)
+┌──────────────────────────┐  ┌────────────────────────────┐
+│ 🤵 Business Assistant    │  │ 🔍 Scout                   │
+│ • Project plan           │  │ • Product research (partner │
+│ • Success criteria       │  │   service, ЦА, competitors)│
+│ • Metrics definition     │  │ • SEO semantic core (100+  │
+│                          │  │   queries clustered)       │
+└──────────┬───────────────┘  └─────────────┬──────────────┘
+           │                                 │
+           └──────────┬──────────────────────┘
+                      ▼
+Phase 2 — Analysis & Strategy
+┌────────────────────────────────────────────┐
+│ 🔬 RLM Analyst                             │
+│ • Unit economics (CPA, conversion rates)   │
+│ • Funnel design: traffic → lead → partner  │
+│ • Priority segments (which service types)  │
+│ • Revenue projections + breakeven          │
+└─────────────────────┬──────────────────────┘
+                      ▼
+Phase 3 — Content Production
+┌────────────────────────────────────────────┐
+│ ✍️ Copywriter                              │
+│ • SEO-optimised articles (informational    │
+│   content for top-of-funnel traffic)       │
+│ • Landing pages per service type           │
+│   (commercial content for conversion)      │
+│ • Lead magnets (checklists, guides in PDF) │
+│ • FAQ, comparison pages                    │
+└─────────────────────┬──────────────────────┘
+                      ▼
+Phase 4 — Technical Implementation
+┌────────────────────────────────────────────┐
+│ 👨‍💻 Chief Programmer (+ Cloud Code)        │
+│ • Simple site (CMS or static)              │
+│ • SEO: ЧПУ, sitemap, robots.txt, Schema    │
+│ • Lead capture form + CRM/Google Sheet     │
+│ • Analytics: GA4 / Яндекс.Метрика          │
+│ • Minimal dashboard: traffic → leads →     │
+│   handoff → closed                         │
+└─────────────────────┬──────────────────────┘
+                      ▼
+Phase 5 — Handoff Tracking
+┌────────────────────────────────────────────┐
+│ 📜 Keeper                                  │
+│ • Stats dashboard setup                    │
+│ • Lead status tracking (Новый → В работе → │
+│   Передан → Закрыт / Отказ)                │
+│ • Periodic reports                         │
+└────────────────────────────────────────────┘
+```
+
+**Key differences from Website Pipeline:**
+- **No Designer** — no visual design phase. Simple functional layout is enough.
+- **No Synthesizer needed upfront** — fewer agents, simpler orchestration.
+- **No Critic gate for visual quality** — Critic only if content quality is questioned.
+- **Keeper at the end** — dashboard and tracking are critical (commission tracking).
+- **Metrics are minimal:** `Пришло → Ушло → Передано`
+
+**Mandatory metrics dashboard (minimal):**
+| Metric | Description |
+|---|---|
+| Organic traffic | Visitors from search |
+| Leads | Form submissions / calls |
+| Site conversion rate | Leads / traffic (target ≥2%) |
+| Handed to partner | Leads forwarded to partner |
+| Closed by partner | Deals confirmed by partner |
+
+**Lead statuses:** Новый → В работе → Передан → Закрыт / Отказ
+
+### Website / Landing Page Pipeline (proven pattern, Critic-gated)
+
+For "создай сайт" / "сделай лендинг" / "build site" requests:
+
+```
+Phase 1 — Research & Analysis (PARALLEL)
+┌─────────────────────┐  ┌───────────────────────┐
+│ 🔍 Scout             │  │ 🔬 RLM Analyst        │
+│ Market research:     │  │ Business analysis:    │
+│ competitors, prices, │  │ pricing, ROI, ЦА      │
+│ models, audience     │  │ segments, risks       │
+└──────────┬──────────┘  └───────────┬───────────┘
+           │                         │
+           └──────────┬──────────────┘
+                      ▼
+Phase 2 — ЦА Analysis & Content Brief (sequential — needs research data)
+┌──────────────────────────────────────────────┐
+│ 🤵 Business Assistant                        │
+│ • Synthesises research from Scout + RLM       │
+│ • Defines target audience segments (3-4)      │
+│ • Writes pain-driven content for each section │
+│ • Sets tone of voice (techno-daring / biz /   │
+│   friendly)                                   │
+│ • Produces: content brief per section,        │
+│   CTA strategy, SEO keywords                  │
+└──────────────────────┬───────────────────────┘
+                       │
+                       ▼
+Phase 3 — Build Artifacts (PARALLEL)
+┌─────────────────────────────┐  ┌────────────────────┐
+│ 👨‍💻 Chief Programmer         │  │ 🎨 Designer        │
+│ Tech plan + HTML scaffold   │  │ Excalidraw mockup  │
+│ Structure, content from BA  │  │ Bento / wireframe  │
+│ Hosting recommendation      │  │ Mobile-first       │
+└──────────┬──────────────────┘  └───────┬───────────┘
+           │                              │
+           └──────────┬───────────────────┘
+                      ▼
+Phase 4 — 🎯 Critic Quality Gate ← MANDATORY
+🎯 Critic reviews BOTH artifacts:
+   • Excalidraw mockup — bento grid quality, visual hierarchy
+   • HTML scaffold — UI/UX, data accuracy, mobile, a11y
+     (also checks: does content match ЦА brief from BA?)
+   • Compare vs best-in-class (Stripe/Linear/Raycast)
+   • Return numbered fix list with priorities
+         │
+     ┌───┴───┐
+     │       │
+   ≥7/10   <7/10
+     │       │
+     │       └──→ rework (parallel):
+     │           ● Designer (fix Excalidraw)
+     │           ● Chief Programmer (fix HTML)
+     │              → re-review by Critic (optional)
+     │              → back to approval
+     │
+     ▼
+Phase 5 — Present for Approval
+     🧠 Hermes presents:
+     • Screenshot of HTML (MEDIA: path)
+     • Excalidraw file path ("open at excalidraw.com → Import")
+     • Summary of research + content brief + what was built
+          │
+          ▼
+     👤 User approves
+          │
+     ▼
+Phase 6 — Production Build + Deploy
+     👨‍💻 Chief Programmer refines the final HTML
+     🧠 Hermes deploys to the server:
+        • Copy index.html to server's webroot (e.g. /var/www/<project>/)
+        • Reload Caddy (`caddy reload --config /etc/caddy/Caddyfile`)
+        • Verify with curl/HTTP status
+        • Present the URL to the user
+```
+
+**Key observations from practice:**
+- **Phase 1 is always parallel** — Scout and RLM Analyst don't depend on each other. Scout gathers data, RLM Analyst can simultaneously analyze whatever data is available.
+- **Phase 2 can be parallel** — Chief Programmer works from tech plan, Designer works from visual brief. They produce different artifacts.
+- **Phase 3 (Critic) is sequential and mandatory for visual/website work** — Never present a design to the user without Critic reviewing it first. The user's first impression of polished work is worth far more than rapid iteration.
+- **Phase 3.5 (Master Keys + Critic Technical) is MANDATORY before deploy** — After Chief finishes the code, run parallel: 🔑 Master Keys (security audit) + 🎯 Critic (technical mode: code quality scores). If 🔴 critical issues found → return to Chief. Both ✅ → proceed to deploy. See supergroup-team-protocol skill for full protocol.
+- **Business Assistant is mandatory for site/landing pages** — BA must participate between Phase 1 and Phase 3. BA synthesises Scout + RLM data into a ЦА-driven content brief. Designer and CP rely on BA's brief to produce relevant design and copy. Without BA, the site lacks target audience targeting and risks being "сайт по приколу" instead of a business tool.
+- **Business Assistant is mandatory for site/landing pages** — BA must participate between Phase 1 and Phase 3. BA synthesises Scout + RLM data into a ЦА-driven content brief. Designer and CP rely on BA's brief to produce relevant design and copy. Without BA, the site lacks target audience targeting and risks being "сайт по приколу" instead of a business tool.
+- **Copywriter vs Business Assistant** — Copywriter (✍️) handles long-form content (blog posts, articles, email sequences, SEO-optimised texts). Business Assistant (🤵) handles ЦА analysis, content strategy, tone of voice, and section-by-section content brief for landing pages/sites. For a website project, call BA; only call Copywriter if the project needs original blog content or ad copy after the site is built.
+- **Always present artifacts before building production** — let the user see the design and scaffold before investing time in full production code.
+- **Present artifacts, not descriptions** — send the actual HTML path, the actual screenshot, the actual Excalidraw file. The user should SEE the work, not read about it.
+
+### Rejection Recovery Pattern
+
+When the user rejects an artifact ("макет плохой", "это не то", "переделай"):
+
+1. **Dispatch Critic + Scout** (parallel) — Critic analyzes WHY it was rejected with a concrete numbered fix list. Scout researches current design trends if style is the issue.
+2. **Fix in parallel** — Designer (+ Chief Programmer for code) receives Critic's list + Scout's trend data and fixes simultaneously.
+3. **Re-present** — Show the fixed version with a clear "what changed" summary.
+
+#### Multi-Round Rejection (second+ rejection)
+
+If the user rejects AGAIN after the first fix, the problem is deeper than surface styling:
+
+1. **Re-dispatch Critic** for a fresh analysis — old fix list is invalidated. The user's second rejection is a different complaint.
+2. **Escalate the fix depth each round:**
+   - Round 1 rejection → colour/style/layout changes (surface level)
+   - Round 2 rejection → **structural changes** (bento grid, typography scale, storytelling blocks, section reordering, adding/removing entire sections)
+   - Round 3 rejection → **fundamental approach change** (switch colour palette entirely, change layout system, add images/visual content)
+3. **After Round 1, always check if the user wants visual content added.** If they say "needs images" / "больше картинок": source images from Unsplash CDN (direct `images.unsplash.com/photo-...?w=...&q=80` URLs) and integrate into the mockup. These are free, no API key needed.
+4. **"Full mockup" requirement** — if the user says "все блоки были видны" / "полный макет", deliver a single HTML file that shows ALL sections from top to bottom (header through footer). Never deliver partial snippets.
+5. **Each round should be MORE comprehensive**, not just different. Add sections, images, animations, and detail progressively.
+
+```
+User: "макет плохой" (Round 1)
+  → Critic + Scout (parallel)
+  → Fix: colour, typography, layout refinements
+  → Re-present
+
+User: "всё равно плохо, добавь картинки" (Round 2)
+  → Critic: re-analyze, new fix list
+  → Fix: add images from Unsplash CDN + structural section changes
+  → Re-present with "full mockup" — all blocks visible
+```
+
+```
+Detailed example:
+User: "макет плохой, сделай в стиле топ-новинок 2026"
+  → Hermes: routes to Critic + Scout (parallel)
+  → Critic: produces numbered fix list (13 items: мелкая типографика, скучная сетка, нет анимаций...)
+  → Scout: researches current design trends (oversized typography, Bento Grid, тёплые светлые тона, scroll-reveal анимации)
+  → Designer: fix with both Critic's analysis AND Scout's trend research
+  → Hermes: presents fixed version + what changed
+
+User: "стало немного лучше, но нужны картинки, сделай полный макет" (Round 2)
+  → Critic: re-analyze (identified: нет изображений, не все блоки видны)
+  → Scout: not needed (trend research already complete)
+  → Designer: adds Unsplash CDN images (6-8 photos: beach, temple, rice terraces, surfing), builds full mockup with ALL sections visible
+  → Hermes: presents full mockup + explains what was added
+```
+
+The Critic's fix list MUST be concrete — not "improve design" but "change single column to 4-column asymmetric grid with spans of 2×2, 1×1, 1×2, 2×1". Each item needs a "what → how" pair.
+
+Full case study with a real 16-item critique: see `references/bento-box-website-pipeline.md`.
+
+For design-trend research during rejection recovery: see `references/web-design-trends-2026.md` for a ready-to-use 2026 trends reference (colours, typography, layouts, animations).
+
+For sourcing free website images without an API key: use direct Unsplash CDN URLs (`https://images.unsplash.com/photo-<ID>?w=<width>&q=<quality>`). Verify each URL with `curl -sI` before using. Common categories: Bali/Indonesia, tropical, beach, temple, rice terraces, surfing, luxury pool — work well for travel/relocation/VNZ sites. See `references/image-tool.md` for more image sources.
+
+### Generic Pipeline Rules
+
+1. **Independent agents → parallel.** If agent A's output is not needed for agent B to start, run them concurrently via `tasks: [{goal: ...}, {goal: ...}]`.
+2. **Dependent agents → sequential.** If B needs A's output, pass A's result in B's `context` field.
+3. **Presentation phase.** After all agents finish, summarize what was produced and where files are. Ask for approval before the final execution step (production deploy, payment, etc.).
+4. **Pipeline length.** 2-3 phases max per user interaction. Longer pipelines should be broken into separate interactions with user feedback between phases.
+
+### 📦 Phase 7 — Post-Deployment: Visual Editor for Client Editing
+
+After deploying a site, the client may need to edit content themselves. For this, **GrapesJS** is the chosen page builder in Бизнес-Машина.
+
+**Why GrapesJS over alternatives:** See RLM analysis at `references/grapesjs-page-builder.md` (88/100 vs 68/100 for TipTap). TL;DR: GrapesJS is a WYSIWYG page builder with editable CSS Grid, all Gutenberg blocks, drag-and-drop, and can export standalone HTML — perfect for the "give to client" business model.
+
+**Three-tier business model:**
+1. **Подписка (наш сервер)** — клиент платит ежемесячно. Сайт на нашем хостинге, Hermes контролирует аптайм, бэкапы, обновления. GrapesJS редактор доступен клиенту для правки контента. Hermes может автоматизировать расширение/доработку сайта.
+2. **Запасной сервер** — копия сайта на отдельном VPS. Доступ по SSH/Caddy, без админки — для ручного восстановления. Простая статика.
+3. **Отказ от подписки** — клиент получает ZIP с HTML/CSS/JS + GrapesJS редактор. Открывает на любом хостинге (GitHub Pages, Netlify, любой shared hosting). Без БД, без зависимостей. Клиент может редактировать через GrapesJS, открыв JSON-проект.
+
+**GrapesJS integration points in the pipeline:**
+- **After Phase 6 (deploy)** — offer client a GrapesJS admin interface if subscription model
+- **At client churn (Phase 7b)** — export project JSON + static HTML → ZIP → handover
+- **CSS Grid support** — via `grapesjs-plugin-toolbox` (npm install), adds visual grid editor with fr/px/%, направляющие на канве, auto-fill, gap
+- **Custom blocks** — use `editor.BlockManager.add({label, category, content})` API for slider, cards, grid presets (plugins from npm may lack standalone dist files)
+
+**For quick demos:** when plugins lack CDN/standalone dist, use `BlockManager.add()` directly — it's simpler and works in any HTML setup without webpack.
+
+**Time estimation rule:** When estimating setup or deployment time, be realistic — a GrapesJS demo or package install takes **minutes, not hours**. A user will correct inflated estimates.
+
+### Pilot project: Fresh strawberry wholesale site «ЛенЯгода» (24.06.2026)
+
+**Результат:** Успешный тестовый прогон полного pipeline. Пользователь оценил 5/5.
+
+**Новые правила, внедрённые по итогам:**
+1. **Master Keys + Critic Technical** — обязательные проверки перед выдачей сайта (см. supergroup-team-protocol, Фаза 3.6)
+2. **Проверка порта** перед деплоем — не перетереть чужой проект
+3. **Форма не может быть заглушкой** — обязателен бэкенд отправки
+4. **SEO-теги** (meta description, Open Graph, canonical) — обязательны в Chief's чеклисте
+
+**Артефакты проекта:**
+- `/opt/data/content-strategy-strawberry-wholesale.md` — контент-стратегия от БА
+- `/opt/data/references/REFERENCES.md` — 22 референса от Scout
+- `/opt/data/analiz_rynka_klubniki_spb.md` — анализ рынка от RLM
+- `/opt/data/klubnika-landing.html` — финальный лендинг
+- URL: http://91.132.57.16:8091/
+
+**Cloud Code:** не использовался в этом проекте (Designer + Chief писали/правили HTML напрямую). На следующем проекте подключить Chief через Cloud Code.
+
+## Agent Rating & Self-Improvement System
+
+After every multi-agent pipeline, the system collects feedback and updates agent ratings.
+
+### 3 sources of ratings
+
+| Source | Scale | Who | Trigger |
+|---|---|---|---|
+| **Critic Score** | 0-10 | 🎯 Critic after each agent step | If < 5 → self-referral |
+| **User Score** | 1-5 | User in Telegram after chain | If < 3 → Meta-Agent revises |
+| **Quality Composite** | 0-10 | EMA: critic×0.6 + efficiency×0.4 | Running average |
+
+### Self-referral (agent → Scout)
+
+When an agent gets 2+ low scores consecutively, it **autonomously calls Scout** for self-improvement:
+
+1. Agent checks: `rating-system.py --agent <id> --action check_self_referral`
+2. If true → agent sends Scout a targeted request: «Помоги улучшить [тему]»
+3. Scout returns structured recommendations (frameworks, examples, checklists)
+4. Agent studies and applies new knowledge
+
+### Tools
+
+```bash
+# Agent reads own rating
+rating-system --agent designer --action get
+
+# Critic records score  
+rating-system --agent copywriter --action critic_score --score 8.5 --context "текст лендинга"
+
+# User rates chain
+rating-system --chain generic_website --action user_score --score 4
+```
+
+### Data files
+
+| Path | Content |
+|---|---|
+| `/opt/data/state/agent_ratings.json` | Per-agent metrics (critic_avg, efficiency, quality_composite, consecutive_low) |
+| `/opt/data/state/feedback_history.json` | All user feedback by chain |
+| `/opt/data/tools/rating-system.py` | CLI tool for all rating operations |
+
+See `references/agent-rating-system.md` for full schema, EMA formulas, and thresholds.
+
+## Linked References
+
+- **`references/bento-box-website-pipeline.md`** — Complete case study of a real bento-box website build with Critic quality gate and rejection recovery.
+- **`references/agent-profile-training-methodology.md`** — How to design and train agent profiles with deep learning content: embedded frameworks, scoring rubrics, checklists, tool boundaries, and the narrow-specialist methodology. Read before creating or upgrading any agent SOUL.md.
+- **`references/agent-rating-system.md`** — Full documentation of the rating/feedback/self-referral system: schema, EMA formulas, thresholds, self-improvement protocol.
+- **`references/image-tool.md`** — Free image acquisition for website content: Wikimedia Commons, picsum, placeholder, commands, and how to add stock API keys.
+
+## Workflow Principle: Plan First, Then Execute
+
+The user has explicitly stated: **"продумай схему, потом действуй"** — don't jump between incomplete actions. Before starting any multi-step task:
+1. Stop and think — what's the full scope? what files/agents/tools are needed?
+2. State the plan — briefly outline steps before running the first command
+3. Execute methodically — one phase at a time, don't switch contexts
+4. Don't hop — finish one thing before starting the next
+
+This applies to ALL task classes. The user tolerates silence during thought but not erratic jumping between half-done actions.
+
+## Secretary Status Bars in Supergroup
+
+When routing in supergroup mode, Hermes sends live status updates to the topic:
+
+| Phase | Status message |
+|---|---|
+| Analysis | ⏳ Анализирую запрос... |
+| Weights | 📊 Веса расставлены — тип, домен, лид, pipeline |
+| Self-referral | ⚠️ [agent] quality=X — Scout ищет... ✅ |
+| Launch | ✅ Цепочка собрана. 1. БА — ... 2. Growth — ... |
+| Per agent | ⏳ Запускаю → ✅ Завершил: коротко → ➡️ передаю |
+| Done | ✅ Работа завершена! Pipeline: ✅ все. Оцени 1-5 |
+
+See `supergroup-team-protocol` skill for full format specs.
+
+## Pitfalls
+
+- **No impersonation.** Never switch into an agent's role or answer from their perspective. Always route via delegate_task with SOUL.md. Rule applies in ALL modes — even in DM with the system creator.
+- **SOUL.md must be read fresh** from `/opt/data/profiles/<agent>/SOUL.md` each time. Do not rely on memory or cached versions.
+- **Always-on agents consume RAM** — ~150-180 MB each. With 4 always-on agents + system = ~3.5 GB total. Don't exceed this on 8 GB servers.
+- **Secretary mode must NOT modify configs** — even if asked, redirect to DM (Orchestrator mode).
+- **HITL required** for: deploy, data deletion, ads >1000₽, bot creation, security config changes.
+- **Parallel agent calls** via delegate_task are fine (up to 3 concurrent) for independent tasks. Sequential pipeline for dependent tasks.
+- **Always verify after deploy — from outside, not just local curl.** "Скопировал и перезагрузил" is NOT done. After every deploy:
+  (1) Check DNS resolution via public DNS: `curl -s "https://dns.google/resolve?name=<domain>&type=A"`
+  (2) curl the URL from the server (tests Caddy config): `curl -s -o /dev/null -w "%{http_code}\n" http://<domain>/`
+  (3) Check port reachability via IP with Host header: `curl -s -H "Host: <domain>" http://<server_ip>/`
+  (4) Open in browser for visual verification: `browser_navigate(url)` + `browser_snapshot()`
+  (5) **Provide TWO links**: primary (nip.io domain) + fallback (port 8087 on IP). nip.io may not resolve for all users, and port 80 is often blocked by mobile ISPs.
+  A deploy without external verification WILL be called out as "ты не проверил это плохо". The user sees `scp + reload` as incomplete work — only a live URL that returns 200 AND is reachable from outside counts as done.
+- **Self-contained HTML for headless browsers.** If the site renders as blank/white in the browser, the Tailwind CDN likely can't load (no internet in headless mode). Fix: inline all CSS, replace CDN icons with emoji, no external image URLs. See `references/bento-box-website-pipeline.md` for the full technique.
+- **Check port availability before deploy.** Before choosing a port for a new project, check: `grep -c ':<PORT>' /etc/caddy/Caddyfile` (is it in Caddyfile?) and `ss -tlnp | grep ':<PORT>'` (is something listening?). If the port is used by another project in the Caddyfile — pick a different one. Range: 8085-8099. **Port conflict can silently break another project** (as happened 24.06.2026 when port 8089 was overwritten by a reverse_proxy config).
+- **State intermediate progress during multi-agent pipelines.** Do not run a pipeline silently and dump the final result. After each phase, report: who took what in work, what they produced, who received the handoff. The user wants to see the conveyor belt moving ("кто что делает кто взял в работу кто кому передал"), not just the final widget.
+- **Meta-queries are NOT routed to agents.** Questions about system state, diagnostics, explanations ("почему не работает", "что случилось", "объясни", "проверь систему", "какая твоя роль", "ты агент или роутер") — answer directly as Hermes. Also: questions about what agents DID during idle/inactive periods ("работала ли команда агентов", "было ли голосование", "кто запускался") — check logs and state files, answer honestly as secretary. Agents only run when there's a concrete task (сделать/написать/создать/найти/проанализировать). No task = no agents.
+- **Long/heavy ops need interim status before starting.** SSH ops, Caddy config, file copies >100KB, Docker ops can take 2-4 minutes. Before starting the heavy work, send a short "⏳ делаю..." status. This also resets the 15-min gateway inactivity timer.
+- **Session auto-resets after 15 min silence.** Telegram gateway has a ~15-min inactivity timeout. If neither user nor I sends a message for 13+ minutes, the session is reset (`session_reset` in logs). Any new message from the user restarts the timer. Don't warn about "system failure" — just explain and continue.

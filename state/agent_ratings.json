@@ -1,0 +1,37 @@
+{
+  "business-assistant": {
+    "scores": [
+      {
+        "score": 8,
+        "timestamp": "2026-06-24T14:11:08.983820"
+      },
+      {
+        "score": 8,
+        "timestamp": "2026-06-24T14:45:11.627326"
+      }
+    ],
+    "quality_composite": 4.64
+  },
+  "scout": {
+    "scores": [
+      {
+        "score": 9,
+        "timestamp": "2026-06-24T14:36:23.889512"
+      },
+      {
+        "score": 9,
+        "timestamp": "2026-06-24T14:45:11.678434"
+      }
+    ],
+    "quality_composite": 4.82
+  },
+  "designer": {
+    "scores": [
+      {
+        "score": 8,
+        "timestamp": "2026-06-24T14:45:11.734433"
+      }
+    ],
+    "quality_composite": 4.8
+  }
+}

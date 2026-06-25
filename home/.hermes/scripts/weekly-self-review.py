@@ -1,0 +1,1 @@
+/opt/data/scripts/weekly-self-review.py

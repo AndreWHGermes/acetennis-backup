@@ -1,0 +1,100 @@
+{
+  "images": [
+    {
+      "filename": "wooden_stairs_6fb3d8.jpg",
+      "source": "wikimedia",
+      "query": "wooden stairs",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Wooden_spiral_stairs_%28Neboti%C4%8Dnik%2C_Ljubljana%29.jpg/800px-Wooden_spiral_stairs_%28Neboti%C4%8Dnik%2C_Ljubljana%29.jpg",
+      "downloaded": "2026-06-24T10:33:05.868164",
+      "used_in": null
+    },
+    {
+      "filename": "placeholder_Лестница_из_дуба.png",
+      "source": "placeholder",
+      "query": "Лестница из дуба",
+      "url": "https://placehold.co/800x600/3b82f6/ffffff?text=%D0%9B%D0%B5%D1%81%D1%82%D0%BD%D0%B8%D1%86%D0%B0%20%D0%B8%D0%B7%20%D0%B4%D1%83%D0%B1%D0%B0",
+      "downloaded": "2026-06-24T10:33:06.206864",
+      "used_in": null
+    },
+    {
+      "filename": "wooden_stairs_inside_house_1dad18.jpg",
+      "source": "wikimedia",
+      "query": "wooden stairs inside house",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Inside_House-Kunio-Maekawa_in_the_Edo-Tokyo_Open_Air_Architectural_Museum.jpg",
+      "downloaded": "2026-06-24T10:33:49.477341",
+      "used_in": null
+    },
+    {
+      "filename": "wooden_staircase_modern_interior_48f9dd.jpg",
+      "source": "wikimedia",
+      "query": "wooden staircase modern interior",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Contemporary_Three-Storey_Residential_Building_with_External_Staircase_%E2%80%93_Urban_Design_in_India.jpg",
+      "downloaded": "2026-06-24T10:38:20.278718",
+      "used_in": null
+    },
+    {
+      "filename": "modern_open_office_workspace_ce8524.jpg",
+      "source": "wikimedia",
+      "query": "modern open office workspace",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Person_writing_in_notebook_while_using_laptop_at_a_modern_workspace.jpg",
+      "downloaded": "2026-06-24T10:38:22.165637",
+      "used_in": null
+    },
+    {
+      "filename": "placeholder_Скоро_здесь_будет_фото.png",
+      "source": "placeholder",
+      "query": "Скоро здесь будет фото",
+      "url": "https://placehold.co/800x400/3b82f6/ffffff?text=%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%20%D0%B7%D0%B4%D0%B5%D1%81%D1%8C%20%D0%B1%D1%83%D0%B4%D0%B5%D1%82%20%D1%84%D0%BE%D1%82%D0%BE",
+      "downloaded": "2026-06-24T10:38:22.462592",
+      "used_in": null
+    },
+    {
+      "filename": "picsum_bali_indonesia_beach_tropical_paradise_bd7138.jpg",
+      "source": "picsum",
+      "query": "bali indonesia beach tropical paradise",
+      "url": "https://picsum.photos/seed/bali-indonesia-beach-tropical-paradise/800/600",
+      "downloaded": "2026-06-24T14:33:10.812959",
+      "used_in": null
+    },
+    {
+      "filename": "pura_ulun_danu_bali_temple_07160d.jpg",
+      "source": "wikimedia",
+      "query": "pura ulun danu bali temple",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Brantan_Bali_Pura-Ulun-Danu-Bratan-01.jpg",
+      "downloaded": "2026-06-24T14:33:15.907449",
+      "used_in": null
+    },
+    {
+      "filename": "rice_terraces_bali_indonesia_ba595e.jpg",
+      "source": "wikimedia",
+      "query": "rice terraces bali indonesia",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Bali%2C_Rice_fields%2C_Rice_terraces_in_East_Bali%2C_Indonesia.jpg",
+      "downloaded": "2026-06-24T14:33:22.794842",
+      "used_in": null
+    },
+    {
+      "filename": "monkey_forest_bali_ubud_80df46.jpg",
+      "source": "wikimedia",
+      "query": "monkey forest bali ubud",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Macaca_fascicularis%2C_Ubud_Monkey_Forest%2C_Bali%2C_20220822_0957_9910.jpg",
+      "downloaded": "2026-06-24T14:33:30.560869",
+      "used_in": null
+    },
+    {
+      "filename": "indonesian_beach_sunset_palm_trees_c3a978.jpg",
+      "source": "wikimedia",
+      "query": "indonesian beach sunset palm trees",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Koh_Mak_%28island%29%2C_Thailand%2C_Sunset_on_the_beach_with_palms.jpg",
+      "downloaded": "2026-06-24T14:33:33.640214",
+      "used_in": null
+    },
+    {
+      "filename": "picsum_coworking_space_digital_nomad_laptop_636b4c.jpg",
+      "source": "picsum",
+      "query": "coworking space digital nomad laptop",
+      "url": "https://picsum.photos/seed/coworking-space-digital-nomad-laptop/800/600",
+      "downloaded": "2026-06-24T14:33:35.411003",
+      "used_in": null
+    }
+  ]
+}

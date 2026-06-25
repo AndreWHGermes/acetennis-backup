@@ -1,0 +1,19 @@
+{
+  "name": "grapesjs-demo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "grapesjs": "^0.23.2",
+    "grapesjs-blocks-basic": "^1.0.2",
+    "grapesjs-blocks-flexbox": "^1.0.1",
+    "grapesjs-plugin-toolbox": "^1.0.15",
+    "grapesjs-preset-webpage": "^1.0.3"
+  }
+}

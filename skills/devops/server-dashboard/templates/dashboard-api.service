@@ -1,0 +1,13 @@
+[Unit]
+Description=Dashboard API — live server data on demand
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/scripts/dashboard_api.py
+Restart=always
+RestartSec=5
+User=root
+
+[Install]
+WantedBy=multi-user.target

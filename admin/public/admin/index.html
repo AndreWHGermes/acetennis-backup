@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админ-панель — Робот-собака</title>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body>
+  <!-- Decap CMS SPA -->
+  <script src="/admin/dist/decap-cms.js"></script>
+
+  <!-- Кастомная кнопка "Опубликовать" -->
+  <script>
+    // Добавляем кастомный виджет для публикации
+    window.CMS_MANUAL_INIT = false;
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      // Инициализируем Decap CMS
+      window.CMS.init({ load: true });
+
+      // Добавляем кнопку "Опубликовать сайт" после загрузки
+      setTimeout(function() {
+        var publishBtn = document.createElement('div');
+        publishBtn.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:999;';
+        publishBtn.innerHTML = '<button id="deploy-btn" style="background:#0088FF;color:#fff;border:none;padding:12px 24px;border-radius:8px;font-size:16px;cursor:pointer;box-shadow:0 4px 12px rgba(0,136,255,0.3);font-weight:600;">🚀 Опубликовать сайт</button>';
+        document.body.appendChild(publishBtn);
+
+        document.getElementById('deploy-btn').addEventListener('click', function() {
+          var btn = this;
+          btn.textContent = '⏳ Публикую...';
+          btn.disabled = true;
+          btn.style.opacity = '0.7';
+
+          fetch('/api/publish', {
+            method: 'POST',
+            credentials: 'same-origin'
+          })
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (data.success) {
+              btn.textContent = '✅ Опубликовано!';
+              setTimeout(function() {
+                btn.textContent = '🚀 Опубликовать сайт';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+              }, 3000);
+            } else {
+              btn.textContent = '❌ Ошибка: ' + (data.error || 'неизвестная');
+              setTimeout(function() {
+                btn.textContent = '🚀 Опубликовать сайт';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+              }, 5000);
+            }
+          })
+          .catch(function(err) {
+            btn.textContent = '❌ Ошибка соединения';
+            setTimeout(function() {
+              btn.textContent = '🚀 Опубликовать сайт';
+              btn.disabled = false;
+              btn.style.opacity = '1';
+            }, 5000);
+          });
+        });
+      }, 2000);
+    });
+  </script>
+</body>
+</html>

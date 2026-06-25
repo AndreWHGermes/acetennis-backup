@@ -1,0 +1,133 @@
+{
+  "updated_at": "2026-06-25T03:55:10.705264",
+  "platforms": {
+    "telegram": [
+      {
+        "id": "399924132",
+        "name": "Андрей Вишня",
+        "type": "dm",
+        "thread_id": null
+      },
+      {
+        "id": "-1003989457196:4",
+        "name": "Бизнес-Машина Germes / topic 4",
+        "type": "group",
+        "thread_id": "4"
+      },
+      {
+        "id": "-1003989457196:10",
+        "name": "Бизнес-Машина Germes / topic 10",
+        "type": "group",
+        "thread_id": "10"
+      },
+      {
+        "id": "-1003989457196:11",
+        "name": "Бизнес-Машина Germes / topic 11",
+        "type": "group",
+        "thread_id": "11"
+      },
+      {
+        "id": "-1003989457196:1",
+        "name": "Бизнес-Машина Germes / topic 1",
+        "type": "group",
+        "thread_id": "1"
+      },
+      {
+        "id": "-1003989457196:9",
+        "name": "Бизнес-Машина Germes / topic 9",
+        "type": "group",
+        "thread_id": "9"
+      },
+      {
+        "id": "-1003989457196:452",
+        "name": "Бизнес-Машина Germes / topic 452",
+        "type": "group",
+        "thread_id": "452"
+      },
+      {
+        "id": "-1003989457196:5",
+        "name": "Бизнес-Машина Germes / topic 5",
+        "type": "group",
+        "thread_id": "5"
+      },
+      {
+        "id": "-1003989457196:6",
+        "name": "Бизнес-Машина Germes / topic 6",
+        "type": "group",
+        "thread_id": "6"
+      },
+      {
+        "id": "-1003989457196:803",
+        "name": "Бизнес-Машина Germes / topic 803",
+        "type": "group",
+        "thread_id": "803"
+      },
+      {
+        "id": "-1003989457196:831",
+        "name": "Бизнес-Машина Germes / topic 831",
+        "type": "group",
+        "thread_id": "831"
+      },
+      {
+        "id": "-1003989457196:853",
+        "name": "Бизнес-Машина Germes / topic 853",
+        "type": "group",
+        "thread_id": "853"
+      },
+      {
+        "id": "-1003989457196:870",
+        "name": "Бизнес-Машина Germes / topic 870",
+        "type": "group",
+        "thread_id": "870"
+      },
+      {
+        "id": "-1003989457196:931",
+        "name": "Бизнес-Машина Germes / topic 931",
+        "type": "group",
+        "thread_id": "931"
+      },
+      {
+        "id": "-1003989457196:944",
+        "name": "Бизнес-Машина Germes / topic 944",
+        "type": "group",
+        "thread_id": "944"
+      },
+      {
+        "id": "-1003989457196:991",
+        "name": "Бизнес-Машина Germes / topic 991",
+        "type": "group",
+        "thread_id": "991"
+      },
+      {
+        "id": "-1003989457196:1189",
+        "name": "Бизнес-Машина Germes / topic 1189",
+        "type": "group",
+        "thread_id": "1189"
+      }
+    ],
+    "discord": [],
+    "whatsapp": [],
+    "slack": [],
+    "signal": [],
+    "mattermost": [],
+    "matrix": [],
+    "homeassistant": [],
+    "email": [],
+    "sms": [],
+    "dingtalk": [],
+    "msgraph_webhook": [],
+    "feishu": [],
+    "wecom": [],
+    "wecom_callback": [],
+    "weixin": [],
+    "bluebubbles": [],
+    "qqbot": [],
+    "yuanbao": [],
+    "google_chat": [],
+    "irc": [],
+    "line": [],
+    "ntfy": [],
+    "simplex": [],
+    "teams": []
+  }
+}

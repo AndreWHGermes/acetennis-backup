@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Go2 Rent — Аренда робота-собаки Unitree Go2</title>
+  <meta name="description" content="Аренда робота-собаки Unitree Go2. От 8 000 ₽/час. Самая быстрая робот-собака (5 м/с). С оператором, доставкой и страховкой. Для мероприятий, съёмок, VIP-событий.">
+  <meta name="keywords" content="аренда робота-собаки, unitree go2, robot dog rental, робот на мероприятие">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3182CE',
+            accent: '#4FD1C5',
+            light: '#F5F7FA',
+            dark: '#1A202C'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            heading: ['Manrope', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    /* ===== BENTO GRID — 4 columns with asymmetry like Stripe/Linear ===== */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    /* Card base with scale-on-hover */
+    .bento-card {
+      background: #ffffff;
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+    .bento-card:hover {
+      transform: scale(1.015);
+      box-shadow: 0 8px 30px rgba(49, 130, 206, 0.10), 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    /* Section spans — 4-column desktop layout */
+    .bento-hero      { grid-column: span 2; grid-row: span 2; }
+    .bento-stats     { grid-column: span 1; grid-row: span 1; }
+    .bento-video     { grid-column: span 1; grid-row: span 2; }
+    .bento-benefits  { grid-column: span 2; grid-row: span 1; }
+    .bento-models    { grid-column: span 1; grid-row: span 1; }
+    .bento-viral     { grid-column: span 1; grid-row: span 1; }
+    .bento-use-cases { grid-column: span 1; grid-row: span 1; }
+    .bento-how       { grid-column: span 1; grid-row: span 1; }
+    .bento-calc      { grid-column: span 2; grid-row: span 1; }
+    .bento-extras    { grid-column: span 1; grid-row: span 1; }
+    .bento-faq       { grid-column: span 1; grid-row: span 1; }
+    .bento-pricing   { grid-column: span 2; grid-row: span 1; }
+    .bento-reviews   { grid-column: span 2; grid-row: span 1; }
+    .bento-contacts  { grid-column: span 4; grid-row: span 1; }
+
+    /* Typography */
+    .section-title {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 700;
+      font-size: 1.125rem;
+      margin-bottom: 0.75rem;
+      color: #1A202C;
+    }
+    .stat-number {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 1.75rem;
+      color: #3182CE;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: #718096;
+      margin-top: 0.25rem;
+      line-height: 1.2;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #3182CE;
+      color: white;
+      padding: 0.75rem 1.75rem;
+      border-radius: 0.875rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(49,130,206,0.3);
+    }
+    .btn-primary:hover {
+      background: #2B6CB0;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(49,130,206,0.35);
+    }
+    .btn-primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 2px solid #E2E8F0;
+      color: #4A5568;
+      padding: 0.7rem 1.75rem;
+      border-radius: 0.875rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover {
+      border-color: #3182CE;
+      color: #3182CE;
+      transform: translateY(-1px);
+    }
+
+    /* Pulse animation for primary CTA */
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 4px 14px rgba(49,130,206,0.3); }
+      50% { box-shadow: 0 4px 24px rgba(49,130,206,0.5); }
+    }
+    .btn-pulse {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      background: rgba(49,130,206,0.1);
+      color: #3182CE;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Hero inner — 40% text, 60% visual side-by-side */
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 2rem;
+      align-items: center;
+      height: 100%;
+    }
+    .hero-content { display: flex; flex-direction: column; justify-content: center; }
+
+    /* Model item */
+    .model-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+    }
+    .model-item:hover { background: rgba(49,130,206,0.06); border-color: rgba(49,130,206,0.15); }
+    .model-item.active {
+      background: rgba(49,130,206,0.08);
+      border-color: #3182CE;
+      border-left: 3px solid #3182CE;
+    }
+    .model-icon {
+      width: 2.5rem; height: 2.5rem;
+      border-radius: 0.75rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Benefit item */
+    .benefit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.85rem;
+      border-radius: 0.875rem;
+      background: #F7FAFC;
+      transition: background 0.2s;
+    }
+    .benefit-item:hover {
+      background: #EDF2F7;
+    }
+
+    /* Steps */
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .step-number {
+      width: 1.75rem;
+      height: 1.75rem;
+      background: #3182CE;
+      color: white;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Review card */
+    .review-card {
+      background: #F7FAFC;
+      padding: 1.2rem;
+      border-radius: 0.875rem;
+      transition: background 0.2s;
+    }
+    .review-card:hover {
+      background: #EDF2F7;
+    }
+
+    /* Pricing cards */
+    .pricing-card {
+      background: #F7FAFC;
+      border-radius: 1rem;
+      padding: 1.25rem;
+      border: 1.5px solid #EDF2F7;
+      transition: all 0.3s;
+      position: relative;
+    }
+    .pricing-card:hover {
+      border-color: #3182CE;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(49,130,206,0.08);
+    }
+    .pricing-card.recommended {
+      border-color: #3182CE;
+      background: #EBF4FF;
+      box-shadow: 0 0 0 1px #3182CE;
+    }
+    .pricing-card.recommended::before {
+      content: 'Рекомендуем';
+      position: absolute;
+      top: -0.6rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #3182CE;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.15rem 0.75rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid #EDF2F7;
+      padding: 0.25rem 0;
+    }
+    .faq-item summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: '\f078';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      font-size: 0.75rem;
+      color: #A0AEC0;
+      transition: transform 0.2s;
+    }
+    .faq-item[open] summary::after { transform: rotate(180deg); }
+
+    /* Form */
+    .form-input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 0.75rem;
+      font-size: 0.875rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: #F7FAFC;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: #3182CE;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(49,130,206,0.1);
+    }
+
+    /* Social icon */
+    .social-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: #EDF2F7;
+      color: #4A5568;
+      font-size: 1.15rem;
+      transition: all 0.15s;
+    }
+    .social-icon:hover {
+      background: #3182CE;
+      color: white;
+      transform: scale(1.1);
+    }
+
+    /* Gradient accent blocks */
+    .gradient-blue {
+      background: linear-gradient(135deg, #3182CE, #2B6CB0);
+      color: white;
+    }
+    .gradient-teal {
+      background: linear-gradient(135deg, #4FD1C5, #319795);
+      color: white;
+    }
+    .gradient-warm {
+      background: linear-gradient(135deg, #ED8936, #DD6B20);
+      color: white;
+    }
+
+    /* Calculator */
+    .calc-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #EDF2F7;
+    }
+    .calc-total {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 2rem;
+      color: #3182CE;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    .animate-on-scroll {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .animate-on-scroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Staggered delays */
+    .stagger-1 { transition-delay: 0.03s; }
+    .stagger-2 { transition-delay: 0.06s; }
+    .stagger-3 { transition-delay: 0.09s; }
+    .stagger-4 { transition-delay: 0.12s; }
+    .stagger-5 { transition-delay: 0.15s; }
+    .stagger-6 { transition-delay: 0.18s; }
+    .stagger-7 { transition-delay: 0.21s; }
+    .stagger-8 { transition-delay: 0.24s; }
+
+    /* prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      .animate-on-scroll {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .bento-card:hover {
+        transform: none !important;
+      }
+      .btn-pulse {
+        animation: none !important;
+      }
+      html { scroll-behavior: auto !important; }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1023px) {
+      .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .bento-hero      { grid-column: span 2; grid-row: span 1; }
+      .bento-video     { grid-column: span 1; grid-row: span 1; }
+      .bento-stats     { grid-column: span 1; grid-row: span 1; }
+      .bento-benefits  { grid-column: span 2; }
+      .bento-calc      { grid-column: span 2; }
+      .bento-pricing   { grid-column: span 2; }
+      .bento-reviews   { grid-column: span 2; }
+      .bento-contacts  { grid-column: span 4; }
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .bento-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+      .bento-hero,
+      .bento-stats,
+      .bento-video,
+      .bento-benefits,
+      .bento-models,
+      .bento-viral,
+      .bento-use-cases,
+      .bento-how,
+      .bento-calc,
+      .bento-extras,
+      .bento-faq,
+      .bento-pricing,
+      .bento-reviews,
+      .bento-contacts {
+        grid-column: span 1;
+        grid-row: span 1;
+      }
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .bento-card { padding: 1.25rem; }
+      .stat-number { font-size: 1.5rem; }
+      .section-title { font-size: 1rem; }
+      .calc-total { font-size: 1.5rem; }
+    }
+
+    /* Mobile menu overlay */
+    #mobile-menu.open {
+      display: flex !important;
+    }
+  </style>
+</head>
+<body class="bg-[#F5F7FA] font-sans text-[#1A202C] antialiased">
+
+  <!-- ===== HEADER ===== -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-robot text-2xl text-[#3182CE]"></i>
+        <span class="font-heading font-bold text-xl">Go2<span class="text-[#3182CE]">Rent</span></span>
+      </div>
+      <!-- Desktop nav -->
+      <ul class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+        <li><a href="#benefits" class="hover:text-[#3182CE] transition">Преимущества</a></li>
+        <li><a href="#models" class="hover:text-[#3182CE] transition">Модели</a></li>
+        <li><a href="#calculator" class="hover:text-[#3182CE] transition">Калькулятор</a></li>
+        <li><a href="#pricing" class="hover:text-[#3182CE] transition">Тарифы</a></li>
+        <li><a href="#contacts" class="hover:text-[#3182CE] transition">Контакты</a></li>
+      </ul>
+      <a href="#contacts" class="bg-[#3182CE] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-700 transition shadow-lg shadow-[#3182CE]/25 btn-pulse hidden sm:inline-flex">
+        Забронировать
+      </a>
+      <!-- Mobile burger -->
+      <button id="menu-btn"
+              class="md:hidden text-2xl text-gray-600 relative z-50"
+              aria-label="Открыть меню"
+              aria-expanded="false"
+              aria-controls="mobile-menu">
+        <i class="fa-solid fa-bars" id="menu-icon"></i>
+      </button>
+    </nav>
+
+    <!-- Mobile menu overlay -->
+    <div id="mobile-menu"
+         class="hidden md:hidden fixed inset-0 top-16 bg-white/95 backdrop-blur-md z-40 flex-col items-center justify-start pt-8 gap-6 text-lg font-medium text-gray-700"
+         role="dialog"
+         aria-modal="true"
+         aria-label="Мобильное меню">
+      <a href="#benefits" class="mobile-link hover:text-[#3182CE] transition px-6 py-3 w-full text-center">Преимущества</a>
+      <a href="#models" class="mobile-link hover:text-[#3182CE] transition px-6 py-3 w-full text-center">Модели</a>
+      <a href="#calculator" class="mobile-link hover:text-[#3182CE] transition px-6 py-3 w-full text-center">Калькулятор</a>
+      <a href="#pricing" class="mobile-link hover:text-[#3182CE] transition px-6 py-3 w-full text-center">Тарифы</a>
+      <a href="#contacts" class="mobile-link hover:text-[#3182CE] transition px-6 py-3 w-full text-center">Контакты</a>
+      <a href="#contacts" class="mt-4 bg-[#3182CE] text-white px-8 py-3 rounded-xl font-semibold shadow-lg shadow-[#3182CE]/25">Забронировать</a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===== BENTO GRID ===== -->
+    <div class="bento-grid">
+
+      <!-- ==================== 1. HERO (2×2) ==================== -->
+      <section id="hero" class="bento-card bento-hero animate-on-scroll stagger-1 overflow-hidden">
+        <div class="hero-inner h-full">
+          <div class="hero-content">
+            <span class="badge">Новинка 2025</span>
+            <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold leading-tight">
+              Аренда робота-собаки<br>
+              <span class="text-[#3182CE]">Unitree Go2</span>
+            </h1>
+            <p class="text-base sm:text-lg text-gray-600 mt-3">
+              Самая быстрая робот-собака в мире — <strong>до 5 м/с</strong>.
+              Для мероприятий, съёмок и ваших идей. <strong>От 8 000 ₽/час</strong>
+            </p>
+            <div class="flex flex-wrap gap-3 mt-6">
+              <a href="#contacts" class="btn-primary btn-pulse">
+                <i class="fa-solid fa-calendar-check"></i> Забронировать
+              </a>
+              <a href="https://www.youtube.com/watch?v=8p3eLCE8Jus" target="_blank" rel="noopener" class="btn-outline">
+                <i class="fa-solid fa-play"></i> Смотреть видео
+              </a>
+            </div>
+          </div>
+          <div class="hero-visual relative">
+            <div class="bg-gradient-to-br from-[#3182CE]/20 to-[#4FD1C5]/20 rounded-2xl w-full h-full min-h-[180px] flex items-center justify-center overflow-hidden relative">
+              <img src="https://picsum.photos/seed/go2robot/600/400" alt="Unitree Go2 Robot Dog" class="absolute inset-0 w-full h-full object-cover opacity-40">
+              <i class="fa-solid fa-robot text-7xl sm:text-8xl text-[#3182CE]/40 relative z-10"></i>
+              <a href="https://www.youtube.com/watch?v=8p3eLCE8Jus" target="_blank" rel="noopener" class="absolute bottom-3 right-3 z-10 w-12 h-12 rounded-full bg-white/20 backdrop-blur flex items-center justify-center hover:bg-white/30 transition group">
+                <i class="fa-solid fa-play text-white text-lg ml-0.5 group-hover:scale-110 transition"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. СТАТИСТИКА (1×1) ==================== -->
+      <section class="bento-card bento-stats animate-on-scroll stagger-2">
+        <div class="grid grid-cols-2 gap-2 h-full items-center">
+          <div class="text-center p-1">
+            <div class="stat-number">5</div>
+            <div class="stat-label">м/с<br>скорость</div>
+          </div>
+          <div class="text-center p-1">
+            <div class="stat-number">100+</div>
+            <div class="stat-label">млн<br>просмотров</div>
+          </div>
+          <div class="text-center p-1">
+            <div class="stat-number">2-3</div>
+            <div class="stat-label">часа<br>работы ⚡</div>
+          </div>
+          <div class="text-center p-1">
+            <div class="stat-number">8 000</div>
+            <div class="stat-label">₽ / час</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. ВИДЕО (1×2 tall) ==================== -->
+      <section class="bento-card bento-video p-0 overflow-hidden animate-on-scroll stagger-3">
+        <div class="relative w-full h-full min-h-[280px] rounded-2xl overflow-hidden bg-gray-900 flex items-center justify-center cursor-pointer group"
+             id="video-placeholder"
+             onclick="window.open('https://www.youtube.com/watch?v=8p3eLCE8Jus','_blank')">
+          <img src="https://picsum.photos/seed/go2video/400/600" alt="Go2 Video Preview" class="absolute inset-0 w-full h-full object-cover opacity-50">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+          <div class="w-16 h-16 rounded-full bg-white/20 backdrop-blur flex items-center justify-center z-10 group-hover:bg-white/30 transition group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-play text-2xl text-white ml-1"></i>
+          </div>
+          <p class="absolute bottom-3 left-4 text-white/70 text-sm z-10 font-medium">▶ Смотреть демо Go2</p>
+        </div>
+      </section>
+
+      <!-- ==================== 4. ПРЕИМУЩЕСТВА (2×1) ==================== -->
+      <section id="benefits" class="bento-card bento-benefits animate-on-scroll stagger-4">
+        <h2 class="section-title">Почему выбирают нас</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="benefit-item">
+            <i class="fa-solid fa-rocket text-[#3182CE] text-xl mt-0.5"></i>
+            <div>
+              <h3 class="font-semibold text-sm">В 3× быстрее Boston Dynamics</h3>
+              <p class="text-sm text-gray-500">5 м/с против 1,6 м/с — отрыв на старте</p>
+            </div>
+          </div>
+          <div class="benefit-item">
+            <i class="fa-solid fa-shield-halved text-[#4FD1C5] text-xl mt-0.5"></i>
+            <div>
+              <h3 class="font-semibold text-sm">Полное сопровождение</h3>
+              <p class="text-sm text-gray-500">Оператор + страховка + доставка</p>
+            </div>
+          </div>
+          <div class="benefit-item">
+            <i class="fa-solid fa-cloud-sun text-[#3182CE] text-xl mt-0.5"></i>
+            <div>
+              <h3 class="font-semibold text-sm">Всепогодность</h3>
+              <p class="text-sm text-gray-500">Дождь, снег, лестницы, бездорожье — не проблема</p>
+            </div>
+          </div>
+          <div class="benefit-item">
+            <i class="fa-solid fa-mobile-screen-button text-[#4FD1C5] text-xl mt-0.5"></i>
+            <div>
+              <h3 class="font-semibold text-sm">Простое управление</h3>
+              <p class="text-sm text-gray-500">Справится любой — обучение за 15 минут</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. МОДЕЛИ (1×1) ==================== -->
+      <section id="models" class="bento-card bento-models animate-on-scroll stagger-5">
+        <h2 class="section-title">Модели Go2</h2>
+        <div class="space-y-2">
+          <div class="model-item active">
+            <div class="model-icon bg-blue-100 text-[#3182CE]">
+              <i class="fa-solid fa-microchip"></i>
+            </div>
+            <div>
+              <div class="font-semibold text-sm">Air</div>
+              <div class="text-sm text-gray-400">4 м/с · 8 кг · базовая</div>
+            </div>
+          </div>
+          <div class="model-item">
+            <div class="model-icon bg-teal-100 text-[#4FD1C5]">
+              <i class="fa-solid fa-microchip"></i>
+            </div>
+            <div>
+              <div class="font-semibold text-sm">Pro</div>
+              <div class="text-sm text-gray-400">5 м/с · LiDAR · 3D-камера</div>
+            </div>
+          </div>
+          <div class="model-item">
+            <div class="model-icon bg-purple-100 text-purple-500">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+              <div class="font-semibold text-sm">Edu</div>
+              <div class="text-sm text-gray-400">SDK · обучение · API</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. ВИРУСНЫЙ ПОТЕНЦИАЛ (1×1) ==================== -->
+      <section class="bento-card bento-viral animate-on-scroll stagger-6">
+        <div class="flex flex-col h-full">
+          <div class="gradient-warm w-12 h-12 rounded-xl flex items-center justify-center mb-3">
+            <i class="fa-solid fa-fire text-2xl text-white"></i>
+          </div>
+          <h2 class="section-title">Ваш контент взорвёт интернет</h2>
+          <p class="text-sm text-gray-600 flex-1">Видео с Go2 набирают <strong>100+ млн</strong> просмотров. Гарантированное внимание к вашему контенту и виральный эффект.</p>
+          <a href="#contacts" class="text-[#4FD1C5] font-semibold text-sm mt-3 inline-block hover:underline">
+            Нужен хайп? <i class="fa-solid fa-arrow-right ml-1"></i>
+          </a>
+        </div>
+      </section>
+
+      <!-- ==================== 7. ПРИМЕНЕНИЕ (1×1) ==================== -->
+      <section class="bento-card bento-use-cases animate-on-scroll stagger-1">
+        <h2 class="section-title">Где пригодится</h2>
+        <div class="space-y-1">
+          <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-50 transition cursor-pointer">
+            <i class="fa-solid fa-calendar-check text-[#3182CE]"></i>
+            <span class="text-sm">Event-агентства</span>
+            <span class="text-sm text-gray-400 ml-auto">30-70 тыс.</span>
+          </div>
+          <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-50 transition cursor-pointer">
+            <i class="fa-solid fa-video text-[#4FD1C5]"></i>
+            <span class="text-sm">Продакшны / ТВ / TikTok</span>
+            <span class="text-sm text-gray-400 ml-auto">25-60 тыс.</span>
+          </div>
+          <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-50 transition cursor-pointer">
+            <i class="fa-solid fa-crown text-yellow-500"></i>
+            <span class="text-sm">VIP-частные клиенты</span>
+            <span class="text-sm text-gray-400 ml-auto">15-40 тыс.</span>
+          </div>
+          <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-50 transition cursor-pointer">
+            <i class="fa-solid fa-building-columns text-purple-500"></i>
+            <span class="text-sm">Технопарки и музеи</span>
+            <span class="text-sm text-gray-400 ml-auto">40-100 тыс.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. КАК ЭТО РАБОТАЕТ (1×1) ==================== -->
+      <section class="bento-card bento-how animate-on-scroll stagger-2">
+        <h2 class="section-title">Как арендовать?</h2>
+        <div class="space-y-4">
+          <div class="step">
+            <div class="step-number">1</div>
+            <div>
+              <h3 class="font-semibold text-sm">Оставляете заявку</h3>
+              <p class="text-sm text-gray-500">Форма на сайте, звонок или мессенджер</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <div>
+              <h3 class="font-semibold text-sm">Мы подбираем решение</h3>
+              <p class="text-sm text-gray-500">Сценарий, модель, оператора под вашу задачу</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <div>
+              <h3 class="font-semibold text-sm">Робот на площадке</h3>
+              <p class="text-sm text-gray-500">Доставка, настройка, работа — всё включено</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 9. КАЛЬКУЛЯТОР СТОИМОСТИ (2×1) NEW! ==================== -->
+      <section id="calculator" class="bento-card bento-calc animate-on-scroll stagger-3">
+        <h2 class="section-title">Калькулятор стоимости</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <div>
+              <label class="text-sm font-medium text-gray-700">Срок аренды</label>
+              <select id="calc-duration" class="form-input mt-1">
+                <option value="1">1 час — 8 000 ₽</option>
+                <option value="4">Полдня (4 ч) — 20 000 ₽</option>
+                <option value="24" selected>Сутки — 30 000 ₽</option>
+                <option value="48">Выходные (2 дня) — 55 000 ₽</option>
+                <option value="168">Неделя — 100 000 ₽</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-sm font-medium text-gray-700">Опции</label>
+              <div class="space-y-2 mt-2">
+                <label class="flex items-center gap-3 cursor-pointer calc-option">
+                  <input type="checkbox" id="calc-operator" checked class="w-4 h-4 text-[#3182CE] rounded border-gray-300">
+                  <span class="text-sm">С оператором</span>
+                  <span class="text-sm text-gray-400 ml-auto">+0 ₽</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer calc-option">
+                  <input type="checkbox" id="calc-delivery" class="w-4 h-4 text-[#3182CE] rounded border-gray-300">
+                  <span class="text-sm">Доставка за МКАД</span>
+                  <span class="text-sm text-gray-400 ml-auto">+3 000 ₽</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer calc-option">
+                  <input type="checkbox" id="calc-insurance" class="w-4 h-4 text-[#3182CE] rounded border-gray-300">
+                  <span class="text-sm">Расширенная страховка</span>
+                  <span class="text-sm text-gray-400 ml-auto">+2 000 ₽</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer calc-option">
+                  <input type="checkbox" id="calc-script" class="w-4 h-4 text-[#3182CE] rounded border-gray-300">
+                  <span class="text-sm">Сценарий под ключ</span>
+                  <span class="text-sm text-gray-400 ml-auto">+5 000 ₽</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col justify-center items-center bg-[#F7FAFC] rounded-2xl p-6">
+            <p class="text-sm text-gray-500 mb-1">Итого:</p>
+            <div class="calc-total" id="calc-total">30 000 ₽</div>
+            <p class="text-sm text-gray-400 mt-1" id="calc-detail">Сутки с оператором</p>
+            <a href="#contacts" class="btn-primary mt-4 w-full justify-center">
+              <i class="fa-solid fa-calendar-check"></i> Забронировать
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 10. ДОП. УСЛУГИ (1×1) ==================== -->
+      <section class="bento-card bento-extras animate-on-scroll stagger-4">
+        <h2 class="section-title">Дополнительно</h2>
+        <ul class="space-y-3 text-sm">
+          <li class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition">
+            <div class="w-8 h-8 rounded-lg gradient-blue flex items-center justify-center">
+              <i class="fa-solid fa-user text-white text-sm"></i>
+            </div>
+            <div>
+              <span class="font-medium">Аренда оператора</span>
+              <p class="text-sm text-gray-400">Входит в тариф «С оператором»</p>
+            </div>
+          </li>
+          <li class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition">
+            <div class="w-8 h-8 rounded-lg gradient-teal flex items-center justify-center">
+              <i class="fa-solid fa-truck text-white text-sm"></i>
+            </div>
+            <div>
+              <span class="font-medium">Доставка по Москве и МО</span>
+              <p class="text-sm text-gray-400">До 50 км от МКАД</p>
+            </div>
+          </li>
+          <li class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition">
+            <div class="w-8 h-8 rounded-lg bg-green-500 flex items-center justify-center">
+              <i class="fa-solid fa-shield text-white text-sm"></i>
+            </div>
+            <div>
+              <span class="font-medium">Расширенная страховка</span>
+              <p class="text-sm text-gray-400">Полное покрытие</p>
+            </div>
+          </li>
+          <li class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition">
+            <div class="w-8 h-8 rounded-lg bg-purple-500 flex items-center justify-center">
+              <i class="fa-solid fa-pen-ruler text-white text-sm"></i>
+            </div>
+            <div>
+              <span class="font-medium">Помощь в постановке сценария</span>
+              <p class="text-sm text-gray-400">Креативная команда</p>
+            </div>
+          </li>
+        </ul>
+        <a href="#contacts" class="text-[#3182CE] text-sm font-semibold mt-3 inline-block hover:underline">
+          Уточнить детали <i class="fa-solid fa-arrow-right ml-1"></i>
+        </a>
+      </section>
+
+      <!-- ==================== 11. FAQ (1×1) ==================== -->
+      <section class="bento-card bento-faq animate-on-scroll stagger-5">
+        <h2 class="section-title">Частые вопросы</h2>
+        <div class="space-y-1">
+          <details class="faq-item">
+            <summary class="cursor-pointer font-medium text-sm py-2 pr-6 relative">Сложно ли управлять роботом?</summary>
+            <p class="text-sm text-gray-600 pb-2">Нет, с вами будет опытный оператор. Управление — с планшета, обучение занимает 15 минут.</p>
+          </details>
+          <details class="faq-item">
+            <summary class="cursor-pointer font-medium text-sm py-2 pr-6 relative">Сколько держит заряд?</summary>
+            <p class="text-sm text-gray-600 pb-2">2-3 часа активной работы. В комплекте 2 зарядные станции — можно работать без перерыва.</p>
+          </details>
+          <details class="faq-item">
+            <summary class="cursor-pointer font-medium text-sm py-2 pr-6 relative">Что если сломается?</summary>
+            <p class="text-sm text-gray-600 pb-2">Все риски покрыты страховкой. В случае поломки быстро заменим робота.</p>
+          </details>
+          <details class="faq-item">
+            <summary class="cursor-pointer font-medium text-sm py-2 pr-6 relative">Доставляете за МКАД?</summary>
+            <p class="text-sm text-gray-600 pb-2">Да, доставляем до 50 км от МКАД. Стоимость зависит от удалённости.</p>
+          </details>
+          <details class="faq-item">
+            <summary class="cursor-pointer font-medium text-sm py-2 pr-6 relative">Можно без оператора?</summary>
+            <p class="text-sm text-gray-600 pb-2">Да, после инструктажа. Но рекомендуем с оператором для лучшего результата.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ==================== 12. ТАРИФЫ (2×1) — cards with recommended highlight ==================== -->
+      <section id="pricing" class="bento-card bento-pricing animate-on-scroll stagger-6">
+        <h2 class="section-title">Тарифы</h2>
+        <!-- Desktop: 2-column card layout -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-3">
+            <div class="pricing-card">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold text-sm">1 час</span>
+                <span class="font-bold text-lg text-[#3182CE]">8 000 ₽</span>
+              </div>
+              <p class="text-sm text-gray-400">С оператором</p>
+            </div>
+            <div class="pricing-card recommended">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold text-sm">Полдня (4 ч)</span>
+                <span class="font-bold text-lg text-[#3182CE]">20 000 ₽</span>
+              </div>
+              <p class="text-sm text-gray-400">С оператором · лучший выбор</p>
+            </div>
+            <div class="pricing-card">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold text-sm">Сутки</span>
+                <span class="font-bold text-lg text-[#3182CE]">30 000 ₽</span>
+              </div>
+              <p class="text-sm text-gray-400">С оператором</p>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="pricing-card">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold text-sm">Выходные (2 дн)</span>
+                <span class="font-bold text-lg text-[#3182CE]">55 000 ₽</span>
+              </div>
+              <p class="text-sm text-gray-400">С оператором</p>
+            </div>
+            <div class="pricing-card">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold text-sm">Неделя</span>
+                <span class="font-bold text-lg text-[#3182CE]">100 000 ₽</span>
+              </div>
+              <p class="text-sm text-gray-400">С оператором · макс. выгода</p>
+            </div>
+            <div class="pricing-card bg-[#EBF8FF] border-[#3182CE]/30">
+              <div class="flex items-center gap-2 text-sm font-semibold text-gray-600">
+                <i class="fa-solid fa-check-circle text-green-500"></i>
+                <span>Включено: доставка, страховка, подготовка</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 13. ОТЗЫВЫ (2×1) ==================== -->
+      <section class="bento-card bento-reviews animate-on-scroll stagger-7">
+        <h2 class="section-title">Нас выбирают</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="review-card">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://picsum.photos/seed/eventpro/40/40" alt="EventPro" class="w-8 h-8 rounded-full object-cover">
+              <span class="text-sm font-semibold">EventPro Agency</span>
+            </div>
+            <p class="text-sm text-gray-600">"Go2 стал звездой нашего корпоратива. 300 гостей — абсолютный восторг! Обязательно возьмём ещё."</p>
+            <div class="flex gap-1 mt-2 text-yellow-400 text-xs">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+          </div>
+          <div class="review-card">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://picsum.photos/seed/medialab/40/40" alt="MediaLab" class="w-8 h-8 rounded-full object-cover">
+              <span class="text-sm font-semibold">MediaLab Production</span>
+            </div>
+            <p class="text-sm text-gray-600">"Снимали TikTok с Go2 — 5 млн просмотров за сутки. Робот — магнит для алгоритмов!"</p>
+            <div class="flex gap-1 mt-2 text-yellow-400 text-xs">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+          </div>
+        </div>
+        <a href="#contacts" class="text-[#4FD1C5] text-sm font-semibold mt-3 inline-block hover:underline">
+          Стать следующим <i class="fa-solid fa-arrow-right ml-1"></i>
+        </a>
+      </section>
+
+      <!-- ==================== 14. КОНТАКТЫ / ФОРМА (full width) ==================== -->
+      <section id="contacts" class="bento-card bento-contacts animate-on-scroll stagger-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+          <div>
+            <h2 class="section-title">Забронируйте прямо сейчас</h2>
+            <form class="space-y-3" id="booking-form" action="https://formspree.io/f/xanenqaj" method="POST">
+              <input type="hidden" name="_subject" value="Новая заявка Go2 Rent">
+              <input type="hidden" name="_captcha" value="false">
+              <input type="text" name="name" placeholder="Ваше имя" class="form-input" required>
+              <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" class="form-input" id="phone-input" required>
+              <input type="email" name="email" placeholder="Email (необязательно)" class="form-input">
+              <textarea name="scenario" placeholder="Опишите сценарий использования" class="form-input" rows="2"></textarea>
+              <input type="date" name="date" class="form-input" id="event-date">
+              <button type="submit" class="btn-primary w-full justify-center" id="form-submit-btn">
+                <i class="fa-solid fa-paper-plane"></i> Отправить заявку
+              </button>
+              <p class="text-xs text-gray-400 text-center" id="form-status"></p>
+            </form>
+          </div>
+          <div class="flex flex-col gap-4 justify-center">
+            <div class="bg-[#F7FAFC] rounded-2xl p-5">
+              <h3 class="font-semibold text-sm mb-3">Свяжитесь с нами</h3>
+              <div class="space-y-3 text-sm">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl gradient-blue flex items-center justify-center">
+                    <i class="fa-solid fa-phone text-white"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400">Телефон</p>
+                    <p class="font-semibold">+7 (999) 123-45-67</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl gradient-teal flex items-center justify-center">
+                    <i class="fa-solid fa-envelope text-white"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400">Email</p>
+                    <p class="font-semibold">hello@go2rent.ru</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center">
+                    <i class="fa-brands fa-telegram text-white"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-400">Telegram</p>
+                    <p class="font-semibold">@go2rent_bot</p>
+                  </div>
+                </div>
+              </div>
+              <div class="flex gap-3 mt-4">
+                <a href="#" class="social-icon"><i class="fa-brands fa-telegram"></i></a>
+                <a href="#" class="social-icon"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="#" class="social-icon"><i class="fa-brands fa-youtube"></i></a>
+                <a href="#" class="social-icon"><i class="fa-brands fa-vk"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /bento-grid -->
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="bg-white border-t border-gray-100 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-robot text-[#3182CE]"></i>
+        <span class="font-heading font-bold">Go2<span class="text-[#3182CE]">Rent</span></span>
+      </div>
+      <p class="text-sm text-gray-400">© 2025 Go2Rent. Все права защищены.</p>
+      <div class="flex gap-4 text-sm text-gray-400">
+        <a href="#" class="hover:text-[#3182CE] transition">Политика конфиденциальности</a>
+        <a href="#" class="hover:text-[#3182CE] transition">Договор оферты</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    (function() {
+      'use strict';
+
+      // ===== 1. MOBILE MENU with full accessibility =====
+      const menuBtn = document.getElementById('menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const menuIcon = document.getElementById('menu-icon');
+
+      if (menuBtn && mobileMenu) {
+        function openMenu() {
+          mobileMenu.classList.add('open');
+          mobileMenu.classList.remove('hidden');
+          menuBtn.setAttribute('aria-expanded', 'true');
+          menuBtn.setAttribute('aria-label', 'Закрыть меню');
+          if (menuIcon) {
+            menuIcon.classList.remove('fa-bars');
+            menuIcon.classList.add('fa-times');
+          }
+          document.body.style.overflow = 'hidden';
+        }
+
+        function closeMenu() {
+          mobileMenu.classList.remove('open');
+          mobileMenu.classList.add('hidden');
+          menuBtn.setAttribute('aria-expanded', 'false');
+          menuBtn.setAttribute('aria-label', 'Открыть меню');
+          if (menuIcon) {
+            menuIcon.classList.remove('fa-times');
+            menuIcon.classList.add('fa-bars');
+          }
+          document.body.style.overflow = '';
+        }
+
+        menuBtn.addEventListener('click', () => {
+          const isOpen = mobileMenu.classList.contains('open');
+          if (isOpen) closeMenu();
+          else openMenu();
+        });
+
+        // Close on Escape
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+            closeMenu();
+            menuBtn.focus();
+          }
+        });
+
+        // Close on click outside
+        document.addEventListener('click', (e) => {
+          if (mobileMenu.classList.contains('open')) {
+            const isMenuClick = mobileMenu.contains(e.target);
+            const isBtnClick = menuBtn.contains(e.target);
+            if (!isMenuClick && !isBtnClick) {
+              closeMenu();
+            }
+          }
+        });
+
+        // Close on link click
+        mobileMenu.querySelectorAll('.mobile-link').forEach(link => {
+          link.addEventListener('click', closeMenu);
+        });
+      }
+
+      // ===== 2. SCROLL ANIMATION with IntersectionObserver =====
+      const animatedElements = document.querySelectorAll('.animate-on-scroll');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+        animatedElements.forEach(el => observer.observe(el));
+      } else {
+        animatedElements.forEach(el => el.classList.add('visible'));
+      }
+
+      // ===== 3. FAQ: close others on open =====
+      document.querySelectorAll('.faq-item').forEach(item => {
+        item.addEventListener('toggle', () => {
+          if (item.open) {
+            document.querySelectorAll('.faq-item[open]').forEach(other => {
+              if (other !== item) other.open = false;
+            });
+          }
+        });
+      });
+
+      // ===== 4. Phone mask =====
+      const phoneInput = document.getElementById('phone-input');
+      if (phoneInput) {
+        phoneInput.addEventListener('input', (e) => {
+          let x = e.target.value.replace(/\D/g, '').substring(0, 11);
+          if (!x.startsWith('7') && x.length > 0) x = '7' + x;
+          let formatted = '+7';
+          if (x.length > 1) formatted += ' (' + x.substring(1, 4);
+          if (x.length > 4) formatted += ') ' + x.substring(4, 7);
+          if (x.length > 7) formatted += '-' + x.substring(7, 9);
+          if (x.length > 9) formatted += '-' + x.substring(9, 11);
+          e.target.value = formatted;
+        });
+      }
+
+      // ===== 5. Set default date to tomorrow =====
+      const dateInput = document.getElementById('event-date');
+      if (dateInput) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        dateInput.value = tomorrow.toISOString().split('T')[0];
+      }
+
+      // ===== 6. FORM — real Formspree submission with fetch =====
+      const form = document.getElementById('booking-form');
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          const btn = document.getElementById('form-submit-btn');
+          const status = document.getElementById('form-status');
+          const originalText = btn.innerHTML;
+
+          // Disable and show spinner
+          btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Отправляем...';
+          btn.disabled = true;
+          status.textContent = '';
+
+          try {
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => { data[key] = value; });
+
+            const response = await fetch(form.action, {
+              method: 'POST',
+              body: formData,
+              headers: { 'Accept': 'application/json' }
+            });
+
+            if (response.ok) {
+              btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Заявка отправлена!';
+              btn.style.background = '#38A169';
+              status.textContent = 'Спасибо! Мы свяжемся с вами в ближайшее время.';
+              status.className = 'text-xs text-green-600 text-center mt-2';
+              form.reset();
+              if (dateInput) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                dateInput.value = tomorrow.toISOString().split('T')[0];
+              }
+            } else {
+              throw new Error('Server error');
+            }
+          } catch (err) {
+            btn.innerHTML = originalText;
+            status.textContent = 'Ошибка отправки. Попробуйте позже или напишите в Telegram.';
+            status.className = 'text-xs text-red-500 text-center mt-2';
+          } finally {
+            setTimeout(() => {
+              btn.innerHTML = originalText;
+              btn.style.background = '';
+              btn.disabled = false;
+            }, 4000);
+          }
+        });
+      }
+
+      // ===== 7. CALCULATOR =====
+      const calcDuration = document.getElementById('calc-duration');
+      const calcOperator = document.getElementById('calc-operator');
+      const calcDelivery = document.getElementById('calc-delivery');
+      const calcInsurance = document.getElementById('calc-insurance');
+      const calcScript = document.getElementById('calc-script');
+      const calcTotal = document.getElementById('calc-total');
+      const calcDetail = document.getElementById('calc-detail');
+
+      const prices = {
+        1: { label: '1 час', base: 8000 },
+        4: { label: 'Полдня (4 ч)', base: 20000 },
+        24: { label: 'Сутки', base: 30000 },
+        48: { label: 'Выходные (2 дн)', base: 55000 },
+        168: { label: 'Неделя', base: 100000 }
+      };
+
+      function updateCalculator() {
+        const dur = parseInt(calcDuration.value);
+        const p = prices[dur] || prices[24];
+        let total = p.base;
+        const extras = [];
+
+        if (calcDelivery.checked) { total += 3000; extras.push('доставка'); }
+        if (calcInsurance.checked) { total += 2000; extras.push('страховка'); }
+        if (calcScript.checked) { total += 5000; extras.push('сценарий'); }
+
+        calcTotal.textContent = total.toLocaleString('ru-RU') + ' ₽';
+
+        let detail = p.label;
+        if (calcOperator.checked) detail += ' с оператором';
+        if (extras.length > 0) detail += ' + ' + extras.join(', ');
+        calcDetail.textContent = detail;
+      }
+
+      if (calcDuration) {
+        [calcDuration, calcOperator, calcDelivery, calcInsurance, calcScript].forEach(el => {
+          if (el) el.addEventListener('change', updateCalculator);
+        });
+        updateCalculator();
+      }
+
+      // ===== 8. Smooth scroll for anchor links =====
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          const href = this.getAttribute('href');
+          if (href === '#') return;
+          const target = document.querySelector(href);
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+    })();
+  </script>
+
+</body>
+</html>

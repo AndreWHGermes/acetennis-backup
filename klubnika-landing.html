@@ -1,0 +1,333 @@
+1|1|1|<!DOCTYPE html>
+2|2|2|<html lang="ru">
+3|3|3|<head>
+4|4|4|<meta charset="UTF-8">
+5|5|5|<meta name="viewport" content="width=device-width, initial-scale=1.0">
+6|6|6|<title>Свежая клубника оптом в Санкт-Петербурге | ЛенЯгода</title>
+7|7|7|<meta name="description" content="Семейная ферма в Ленобласти. Своя клубника оптом в СПб. Сбор в день заказа. Доставка от 1 ящика.">
+8|8|8|<meta property="og:title" content="ЛенЯгода — свежая клубника оптом в СПб">
+9|9|9|<meta property="og:image" content="https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=800&q=80">
+10|10|10|<link rel="preconnect" href="https://fonts.googleapis.com">
+11|11|11|<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+12|12|12|<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+13|13|13|<style>
+14|14|14|*{box-sizing:border-box;margin:0;padding:0}
+15|15|15|html{scroll-behavior:smooth}
+16|16|16|body{font-family:Nunito,sans-serif;background:#FFF5F0;color:#2D2D2D;line-height:1.6;padding-bottom:70px}
+17|17|17|@media(min-width:768px){body{padding-bottom:0}}
+18|18|18|img{max-width:100%;height:auto;display:block;border-radius:16px}
+19|19|19|a{text-decoration:none;color:inherit}
+20|20|20|.container{max-width:1140px;margin:0 auto;padding:0 20px}
+21|21|21|h1,h2,h3,h4{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;color:#8B1A1A;line-height:1.15}
+22|22|22|h1{font-size:clamp(1.8rem,5vw,3.5rem);margin-bottom:1rem}
+23|23|23|h2{font-size:clamp(1.6rem,4vw,2.8rem);text-align:center;margin-bottom:0.5rem}
+24|24|24|.section{padding:3rem 0}
+25|25|25|@media(min-width:768px){.section{padding:5rem 0}}
+26|26|26|.btn{display:inline-block;padding:14px 32px;border-radius:50px;font-weight:700;font-size:0.9rem;cursor:pointer;border:none;font-family:Nunito,sans-serif;transition:all 0.3s}
+27|27|27|.btn-primary{background:#C1121F;color:#fff;box-shadow:0 4px 16px rgba(193,18,31,0.3)}
+28|28|28|.btn-primary:hover{background:#8B1A1A;transform:translateY(-2px)}
+29|29|29|.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,245,240,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(139,26,26,0.08);height:60px}
+30|30|30|.nav__inner{display:flex;align-items:center;justify-content:space-between;max-width:1140px;margin:0 auto;padding:0 20px;height:60px}
+31|31|31|.nav__logo{display:flex;align-items:center;gap:8px;font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:#8B1A1A}
+32|32|32|.nav__logo svg{width:24px;height:24px}
+33|33|33|.nav__links{display:none;gap:1.5rem}@media(min-width:768px){.nav__links{display:flex}}
+34|34|34|.nav__links a{font-size:0.9rem;font-weight:600;color:#555;transition:color 0.2s}
+35|35|35|.nav__links a:hover{color:#C1121F}
+36|36|36|.nav__phone{display:none;align-items:center;gap:6px;font-weight:700;font-size:0.9rem;color:#8B1A1A}
+37|37|37|@media(min-width:768px){.nav__phone{display:flex}}
+38|38|38|.nav__toggle{display:block;background:none;border:none;cursor:pointer;color:#8B1A1A;padding:8px}
+39|39|39|@media(min-width:768px){.nav__toggle{display:none}}
+40|40|40|.mobile-menu{position:fixed;top:0;left:0;right:0;bottom:0;background:#FFF5F0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;transform:translateX(100%);transition:transform 0.3s}
+41|41|41|.mobile-menu.open{transform:translateX(0)}
+42|42|42|.mobile-link{font-size:1.3rem;font-weight:600;color:#8B1A1A}
+43|43|43|.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding-top:80px}
+.hero-bg{position:absolute;top:0;left:0;right:0;bottom:0;z-index:0}
+.hero-bg__img{width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:0}
+.hero-bg__overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,rgba(139,26,26,0.55) 0%,rgba(193,18,31,0.35) 50%,rgba(0,0,0,0.1) 100%)}
+.hero__inner{position:relative;z-index:1;display:flex;flex-direction:column;gap:2rem;align-items:center;width:100%}
+@media(min-width:768px){.hero__inner{flex-direction:row}}
+.hero__content{flex:1;color:#fff}
+.hero__content h1{color:#fff;text-shadow:0 2px 20px rgba(0,0,0,0.3)}
+.hero__content p{color:rgba(255,255,255,0.9);margin-bottom:1.5rem;max-width:500px;font-size:1.05rem;text-shadow:0 1px 10px rgba(0,0,0,0.2)}
+.hero__badge{background:rgba(255,255,255,0.15);color:#fff;backdrop-filter:blur(10px)}
+.hero__berries{flex:1;display:flex;justify-content:center;align-items:flex-end;position:relative;min-height:400px}
+.hero__berry{object-fit:contain;border-radius:0}
+.hero__berry--main{max-height:500px;width:auto;position:relative;z-index:2}
+.hero__berry--side{max-height:350px;width:auto;position:absolute;right:-20px;bottom:0;z-index:1;opacity:0.85}
+@media(max-width:767px){.hero__berry--main{max-height:350px}.hero__berry--side{max-height:250px;right:0}}
+;display:flex;align-items:center;padding-top:80px}
+44|44|44|.hero__inner{display:flex;flex-direction:column;gap:2rem;align-items:center}
+45|45|45|@media(min-width:768px){.hero__inner{flex-direction:row}}
+46|46|46|.hero__content{flex:1}
+47|47|47|.hero__badge{display:inline-flex;align-items:center;gap:6px;background:rgba(193,18,31,0.08);color:#C1121F;padding:6px 14px;border-radius:50px;font-size:0.8rem;font-weight:600;margin-bottom:1rem}
+48|48|48|.hero__image{flex:1;display:flex;justify-content:center}
+49|49|49|.hero__image img{max-height:400px;object-fit:contain;(0 8px 24px rgba(139,26,26,0.15))}
+50|50|50|.hero p{font-size:1.05rem;color:#555;margin-bottom:1.5rem;max-width:500px}
+51|51|51|.usps{display:grid;grid-template-columns:1fr;gap:1rem}
+52|52|52|@media(min-width:640px){.usps{grid-template-columns:1fr 1fr}}
+53|53|53|.usp-card{background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 20px rgba(139,26,26,0.04)}
+54|54|54|.usp-card__num{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:rgba(193,18,31,0.12);margin-bottom:0.5rem;line-height:1}
+55|55|55|.usp-card svg{width:28px;height:28px;color:#C1121F;margin-bottom:0.8rem}
+56|56|56|.usp-card h3{font-size:1.1rem;margin-bottom:0.4rem}
+57|57|57|.usp-card p{font-size:0.88rem;color:#666}
+58|58|58|.product__inner{display:flex;flex-direction:column;gap:2rem;align-items:center}
+59|59|59|@media(min-width:768px){.product__inner{flex-direction:row}}
+60|60|60|.product__image{flex:1;display:flex;justify-content:center}
+61|61|61|.product__image img{max-height:350px;object-fit:contain;(0 8px 24px rgba(139,26,26,0.12))}
+62|62|62|.product__info{flex:1}
+63|63|63|.product__spec{margin-bottom:1.2rem}
+64|64|64|.spec-label{font-size:0.8rem;font-weight:600;color:#FB7185;text-transform:uppercase;margin-bottom:0.2rem}
+65|65|65|.product__spec h4{font-size:1.2rem;margin-bottom:0.2rem}
+66|66|66|.product__spec p{font-size:0.88rem;color:#666}
+67|67|67|.audience__grid{display:grid;grid-template-columns:1fr;gap:1rem}
+68|68|68|@media(min-width:640px){.audience__grid{grid-template-columns:1fr 1fr}}
+69|69|69|.audience-card{background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 20px rgba(139,26,26,0.04)}
+70|70|70|.audience-card svg{width:28px;height:28px;color:#C1121F;margin-bottom:0.8rem}
+71|71|71|.audience-card h3{font-size:1.1rem;margin-bottom:0.3rem}
+72|72|72|.audience-card p{font-size:0.88rem;color:#666;margin-bottom:0.6rem}
+73|73|73|.audience-tag{display:inline-block;background:rgba(193,18,31,0.08);color:#C1121F;padding:4px 12px;border-radius:50px;font-size:0.78rem;font-weight:600}
+74|74|74|.about__inner{display:flex;flex-direction:column;gap:2rem;align-items:center}
+75|75|75|@media(min-width:768px){.about__inner{flex-direction:row}}
+76|76|76|.about__image{flex:1;display:flex;justify-content:center}
+77|77|77|.about__image img{max-height:400px;object-fit:contain;(0 8px 24px rgba(139,26,26,0.12))}
+78|78|78|.about__text{flex:1}.about__text h2{text-align:left}
+79|79|79|.about__text p{font-size:0.95rem;color:#555;margin-bottom:1.5rem}
+80|80|80|.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem}
+81|81|81|.stat-card{text-align:center;background:rgba(193,18,31,0.04);border-radius:12px;padding:1rem}
+82|82|82|.stat-card__num{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;color:#C1121F}
+83|83|83|.stat-card__label{font-size:0.78rem;color:#888}
+84|84|84|.delivery__grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+85|85|85|@media(min-width:768px){.delivery__grid{grid-template-columns:repeat(4,1fr)}}
+86|86|86|.delivery-card{background:#fff;border-radius:12px;padding:1.2rem;text-align:center;box-shadow:0 4px 20px rgba(139,26,26,0.04)}
+87|87|87|.delivery-card svg{width:24px;height:24px;color:#C1121F;margin-bottom:0.5rem}
+88|88|88|.delivery-card h4{font-size:1rem;margin-bottom:0.3rem}
+89|89|89|.delivery-card p{font-size:0.82rem;color:#888}
+90|90|90|.cta-block{background:linear-gradient(135deg,#8B1A1A,#C1121F);color:#fff;text-align:center;padding:3rem 0}
+91|91|91|.cta-block h2{color:#fff}.cta-block p{color:rgba(255,255,255,0.85);margin-bottom:1.5rem;font-size:0.95rem}
+92|92|92|.cta-block .btn{background:#fff;color:#C1121F}
+93|93|93|.reviews__grid{display:grid;grid-template-columns:1fr;gap:1rem}
+94|94|94|@media(min-width:640px){.reviews__grid{grid-template-columns:1fr 1fr}}
+95|95|95|.review-card{background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 20px rgba(139,26,26,0.04)}
+96|96|96|.review-card__text{font-size:0.9rem;color:#555;font-style:italic;margin-bottom:0.8rem}
+97|97|97|.review-card__author{font-weight:700;color:#8B1A1A;font-size:0.85rem}
+98|98|98|.review-card__role{font-size:0.78rem;color:#999}
+99|99|99|.faq__list{max-width:700px;margin:0 auto}
+100|100|100|.faq-item{background:#fff;border-radius:12px;margin-bottom:0.6rem;box-shadow:0 3px 12px rgba(139,26,26,0.04);overflow:hidden}
+101|101|101|.faq-item__q{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.3rem;cursor:pointer;font-weight:600;font-size:0.92rem;user-select:none}
+102|102|102|.faq-item__q svg{width:18px;height:18px;color:#C1121F;flex-shrink:0;transition:transform 0.3s}
+103|103|103|.faq-item.open .faq-item__q svg{transform:rotate(180deg)}
+104|104|104|.faq-item__a{max-height:0;overflow:hidden;transition:max-height 0.35s ease,padding 0.35s ease;padding:0 1.3rem;font-size:0.88rem;color:#666;line-height:1.5}
+105|105|105|.faq-item.open .faq-item__a{max-height:300px;padding:0 1.3rem 1rem}
+106|106|106|.contacts__inner{display:flex;flex-direction:column;gap:2rem;max-width:900px;margin:0 auto}
+107|107|107|@media(min-width:768px){.contacts__inner{flex-direction:row}}
+108|108|108|.form-wrap{background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 20px rgba(139,26,26,0.04);flex:1.2}
+109|109|109|.form-wrap h3{font-size:1.2rem;margin-bottom:1rem}
+110|110|110|.form-group{margin-bottom:0.8rem}
+111|111|111|.form-group label{display:block;font-size:0.82rem;font-weight:600;color:#555;margin-bottom:0.2rem}
+112|112|112|.form-group input,.form-group select{width:100%;padding:0.7rem 1rem;border:2px solid #eee;border-radius:8px;font-size:0.9rem;font-family:Nunito,sans-serif;outline:none;transition:border-color 0.2s}
+113|113|113|.form-group input:focus,.form-group select:focus{border-color:#C1121F}
+114|114|114|.contacts__info{flex:0.8}
+115|115|115|.contact-row{display:flex;align-items:center;gap:0.6rem;font-size:0.9rem;margin-bottom:0.8rem}
+116|116|116|.contact-row svg{width:18px;height:18px;color:#C1121F;flex-shrink:0}
+117|117|117|.contact-row a{color:#C1121F;font-weight:600}
+118|118|118|.footer{background:#8B1A1A;color:rgba(255,255,255,0.85);padding:2rem 0;text-align:center;font-size:0.85rem}
+119|119|119|.footer a{color:#FB7185}
+120|120|120|.fade-in{opacity:0;transform:translateY(25px);transition:opacity 0.6s ease,transform 0.6s ease}
+121|121|121|.fade-in.visible{opacity:1;transform:translateY(0)}
+122|122|122|.fade-in-left{opacity:0;transform:translateX(-25px);transition:opacity 0.6s ease,transform 0.6s ease}
+123|123|123|.fade-in-left.visible{opacity:1;transform:translateX(0)}
+124|124|124|.fade-in-right{opacity:0;transform:translateX(25px);transition:opacity 0.6s ease,transform 0.6s ease}
+125|125|125|.fade-in-right.visible{opacity:1;transform:translateX(0)}
+126|126|126|.delay-1{transition-delay:0.1s}.delay-2{transition-delay:0.2s}.delay-3{transition-delay:0.3s}.delay-4{transition-delay:0.4s}
+127|127|127|</style>
+128|128|128|</head>
+129|129|129|<body>
+130|130|130|<nav class="nav" id="nav">
+131|131|131|<div class="nav__inner">
+132|132|132|<a href="#" class="nav__logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.87-3.13-7-7-7z"/><path d="M8 21h8"/><path d="M12 17v4"/></svg> ЛенЯгода</a>
+133|133|133|<div class="nav__links"><a href="#benefits">Преимущества</a><a href="#product">Продукт</a><a href="#about">О нас</a><a href="#delivery">Доставка</a><a href="#faq">FAQ</a><a href="#contacts">Контакты</a></div>
+134|134|134|<div class="nav__phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> +7 (812) 123-45-67</div>
+135|135|135|<button class="nav__toggle" id="menuToggle" aria-label="Меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:26px;height:26px"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+136|136|136|</div>
+137|137|137|</nav>
+138|138|138|<div class="mobile-menu" id="mobileMenu">
+139|139|139|<a href="#benefits" class="mobile-link">Преимущества</a><a href="#product" class="mobile-link">Продукт</a><a href="#about" class="mobile-link">О нас</a><a href="#delivery" class="mobile-link">Доставка</a><a href="#faq" class="mobile-link">FAQ</a><a href="#contacts" class="mobile-link">Контакты</a>
+140|140|140|<a href="tel:+781****4567" class="mobile-link" style="color:#C1121F">+7 (812) 123-45-67</a>
+141|141|141|</div>
+142|142|142|
+143|143|143|<!-- 1. HERO -->
+<section class="hero" id="hero">
+<div class="hero-bg">
+  <img src="https://images.unsplash.com/photo-1565958000543-9dec3484c2f5?w=1920&q=85" alt="Грядка клубники" class="hero-bg__img">
+  <div class="hero-bg__overlay"></div>
+</div>
+<div class="container hero__inner">
+  <div class="hero__content fade-in-left">
+    <div class="hero__badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M12 2C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.87-3.13-7-7-7z"/><path d="M8 21h8"/><path d="M12 17v4"/></svg> Семейная ферма в Ленобласти</div>
+    <h1 class="hero__title">Свежая клубника оптом в Санкт-Петербурге</h1>
+    <p>Своё хозяйство в Ленинградской области. Собираем и везём в день заказа. Работаем с кондитерскими, ресторанами и магазинами СПб — от одного ящика до крупной партии.</p>
+    <a href="#contacts" class="btn btn-primary">Получить оптовый прайс на сезон</a>
+  </div>
+  <div class="hero__berries fade-in-right">
+    <img src="https://images.unsplash.com/photo-1574856344991-aaa31b6f4ce3?w=800&q=85" alt="Сочная клубника" class="hero__berry hero__berry--main">
+    <img src="https://images.unsplash.com/photo-1685130050521-821d122f4915?w=600&q=85" alt="Клубника" class="hero__berry hero__berry--side">
+  </div>
+</div>
+</section>
+155|155|155|
+156|156|156|<!-- 2. BENEFITS -->
+157|157|157|<section class="section" id="benefits">
+158|158|158|<div class="container"><div class="fade-in"><h2>Почему выбирают нас</h2></div>
+159|159|159|<div class="usps" style="margin-top:2rem">
+160|160|160|<div class="usp-card fade-in delay-1"><div class="usp-card__num">01</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg><h3>Своя ферма, без посредников</h3><p>Мы выращиваем клубнику в Ленинградской области. Вы получаете ягоду напрямую с поля — без наценок перекупов и баз.</p></div>
+161|161|161|<div class="usp-card fade-in delay-2"><div class="usp-card__num">02</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><h3>В день сбора</h3><p>Сбор в 6 утра — доставка в СПб к открытию вашего заведения. Максимальная свежесть и лёжкость.</p></div>
+162|162|162|<div class="usp-card fade-in delay-3"><div class="usp-card__num">03</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><h3>Стабильное качество</h3><p>Контролируем калибр, сладость и плотность ягоды. Однородная партия без сюрпризов и потерь на переборке.</p></div>
+163|163|163|<div class="usp-card fade-in delay-4"><div class="usp-card__num">04</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><h3>Берёте от 1 ящика</h3><p>Любой объём — от тестовой партии до регулярных поставок на сезон. Гибкие условия под ваш формат.</p></div>
+164|164|164|</div></div>
+165|165|165|</section>
+166|166|166|
+167|167|167|<!-- 3. PRODUCT -->
+168|168|168|<section class="section" id="product">
+169|169|169|<div class="container product__inner">
+170|170|170|<div class="product__image fade-in-left"><img src="https://images.unsplash.com/photo-1601004890684-d8cbf643f5f2?w=800&q=80" alt="Крупная сочная клубника"></div>
+171|171|171|<div class="product__info fade-in-right">
+172|172|172|<h2 style="text-align:left">Наша клубника</h2>
+173|173|173|<div class="product__spec"><div class="spec-label">Для HoReCa и десертов</div><h4>Крупная (25+ мм)</h4><p>Идеальна для тортов, пирожных, украшения блюд. Плотная, сладкая, не течёт.</p></div>
+174|174|174|<div class="product__spec"><div class="spec-label">Для перекупа и производства</div><h4>Средняя (18–25 мм)</h4><p>Для магазинов, рынков и переработки. Отличный баланс вкуса и цены.</p></div>
+175|175|175|<div class="product__spec"><div class="spec-label">Упаковка</div><h4>Ящик 1 кг, 5 кг, 10 кг</h4><p>На выбор под ваш формат работы. Возможна индивидуальная фасовка.</p></div>
+176|176|176|</div></div>
+177|177|177|</section>
+178|178|178|
+179|179|179|<!-- 4. AUDIENCE -->
+180|180|180|<section class="section" id="audience">
+181|181|181|<div class="container"><div class="fade-in"><h2>Кому подходит наша клубника</h2></div>
+182|182|182|<div class="audience__grid" style="margin-top:2rem">
+183|183|183|<div class="audience-card fade-in delay-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><h3>Кондитерам и пекарням</h3><p>Стабильно сладкая, плотная ягода — не течёт в тортах. От 5 кг.</p><span class="audience-tag">От 5 кг</span></div>
+184|184|184|<div class="audience-card fade-in delay-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><h3>Кафе, ресторанам</h3><p>Эффектная крупная ягода для подачи. Доставка с 7:00 до 9:00. От 3 кг.</p><span class="audience-tag">От 3 кг</span></div>
+185|185|185|<div class="audience-card fade-in delay-3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><h3>Магазинам и рынкам</h3><p>Свежая ягода с лёжкостью 3–4 дня. От 10 кг.</p><span class="audience-tag">От 10 кг</span></div>
+186|186|186|<div class="audience-card fade-in delay-4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="12" y1="13" x2="12" y2="9"/><path d="M4 14h16"/><path d="M4 18h16"/></svg><h3>Производству</h3><p>Стабильные объёмы однородного калибра. От 30 кг.</p><span class="audience-tag">От 30 кг</span></div>
+187|187|187|</div></div>
+188|188|188|</section>
+189|189|189|<!-- 5. ABOUT -->
+190|190|190|<section class="section" id="about">
+191|191|191|<div class="container about__inner">
+192|192|192|<div class="about__image fade-in-left"><img src="https://images.unsplash.com/photo-1518635017498-87f514b751ba?w=800&q=80" alt="Клубника на кусте"></div>
+193|193|193|<div class="about__text fade-in-right">
+194|194|194|<h2>О нашем хозяйстве</h2>
+195|195|195|<p>Мы — семейное фермерское хозяйство. Выращиваем клубнику на собственной земле в Ленобласти. Вручную отбираем каждую ягоду, следим за качеством от поля до упаковки.</p>
+196|196|196|<div class="stats">
+197|197|197|<div class="stat-card"><div class="stat-card__num">4+</div><div class="stat-card__label">года на рынке</div></div>
+198|198|198|<div class="stat-card"><div class="stat-card__num">10+</div><div class="stat-card__label">тонн за сезон</div></div>
+199|199|199|<div class="stat-card"><div class="stat-card__num">98%</div><div class="stat-card__label">довольных клиентов</div></div>
+200|200|200|</div>
+201|201|201|<a href="#contacts" class="btn btn-primary" style="margin-top:1rem">Связаться с нами</a>
+202|202|202|</div></div>
+203|203|203|</section>
+204|204|204|
+205|205|205|<!-- 6. DELIVERY -->
+206|206|206|<section class="section" id="delivery">
+207|207|207|<div class="container"><div class="fade-in"><h2>Доставка по Санкт-Петербургу</h2></div>
+208|208|208|<div class="delivery__grid" style="margin-top:2rem">
+209|209|209|<div class="delivery-card fade-in delay-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><h4>С 7:00 до 11:00</h4><p>Утренние рейсы — к открытию</p></div>
+210|210|210|<div class="delivery-card fade-in delay-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><h4>СПб и область</h4><p>Доставляем по всему региону</p></div>
+211|211|211|<div class="delivery-card fade-in delay-3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><h4>Срочная доставка</h4><p>Возможна в день заказа</p></div>
+212|212|212|<div class="delivery-card fade-in delay-4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><h4>Самовывоз</h4><p>С фермы в любое время</p></div>
+213|213|213|</div></div>
+214|214|214|</section>
+215|215|215|
+216|216|216|<!-- 7. CTA -->
+217|217|217|<section class="cta-block">
+218|218|218|<div class="container"><div class="fade-in">
+219|219|219|<h2>Получите оптовый прайс на сезон</h2>
+220|220|220|<p>Оставьте заявку — мы свяжемся с вами в течение часа. Расскажем о сортах, калибрах и условиях сотрудничества.</p>
+221|221|221|<a href="#contacts" class="btn">Оставить заявку</a>
+222|222|222|</div></div>
+223|223|223|</section>
+224|224|224|
+225|225|225|<!-- 8. REVIEWS -->
+226|226|226|<section class="section" id="reviews">
+227|227|227|<div class="container"><div class="fade-in"><h2>Отзывы наших клиентов</h2></div>
+228|228|228|<div class="reviews__grid" style="margin-top:2rem">
+229|229|229|<div class="review-card fade-in delay-1"><div class="review-card__text">«Берём клубнику для тортов второй сезон. Ягода плотная, сладкая — ни разу не было проблем с качеством. Доставка всегда вовремя, утром.»</div><div class="review-card__author">Анна</div><div class="review-card__role">Кондитерская «Клюква»</div></div>
+230|230|230|<div class="review-card fade-in delay-2"><div class="review-card__text">«Работали раньше через базу — переплачивали и получали как повезёт. Сейчас берём напрямую у хозяйства. Разница в цене 25-30%, качество стабильное.»</div><div class="review-card__author">Иван</div><div class="review-card__role">Кафе «Чиполлино»</div></div>
+231|231|231|</div></div>
+232|232|232|</section>
+233|233|233|
+234|234|234|<!-- 9. FAQ -->
+235|235|235|<section class="section" id="faq">
+236|236|236|<div class="container"><div class="fade-in"><h2>Часто задаваемые вопросы</h2></div>
+237|237|237|<div class="faq__list" style="margin-top:2rem">
+238|238|238|<div class="faq-item"><div class="faq-item__q" onclick="toggleFaq(this)"><span>Какой минимальный заказ?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-item__a">От 1 ящика (от 5–10 кг в зависимости от сорта и сезона).</div></div>
+239|239|239|<div class="faq-item"><div class="faq-item__q" onclick="toggleFaq(this)"><span>Есть ли фиксированная цена на сезон?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-item__a">Цена плавающая по рынку — уточняйте перед заказом. Мы всегда предупреждаем о скачках заранее.</div></div>
+240|240|240|<div class="faq-item"><div class="faq-item__q" onclick="toggleFaq(this)"><span>Можно ли попробовать перед заказом?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-item__a">Да, приезжайте к нам на хозяйство или закажите тестовую партию от 1 ящика.</div></div>
+241|241|241|<div class="faq-item"><div class="faq-item__q" onclick="toggleFaq(this)"><span>Как часто бывают поставки?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-item__a">Ежедневно, в сезон — каждый день, кроме дождливых (в сырую погоду не собираем).</div></div>
+242|242|242|<div class="faq-item"><div class="faq-item__q" onclick="toggleFaq(this)"><span>Работаете с НДС?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-item__a">Обсуждаемо — напишите, подберём удобный формат работы.</div></div>
+243|243|243|</div></div>
+244|244|244|</section>
+245|245|245|
+246|246|246|<!-- 10. CONTACTS -->
+247|247|247|<section class="section" id="contacts">
+248|248|248|<div class="container"><div class="fade-in"><h2>Оставьте заявку</h2></div>
+249|249|249|<div class="contacts__inner" style="margin-top:2rem">
+250|250|250|<div class="form-wrap fade-in-left">
+251|251|251|<h3>Получить прайс</h3>
+252|252|252|<form id="orderForm" onsubmit="return handleForm(event)">
+253|253|253|<div class="form-group"><label>Ваше имя</label><input type="text" id="formName" name="name" placeholder="Иван Петров" required></div>
+254|254|254|<div class="form-group"><label>Телефон</label><input type="tel" id="formPhone" name="phone" placeholder="+7 (___) ___-__-__" required></div>
+255|255|255|<div class="form-group"><label>Желаемый объём</label><select id="formVolume" name="volume"><option value="">Выберите...</option><option value="1-5">1–5 кг (тестовая партия)</option><option value="5-10">5–10 кг</option><option value="10-30">10–30 кг</option><option value="30+">От 30 кг (регулярные поставки)</option></select></div>
+256|256|256|<button type="submit" class="btn btn-primary" style="width:100%">Отправить заявку</button>
+257|257|257|</form>
+258|258|258|<div id="formSuccess" style="display:none;text-align:center;padding:1rem"><svg viewBox="0 0 24 24" fill="none" stroke="#2D6A4F" stroke-width="2" style="width:48px;height:48px;margin-bottom:0.5rem"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><h3 style="color:#2D6A4F">Спасибо!</h3><p style="color:#555;font-size:0.9rem">Мы свяжемся с вами в ближайшее время.</p></div>
+259|259|259|</div>
+260|260|260|<div class="contacts__info fade-in-right">
+261|261|261|<h3>Контакты</h3>
+262|262|262|<div class="contact-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><a href="tel:+781****4567">+7 (812) 123-45-67</a></div>
+263|263|263|<div class="contact-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><a href="https://t.me/lenyagoda">Telegram</a></div>
+264|264|264|<div class="contact-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><a href="https://wa.me/78121234567">WhatsApp</a></div>
+265|265|265|<div class="contact-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Ленобласть, Приозерский р-н, пос. Сосново</div>
+266|266|266|</div></div>
+267|267|267|</div>
+268|268|268|</section>
+269|269|269|
+270|270|270|<footer class="footer">
+271|271|271|<div class="container footer__inner"><div>© 2026 ЛенЯгода. Свежая клубника оптом в СПб.</div><div>Сезон: июнь–сентябрь | <a href="https://t.me/lenyagoda">Telegram</a> | <a href="https://wa.me/78121234567">WhatsApp</a></div></div>
+272|272|272|</footer>
+273|273|273|
+274|274|274|<script>
+275|275|275|// Mobile menu toggle
+276|276|276|document.getElementById('menuToggle')?.addEventListener('click', function(){
+277|277|277|document.getElementById('mobileMenu').classList.toggle('open');
+278|278|278|});
+279|279|279|document.querySelectorAll('.mobile-link').forEach(function(el){
+280|280|280|el.addEventListener('click', function(){document.getElementById('mobileMenu').classList.remove('open');});
+281|281|281|});
+282|282|282|
+283|283|283|// FAQ toggle
+284|284|284|function toggleFaq(el){
+285|285|285|el.parentElement.classList.toggle('open');
+286|286|286|}
+287|287|287|
+288|288|288|// Form handler
+289|289|289|function handleForm(e){
+290|290|290|e.preventDefault();
+291|291|291|document.getElementById('orderForm').style.display='none';
+292|292|292|document.getElementById('formSuccess').style.display='block';
+293|293|293|return false;
+294|294|294|}
+295|295|295|
+296|296|296|// IntersectionObserver for fade-in animations
+297|297|297|document.addEventListener('DOMContentLoaded', function(){
+298|298|298|var els = document.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right');
+299|299|299|if(els.length){
+300|300|300|var obs = new IntersectionObserver(function(entries){
+301|301|301|entries.forEach(function(entry){
+302|302|302|if(entry.isIntersecting){entry.target.classList.add('visible');obs.unobserve(entry.target);}
+303|303|303|});
+304|304|304|},{threshold:0.1});
+305|305|305|els.forEach(function(el){obs.observe(el);});
+306|306|306|}
+307|307|307|});
+308|308|308|</script>
+309|309|309|</body>
+310|310|310|</html>
+311|311|311|

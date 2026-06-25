@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "version": "1.0",
+    "created": "2026-06-24",
+    "description": "Журнал уроков агентов — что узнал, что исправил"
+  },
+  "lessons": [
+    {
+      "id": "lesson_001",
+      "agent": "scout",
+      "timestamp": "2026-06-24",
+      "task": "Поиск конкурентов для KITAS",
+      "critic_score": 6.5,
+      "what_went_wrong": "Недостаточно глубоко проанализировал конкурентов, не дал ROI оценку",
+      "lesson": "Каждую находку нужно оценивать по ROI формуле: стоимость/время/выгода/риск",
+      "will_do_differently": "Всегда добавлять Opportunity Score, ROI Score, Strategic Score",
+      "applied_next_time": true
+    },
+    {
+      "id": "lesson_002",
+      "agent": "copywriter",
+      "timestamp": "2026-06-24",
+      "task": "Текст лендинга лестницы",
+      "critic_score": 7.0,
+      "what_went_wrong": "Слабый заголовок, нет чёткого CTA",
+      "lesson": "Заголовок должен быть 4U: Useful, Urgent, Unique, Ultra-specific",
+      "will_do_differently": "Перед текстом проверять: есть ли оффер, боль, решение, док-во, CTA",
+      "applied_next_time": true
+    },
+    {
+      "id": "lesson_0003",
+      "agent": "designer",
+      "timestamp": "2026-06-24",
+      "task": "макет лендинга",
+      "critic_score": 6.5,
+      "what_went_wrong": "Слабая цветовая схема",
+      "lesson": "Использовать 3182CE + 4FD1C5 как акцент",
+      "will_do_differently": "Проверять контраст через WebAIM перед отправкой",
+      "applied_next_time": false
+    },
+    {
+      "id": "lesson_0004",
+      "agent": "designer",
+      "timestamp": "2026-06-24",
+      "task": "лендинг",
+      "critic_score": 4.5,
+      "what_went_wrong": "слабая типографика, нет иерархии",
+      "lesson": "использовать шрифт 16px базовый, заголовки 22-24px, отступы 16px",
+      "will_do_differently": "проверять визуальную иерархию перед отправкой",
+      "applied_next_time": false
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "rule_ids": [
+    "curl_pipe_shell"
+  ],
+  "severity": "HIGH",
+  "command_redacted": "# Check if repo exists (public info, no auth needed)\ncurl -s -o /dev/null -w \"%{...",
+  "findings": [
+    {
+      "rule_id": "curl_pipe_shell",
+      "severity": "HIGH",
+      "title": "Pipe to interpreter: curl | python3",
+      "description": "Command pipes output from 'curl' directly to interpreter 'python3'. Downloaded content will be executed without inspection.\n  Safer: tirith run https://api.github.com/users/AndreWHGermes/repos  — or: vet https://api.github.com/users/AndreWHGermes/repos  (https://getvet.sh)",
+      "evidence": [
+        {
+          "type": "command_pattern",
+          "pattern": "pipe to interpreter",
+          "matched": "curl -s \"https://api.github.com/users/AndreWHGermes/repos\" 2>/dev/null | python3 -c \"import sys,json; repos=[REDACTED]; [print(r['name'], r['private']) for r in repos]\" 2>/dev/null"
+        },
+        {
+          "type": "url",
+          "raw": "https://api.github.com/users/AndreWHGermes/repos"
+        }
+      ],
+      "mitre_id": "T1059.004"
+    }
+  ],
+  "timestamp": "2026-06-25T04:05:10.658419562+00:00"
+}

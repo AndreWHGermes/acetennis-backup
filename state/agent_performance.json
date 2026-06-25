@@ -1,0 +1,68 @@
+{
+  "agents": {
+    "scout": {
+      "tasks_completed": 1,
+      "acceptance_rate": 0.0,
+      "avg_cost_rub": 0.0,
+      "avg_time_sec": 0,
+      "success_score": 85,
+      "last_updated": "2026-06-22T19:13:49Z"
+    },
+    "analyst": {
+      "tasks_completed": 1,
+      "acceptance_rate": 100.0,
+      "avg_cost_rub": 0.0,
+      "avg_time_sec": 0,
+      "success_score": 0,
+      "last_updated": "2026-06-22T19:13:49Z"
+    },
+    "cto": {
+      "tasks_completed": 0,
+      "acceptance_rate": 0.0,
+      "avg_cost_rub": 0.0,
+      "avg_time_sec": 0,
+      "success_score": 0,
+      "last_updated": "2026-06-22T19:11:03Z"
+    },
+    "copywriter": {
+      "tasks_completed": 0,
+      "acceptance_rate": 0.0,
+      "avg_cost_rub": 0.0,
+      "avg_time_sec": 0,
+      "success_score": 0,
+      "last_updated": "2026-06-22T19:11:03Z"
+    },
+    "designer": {
+      "tasks_completed": 0,
+      "acceptance_rate": 0.0,
+      "avg_cost_rub": 0.0,
+      "avg_time_sec": 0,
+      "success_score": 0,
+      "last_updated": "2026-06-22T19:11:03Z"
+    },
+    "keeper": {
+      "tasks_completed": 0,
+      "acceptance_rate": 0.0,
+      "avg_cost_rub": 0.0,
+      "avg_time_sec": 0,
+      "success_score": 0,
+      "last_updated": "2026-06-22T19:11:03Z"
+    },
+    "critic": {
+      "tasks_completed": 0,
+      "acceptance_rate": 0.0,
+      "avg_cost_rub": 0.0,
+      "avg_time_sec": 0,
+      "success_score": 0,
+      "last_updated": "2026-06-22T19:11:03Z"
+    },
+    "synthesizer": {
+      "tasks_completed": 0,
+      "acceptance_rate": 0.0,
+      "avg_cost_rub": 0.0,
+      "avg_time_sec": 0,
+      "success_score": 0,
+      "last_updated": "2026-06-22T19:11:03Z"
+    }
+  }
+}

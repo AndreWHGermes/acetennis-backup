@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бизнес-Машина — Дашборд v3</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  /* ========= CSS Variables ========= */
+  :root {
+    --bg-primary: #0a0a0f;
+    --bg-secondary: #111118;
+    --bg-card: #16161e;
+    --bg-card-hover: #1c1c28;
+    --bg-sidebar: #0d0d14;
+    --border: #1e1e2e;
+    --border-hover: #2a2a3e;
+    --text-primary: #e8e8f0;
+    --text-secondary: #8888a0;
+    --text-muted: #555570;
+    --accent: #6c5ce7;
+    --accent-glow: rgba(108,92,231,0.15);
+    --accent-blue: #5b8def;
+    --accent-green: #2ecc71;
+    --accent-yellow: #f1c40f;
+    --accent-red: #e74c3c;
+    --accent-orange: #e67e22;
+    --accent-cyan: #00d2d3;
+    --gradient: linear-gradient(135deg, #6c5ce7, #5b8def);
+    --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+    --shadow-lg: 0 10px 40px rgba(0,0,0,0.4);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --sidebar-width: 240px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+  /* ========= Layout ========= */
+  .app-layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ========= Sidebar ========= */
+  .sidebar {
+    width: var(--sidebar-width);
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 100;
+    transition: var(--transition);
+  }
+
+  .sidebar-header {
+    padding: 20px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sidebar-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .sidebar-brand {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+  }
+  .sidebar-brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 12px 8px;
+    overflow-y: auto;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    position: relative;
+    margin-bottom: 2px;
+    user-select: none;
+  }
+  .nav-item:hover {
+    background: rgba(255,255,255,0.04);
+    color: var(--text-primary);
+  }
+  .nav-item.active {
+    background: var(--accent-glow);
+    color: var(--accent);
+  }
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 20px;
+    background: var(--accent);
+    border-radius: 0 3px 3px 0;
+  }
+  .nav-icon {
+    font-size: 18px;
+    width: 24px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent-glow);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+  }
+  .nav-badge.green { background: rgba(46,204,113,0.15); color: var(--accent-green); }
+  .nav-badge.yellow { background: rgba(241,196,15,0.15); color: var(--accent-yellow); }
+  .nav-badge.red { background: rgba(231,76,60,0.15); color: var(--accent-red); }
+
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .sidebar-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    animation: pulse-dot 2s infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(46,204,113,0.4); }
+    50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(46,204,113,0); }
+  }
+
+  /* ========= Main Content ========= */
+  .main-content {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,0.8);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .breadcrumb a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: var(--transition);
+  }
+  .breadcrumb a:hover { color: var(--text-primary); }
+  .breadcrumb .current {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .breadcrumb-sep { color: var(--text-muted); font-size: 12px; }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .topbar-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 16px;
+  }
+  .topbar-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); border-color: var(--border-hover); }
+
+  .topbar-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  /* ========= Page Content ========= */
+  .page {
+    display: none;
+    padding: 24px 32px 40px;
+    animation: fadeIn 0.4s ease;
+  }
+  .page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-header {
+    margin-bottom: 24px;
+  }
+  .page-title {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+  .page-subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  /* ========= Cards ========= */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: var(--transition);
+  }
+  .card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow);
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .card-value {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .card-change {
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 4px;
+  }
+  .card-change.up { color: var(--accent-green); }
+  .card-change.down { color: var(--accent-red); }
+
+  /* ========= Grids ========= */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .metrics-grid-6 {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+  /* ========= Metric Card ========= */
+  .metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .metric-card .metric-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+  .metric-card .metric-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+  .metric-card .metric-value {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .metric-card .metric-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .metric-icon.purple { background: var(--accent-glow); }
+  .metric-icon.blue { background: rgba(91,141,239,0.15); }
+  .metric-icon.green { background: rgba(46,204,113,0.15); }
+  .metric-icon.yellow { background: rgba(241,196,15,0.15); }
+  .metric-icon.red { background: rgba(231,76,60,0.15); }
+  .metric-icon.cyan { background: rgba(0,210,211,0.15); }
+
+  /* ========= Progress ========= */
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-bar .fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    background: var(--gradient);
+  }
+  .progress-bar .fill.green { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+  .progress-bar .fill.yellow { background: linear-gradient(135deg, #f1c40f, #e67e22); }
+  .progress-bar .fill.red { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  .progress-bar .fill.cyan { background: linear-gradient(135deg, #00d2d3, #01a3a4); }
+
+  /* ========= Stages ========= */
+  .stage-list { display: flex; flex-direction: column; gap: 10px; }
+  .stage-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  .stage-item:hover { border-color: var(--border-hover); }
+  .stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .stage-name {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .stage-pct {
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .stage-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .stage-pct.done { color: var(--accent-green); }
+  .stage-pct.in-progress { color: var(--accent-yellow); }
+  .stage-pct.pending { color: var(--text-muted); }
+
+  /* ========= Chart Container ========= */
+  .chart-container {
+    position: relative;
+    height: 260px;
+    width: 100%;
+  }
+  .chart-container-sm {
+    position: relative;
+    height: 200px;
+    width: 100%;
+  }
+
+  /* ========= Kanban ========= */
+  .kanban-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .kanban-col {
+    min-width: 0;
+  }
+  .kanban-col-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .kanban-col-count {
+    font-size: 12px;
+    background: var(--border);
+    padding: 1px 8px;
+    border-radius: 8px;
+    color: var(--text-muted);
+  }
+  .kanban-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .kanban-card:hover {
+    border-color: var(--border-hover);
+    transform: translateX(2px);
+  }
+  .kanban-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .kanban-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .kanban-card-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .tag-low { background: rgba(46,204,113,0.12); color: var(--accent-green); }
+  .tag-medium { background: rgba(241,196,15,0.12); color: var(--accent-yellow); }
+  .tag-high { background: rgba(231,76,60,0.12); color: var(--accent-red); }
+  .tag-done { background: rgba(46,204,113,0.12); color: var(--accent-green); }
+
+  /* ========= Agent Cards (Офис) ========= */
+  .agent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .agent-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    transition: var(--transition);
+  }
+  .agent-card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .agent-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .agent-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .agent-avatar.purple { background: var(--accent-glow); }
+  .agent-avatar.blue { background: rgba(91,141,239,0.15); }
+  .agent-avatar.green { background: rgba(46,204,113,0.15); }
+  .agent-avatar.orange { background: rgba(230,126,34,0.15); }
+  .agent-avatar.cyan { background: rgba(0,210,211,0.15); }
+  .agent-avatar.red { background: rgba(231,76,60,0.15); }
+  .agent-avatar.yellow { background: rgba(241,196,15,0.15); }
+
+  .agent-info { flex: 1; }
+  .agent-name { font-size: 14px; font-weight: 600; }
+  .agent-role { font-size: 11px; color: var(--text-muted); }
+  .agent-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .agent-status.online { background: rgba(46,204,113,0.12); color: var(--accent-green); }
+  .agent-status.idle { background: rgba(241,196,15,0.12); color: var(--accent-yellow); }
+  .agent-status.offline { background: rgba(231,76,60,0.12); color: var(--accent-red); }
+  .agent-status.pending { background: rgba(155,89,182,0.12); color: #bb8fce; }
+
+  .agent-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* ========= Project Cards ========= */
+  .project-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .project-item:hover {
+    border-color: var(--border-hover);
+    transform: translateX(4px);
+  }
+  .project-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--accent-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .project-info { flex: 1; }
+  .project-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .project-id { font-size: 11px; color: var(--text-muted); }
+  .project-pct {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .project-pct.high { color: var(--accent-green); }
+  .project-pct.mid { color: var(--accent-yellow); }
+  .project-pct.low { color: var(--text-muted); }
+
+  .project-progress {
+    width: 140px;
+  }
+
+  /* ========= System Sensors ========= */
+  .sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .sensor-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .sensor-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .sensor-icon {
+    font-size: 24px;
+  }
+  .sensor-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .sensor-value {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .sensor-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .sensor-bar .fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1.5s ease;
+  }
+  .sensor-bar .fill.safe { background: linear-gradient(90deg, var(--accent-green), #27ae60); }
+  .sensor-bar .fill.warn { background: linear-gradient(90deg, var(--accent-yellow), #e67e22); }
+  .sensor-bar .fill.danger { background: linear-gradient(90deg, var(--accent-red), #c0392b); }
+
+  .sensor-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* ========= Expense Chart ========= */
+  .expense-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .expense-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .expense-stat {
+    text-align: center;
+    padding: 16px;
+    background: rgba(255,255,255,0.02);
+    border-radius: var(--radius-sm);
+  }
+  .expense-stat-value {
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .expense-stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ========= Tools Grid ========= */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .tool-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  .tool-item:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+  }
+  .tool-icon { font-size: 28px; margin-bottom: 8px; }
+  .tool-name { font-size: 13px; font-weight: 600; }
+
+  /* ========= Connections ========= */
+  .conn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .conn-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: var(--transition);
+  }
+  .conn-item:hover { border-color: var(--border-hover); }
+  .conn-icon { font-size: 24px; }
+  .conn-name { font-size: 14px; font-weight: 600; }
+  .conn-status {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .conn-status.connected { background: rgba(46,204,113,0.12); color: var(--accent-green); }
+  .conn-status.disconnected { background: rgba(231,76,60,0.12); color: var(--accent-red); }
+
+  /* ========= Team ========= */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .team-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    transition: var(--transition);
+  }
+  .team-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+  .team-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    background: var(--gradient);
+    color: #fff;
+  }
+  .team-name { font-size: 14px; font-weight: 600; }
+  .team-role { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .team-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .team-badge.admin { background: rgba(108,92,231,0.15); color: var(--accent); }
+  .team-badge.dev { background: rgba(91,141,239,0.15); color: var(--accent-blue); }
+  .team-badge.agent { background: rgba(46,204,113,0.15); color: var(--accent-green); }
+
+  /* ========= Mobile Toggle ========= */
+  .mobile-toggle {
+    display: none;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 200;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 20px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ========= Responsive ========= */
+  @media (max-width: 1200px) {
+    .metrics-grid-6 { grid-template-columns: repeat(3, 1fr); }
+    .kanban-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .sensor-grid { grid-template-columns: 1fr; }
+    .expense-grid { grid-template-columns: 1fr; }
+    .kanban-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .sidebar {
+      transform: translateX(-100%);
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main-content {
+      margin-left: 0;
+    }
+    .mobile-toggle {
+      display: flex;
+    }
+    .topbar {
+      padding: 12px 16px 12px 60px;
+    }
+    .page {
+      padding: 16px;
+    }
+    .metrics-grid-6 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+    .kanban-grid { grid-template-columns: 1fr; }
+    .agent-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .metrics-grid { grid-template-columns: 1fr; }
+    .metrics-grid-6 { grid-template-columns: 1fr; }
+  }
+
+  /* ========= Glow effects ========= */
+  .glow-card {
+    position: relative;
+    overflow: hidden;
+  }
+  .glow-card::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(108,92,231,0.03), transparent 60%);
+    pointer-events: none;
+    transition: opacity 0.3s;
+    opacity: 0;
+  }
+  .glow-card:hover::after { opacity: 1; }
+
+  /* ========= Badge group ========= */
+  .badge-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-weight: 500;
+    background: var(--border);
+    color: var(--text-secondary);
+  }
+  .badge.active { background: var(--accent-glow); color: var(--accent); }
+
+  /* ========= Animations ========= */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in {
+    animation: slideUp 0.5s ease forwards;
+    opacity: 0;
+  }
+  .animate-in:nth-child(1) { animation-delay: 0.05s; }
+  .animate-in:nth-child(2) { animation-delay: 0.1s; }
+  .animate-in:nth-child(3) { animation-delay: 0.15s; }
+  .animate-in:nth-child(4) { animation-delay: 0.2s; }
+  .animate-in:nth-child(5) { animation-delay: 0.25s; }
+  .animate-in:nth-child(6) { animation-delay: 0.3s; }
+  .animate-in:nth-child(7) { animation-delay: 0.35s; }
+  .animate-in:nth-child(8) { animation-delay: 0.4s; }
+  .animate-in:nth-child(9) { animation-delay: 0.45s; }
+  .animate-in:nth-child(10) { animation-delay: 0.5s; }
+
+  /* Donut chart fix */
+  .donut-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .donut-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .donut-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .donut-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== Mobile Toggle ========== -->
+<button class="mobile-toggle" id="mobileToggle" onclick="toggleSidebar()">☰</button>
+
+<!-- ========== Layout ========== -->
+<div class="app-layout">
+
+  <!-- ========== Sidebar ========== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">БМ</div>
+      <div>
+        <div class="sidebar-brand">Бизнес-Машина</div>
+        <div class="sidebar-brand-sub">v3.0 — Дашборд</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-item active" data-page="summary" onclick="switchPage('summary')">
+        <span class="nav-icon">📊</span>
+        <span>Сводка</span>
+        <span class="nav-badge green">21%</span>
+      </div>
+      <div class="nav-item" data-page="office" onclick="switchPage('office')">
+        <span class="nav-icon">🏢</span>
+        <span>Офис</span>
+        <span class="nav-badge">7</span>
+      </div>
+      <div class="nav-item" data-page="tasks" onclick="switchPage('tasks')">
+        <span class="nav-icon">📋</span>
+        <span>Задачи</span>
+        <span class="nav-badge yellow">5</span>
+      </div>
+      <div class="nav-item" data-page="projects" onclick="switchPage('projects')">
+        <span class="nav-icon">📁</span>
+        <span>Проекты</span>
+        <span class="nav-badge">4</span>
+      </div>
+      <div class="nav-item" data-page="tools" onclick="switchPage('tools')">
+        <span class="nav-icon">🗄️</span>
+        <span>Инструменты</span>
+      </div>
+      <div class="nav-item" data-page="connections" onclick="switchPage('connections')">
+        <span class="nav-icon">🔌</span>
+        <span>Подключения</span>
+      </div>
+      <div class="nav-item" data-page="schemes" onclick="switchPage('schemes')">
+        <span class="nav-icon">🎨</span>
+        <span>Схемы</span>
+      </div>
+      <div class="nav-item" data-page="team" onclick="switchPage('team')">
+        <span class="nav-icon">👥</span>
+        <span>Команда</span>
+        <span class="nav-badge">5</span>
+      </div>
+      <div class="nav-item" data-page="system" onclick="switchPage('system')">
+        <span class="nav-icon">⚙️</span>
+        <span>Система</span>
+        <span class="nav-badge red">! </span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-status">
+        <span class="status-dot"></span>
+        <span>Гермес Оркестратор</span>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
+        v2.1 — 23.06.2026
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== Main ========== -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="breadcrumb">
+        <a href="#">Бизнес-Машина</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="current" id="breadcrumbCurrent">Сводка</span>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" title="Уведомления">🔔</button>
+        <button class="topbar-btn" title="Поиск">🔍</button>
+        <div class="topbar-avatar">A</div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: Сводка ==================== -->
+    <div class="page active" id="page-summary">
+      <div class="page-header animate-in">
+        <h1 class="page-title">📊 Сводка</h1>
+        <p class="page-subtitle">Ключевые показатели и последние события</p>
+      </div>
+
+      <!-- Goal Banner -->
+      <div class="card animate-in" style="margin-bottom:20px;background:linear-gradient(135deg,rgba(108,92,231,0.08),rgba(91,141,239,0.05));border-color:rgba(108,92,231,0.2);">
+        <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+          <div style="flex:1;">
+            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">🎯 Глобальная цель</div>
+            <div style="font-size:15px;font-weight:600;line-height:1.5;">
+              Построить Бизнес-Машину — систему, которая берёт ЛЮБОЙ продукт и выдаёт готовый цифровой бизнес
+            </div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div style="font-size:32px;font-weight:700;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">21%</div>
+            <div style="font-size:12px;color:var(--text-muted);">Общий прогресс</div>
+            <div class="progress-bar" style="width:120px;margin:8px auto 0;">
+              <div class="fill" style="width:21%"></div>
+            </div>
+            <div style="font-size:11px;color:var(--accent-blue);margin-top:4px;">📊 Фаза 2</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metrics Cards -->
+      <div class="metrics-grid-6 animate-in">
+        <div class="metric-card">
+          <div class="metric-icon purple">📄</div>
+          <div class="metric-label">Статьи</div>
+          <div class="metric-value">12</div>
+          <div class="metric-sub">+3 за неделю</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon blue">📁</div>
+          <div class="metric-label">Проекты</div>
+          <div class="metric-value">4</div>
+          <div class="metric-sub">2 активных</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon cyan">🌐</div>
+          <div class="metric-label">Сайты</div>
+          <div class="metric-value">2</div>
+          <div class="metric-sub">Оба онлайн</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon red">🎬</div>
+          <div class="metric-label">Видео</div>
+          <div class="metric-value">3</div>
+          <div class="metric-sub">+1 на этой неделе</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon green">🤖</div>
+          <div class="metric-label">Агенты</div>
+          <div class="metric-value">7</div>
+          <div class="metric-sub">2 онлайн</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon yellow">📱</div>
+          <div class="metric-label">Посты в соцсетях</div>
+          <div class="metric-value">15</div>
+          <div class="metric-sub">В этом месяце</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid-2 animate-in">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 Нагрузка по дням</div>
+          </div>
+          <div class="chart-container">
+            <canvas id="loadChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Распределение ресурсов</div>
+          </div>
+          <div class="chart-container">
+            <canvas id="distributionChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stages -->
+      <div class="card animate-in">
+        <div class="card-header">
+          <div class="card-title">🗺️ Дорожная карта — Этапы</div>
+        </div>
+        <div class="stage-list">
+          <div class="stage-item">
+            <div class="stage-top">
+              <span class="stage-name">1. Инфраструктура</span>
+              <span class="stage-pct done">✅ 100%</span>
+            </div>
+            <div class="stage-desc">Сервер, домены, боты.</div>
+            <div class="progress-bar"><div class="fill green" style="width:100%"></div></div>
+          </div>
+          <div class="stage-item">
+            <div class="stage-top">
+              <span class="stage-name">2. Контент-завод</span>
+              <span class="stage-pct in-progress">🟡 80%</span>
+            </div>
+            <div class="stage-desc">Статьи, картинки, аудио.</div>
+            <div class="progress-bar"><div class="fill yellow" style="width:80%"></div></div>
+          </div>
+          <div class="stage-item">
+            <div class="stage-top">
+              <span class="stage-name">3. Дизайнер+Разработчик</span>
+              <span class="stage-pct in-progress">🟡 50%</span>
+            </div>
+            <div class="stage-desc">Дизайнер готов ✅, Разработчик дальше.</div>
+            <div class="progress-bar"><div class="fill yellow" style="width:50%"></div></div>
+          </div>
+          <div class="stage-item">
+            <div class="stage-top">
+              <span class="stage-name">4. Контроль качества</span>
+              <span class="stage-pct pending">⚪ 0%</span>
+            </div>
+            <div class="stage-desc">QA.</div>
+            <div class="progress-bar"><div class="fill" style="width:0%"></div></div>
+          </div>
+          <div class="stage-item">
+            <div class="stage-top">
+              <span class="stage-name">5–11. Остальные этапы</span>
+              <span class="stage-pct pending">⚪ 0%</span>
+            </div>
+            <div class="stage-desc">Автономный конвейер → Бизнес-Машина → CRM → Деплой → Реклама → Полный автопилот</div>
+            <div class="progress-bar"><div class="fill" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: Офис ==================== -->
+    <div class="page" id="page-office">
+      <div class="page-header animate-in">
+        <h1 class="page-title">🏢 Офис</h1>
+        <p class="page-subtitle">Иерархия агентов Бизнес-Машины</p>
+      </div>
+
+      <div class="card animate-in" style="margin-bottom:16px;border-color:rgba(108,92,231,0.2);background:linear-gradient(135deg,rgba(108,92,231,0.05),transparent);">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="agent-avatar purple" style="width:48px;height:48px;font-size:24px;">🤖</div>
+          <div style="flex:1;">
+            <div style="font-size:16px;font-weight:700;">Гермес</div>
+            <div style="font-size:12px;color:var(--text-muted);">Оркестратор • Главный оркестратор. Принимает все входящие сообщения, распределяет задачи. Модель: V4 Pro.</div>
+          </div>
+          <div class="agent-status online">🟢 Онлайн</div>
+        </div>
+      </div>
+
+      <div class="agent-grid animate-in">
+        <div class="agent-card">
+          <div class="agent-card-top">
+            <div class="agent-avatar red">🛡️</div>
+            <div class="agent-info">
+              <div class="agent-name">Безопасность</div>
+              <div class="agent-role">1 агент</div>
+            </div>
+            <div class="agent-status pending">⚪ Неактивен</div>
+          </div>
+          <div class="agent-desc">Мастер Ключей — безопасность и доступы</div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-card-top">
+            <div class="agent-avatar purple">📜</div>
+            <div class="agent-info">
+              <div class="agent-name">Память</div>
+              <div class="agent-role">1 агент</div>
+            </div>
+            <div class="agent-status pending">⚪ Неактивен</div>
+          </div>
+          <div class="agent-desc">Хранитель — память и обучение</div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-card-top">
+            <div class="agent-avatar green">🔬</div>
+            <div class="agent-info">
+              <div class="agent-name">RLM Аналитик</div>
+              <div class="agent-role">Исследование</div>
+            </div>
+            <div class="agent-status online">🟢 Онлайн</div>
+          </div>
+          <div class="agent-desc">Рекурсивный анализ данных</div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-card-top">
+            <div class="agent-avatar blue">🔍</div>
+            <div class="agent-info">
+              <div class="agent-name">Скаут</div>
+              <div class="agent-role">Исследование</div>
+            </div>
+            <div class="agent-status pending">⚪ Неактивен</div>
+          </div>
+          <div class="agent-desc">Исследование и поиск</div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-card-top">
+            <div class="agent-avatar orange">✍️</div>
+            <div class="agent-info">
+              <div class="agent-name">Копирайтер</div>
+              <div class="agent-role">Производство</div>
+            </div>
+            <div class="agent-status pending">⚪ Неактивен</div>
+          </div>
+          <div class="agent-desc">Автор контента и SEO-текстов</div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-card-top">
+            <div class="agent-avatar yellow">🎨</div>
+            <div class="agent-info">
+              <div class="agent-name">Дизайнер</div>
+              <div class="agent-role">Design Director</div>
+            </div>
+            <div class="agent-status pending">⚪ Неактивен</div>
+          </div>
+          <div class="agent-desc">Визуал и UX/UI</div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-card-top">
+            <div class="agent-avatar cyan">👨‍💻</div>
+            <div class="agent-info">
+              <div class="agent-name">Главный Программист</div>
+              <div class="agent-role">Разработка</div>
+            </div>
+            <div class="agent-status pending">⚪ Неактивен</div>
+          </div>
+          <div class="agent-desc">CTO: Архитектура и ТЗ • 👥 2</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: Задачи (Канбан) ==================== -->
+    <div class="page" id="page-tasks">
+      <div class="page-header animate-in">
+        <h1 class="page-title">📋 Задачи</h1>
+        <p class="page-subtitle">Канбан-доска задач</p>
+      </div>
+
+      <div class="kanban-grid animate-in">
+        <!-- Бэклог -->
+        <div class="kanban-col">
+          <div class="kanban-col-title">
+            <span>📥 Бэклог</span>
+            <span class="kanban-col-count">3</span>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-title">Анализ рынка WB</div>
+            <div class="kanban-card-meta">
+              <span>👤 Скаут</span>
+              <span class="kanban-card-tag tag-low">Низкий</span>
+            </div>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-title">SEO лестницы</div>
+            <div class="kanban-card-meta">
+              <span>👤 Скаут</span>
+              <span class="kanban-card-tag tag-medium">Средний</span>
+            </div>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-title">Лендинг теннисной школы</div>
+            <div class="kanban-card-meta">
+              <span>👤 Главный Программист</span>
+              <span class="kanban-card-tag tag-medium">Средний</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- К выполнению -->
+        <div class="kanban-col">
+          <div class="kanban-col-title">
+            <span>📝 К выполнению</span>
+            <span class="kanban-col-count">2</span>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-title">Настроить ChromaDB</div>
+            <div class="kanban-card-meta">
+              <span>👤 Гермес</span>
+              <span class="kanban-card-tag tag-medium">Средний</span>
+            </div>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-title">Агент Разработчик (автономный)</div>
+            <div class="kanban-card-meta">
+              <span>👤 Главный Программист</span>
+              <span class="kanban-card-tag tag-high">⚠ Высокий</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- В работе -->
+        <div class="kanban-col">
+          <div class="kanban-col-title">
+            <span>🔄 В работе</span>
+            <span class="kanban-col-count">2</span>
+          </div>
+          <div class="kanban-card" style="border-color:rgba(108,92,231,0.3);">
+            <div class="kanban-card-title">Дашборд Бизнес-Машины</div>
+            <div class="kanban-card-meta">
+              <span>👤 Гермес</span>
+              <span class="kanban-card-tag tag-high">⚠ Высокий</span>
+              <span style="color:var(--accent);font-weight:600;">95%</span>
+            </div>
+            <div class="progress-bar"><div class="fill" style="width:95%"></div></div>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-title">Интеграция RLM в pipeline</div>
+            <div class="kanban-card-meta">
+              <span>👤 Главный Программист</span>
+              <span class="kanban-card-tag tag-medium">Средний</span>
+              <span style="color:var(--accent-yellow);font-weight:600;">85%</span>
+            </div>
+            <div class="progress-bar"><div class="fill yellow" style="width:85%"></div></div>
+          </div>
+        </div>
+
+        <!-- Проверка -->
+        <div class="kanban-col">
+          <div class="kanban-col-title">
+            <span>🔍 Проверка</span>
+            <span class="kanban-col-count">1</span>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-title">Сайт Саблино (дизайн-ревью)</div>
+            <div class="kanban-card-meta">
+              <span>👤 Дизайнер</span>
+              <span class="kanban-card-tag tag-medium">Средний</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Готово -->
+        <div class="kanban-col">
+          <div class="kanban-col-title">
+            <span>✅ Готово</span>
+            <span class="kanban-col-count">4</span>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-title">Агент Дизайнер</div>
+            <div class="kanban-card-meta">
+              <span>👤 Гермес</span>
+              <span class="kanban-card-tag tag-done">✓ Выполнено</span>
+            </div>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-title">Агент Копирайтер</div>
+            <div class="kanban-card-meta">
+              <span>👤 Гермес</span>
+              <span class="kanban-card-tag tag-done">✓ Выполнено</span>
+            </div>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-title">Агент Скаут</div>
+            <div class="kanban-card-meta">
+              <span>👤 Гермес</span>
+              <span class="kanban-card-tag tag-done">✓ Выполнено</span>
+            </div>
+          </div>
+          <div class="kanban-card">
+            <div class="kanban-card-title">Сайт Саблинские пещеры</div>
+            <div class="kanban-card-meta">
+              <span>👤 Гермес + Cloud Code</span>
+              <span class="kanban-card-tag tag-done">✓ Выполнено</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: Проекты ==================== -->
+    <div class="page" id="page-projects">
+      <div class="page-header animate-in">
+        <h1 class="page-title">📁 Проекты</h1>
+        <p class="page-subtitle">Все проекты Бизнес-Машины</p>
+      </div>
+
+      <div class="animate-in">
+        <div class="project-item">
+          <div class="project-icon" style="background:rgba(46,204,113,0.12);">🟢</div>
+          <div class="project-info">
+            <div class="project-name">Бизнес-Машина</div>
+            <div class="project-id">P1</div>
+          </div>
+          <div class="project-progress">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:4px;">
+              <span>Прогресс</span>
+              <span class="project-pct high">55%</span>
+            </div>
+            <div class="progress-bar"><div class="fill" style="width:55%"></div></div>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon" style="background:rgba(46,204,113,0.12);">🟢</div>
+          <div class="project-info">
+            <div class="project-name">Лестницы</div>
+            <div class="project-id">P2</div>
+          </div>
+          <div class="project-progress">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:4px;">
+              <span>Прогресс</span>
+              <span class="project-pct high">70%</span>
+            </div>
+            <div class="progress-bar"><div class="fill green" style="width:70%"></div></div>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon" style="background:rgba(241,196,15,0.12);">🟡</div>
+          <div class="project-info">
+            <div class="project-name">Теннисная школа</div>
+            <div class="project-id">P3</div>
+          </div>
+          <div class="project-progress">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:4px;">
+              <span>Прогресс</span>
+              <span class="project-pct mid">5%</span>
+            </div>
+            <div class="progress-bar"><div class="fill yellow" style="width:5%"></div></div>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon" style="background:rgba(241,196,15,0.12);">🟡</div>
+          <div class="project-info">
+            <div class="project-name">Маркетплейсы</div>
+            <div class="project-id">P4</div>
+          </div>
+          <div class="project-progress">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:4px;">
+              <span>Прогресс</span>
+              <span class="project-pct low">0%</span>
+            </div>
+            <div class="progress-bar"><div class="fill" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: Инструменты ==================== -->
+    <div class="page" id="page-tools">
+      <div class="page-header animate-in">
+        <h1 class="page-title">🗄️ Инструменты</h1>
+        <p class="page-subtitle">Библиотека скиллов и инструментов</p>
+      </div>
+
+      <div class="tools-grid animate-in">
+        <div class="tool-item"><div class="tool-icon">🐍</div><div class="tool-name">Python</div></div>
+        <div class="tool-item"><div class="tool-icon">📦</div><div class="tool-name">Node.js</div></div>
+        <div class="tool-item"><div class="tool-icon">🐳</div><div class="tool-name">Docker</div></div>
+        <div class="tool-item"><div class="tool-icon">🗄️</div><div class="tool-name">PostgreSQL</div></div>
+        <div class="tool-item"><div class="tool-icon">📊</div><div class="tool-name">Redis</div></div>
+        <div class="tool-item"><div class="tool-icon">🔍</div><div class="tool-name">ChromaDB</div></div>
+        <div class="tool-item"><div class="tool-icon">🤖</div><div class="tool-name">OpenAI API</div></div>
+        <div class="tool-item"><div class="tool-icon">📝</div><div class="tool-name">WordPress</div></div>
+        <div class="tool-item"><div class="tool-icon">🎨</div><div class="tool-name">Pillow</div></div>
+        <div class="tool-item"><div class="tool-icon">🔊</div><div class="tool-name">Edge-TTS</div></div>
+        <div class="tool-item"><div class="tool-icon">📈</div><div class="tool-name">Yandex Metrica</div></div>
+        <div class="tool-item"><div class="tool-icon">💬</div><div class="tool-name">Telegram Bot</div></div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: Подключения ==================== -->
+    <div class="page" id="page-connections">
+      <div class="page-header animate-in">
+        <h1 class="page-title">🔌 Подключения</h1>
+        <p class="page-subtitle">Внешние сервисы и интеграции</p>
+      </div>
+
+      <div class="conn-grid animate-in">
+        <div class="conn-item">
+          <div class="conn-icon">💬</div>
+          <div>
+            <div class="conn-name">Telegram</div>
+            <div class="conn-status connected">🟢 Подключено</div>
+          </div>
+        </div>
+        <div class="conn-item">
+          <div class="conn-icon">🌐</div>
+          <div>
+            <div class="conn-name">WordPress</div>
+            <div class="conn-status connected">🟢 Подключено</div>
+          </div>
+        </div>
+        <div class="conn-item">
+          <div class="conn-icon">🐙</div>
+          <div>
+            <div class="conn-name">GitHub</div>
+            <div class="conn-status connected">🟢 Подключено</div>
+          </div>
+        </div>
+        <div class="conn-item">
+          <div class="conn-icon">📧</div>
+          <div>
+            <div class="conn-name">SMTP / Email</div>
+            <div class="conn-status connected">🟢 Подключено</div>
+          </div>
+        </div>
+        <div class="conn-item">
+          <div class="conn-icon">🧠</div>
+          <div>
+            <div class="conn-name">LLM API</div>
+            <div class="conn-status connected">🟢 Подключено</div>
+          </div>
+        </div>
+        <div class="conn-item">
+          <div class="conn-icon">📊</div>
+          <div>
+            <div class="conn-name">Яндекс.Метрика</div>
+            <div class="conn-status disconnected">🔴 Не подключено</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: Схемы ==================== -->
+    <div class="page" id="page-schemes">
+      <div class="page-header animate-in">
+        <h1 class="page-title">🎨 Схемы</h1>
+        <p class="page-subtitle">Архитектурные схемы Бизнес-Машины</p>
+      </div>
+
+      <div class="grid-2 animate-in">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏗️ Архитектура системы</div>
+          </div>
+          <div class="chart-container" style="height:300px;">
+            <canvas id="architectureChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔄 Поток данных</div>
+          </div>
+          <div class="chart-container" style="height:300px;">
+            <canvas id="flowChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card animate-in" style="margin-top:16px;">
+        <div class="card-header">
+          <div class="card-title">📋 Ключевые компоненты</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;">
+          <div class="badge-group" style="margin-top:0;">
+            <span class="badge active">🤖 Гермес Оркестратор</span>
+            <span class="badge">🔍 Скаут</span>
+            <span class="badge">✍️ Копирайтер</span>
+            <span class="badge">🎨 Дизайнер</span>
+            <span class="badge">👨‍💻 Программист</span>
+            <span class="badge">🛡️ Безопасность</span>
+            <span class="badge">📜 Хранитель</span>
+            <span class="badge">🔬 RLM Аналитик</span>
+            <span class="badge">📊 Дашборд</span>
+            <span class="badge">🌐 WordPress</span>
+            <span class="badge">💬 Telegram</span>
+            <span class="badge">🐙 GitHub Actions</span>
+            <span class="badge">🐳 Docker</span>
+            <span class="badge">🗄️ ChromaDB</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: Команда ==================== -->
+    <div class="page" id="page-team">
+      <div class="page-header animate-in">
+        <h1 class="page-title">👥 Команда</h1>
+        <p class="page-subtitle">Участники проекта</p>
+      </div>
+
+      <div class="team-grid animate-in">
+        <div class="team-card">
+          <div class="team-avatar">А</div>
+          <div class="team-name">Андрей</div>
+          <div class="team-role">Основатель</div>
+          <div class="team-badge admin">Админ</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">Г</div>
+          <div class="team-name">Гермес</div>
+          <div class="team-role">Оркестратор #1</div>
+          <div class="team-badge agent">AI Агент</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">П</div>
+          <div class="team-name">Главный Программист</div>
+          <div class="team-role">Разработчик</div>
+          <div class="team-badge agent">AI Агент</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">Д</div>
+          <div class="team-name">Дизайнер</div>
+          <div class="team-role">Design Director</div>
+          <div class="team-badge agent">AI Агент</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">С</div>
+          <div class="team-name">Скаут</div>
+          <div class="team-role">Исследователь</div>
+          <div class="team-badge agent">AI Агент</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: Система ==================== -->
+    <div class="page" id="page-system">
+      <div class="page-header animate-in">
+        <h1 class="page-title">⚙️ Система</h1>
+        <p class="page-subtitle">Состояние сервера, ресурсы и расходы на LLM</p>
+      </div>
+
+      <div class="sensor-grid animate-in" style="margin-bottom:20px;">
+        <div class="sensor-card">
+          <div class="sensor-header">
+            <span class="sensor-icon">🧠</span>
+            <div>
+              <div class="sensor-label">RAM</div>
+              <div class="sensor-value">18%</div>
+            </div>
+          </div>
+          <div class="sensor-bar"><div class="fill safe" style="width:18%"></div></div>
+          <div class="sensor-sub">1.4 / 7.8 ГБ</div>
+        </div>
+        <div class="sensor-card">
+          <div class="sensor-header">
+            <span class="sensor-icon">💾</span>
+            <div>
+              <div class="sensor-label">Диск</div>
+              <div class="sensor-value" style="color:var(--accent-yellow);">72%</div>
+            </div>
+          </div>
+          <div class="sensor-bar"><div class="fill warn" style="width:72%"></div></div>
+          <div class="sensor-sub">54 / 79 ГБ</div>
+        </div>
+        <div class="sensor-card">
+          <div class="sensor-header">
+            <span class="sensor-icon">⚡</span>
+            <div>
+              <div class="sensor-label">CPU</div>
+              <div class="sensor-value">100%</div>
+            </div>
+          </div>
+          <div class="sensor-bar"><div class="fill danger" style="width:100%"></div></div>
+          <div class="sensor-sub">4 ядра</div>
+        </div>
+        <div class="sensor-card">
+          <div class="sensor-header">
+            <span class="sensor-icon">⏱️</span>
+            <div>
+              <div class="sensor-label">Аптайм</div>
+              <div class="sensor-value" style="font-size:24px;">4ч 52м</div>
+            </div>
+          </div>
+          <div class="sensor-bar"><div class="fill cyan" style="width:100%"></div></div>
+          <div class="sensor-sub">С последнего запуска</div>
+        </div>
+      </div>
+
+      <!-- Финансы / Расходы -->
+      <div class="card animate-in" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div class="card-title">💰 Расходы на LLM</div>
+        </div>
+        <div class="expense-grid">
+          <div class="expense-stat">
+            <div class="expense-stat-value" style="color:var(--accent);">609 ₽</div>
+            <div class="expense-stat-label">Всего</div>
+          </div>
+          <div class="expense-stat">
+            <div class="expense-stat-value">1</div>
+            <div class="expense-stat-label">Дней учёта</div>
+          </div>
+          <div class="expense-stat">
+            <div class="expense-stat-value" style="color:var(--text-muted);">0</div>
+            <div class="expense-stat-label">Вызовов</div>
+          </div>
+          <div class="expense-stat">
+            <div class="expense-stat-value" style="color:var(--accent-yellow);">173 ₽</div>
+            <div class="expense-stat-label">Вчера (06-21)</div>
+          </div>
+        </div>
+        <div class="chart-container-sm">
+          <canvas id="expenseChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Круговая диаграмма расходов -->
+      <div class="card animate-in">
+        <div class="card-header">
+          <div class="card-title">📊 Распределение расходов</div>
+        </div>
+        <div class="donut-wrapper">
+          <div style="width:180px;height:180px;">
+            <canvas id="expenseDonutChart"></canvas>
+          </div>
+          <div class="donut-legend">
+            <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#6c5ce7;"></span> LLM API — 72%</div>
+            <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#5b8def;"></span> Хостинг — 18%</div>
+            <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#2ecc71;"></span> Домены — 7%</div>
+            <div class="donut-legend-item"><span class="donut-legend-dot" style="background:#f1c40f;"></span> Прочее — 3%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ========== Page Switching ==========
+function switchPage(pageId) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  // Show target
+  const target = document.getElementById('page-' + pageId);
+  if (target) target.classList.add('active');
+
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navItem = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+  if (navItem) navItem.classList.add('active');
+
+  // Update breadcrumb
+  const names = {
+    summary: 'Сводка', office: 'Офис', tasks: 'Задачи', projects: 'Проекты',
+    tools: 'Инструменты', connections: 'Подключения', schemes: 'Схемы',
+    team: 'Команда', system: 'Система'
+  };
+  document.getElementById('breadcrumbCurrent').textContent = names[pageId] || pageId;
+
+  // Close sidebar on mobile
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ========== Charts ==========
+document.addEventListener('DOMContentLoaded', function() {
+  // Chart defaults
+  Chart.defaults.color = '#8888a0';
+  Chart.defaults.borderColor = '#1e1e2e';
+  Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif";
+
+  // 1. Load Chart (line)
+  new Chart(document.getElementById('loadChart'), {
+    type: 'line',
+    data: {
+      labels: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],
+      datasets: [{
+        label: 'Запросы',
+        data: [42, 58, 75, 63, 89, 120, 145],
+        borderColor: '#6c5ce7',
+        backgroundColor: 'rgba(108,92,231,0.1)',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#6c5ce7',
+        pointRadius: 3,
+        borderWidth: 2
+      }, {
+        label: 'Сгенерировано',
+        data: [28, 35, 45, 52, 61, 78, 95],
+        borderColor: '#5b8def',
+        backgroundColor: 'rgba(91,141,239,0.05)',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#5b8def',
+        pointRadius: 3,
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: true, position: 'top', labels: { usePointStyle: true, boxWidth: 6, padding: 12 } } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.03)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // 2. Distribution Chart (radar)
+  new Chart(document.getElementById('distributionChart'), {
+    type: 'radar',
+    data: {
+      labels: ['Контент', 'Разработка', 'Дизайн', 'Исслед.', 'Инфрастр.', 'QA'],
+      datasets: [{
+        label: 'Загрузка',
+        data: [80, 55, 50, 30, 100, 0],
+        borderColor: '#6c5ce7',
+        backgroundColor: 'rgba(108,92,231,0.15)',
+        pointBackgroundColor: '#6c5ce7',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        r: {
+          beginAtZero: true,
+          max: 100,
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          angleLines: { color: 'rgba(255,255,255,0.05)' },
+          pointLabels: { color: '#8888a0', font: { size: 11 } },
+          ticks: { display: false }
+        }
+      }
+    }
+  });
+
+  // 3. Architecture Chart (doughnut - system components)
+  new Chart(document.getElementById('architectureChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Оркестратор', 'Агенты', 'База данных', 'Веб', 'Telegram'],
+      datasets: [{
+        data: [30, 25, 20, 15, 10],
+        backgroundColor: ['#6c5ce7', '#5b8def', '#2ecc71', '#f1c40f', '#e74c3c'],
+        borderColor: '#16161e',
+        borderWidth: 3,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: { display: true, position: 'bottom', labels: { usePointStyle: true, boxWidth: 6, padding: 10, color: '#8888a0' } }
+      }
+    }
+  });
+
+  // 4. Flow Chart (line - data flow)
+  new Chart(document.getElementById('flowChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Входящие', 'Обработка', 'Генерация', 'Пост-обраб.', 'Публикация'],
+      datasets: [{
+        label: 'Поток данных',
+        data: [145, 120, 95, 78, 95],
+        backgroundColor: ['rgba(108,92,231,0.6)', 'rgba(91,141,239,0.6)', 'rgba(46,204,113,0.6)', 'rgba(241,196,15,0.6)', 'rgba(0,210,211,0.6)'],
+        borderColor: ['#6c5ce7', '#5b8def', '#2ecc71', '#f1c40f', '#00d2d3'],
+        borderWidth: 1,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.03)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // 5. Expense Chart (line)
+  new Chart(document.getElementById('expenseChart'), {
+    type: 'line',
+    data: {
+      labels: ['06-19', '06-20', '06-21'],
+      datasets: [{
+        label: 'Расходы (₽)',
+        data: [609, 194, 173],
+        borderColor: '#e74c3c',
+        backgroundColor: 'rgba(231,76,60,0.08)',
+        fill: true,
+        tension: 0.3,
+        pointBackgroundColor: '#e74c3c',
+        pointRadius: 4,
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.03)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // 6. Expense Donut
+  new Chart(document.getElementById('expenseDonutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['LLM API', 'Хостинг', 'Домены', 'Прочее'],
+      datasets: [{
+        data: [72, 18, 7, 3],
+        backgroundColor: ['#6c5ce7', '#5b8def', '#2ecc71', '#f1c40f'],
+        borderColor: '#16161e',
+        borderWidth: 3,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '72%',
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+});
+
+// ========== Glow effect ==========
+document.querySelectorAll('.glow-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    card.style.setProperty('--mouse-x', x + '%');
+    card.style.setProperty('--mouse-y', y + '%');
+  });
+});
+</script>
+</body>
+</html>

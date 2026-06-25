@@ -1,0 +1,40 @@
+[
+  {
+    "session_id": "proc_27fa22a68c01",
+    "command": "cd /opt/data/admin && node server.js 2>&1",
+    "pid": 1364,
+    "pid_scope": "host",
+    "cwd": "/opt/data",
+    "started_at": 1782338085.9367895,
+    "task_id": "default",
+    "session_key": "agent:main:telegram:group:-1003989457196:452",
+    "watcher_platform": "",
+    "watcher_chat_id": "",
+    "watcher_user_id": "",
+    "watcher_user_name": "",
+    "watcher_thread_id": "",
+    "watcher_message_id": "",
+    "watcher_interval": 0,
+    "notify_on_complete": false,
+    "watch_patterns": []
+  },
+  {
+    "session_id": "proc_1f014c6ad595",
+    "command": "cd /opt/data/rag && PYTHONUNBUFFERED=1 .venv/bin/python rag_server.py 2>&1",
+    "pid": 11055,
+    "pid_scope": "host",
+    "cwd": "/opt/data",
+    "started_at": 1782341134.3593533,
+    "task_id": "default",
+    "session_key": "agent:main:telegram:dm:399924132",
+    "watcher_platform": "telegram",
+    "watcher_chat_id": "399924132",
+    "watcher_user_id": "399924132",
+    "watcher_user_name": "Андрей Вишня",
+    "watcher_thread_id": "",
+    "watcher_message_id": "13196",
+    "watcher_interval": 5,
+    "notify_on_complete": true,
+    "watch_patterns": []
+  }
+]
