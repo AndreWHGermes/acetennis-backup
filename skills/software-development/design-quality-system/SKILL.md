@@ -168,6 +168,167 @@ Design Director ищет:
 - [ ] **Все CSS-классы из HTML имеют CSS-правила** (grep-check: каждый className встречается и в CSS)
 - [ ] Каждый блок отвечает на вопрос: зачем? какую задачу решает?
 
+## 7. CSS Implementation Patterns for Gutenberg Blocks
+
+When implementing a Gutenberg-based WordPress theme, these patterns prevent common layout/rendering bugs.
+
+### 7.1 alignfull — Правильное растягивание на всю ширину
+
+**Проблема:** `.entry-content` обычно имеет `padding` и `max-width`. Формула `calc(-50vw + 50%)` не учитывает padding родителя, из-за чего `50%` считается от content-box (1168px), а не от полного родителя (1200px). Блоки вылезают на ~40px с каждой стороны.
+
+**Решение — два подхода:**
+
+**А) Transform approach (рекомендуемый):**
+```css
+.alignfull {
+    max-width: none;
+    width: 100vw;
+    margin-left: 50%;
+    transform: translateX(-50%);
+}
+```
+
+**Б) Margin approach (классический WP):**
+```css
+.alignfull {
+    margin-left: calc(-50vw + 50%);
+    margin-right: calc(-50vw + 50%);
+    max-width: 100vw;
+    width: 100vw;
+}
+```
+
+**Важно про скроллбар:** Оба подхода дают погрешность ~7-8px при наличии вертикального скроллбара (scrollbar-width ~15-17px в зависимости от ОС). `50vw` включает скроллбар, а `50%` — нет. В большинстве случаев погрешность незаметна (скрыта `overflow: hidden` на `.site` или `body`). Если требуется идеальная точность — используйте `scrollbar-gutter: stable` на `body`.
+
+**Снятие padding с entry-content (альтернатива):**
+```css
+.entry-content {
+    padding: 2rem 0;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+/* Не-full блоки получают padding */
+.entry-content > *:not(.alignfull):not(.alignwide) {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    max-width: 100%;
+}
+```
+Этот подход даёт `50% = 600px` (ровно половина от 1200px), и формула работает идеально — но только если в `.entry-content` нет горизонтального padding.
+
+### 7.2 Картинки в карточках — aspect-ratio vs фиксированная высота
+
+**Проблема:** Фиксированная `height: 220px` с `object-fit: cover` работает в сетках (ширина колонки ~500-600px), но ломается в слайдерах, где слайды узкие (350-500px). Картинка 1280×853 обрезается до полоски 350×220.
+
+**Решение:** В слайдерах/скроллах — `aspect-ratio` вместо фиксированной высоты.
+```css
+/* Обычные карточки — фикс высота */
+.bm-card-stack .wp-block-image img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+
+/* В слайдерах/скроллах — пропорционально */
+.gbm-slider .bm-card-stack .wp-block-image img,
+.gbm-scroll .bm-card-stack .wp-block-image img {
+    height: auto !important;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+}
+```
+
+### 7.3 Галерея — колонки на мобильном
+
+Gutenberg gallery (`wp-block-gallery has-nested-images`) на мобильном нужно форсировать 2 колонки:
+```css
+@media (max-width: 781px) {
+    .wp-block-gallery.has-nested-images {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+```
+
+Брейкпоинт 781px — стандартный WP breakpoint для mobile/tablet перехода.
+
+### 7.4 Swiper слайдеры — конфигурация
+
+Gutenberg блоки-слайдеры инициализируются JS через классы (GBM подход). Типовые конфиги:
+
+| Класс | slidesPerView (десктоп) | slidesPerView (мобильный) | Когда использовать |
+|---|---|---|---|
+| `gbm-slider` | 1 | 'auto' (75%) | Одиночный слайд на весь экран |
+| `gbm-slider-2` | 2 | 'auto' (75%) | Два слайда в ряд |
+| `gbm-slider-3` | 3 | 'auto' (75%) | Три слайда в ряд |
+| `gbm-slider-mob` | null (не инициализируется) | 'auto' (75%) | Только на мобильных |
+
+**CSS-требования для слайдеров:**
+```css
+.gbm-slider-X.swiper {
+    display: block !important;
+    overflow: hidden;
+    padding-bottom: 2.5rem; /* место под пагинацию */
+}
+.gbm-slider-X.swiper .swiper-wrapper {
+    display: flex !important;
+    width: 100% !important;
+}
+.gbm-slider-X.swiper .swiper-slide {
+    flex-shrink: 0 !important;
+    height: auto !important;
+}
+```
+
+**Навигация (стрелки):**
+```css
+.gbm-sw-arrow-next, .gbm-sw-arrow-prev {
+    width: 40px;
+    height: 40px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+```
+
+### 7.5 Скролл блоки (CSS only)
+
+Для горизонтального скролла на мобильных без JS (Swiper):
+```css
+@media (max-width: 781px) {
+    .gbm-scroll, .gbm-scroll-sm {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scroll-snap-type: x mandatory;
+        gap: 1rem;
+    }
+    .gbm-scroll > *, .gbm-scroll > * > * {
+        flex: 0 0 auto;
+        scroll-snap-align: start;
+    }
+    .gbm-scroll > * { width: 75%; }       /* видно край следующей */
+    .gbm-scroll-sm > * { width: 40%; }    /* компактный */
+}
+```
+
+### 7.6 CSS Cache Bust
+
+При изменении CSS файлов темы WordPress браузер может кэшировать старую версию. Форсировать обновление:
+- В консоли браузера: `el.href = el.href.replace('ver=1.0.0', 'ver=1.0.1')`
+- На сервере: изменить `BM_THEME_VERSION` в `functions.php`
+- Временно: добавить `?cb=timestamp` к URL
+
+### 7.7 Типы GBM карточек (BM Theme)
+
+| Класс | Структура | Внешний вид | Когда использовать |
+|---|---|---|---|
+| `bm-card-stack` | image + `.card-body` (padding 1.5rem) | Белая, тень, подъём при hover | Универсальная карточка |
+| `bm-card-gradient` | Cover блок с градиентом | Градиентный фон, текст белый | Выделение, CTA |
+| `bm-card-split` | Columns (текст | картинка) | Две половины | Показать продукт + описание |
+| `bm-card-hero` | Cover с картинкой и overlay | Картинка на весь фон | Hero-секции (заголовок + CTA) |
+
+Все карточки имеют `border-radius: var(--radius-card)` (12px) и `overflow: hidden`.
+
 ## One-Shot Recipes
 
 ### Подготовка контекста для Designer

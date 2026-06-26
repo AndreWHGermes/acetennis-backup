@@ -1,0 +1,5 @@
+{
+  "_comment": "HuggingFace API токен для бесплатного доступа к Flux/SDXL. Получить: huggingface.co/settings/tokens",
+  "_instructions": "1. Зайти на huggingface.co/join 2. Создать аккаунт 3. Зайти в settings/tokens 4. Создать read token 5. Вставить ниже",
+  "token": "ВСТАВЬ_ТОКЕН_СЮДА"
+}

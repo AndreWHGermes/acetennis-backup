@@ -1,0 +1,49 @@
+.wp-block-bm-slider {
+    .splide__list {
+        display: flex;
+    }
+
+    .splide__slide {
+        flex-shrink: 0;
+        position: relative;
+    }
+
+    .splide__arrow {
+        background: rgba(255,255,255,0.9);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        transition: background 0.2s;
+
+        &:hover {
+            background: #fff;
+        }
+
+        svg {
+            fill: #333;
+        }
+    }
+
+    .splide__pagination {
+        bottom: -24px;
+
+        li {
+            display: inline-block;
+        }
+
+        .splide__pagination__page {
+            background: #ccc;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin: 0 4px;
+            cursor: pointer;
+
+            &.is-active {
+                background: #3182CE;
+                transform: scale(1.3);
+            }
+        }
+    }
+}

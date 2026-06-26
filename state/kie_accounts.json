@@ -1,0 +1,24 @@
+{
+  "accounts": [
+    {
+      "name": "Андрей Вишняков",
+      "email": "anres87@gmail.com",
+      "keys": {
+        "standard": "9b4454ede842bf5d1191c30ba0d8bbbc",
+        "extended": "027f7c2526c5eb7a73450bed0560868e1dab7ed2fa7ca20fadbe626ba3281364"
+      },
+      "note": "Основной аккаунт, extended ключ с повышенными лимитами"
+    },
+    {
+      "name": "Magilan SS",
+      "email": "magilanss80@gmail.com",
+      "keys": {
+        "standard": "5df6f63260c0c6ce0c1bb7a65e0a3ef5",
+        "webhook_hmac": "47a2da8c3b48c8d417fe297e6d69006bac6cc19d5243c6eb6a0068331084299f"
+      },
+      "note": "Второй аккаунт. Webhook HMAC ключ для проверки callback-запросов"
+    }
+  ],
+  "api_base": "https://api.kie.ai",
+  "saved_at": "2026-06-25T06:32:30.197053"
+}

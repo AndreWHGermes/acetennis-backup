@@ -39,7 +39,9 @@ related_skills: [image-sourcing, multi-agent-system, web-dashboard-development, 
 
 Fast Track подходит когда: (а) проект одностраничный, (б) дизайн-референсы не требуются (ниша понятна), (в) пользователь в личном чате и ждёт быстрого результата.
 
-Для B2B-сайтов оптовых поставок — см. структуру в `references/b2b-wholesale-site-structure.md` (секции, цвета, ценообразование).
+Для B2B-сайтов оптовых поставок — см. готовые структуры:
+- `references/b2b-wholesale-site-structure.md` — товарный B2B (салфетки, расходники, хозтовары)
+- `references/b2b-farm-produce-site-structure.md` — сельскохозяйственный B2B (ягоды, овощи, фрукты)
 
 #### 🚨 CRITICAL RULE: NO EMOJI ICONS — EVER
 Пользователь неоднократно и жёстко отвергал сайты с эмодзи-иконками (🍽️💇🏥💪🏨🏢✈❤★▶♪📦). Это ТОП-1 причина недовольства.
@@ -136,7 +138,37 @@ grep -oP '[🍽️💇🏥💪🏨🏢✈❤★▶♪◻🎾📦💼🔍✅🎯�
 
 Эти правила вставлять прямо в CSS как комментарий перед секцией стилей.
 
-### Phase 2: Image Pipeline (см. image-sourcing skill)\n\n1. Скачать 3-5 изображений по теме через `image-tool.py`\n2. Сжать ffmpeg → WebP (max 1600px, quality 80)\n3. Сохранить WebP + JPEG fallback (1600px)\n4. **Нарезать квадратные превью 160×160 для карточек услуг/типов** (вместо эмодзи):\n\n```bash\n# Crop to square + resize for card icons\nffmpeg -y -i /opt/data/images/original.jpg \\\n  -vf \"crop=min(iw\\,ih):min(iw\\,ih),scale=160:160\" \\\n  -quality 80 /opt/data/images/crops/card_icon.webp\n```\n\nВ HTML карточки: `<div class=\"icon\"><img src=\"/images/crops/card.webp\" alt=\"\" width=\"40\" height=\"40\" style=\"border-radius:8px;object-fit:cover\"></div>`\n\nКаждая превьюшка весит 1-10KB — не влияет на скорость загрузки.
+### Phase 2: Image Pipeline
+
+#### 🚨 КРИТИЧЕСКОЕ ПРАВИЛО: РЕАЛЬНЫЕ ФОТО ДЛЯ ПРОДУКТА/ЛЮДЕЙ
+
+Пользователь явно потребовал:
+
+1. **Для фото продукта (клубника, еда, товары) и людей (фермеры, команда, сборщики) — ТОЛЬКО реальные стоковые фото.** Не AI-генерация.
+2. **Источники по приоритету:** Unsplash (прямые ссылки) → Pexels → Wikimedia Commons → image-tool.py
+3. **AI-генерация допустима только для:** фоновых/абстрактных изображений, рандомных декоративных картинок
+4. **Платная генерация (Kie.ai, Midjourney)** — только с предварительного одобрения пользователя
+5. **Для сортов продукции** — найти реальные фото каждого сорта, удалить фон (PNG с прозрачностью), установить на сайт
+6. **Для фермы/производства/команды** — искать реальные фото через Яндекс.Карты/Google Maps (скриншоты панорам) или стоки
+
+**Запрещено:** AI-генерация для Hero-фото продукта, фото команд, фото сортов товара. Пользователь сказал: «Если изображение прямо явно показывается клиенту — нужно либо оригинальную фотографию, либо супер-качественную генерацию (только после согласования)».
+
+**Unsplash download pattern:**
+```bash
+curl -sL -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36" \\
+  "https://images.unsplash.com/photo-XXXXXXXXXXXXX?w=1200&q=90" \\
+  -o /opt/data/images/project/filename.jpg
+```
+
+**Wikimedia Commons download pattern:**
+```bash
+# Get URL from API
+URL=$(curl -s "https://commons.wikimedia.org/w/api.php?action=query&titles=File:filename.jpg&prop=imageinfo&iiprop=url&format=json" | python3 -c "import json,sys;d=json.load(sys.stdin);p=list(d['query']['pages'].values())[0];print(p.get('imageinfo',[{}])[0].get('url',''))")
+curl -sL -A "Mozilla/5.0" "$URL" -o target.jpg
+# Rate limit: max 1 req/2 sec to upload.wikimedia.org
+```
+
+**Fallback chain when rate-limited:** Wikimedia commons → Pexels (different endpoint) → keep existing good photos from other sources (it's OK to reuse a good photo in multiple slots).\n\n1. Скачать 3-5 изображений по теме через `image-tool.py`\n2. Сжать ffmpeg → WebP (max 1600px, quality 80)\n3. Сохранить WebP + JPEG fallback (1600px)\n4. **Нарезать квадратные превью 160×160 для карточек услуг/типов** (вместо эмодзи):\n\n```bash\n# Crop to square + resize for card icons\nffmpeg -y -i /opt/data/images/original.jpg \\\n  -vf \"crop=min(iw\\,ih):min(iw\\,ih),scale=160:160\" \\\n  -quality 80 /opt/data/images/crops/card_icon.webp\n```\n\nВ HTML карточки: `<div class=\"icon\"><img src=\"/images/crops/card.webp\" alt=\"\" width=\"40\" height=\"40\" style=\"border-radius:8px;object-fit:cover\"></div>`\n\nКаждая превьюшка весит 1-10KB — не влияет на скорость загрузки.
 
 ### Phase 3: HTML Development
 
@@ -149,18 +181,157 @@ grep -oP '[🍽️💇🏥💪🏨🏢✈❤★▶♪◻🎾📦💼🔍✅🎯�
 - Oversized типографика (Onest для заголовков)
 - Нумерованные секции (`/01`, `/02`) как на Lazarev
 - Bento grid с асимметрией
-- Тонкие бордеры (1px) вместо теней (тени = generic/шаблонно)
-- Цветные верхние бордеры на карточках (каждый свой цвет)
+- **Мягкие тени на карточках (box-shadow) вместо бордеров/обводок с краю** — боковые/верхние бордеры на карточках выглядят дёшево, пользователь неоднократно их бракует
 - Marquee/бегущая строка для премиум-ощущения
 - Grain-текстура поверх страницы (как Linear)
 - Разделители секций (hr) — editorial-стиль
 - Аккордеон для FAQ, не спойлеры
+- Секции разделяются отступами (80-160px), не бордерами
+- Карточки ЦА/преимуществ — чистые, с box-shadow и hover-подъёмом, без border-top/border-left акцентных полосок
 
 **Все объявленные CSS-переменные должны быть использованы на видимых элементах.** Если объявил `--terracotta: #C26A4A`, он должен появиться на кнопках, заголовках, бордерах или hover-эффектах. Иначе пользователь заметит «терракот не используется» — дизайн оценят как незавершённый.
 
+#### ⚠️ Broken media-query pitfall
+
+When appending CSS via heredoc, an unclosed `@media { }` block breaks ALL subsequent CSS on desktop. Always verify:
+```bash
+grep -c '{' frontend.css && grep -c '}' frontend.css  # must be equal
+```
+
+### 📸 Card images in sliders: use aspect-ratio
+
+Cards inside sliders are narrow (350-600px). The default `height: 220px; object-fit: cover` crops images to a tiny strip. Override with:
+
+```css
+.gbm-slider .bm-card-stack .wp-block-image img,
+.gbm-slider-2 .bm-card-stack .wp-block-image img,
+.gbm-slider-3 .bm-card-stack .wp-block-image img {
+    height: auto !important;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+}
+```
+
+### 🖼️ First/last slide — image cropped by padding
+
+Mobile slides have `padding-left: 24px` (first) / `padding-right: 24px` (last). With `object-fit: cover`, the image appears shifted. Fix:
+
+```css
+@media (max-width: 781px) {
+    .gbm-slider-2.swiper .swiper-slide:first-child .wp-block-image img,
+    .gbm-slider-3.swiper .swiper-slide:first-child .wp-block-image img {
+        object-position: right center;
+    }
+    .gbm-slider-2.swiper .swiper-slide:last-child .wp-block-image img,
+    .gbm-slider-3.swiper .swiper-slide:last-child .wp-block-image img {
+        object-position: left center;
+    }
+}
+```
+
+### 🖼️ Gallery — 2 columns on mobile
+
+```css
+@media (max-width: 781px) {
+    .wp-block-gallery.has-nested-images {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+```
+
+## Swiper Sliders — Mobile Offsets for Full-Width Container
+
+When building a slider that should be full-width (container reaches edge-to-edge) but the first/last slides need a visual gap from the screen edge:
+
+**Don't** use CSS padding or margin on the parent — breaks the full-width layout.
+
+**Do** use Swiper's `slidesOffsetBefore` and `slidesOffsetAfter`:
+
+```javascript
+var config = {
+    slidesPerView: 'auto',
+    spaceBetween: 12,
+    // Mobile: first slide 24px from left edge, last 24px from right
+    slidesOffsetBefore: 24,
+    slidesOffsetAfter: 24,
+    breakpoints: {
+        781: { // Desktop: no offset, slides fill normally
+            slidesOffsetBefore: 0,
+            slidesOffsetAfter: 0,
+            slidesPerView: 1,
+            spaceBetween: 0
+        }
+    }
+};
+```
+
+**Key pattern:** 
+- Set `slidesOffsetBefore/After` in base config (applies on mobile by default)
+- Override to `0` in desktop breakpoints
+- Container CSS: `width: 100vw; margin-left: calc(-50vw + 50%);` for full-width
+- Combine with `slidesPerView: 'auto'` and `width: 75%` on slides for partial next-slide reveal
+
+**⚠️ KNOWN CONFLICT: `slidesOffsetBefore/After` can break full-width on mobile.**
+
+In Swiper's `auto` mode with percentage-width slides, `slidesOffsetBefore`/`slidesOffsetAfter` can cause the slider container to render incorrectly — the container stays full-width but slides don't position properly, making the slider appear to have no full-width effect.
+
+**If Fedor reports "слайдеры не на всю ширину" after using offsets, use this CSS-padding alternative:**
+
+```javascript
+// ✅ Alternative without slidesOffsetBefore/After
+var base = {
+    slidesPerView: 'auto',
+    spaceBetween: 12,
+    // NO slidesOffsetBefore/After — handled via CSS instead
+    breakpoints[781]: {
+        slidesPerView: 1,
+        spaceBetween: 0
+    }
+};
+```
+
+```css
+/* CSS handles edge padding instead of Swiper config */
+@media (max-width: 781px) {
+    /* Full-width container */
+    .gbm-slider.swiper,
+    .gbm-slider-2.swiper {
+        width: 100vw !important;
+        margin-left: calc(-50vw + 50%) !important;
+        margin-right: calc(-50vw + 50%) !important;
+        max-width: none !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;  /* CRITICAL: must be hidden, NOT visible */
+    }
+    /* Padding on swiper-wrapper creates the visual offset */
+    .gbm-slider .swiper-wrapper,
+    .gbm-slider-2 .swiper-wrapper {
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+    }
+    /* Last slide needs extra right margin to match padding */
+    .gbm-slider .swiper-slide:last-child,
+    .gbm-slider-2 .swiper-slide:last-child {
+        margin-right: 24px !important;
+    }
+}
+```
+
+The CSS approach keeps the container at true 100vw while giving the appearance of edge padding via `padding` on `.swiper-wrapper`. No Swiper config conflicts. Test on mobile after applying — the first slide should start ~24px from the left edge.
+
+This works for ALL slider types (single, 2-col, 3-col, mobile-only) without changing container CSS.
+
 **Запрещённые приёмы (просят «не нейросетевой дизайн»):**\n- Bootstrap-подобные карточки с толстыми тенями\n- Generic gradient hero\n- Roboto / Open Sans\n- Сине-белая корпоративная гамма\n- Тёмные темы (если не сказано иного)\n- **Эмодзи / Unicode-символы в качестве иконок** (🎾❤★✈▶♪) — любые. Только inline SVG (Lucide) или Material Icons\n- **Сток-фото** (люди в офисах, рукопожатия, счастливые менеджеры)\n- Эмодзи в качестве аватаров людей (тренеры, клиенты) — непрофессионально\n\n### B2B Extended Sections (optional, for wholesale sites)
 
-Для B2B-сайтов оптовых поставок — после базовых секций добавить:
+Для B2B-сайтов оптовых поставок — после базовых секций добавить.
+
+У этого навыка два референса для разных типов B2B-лендингов:
+- `references/b2b-wholesale-site-structure.md` — для **товарного B2B** (салфетки, расходники, хозтовары). Зелёная гамма, каталог продукции, калькулятор доставки, интеграция с маркетплейсами.
+- `references/b2b-farm-produce-site-structure.md` — для **сельскохозяйственного B2B** (ягоды, овощи, фрукты). Красная/тёплая гамма, сорта с латинскими названиями, процесс сбора урожая, сезонность май–октябрь, JSON-LD schema.org/Farm.
+
+Выберите подходящий шаблон по типу бизнеса и следуйте его структуре секций.
+
+Общий шаблон для B2B:
 
 **Ozon / Marketplace section**
 Если товар продаётся на маркетплейсах (Ozon, Wildberries):
@@ -338,8 +509,19 @@ http://:8087 {
 - **Проверять публичную ссылку** после деплоя, не только локально.
 - **Итерации:** пользователь даёт конкретные правки → сразу новая версия.
 
+## WordPress Gutenberg pitfalls
+
+See `references/wordpress-gutenberg-pitfalls.md` for:
+- `.alignfull` handling — blocks should NOT stretch to 100vw unless user asks
+- Content editing protocol — never overwrite entire post via `wp post update`
+- Docker → WordPress file transfer patterns
+- Gutenberg Cover blocks and alignfull
+- Editor warning «восстановить контент» causes
+
 ## Common pitfalls
 
+- **Карточки с боковыми/верхними бордерами — бракуются пользователем.** Не использовать `border-top: 4px solid` или `::before` с цветной полосой слева на карточках ЦА/преимуществ. Пользователь явно сказал: «Блоки с боковой или верхней обводкой с краю выделенной так делать не надо». Вместо этого — box-shadow и hover-подъём.
+- **AI-генерация для продуктовых фото — бракуется.** Пользователь сказал: «Если ты используешь картинки на сайте, где изображён товар или люди, то нужно фотографическое качество». Для Hero, сортов, команды — ТОЛЬКО реальные стоковые фото (Unsplash, Pexels, Wikimedia). AI генерация — только для фоновых/декоративных/абстрактных изображений. Платная генерация — только с предварительного одобрения.
 - **Поисковики могут быть заблокированы** — с сервера 91.132.57.16 Яндекс, Google, DuckDuckGo, Bing все блокируют запросы (капча). Для геоданных используй Nominatim OSM напрямую. Для фото — Wikimedia Commons через image-tool.py (работает без ключей), Unsplash прямые ссылки для портретов. Для остального — browser через sandbox.
 - **Nominatim OSM: меняй User-Agent** — ставь `-A "Mozilla/5.0 ..."`. При превышении лимита — Access Denied на час.
 - **Overpass API возвращает 406** — если Content-Type не указан, используй `--data-urlencode` + `-H "Content-Type: application/x-www-form-urlencoded"`.
@@ -353,3 +535,5 @@ http://:8087 {
 - **Изображения для блога** — если реальных 3+ изображений нет, использовать одни и те же фото в разных секциях (это нормально для прототипа).
 - **Маркер на карте — точный адрес, не улица целиком** — нельзя ставить точку в середину улицы. Нужен конкретный номер дома. Если адрес неизвестен — спросить у пользователя, иначе карта выглядит неправдоподобно.
 - **Все CSS-переменные должны быть задействованы** — после написания стилей проверить: каждый `--color` из `:root` используется хотя бы в одном правиле. Иначе дизайн воспринимается как незавершённый.
+- **Cover block: не ставить белый фон (#ffffff) + has-base-color (белый текст)** — текст становится невидимым. Если Cover белый — текст должен быть тёмным. Если текст белый — фон должен быть тёмным/градиентом/с картинкой. Иначе Hero секция выглядит как пустой белый квадрат.
+- **WordPress: обновлять страницу с Gutenberg-контентом через файл** — `wp post update 87 --allow-root --post_content="$(cat /tmp/content.html)"`. Не через REST API (401 на application passwords на localhost) и не через --post_content с длинной строкой (shell ломает Gutenberg-разметку). Скопировать файл в контейнер: `docker exec -i wp-demo sh -c "cat > /tmp/content.html" < local_file.html`.

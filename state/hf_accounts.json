@@ -1,0 +1,18 @@
+{
+  "service": "huggingface.co",
+  "accounts": [
+    {
+      "name": "Андрей Вишняков",
+      "email": "anres87@gmail.com",
+      "password": "a6b7q3lk",
+      "note": "Основной аккаунт для HF Inference API"
+    },
+    {
+      "name": "Magilan SS",
+      "email": "magilanss80@gmail.com",
+      "password": "a6b7q3lk",
+      "note": "Второй аккаунт"
+    }
+  ],
+  "saved_at": "2026-06-25T06:58:12.025642"
+}

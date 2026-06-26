@@ -11,6 +11,78 @@ metadata:
     related_skills: [subagent-driven-development, hermes-agent, codex]
 ---
 
+## Absorbed: multi-agent-router, agent-routing, agent-self-improvement, agent-profile-management
+
+The following sibling skills have been absorbed into this umbrella:
+- **multi-agent-router** — routing/delegation pattern, SOUL.md template, status reporting
+- **agent-routing** — supergroup pipeline protocol with system-report.py and reporting-gate.py
+- **agent-self-improvement** — rating system, self-referral, lessons, weekly review
+- **agent-profile-management** — SOUL.md structure, profile lifecycle, log_event.sh standardization
+
+Their reference files have been moved into this skill's `references/` directory. See below for the routing protocol subsection added from agent-routing.
+
+---
+
+## 🚨 Routing Protocol (supergroup-specific, absorbed from agent-routing)
+
+This section was absorbed from the `agent-routing` skill and applies specifically to the Бизнес-Машина supergroup (-1003989457196).
+
+### Automatic protocol before every response
+
+**ШАГ 1:** Запустить system-report.py (первичная проверка):
+```bash
+/opt/hermes/.venv/bin/python3 /opt/data/tools/system-report.py <topic_id> "<текст>"
+```
+
+**ШАГ 2:** Если нужно детальнее — reporting-gate.py:
+```bash
+/opt/hermes/.venv/bin/python3 /opt/data/tools/reporting-gate.py check "<текст сообщения>" --topic <ID>
+```
+
+**ШАГ 3:** Прочитать результат:
+- `{"action": "pipeline"}` → запустить полный 4-фазный протокол через pipeline-report.py
+- `{"action": "direct"}` → показать system-report + ответ секретаря
+
+**ШАГ 4:** Проверить чеклист:
+- [ ] Я запустил system-report.py?
+- [ ] pipeline → ⏳ статус отправлен первым?
+- [ ] Работу делают агенты, не я?
+
+### Reporting tools
+```bash
+system-report.py <topic_id> "<текст>"           # системный отчёт для любого сообщения
+pipeline-report.py vote/status/progress/summary # полный pipeline
+/opt/hermes/.venv/bin/python3 /opt/data/tools/pipeline-report.py vote --data '<json>'
+/opt/hermes/.venv/bin/python3 /opt/data/tools/pipeline-report.py status --data '<json>'
+/opt/hermes/.venv/bin/python3 /opt/data/tools/pipeline-report.py progress --data '<json>'
+/opt/hermes/.venv/bin/python3 /opt/data/tools/pipeline-report.py summary --data '<json>'
+```
+
+### Priority voting tool
+```bash
+/opt/hermes/.venv/bin/python3 /opt/data/tools/priority-vote.py --topic <ID> "<запрос>"
+```
+
+### Transparent reporting on ALL topics
+Every message in any supergroup topic goes through the reporting system:
+```
+Пользователь: [любое сообщение]
+  ↓
+Фаза 0: ⏳ [короткий статус — сразу, до анализа]
+  ↓
+┌─ Это задача?
+│  Да → Фаза 1: ⚖️ Отчёт голосования (priority-vote)
+│        → Фаза 2/3: 📊 Статус pipeline + ✅ прогресс агентов
+│        → Фаза 4: 🏁 Финальный отчёт + оценка
+│
+└─ Нет (мета-вопрос/диагностика/проверка)
+   → Фаза 0: прямой ответ от Hermes (секретарь)
+```
+
+Config: `/opt/data/config/reporting-config.yaml` — все топики с `reporting: true`.
+
+---
+
 # Multi-Agent System
 
 Orchestrate a team of AI agents with different specializations. The system has two operational modes depending on the communication channel.
@@ -122,12 +194,14 @@ The system has been restructured into three levels — each agent is a narrow sp
 | Designer | 🎨 | Conversion Design (NN Group, Baymard, CXL, Conversion Score) |
 | Copywriter | ✍️ | Revenue Copywriter (Direct Response, Sales Letters) |
 | Chief Programmer | 👨‍💻 | Только код (архитектуру отдал Architect) |
+| Image Artist | 🎭 | Изображения: AI-генерация, overlay, иконки, схемы |
 | Scout | 🔍 | Trend Detection + ROI Analysis (3 оценки) |
 | RLM Analyst | 🔬 | CFO системы (P&L, Cash Flow, Forecast) |
 | Keeper | 📜 | Knowledge Manager (Knowledge Graph) |
-| Master Keys | 🔑 | Security Officer (OWASP, Secret Scanning) |
+| Master Keys | 🔑 | Master Keys | 1 | Security Officer |
+| Image Artist | 🎭 | Image Artist | 1 | Изображения: AI-генерация, наложение текста, SVG-иконки, схемы |
 
-### Agent Emoji Reference (all 13 agents)
+### Agent Emoji Reference (all 14 agents)
 
 | Agent | Emoji | Name | Level | Role |
 |---|---|---|---|---|
@@ -145,8 +219,9 @@ The system has been restructured into three levels — each agent is a narrow sp
 | RLM Analyst | 🔬 | RLM Analyst | 1 | CFO |
 | Keeper | 📜 | Keeper | 1 | Knowledge Manager |
 | Master Keys | 🔑 | Master Keys | 1 | Security Officer |
+| Image Artist | 🎭 | Image Artist | 1 | Изображения: AI-генерация, наложение текста, SVG-иконки, схемы |
 
-## Cardinal Rule: No Impersonation
+### Agent Emoji Reference (all 14 agents)
 
 **Hermes NEVER switches into an agent role. Hermes NEVER answers as an agent.**
 
@@ -286,6 +361,7 @@ delegate_task(
 | "backup / report / project status" | Keeper | Knowledge Graph, state files |
 | "check keys / security" | Master Keys | OWASP, Secret Scanning, Vault audit |
 | "business idea / evaluate concept" | Meta-Agent | Стратегия, обучение цепочек |
+| "image / picture / icon / illustration for site" | 🎭 Image Artist | AI-генерация, фото, иконки, overlay, схемы |
 | "sell more / growth / conversion / leads" | Growth Agent | CRO, воронки, оффер, ICE Score |
 | "architecture / tech stack / hosting" | Architect Agent | Проектирование, не код |
 | "build site / landing page" | Business Assistant + Growth Agent → Scout → Architect → Designer + Copywriter → Chief | Growth-led: сначала оффер и воронка |
@@ -445,6 +521,19 @@ Phase 3 — Build Artifacts (PARALLEL)
            │                              │
            └──────────┬───────────────────┘
                       ▼
+Phase 3.5 — Image Production
+┌────────────────────────────────────────────┐
+│ 🎭 Image Artist                            │
+│ • AI-генерация фото (Kie/Pollinations)     │
+│ • Наложение русского текста и бейджей      │
+│ • SVG-иконки из Lucide/Tabler              │
+│ • SVG-схемы/баннеры (cairosvg)             │
+│ • Сжатие WebP для сайта                    │
+│ • Получает бриф от Designer                │
+│ • Отдаёт готовые файлы Chief               │
+└──────────────────────┬─────────────────────┘
+                       │
+                       ▼
 Phase 4 — 🎯 Critic Quality Gate ← MANDATORY
 🎯 Critic reviews BOTH artifacts:
    • Excalidraw mockup — bento grid quality, visual hierarchy
@@ -644,12 +733,84 @@ See `references/agent-rating-system.md` for full schema, EMA formulas, and thres
 
 ## Linked References
 
+- **`references/gutenberg-alignfull-css.md`** — WordPress Gutenberg alignfull CSS pitfalls: how to contain blocks (not stretch full-width), scrollbar gap fix, gallery mobile 2-column, Swiper slider styling, post content surgery to remove broken blocks. Read this before touching `.alignfull` CSS in a WordPress theme.
 - **`references/bento-box-website-pipeline.md`** — Complete case study of a real bento-box website build with Critic quality gate and rejection recovery.
 - **`references/agent-profile-training-methodology.md`** — How to design and train agent profiles with deep learning content: embedded frameworks, scoring rubrics, checklists, tool boundaries, and the narrow-specialist methodology. Read before creating or upgrading any agent SOUL.md.
 - **`references/agent-rating-system.md`** — Full documentation of the rating/feedback/self-referral system: schema, EMA formulas, thresholds, self-improvement protocol.
-- **`references/image-tool.md`** — Free image acquisition for website content: Wikimedia Commons, picsum, placeholder, commands, and how to add stock API keys.
+- **`references/marketplace-infrastructure-research-2026-06.md`** — Complete marketplace system architecture research: Sentry WMS base, OzonAPI + wb-api connectors, multi-account setup, label printing. Used when building marketplace automation systems.
 
-## Workflow Principle: Plan First, Then Execute
+## Workflow Principle: Compose from Existing Components, Don't Build from Scratch
+
+The user has explicitly stated: **"бери уже готовые компоненты"** — when building a system for a complex domain (marketplaces, WMS, ERP, analytics), always start by surveying what open-source already exists. Build by composing and connecting mature components, not by writing everything from scratch.
+
+**Approach:**
+1. **First, research what exists** — use Scout to survey GitHub for open-source projects in the domain
+2. **Evaluate maturity** — stars, activity, license, language, community
+3. **Prefer the most feature-complete base** — even if it needs 20-30% of functionality added
+4. **Write only what bridges gaps** — connectors, translations, integrations
+5. **Avoid NIH syndrome** — "Not Invented Here" costs time and creates maintenance burden
+
+### Benchmark Against Top Commercial First — CRITICAL METHODOLOGY
+
+**User requirement (corrected me on this):** When researching software tools for a business need, ALWAYS start by studying the best commercial products in the space. Set the bar at the market leader level BEFORE evaluating open-source alternatives. The user said "очень плохой результат это слабо" when shown a basic dashboard without comparing it to top commercial tools.
+
+**Why this matters:** The user expects commercial-grade output. Showing a simple comparison table when the user expects MPStats/SelSup-level tooling is perceived as low-quality work.
+
+**Correct sequence (proven in this session for marketplace analytics research):**
+
+1. **Phase 1 - Commercial reconnaissance (NEW MANDATORY STEP)**
+   - Identify the TOP 3-5 commercial products in the domain
+   - Visit their websites, study feature lists, pricing pages, screenshots
+   - Build a feature map: what does EACH section do? (dashboard, analytics, warehouse, cards, ads, etc.)
+   - Note what is MISSING even from commercial tools (these are gaps we can fill)
+   - For Russian marketplace analytics: MPStats, SellerFox, Shopstat, SelSup
+
+2. **Phase 2 - Feature mapping**
+   - Create a comparison table: tool vs feature vs yes/no/partial
+   - Focus on the user specific requirements (multi-account, warehouse, supply chain)
+   - Identify must-haves vs nice-to-haves
+
+3. **Phase 3 - Open-source survey**
+   - Search GitHub for projects covering the same domain
+   - Compare each open-source project against the commercial feature map
+   - Score: what percentage of commercial features does each OSS project cover?
+   - For marketplace analytics: BormoStats (MIT, ClickHouse, React 19) covers ~80% of MPStats features
+
+4. **Phase 4 - Build recommendation**
+   - Option A: Pure commercial — buy the top tool (when budget allows and it covers all needs)
+   - Option B: OSS base + custom additions — strongest OSS project + connectors (when OSS covers 70%+)
+   - Option C: Hybrid — commercial for analytics + OSS for ops (when commercial lacks warehouse/ops)
+   - Always include: cost comparison (subscription vs dev hours), time-to-value, maintenance burden
+
+**Example from this session (Marketplace Analytics):**
+
+| Step | What was done |
+|------|--------------|
+| 1. Commercial recon | Studied MPStats (6 495 RUB/mo), SelSup (1 800-13 500 RUB/mo), SellerFox, Shopstat |
+| 2. Feature map | Compared analytics, warehouse, picking, cards, ads across all tools |
+| 3. OSS survey | Found BormoStats (MIT, ClickHouse, bidder, repricer, PIM, full analytics) + Sentry WMS (warehouse) |
+| 4. Recommendation | SelSup covers ALL needs but costs 4 500 RUB/mo. BormoStats covers 80% (no warehouse/picking) but free MIT. Recommended: try BormoStats first, upgrade to SelSup if gaps are critical |
+
+**When NOT to follow this methodology:**
+- The user already knows the tool they want and asks for a specific setup
+- The task is trivial (one-shot script, simple config change)
+- The user explicitly says "don't research, just build"
+
+**Pitfall:** If the user says "eto slabo, malo informatsii" (this is weak, too little info) after your first output, you skipped Phase 1. The user expects commercial-grade comparison as the first deliverable, not a bare-bones prototype.
+
+### Compose from Existing Components
+
+**Real example from this session (Marketplace Automation):**
+- Instead of writing a WMS from scratch: found **Sentry WMS** (Python/Flask/React, Apache 2.0) with picking, packing, shipping, mobile app
+- Instead of writing Ozon/WB API clients: found **OzonAPI** (27★, MIT) + **wb-api** (9★, MIT)
+- Instead of writing label printing: found **brother_ql** (692★)
+- Instead of writing marketplace analytics: found **BormoStats** (MIT, ClickHouse, React 19, bidder, repricer, PIM, Metabase BI)
+- Work needed: just connectors between existing components ≈ 20% of total system
+
+**When NOT to compose:**
+- The domain is trivial (a static landing page, a simple script)
+- Existing components are over-engineered for the task
+- Integration cost exceeds rewrite cost by >2x
 
 The user has explicitly stated: **"продумай схему, потом действуй"** — don't jump between incomplete actions. Before starting any multi-step task:
 1. Stop and think — what's the full scope? what files/agents/tools are needed?
@@ -690,8 +851,9 @@ See `supergroup-team-protocol` skill for full format specs.
   (5) **Provide TWO links**: primary (nip.io domain) + fallback (port 8087 on IP). nip.io may not resolve for all users, and port 80 is often blocked by mobile ISPs.
   A deploy without external verification WILL be called out as "ты не проверил это плохо". The user sees `scp + reload` as incomplete work — only a live URL that returns 200 AND is reachable from outside counts as done.
 - **Self-contained HTML for headless browsers.** If the site renders as blank/white in the browser, the Tailwind CDN likely can't load (no internet in headless mode). Fix: inline all CSS, replace CDN icons with emoji, no external image URLs. See `references/bento-box-website-pipeline.md` for the full technique.
-- **Check port availability before deploy.** Before choosing a port for a new project, check: `grep -c ':<PORT>' /etc/caddy/Caddyfile` (is it in Caddyfile?) and `ss -tlnp | grep ':<PORT>'` (is something listening?). If the port is used by another project in the Caddyfile — pick a different one. Range: 8085-8099. **Port conflict can silently break another project** (as happened 24.06.2026 when port 8089 was overwritten by a reverse_proxy config).
+- **Fix file permissions after \`docker cp\`.** The \`docker cp\` command sets files as \`root:root 600\`, which breaks asset serving (403 Forbidden). Run \`chown www-data:www-data\` and \`chmod 644\` on every file copied into a WordPress container. See \`wordpress-ops\` skill for the full pattern.\n- **Check port availability before deploy.** Before choosing a port for a new project, check: `grep -c ':<PORT>' /etc/caddy/Caddyfile` (is it in Caddyfile?) and `ss -tlnp | grep ':<PORT>'` (is something listening?). If the port is used by another project in the Caddyfile — pick a different one. Range: 8085-8099. **Port conflict can silently break another project** (as happened 24.06.2026 when port 8089 was overwritten by a reverse_proxy config).
 - **State intermediate progress during multi-agent pipelines.** Do not run a pipeline silently and dump the final result. After each phase, report: who took what in work, what they produced, who received the handoff. The user wants to see the conveyor belt moving ("кто что делает кто взял в работу кто кому передал"), not just the final widget.
+- **alignfull intent: clarify before CSS fixes.** When user reports "blocks overflow container" or "blocks stretch full screen" on a Gutenberg page: FIRST clarify whether they WANT full-width blocks or CONTAINED blocks. Applying `calc(-50vw + 50%)` CSS fixes makes blocks full-width — if the user wanted contained blocks, the fix breaks the page further. Ask: "Блоки должны быть на всю ширину экрана или внутри контентной области?" Then apply the correct fix (see `references/gutenberg-alignfull-css.md`).
 - **Meta-queries are NOT routed to agents.** Questions about system state, diagnostics, explanations ("почему не работает", "что случилось", "объясни", "проверь систему", "какая твоя роль", "ты агент или роутер") — answer directly as Hermes. Also: questions about what agents DID during idle/inactive periods ("работала ли команда агентов", "было ли голосование", "кто запускался") — check logs and state files, answer honestly as secretary. Agents only run when there's a concrete task (сделать/написать/создать/найти/проанализировать). No task = no agents.
 - **Long/heavy ops need interim status before starting.** SSH ops, Caddy config, file copies >100KB, Docker ops can take 2-4 minutes. Before starting the heavy work, send a short "⏳ делаю..." status. This also resets the 15-min gateway inactivity timer.
 - **Session auto-resets after 15 min silence.** Telegram gateway has a ~15-min inactivity timeout. If neither user nor I sends a message for 13+ minutes, the session is reset (`session_reset` in logs). Any new message from the user restarts the timer. Don't warn about "system failure" — just explain and continue.

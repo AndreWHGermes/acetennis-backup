@@ -44,6 +44,14 @@ Execute each checkpoint in order, reporting status immediately:
 - Check for: missing profiles, identical/overlapping roles (e.g., cto ≈ chief-programmer), doc rot (references to infrastructure that no longer exists), unintegrated migration annotations
 - Report: count of profiles, any duplicates or errors
 
+**1.5. Duplicate / runaway gateway processes**
+- Count running gateway processes: `ps aux | grep -c 'hermes gateway run'`
+- Expected: exactly 1 main gateway process
+- If >1: flag 🔴 — duplicate gateways cause 100% CPU spin, Telegram "typing..." indicators, memory exhaustion
+- Check for zombie s6-supervise processes of disabled gateways: `ps aux | grep s6-supervise | grep gateway-`
+- Common cause: cron job or Fixic spawned a new gateway while the old one was still running
+- Quick fix: kill the extra gateway by PID (the newer one runs at 100% CPU, the main at 2-5%)
+
 **2. State files (readability AND writeability)**
 - List: `ls -la /opt/data/state/`
 - Files to check: `project_state.json`, `opportunities.json`, `agent_performance.json`, `system_events.log`, `failed_tasks.json`
@@ -450,6 +458,21 @@ The `system-audit` skill identifies issues. Use `agent-profile-management` to fi
 | Event sourcing silence | Add standardized `log_event.sh` call to all profiles |
 | Session DB issues (session_search fails) | See `references/session-memory-diagnosis.md` |
 
+## Failure mode analysis (auto-repair feasibility)
+
+Use when the user asks: «что может сломаться», «нужен ли fixic», «анализ рисков системы», «разбери — нужно ли вообще». Full workflow in `references/failure-mode-analysis.md`.
+
+**5-step method:**
+1. **Map the system** — enumerate every component (gateway, RAG, MCP, cron, profiles, tools, vault, state)
+2. **Collect failure history** — errors.log, gateway-shutdown-diag.log, container-boot.log, system_events.log, lessons.json, cron jobs.json
+3. **Categorize** by severity (🔴 Critical / 🟡 Medium / 🟢 Light / 🟣 Logic) AND root cause type (Infrastructure / Provider / Tooling / Config / Logic)
+4. **Assess auto-repairability** — Level 1 (0 LLM, pure bash) vs Level 2 (1 LLM call) vs ❌ Not automatable
+5. **Cost/benefit verdict** — >50% automatable or critical crashes >1/month → fixic is worth it
+
+**Two-tier fixic architecture:** Level 1 (cron every 15 min, 0 LLM, checks gateway/RAG/MCP/cron/SSH/vault/disk) → Level 2 (only on Level 1 failure, 1 LLM call, root cause → plan → fix → log → notify).
+
+**What fixic must NOT do:** quality evaluation (Critic), business decisions (HITL), config changes without logging, SOUL.md edits, database writes.
+
 ## Common pitfalls
 
 | Pitfall | What to check |
@@ -462,7 +485,7 @@ The `system-audit` skill identifies issues. Use `agent-profile-management` to fi
 | **HITL script exists but no wired pipeline** | hitl_send.py references old infrastructure (config.yaml bot_token parsing), has dead credentials, or isn't called by any cron/agent |
 | **State file exists but is read-only** | Check writeability with a temp file write test — a file can be valid JSON but unwritable by the agent |
 | **Missing external API keys** | Replicate (Designer), Wordstat (Copywriter), GitHub (Scout) are frequently unconfigured. Check during every healthcheck — the system may appear functional but key agents are crippled |
-| **Mission Control not enabled** | HERMES_DASHBOARD env var is unset by default. Must be explicitly enabled. Check with echo ${HERMES_DASHBOARD:-unset} |
+| **Telegram «точечки» (constant typing indicator)** | User reports bot shows "typing..." constantly even when idle. Causes: (1) duplicate gateway at 100% CPU — most likely, (2) `auto_tts: true` generating voice on every response, (3) frequent cron jobs (every 5-10 min) delivering to "origin". Diagnose: `ps aux | grep -c 'hermes gateway run'` — if >1, kill the extra. Reduce cron delivery frequency or switch non-essential jobs to `deliver: local`. |
 | **Abstract/Analysis mode vs Concrete/Business mode confusion** | When the user says "не бери конкретные бизнесы из памяти, работай с процессом" — they want the abstract process layer (agents, workflows, tools, gating) analyzed separately from concrete business instances. Present findings at the process level, not tied to specific businesses. Only introduce concrete examples if they directly demonstrate a process gap. |
 | **Empty-valid state** | project_state.json with projects: {} — valid JSON but zero real data |
 | **Dead cron jobs** | Jobs with status: error that nobody checks; some may be paused indefinitely |

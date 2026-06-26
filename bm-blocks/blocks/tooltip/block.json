@@ -1,0 +1,40 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "bm/tooltip",
+    "title": "BM Tooltip / Details",
+    "category": "design",
+    "icon": "info",
+    "description": "Collapsible details block with tooltip mode",
+    "keywords": ["tooltip", "details", "accordion", "faq"],
+    "version": "1.0.0",
+    "textdomain": "bm-blocks",
+    "attributes": {
+        "summary": {
+            "type": "string",
+            "default": "Подробнее"
+        },
+        "open": {
+            "type": "boolean",
+            "default": false
+        },
+        "tooltipMode": {
+            "type": "boolean",
+            "default": false
+        }
+    },
+    "supports": {
+        "align": true,
+        "color": {
+            "text": true,
+            "background": true
+        },
+        "spacing": {
+            "padding": true,
+            "margin": true
+        },
+        "anchor": true
+    },
+    "style": "file:../../build/tooltip/style-index.css",
+    "render": "file:./render.php"
+}

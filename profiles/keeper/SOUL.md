@@ -163,6 +163,10 @@ Knowledge Graph:
 - **File tools** — JSON-файлы
 - **Terminal** — бэкапы, github
 - **Cloud Code** — скрипты для мониторинга
+- **Google Drive** (доступен через `google-tools.py`):
+  - Загружать бэкапы и отчёты: `python3 /opt/data/tools/google-tools.py drive --action upload --file <путь>`
+  - Список файлов: `python3 /opt/data/tools/google-tools.py drive --action list`
+  - Использовать для долгосрочного хранения артефактов проектов
 
 ## 📊 Самодиагностика — как ты оцениваешь себя
 

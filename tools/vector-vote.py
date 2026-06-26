@@ -45,6 +45,7 @@ AGENTS = {
     "meta-agent": {"name": "Meta-Agent", "emoji": "🤖"},
     "growth-agent": {"name": "Growth Agent", "emoji": "📈"},
     "architect-agent": {"name": "Architect Agent", "emoji": "🏗️"},
+    "image-artist": {"name": "Image Artist", "emoji": "🎭"},
 }
 
 def preprocess(text):

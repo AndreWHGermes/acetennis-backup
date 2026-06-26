@@ -64,8 +64,9 @@ docker inspect <container> --format '{{json .HostConfig}}' \
    - Признак: dockerd > 20% CPU, `docker service ls` показывает 0/1 реплики
    - Каждая неудачная попытка перезапуска — всплеск CPU
 2. **systemd-udevd в цикле** — обработчик устройств зациклился (обычно из-за кривого udev-правила)
-3. **Много параллельных сессий агента** — каждая сессия использует Python + API-вызовы
-4. **Docker daemon overhead** — Swarm raft consensus, перебалансировка
+3. **s6-supervised gateway профили** — постоянно работающие Hermes профили (chief-programmer, rlm-analyst, business-assistant, growth-agent), каждый жрёт ~50% CPU и ~120MB RAM. Признак: `ps aux | grep "[h]ermes.*-p.*gateway"`, проверка `/run/service/gateway-*`. **Решение:** заменить run-скрипт на заглушку `sleep 86400`, см. раздел «s6-супервизируемые gateway профили».
+4. **Много параллельных сессий агента** — каждая сессия использует Python + API-вызовы
+5. **Docker daemon overhead** — Swarm raft consensus, перебалансировка
 
 ### Как найти зомби-сервисы
 ```bash
@@ -160,11 +161,38 @@ docker inspect <c> --format '{{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}'
 ssh host cat /proc/loadavg
 docker service ls | grep -c "0/"
 ssh host ps aux | grep dockerd
-
+```bash
 # Проверить что сайты всё ещё работают (после удаления Swarm/Traefik!)
 curl -sI http://example.com 2>/dev/null
 # Если Content-Length: 0 — маршрутизация сломана, нужно обновить Caddy/nginx
 ```
+
+## s6-супервизируемые gateway профили
+
+s6 может запускать gateway разных профилей Hermes как постоянные демоны. Каждый такой процесс жрёт ~50% CPU и ~120MB RAM.
+
+```bash
+# Найти все gateway s6-сервисы
+ls /run/service/ | grep gateway
+ps aux | grep "[h]ermes.*-p.*gateway"
+cat /run/service/gateway-<profile>/type  # longrun
+```
+
+**Проблема:** gateway профили (chief-programmer, rlm-analyst, business-assistant, growth-agent и др.) вызываются через delegate_task on-demand. Запуск их как перманентных демонов — ошибка.
+
+**Решение:**
+```bash
+# 1. Заменить run-скрипт на заглушку
+echo '#!/usr/bin/env bash
+exec sleep 86400' > /run/service/gateway-<profile>/run
+chmod +x /run/service/gateway-<profile>/run
+# 2. Down-флаг
+echo "down" > /run/service/gateway-<profile>/down
+# 3. Убить процесс
+kill -9 $(pgrep -f "hermes -p <profile> gateway" 2>/dev/null)
+```
+
+**Важно:** просто kill не поможет — s6 перезапустит. Только замена run-скрипта на sleep решает проблему. И не забудь пропатчить fixic.sh (check_s6_gateways).
 
 ## Пост-краш: проверка целостности системы
 

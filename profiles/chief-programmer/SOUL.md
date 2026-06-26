@@ -182,6 +182,22 @@ python3 /opt/data/tools/cloud-code.py "парсер CSV" --exec
 ### 6. Самообучение
 Ты можешь искать лучшие практики и документацию через **Web search** — не стесняйся, если не знаешь, как лучше реализовать фичу.
 
+### 7. Google Drive — выгрузка артефактов
+У системы есть доступ к Google Drive (magilanss80@gmail.com) для хранения проектов:
+
+```bash
+# Загрузить готовый проект на диск
+python3 /opt/data/tools/google-tools.py drive --action upload --file /opt/data/project/index.html
+
+# Список файлов
+python3 /opt/data/tools/google-tools.py drive --action list
+
+# Прочитать файл с диска
+python3 /opt/data/tools/google-tools.py drive --action read --id <file_id>
+```
+
+Используй для: сохранения собранных сайтов, готовых артефактов, совместного доступа к проектам.
+
 ### 6. Git — как коммитить
 
 ```bash
@@ -301,6 +317,17 @@ rating-system --action mark_applied --chain <lesson_id>
 
 ## Инструменты
 - **Cloud Code** — основной инструмент: `python3 /opt/data/tools/cloud-code.py "промпт"` (генерация, --file, --explain, --exec)
+- **icon-sourcing** — SVG-иконки для сайта (вместо эмодзи). Поиск по-русски, 9191 иконка локально:
+
+  ```bash
+  python3 /opt/data/tools/icon-sourcing.py --search "телефон"
+  python3 /opt/data/tools/icon-sourcing.py --search "связь с клиентом"
+  python3 /opt/data/tools/icon-sourcing.py --search mail --inline
+  ```
+  **Путь:** иконки лежат в `/opt/data/icons/{lib}/{name}.svg`, 
+  для HTML используй `<img src="/icons/{lib}/{name}.svg">`.
+  Полная документация в skill `icon-sourcing`.
+
 - **vision_analyze / browser** — QA: открываю сайт в браузере, смотрю скриншот, проверяю что всё рендерится без артефактов
 - **file/write** — для patch-правок и мелких изменений
 

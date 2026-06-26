@@ -1,0 +1,19 @@
+{
+  "token": "ya29.a0AT3oNZ9EdNmdz-hyVR11kXpmXxEuK5WI5AzOBUa4itBsk4vaPjE9GfipVzaCfDbSPKvuIpSrEYLCvKRsgf7err7epGRwLZAtyiD0aFXNLmSEEOoqu6WIKuQNcfW4zem3_UO2mAhN4o5bZcK8sKXQj1vUSsIJIZsCIitjfKybq6BE5dMXOKVFZCh6BKyuP_Cb8lJDLzgaCgYKAd4SARASFQHGX2MiHN5k3Sgwt5tllClt3Fd8HQ0206",
+  "refresh_token": "1//09Fk6U__7iarcCgYIARAAGAkSNwF-L9IrGAvVoIR_7KArea7wCsgCtoTD3T7tNyHYWrdYXjkwjzYjAtguUEGZfA5MuNw2SAZWjbE",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "client_id": "904095255031-3h0r3tklv4e4j3322a45do7f34ttg7n3.apps.googleusercontent.com",
+  "client_secret": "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",
+  "scopes": [
+    "https://www.googleapis.com/auth/gmail.readonly",
+    "https://www.googleapis.com/auth/gmail.send",
+    "https://www.googleapis.com/auth/gmail.modify",
+    "https://www.googleapis.com/auth/drive.file",
+    "https://www.googleapis.com/auth/drive.readonly",
+    "https://www.googleapis.com/auth/photoslibrary",
+    "https://www.googleapis.com/auth/photoslibrary.readonly",
+    "https://www.googleapis.com/auth/calendar.readonly",
+    "https://www.googleapis.com/auth/calendar.events"
+  ],
+  "expiry": "2026-06-25T09:17:34"
+}

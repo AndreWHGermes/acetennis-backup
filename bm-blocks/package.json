@@ -1,0 +1,13 @@
+{
+  "name": "bm-blocks",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build-scripts.js",
+    "start": "node build-scripts.js --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "sass": "^1.80.0"
+  }
+}

@@ -93,9 +93,7 @@ When the user asks to research ready-made tools/solutions for a specific problem
 5. **Present findings in TWO layers:**
    - **Layer 1 (первым сообщением):** простыми словами — что за программа, зачем нужна, одним абзацем. Без технических деталей.
    - **Layer 2:** таблица сравнения кандидатов с оценками, плюсами/минусами.
-   - **Layer 3 (если есть победитель):** показать пользователю как это выглядит — скриншоты через browser_navigate + browser_vision или ссылка на демо.
-
-### User preferences for reporting (Андрей)
+   - **Layer 3 (если есть победитель):** показать пользователю как это выглядит — скриншоты через browser_navigate + browser_vision или ссылка на демо.\n\n   **Методология поиска:** см. `references/github-search-methodology.md` — систематические запросы, оценка звёзд/живучести, таблица сравнения.\n\n### User preferences for reporting (Андрей)
 
 - Начинай с **простого объяснения** — как будто рассказываешь не-программисту. "Это как Word в браузере", "как WordPress без базы данных".
 - Если пользователь просит "объясни простыми словами" — **не углубляйся в технику**, дай бытовую аналогию.
@@ -110,6 +108,38 @@ When the user asks to research ready-made tools/solutions for a specific problem
 **Criteria:** Works with local Markdown files? WYSIWYG? Drag & drop images? Open source? Lightweight? Russian UI?
 
 **Winner:** Decap CMS (proxy backend mode) — lightweight SPA, works with flat files, WYSIWYG + Russian locale, no DB needed.
+
+### GitHub search techniques for Mode B
+
+При поиске готовых решений на GitHub:
+
+1. **Использовать GitHub API** (curl с токеном для расширенных результатов):
+   ```bash
+   curl -s -H "Authorization: token $GH_TOKEN" \
+     "https://api.github.com/search/repositories?q=KEYWORD&sort=stars&order=desc&per_page=10"
+   ```
+   
+2. **Ключевые слова для поиска**:
+   - Базовые: `telegram mtproto`, `telethon`, `pyrogram tools`
+   - По функции: `telegram multi account`, `telegram channel monitor`, `telegram parser`
+   - По экосистеме: `telegram userbot python`, `telegram automation`
+
+3. **GitHub browser search** (если API не даёт результатов):
+   - Использовать browser_navigate по `https://github.com/search?q=...&type=repositories&s=stars&o=desc`
+   - GitHub search сокращает слова, лучше искать короткие запросы
+
+4. **Критерии оценки репозитория**:
+   - ⭐ Звёзды — показатель популярности, но не качества
+   - 📅 Дата последнего коммита — актуальность
+   - 🐍 Язык — совместимость со стеком (Python предпочтителен)
+   - 📝 README — наличие документации
+   - 🏷️ Topics — теги репозитория
+
+5. **Когда GitHub пустой** — искать на альтернативных площадках:
+   - GitLab, Bitbucket
+   - PyPI (для Python-библиотек)
+   - npm (для JS-инструментов)
+   - Docker Hub (для готовых образов)
 
 ### Pitfalls
 

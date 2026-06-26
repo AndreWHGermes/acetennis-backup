@@ -130,8 +130,12 @@ apk cache clean 2>/dev/null        # Alpine
 pip cache purge 2>/dev/null || pip3 cache purge 2>/dev/null || true
 
 # uv — if installed (can reach 10+ GB silently)
+# Find uv first — can be in /usr/local/bin, ~/.local/bin, or /root/.local/bin
+which uv 2>/dev/null || /usr/local/bin/uv --version 2>/dev/null || ~/.local/bin/uv --version 2>/dev/null || echo "uv not found"
+# Check cache size before cleanup for accurate freed-space reporting
+uv cache dir 2>/dev/null && du -sh "$(uv cache dir 2>/dev/null)" 2>/dev/null || true
+# Clean the cache
 uv cache clean 2>/dev/null || true
-# If uv is not in PATH, check ~/.local/bin/uv or /root/.local/bin/uv
 # Nuclear option for extreme cases: rm -rf ~/.cache/uv/*
 
 # npm / pnpm / yarn (npm cache can reach 1+ GB)
@@ -192,6 +196,7 @@ find "$HOME" -maxdepth 3 -name "*.log" -mtime +14 -delete 2>/dev/null
 - **apt-get clean fails** → Possibly no apt (Alpine: `apk cache clean`). Try the distro-appropriate command.
 - **Never delete files modified in the last 24h** from cache dirs — they may be in active use by a running agent or build.
 - **`atime +1` in /tmp** is preferred over `mtime` because files can be created old (unpacked archives). Use `atime` or `mtime` depending on context.
+- **node-compile-cache in /tmp owned by root** — If `/tmp/node-compile-cache` exists with root-owned files, `rm -rf` will fail with "Permission denied" for the hermes user. This is an overlay/container artifact; only root (or the container host) can clean it. On a managed host, skip it (5–6 MB is negligible) or escalate to the infra team.
 - **Check disk before/after** to confirm actual savings:
   ```bash
   df -h / | tail -1

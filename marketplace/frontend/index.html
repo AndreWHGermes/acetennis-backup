@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketplace Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #F5F7FA;
+  --card: #FFFFFF;
+  --text: #1A202C;
+  --text2: #718096;
+  --blue: #3182CE;
+  --teal: #4FD1C5;
+  --green: #48BB78;
+  --red: #F56565;
+  --orange: #ED8936;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg); color: var(--text); font-size: 16px;
+  min-height: 100vh;
+}
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 260px; background: var(--card); padding: 28px 20px;
+  border-right: 1px solid #EDF2F7; flex-shrink: 0;
+}
+.sidebar h1 {
+  font-size: 20px; font-weight: 700; margin-bottom: 4px;
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar .subtitle { font-size: 13px; color: var(--text2); margin-bottom: 32px; }
+.sidebar nav { display: flex; flex-direction: column; gap: 4px; }
+.sidebar nav a {
+  padding: 10px 14px; border-radius: 8px; color: var(--text2);
+  text-decoration: none; font-size: 15px; display: flex; align-items: center; gap: 10px;
+  transition: all 0.15s;
+}
+.sidebar nav a:hover, .sidebar nav a.active {
+  background: #EBF4FF; color: var(--blue); font-weight: 500;
+}
+
+/* Main */
+.main { flex: 1; padding: 28px 32px; max-width: 100%; overflow-x: hidden; }
+.main h2 { font-size: 22px; margin-bottom: 24px; }
+
+/* KPI Cards */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px; margin-bottom: 28px;
+}
+.kpi-card {
+  background: var(--card); border-radius: 12px; padding: 20px;
+  box-shadow: var(--shadow); cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  position: relative;
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.kpi-card .label { font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+.kpi-card .value { font-size: 26px; font-weight: 700; }
+.kpi-card .change { font-size: 13px; margin-top: 4px; }
+.kpi-card .change.up { color: var(--green); }
+.kpi-card .change.down { color: var(--red); }
+.kpi-icon { position: absolute; top: 16px; right: 16px; font-size: 24px; opacity: 0.2; }
+
+/* Modal */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3);
+  z-index: 100; align-items: center; justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--card); border-radius: 16px; padding: 28px 32px;
+  max-width: 480px; width: 90%; box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+}
+.modal h3 { font-size: 18px; margin-bottom: 12px; }
+.modal p { color: var(--text2); line-height: 1.5; margin-bottom: 20px; font-size: 15px; }
+.modal-close {
+  background: var(--blue); color: white; border: none;
+  padding: 10px 24px; border-radius: 8px; cursor: pointer; font-size: 15px;
+}
+
+/* Chart containers */
+.chart-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 20px; margin-bottom: 28px;
+}
+.chart-box {
+  background: var(--card); border-radius: 12px; padding: 20px;
+  box-shadow: var(--shadow);
+}
+.chart-box h3 { font-size: 16px; margin-bottom: 16px; color: var(--text2); }
+.chart-box canvas { width: 100% !important; max-height: 280px; }
+
+/* Tables */
+.table-wrap {
+  background: var(--card); border-radius: 12px; padding: 20px;
+  box-shadow: var(--shadow); overflow-x: auto; margin-bottom: 28px;
+}
+.table-wrap h3 { font-size: 16px; margin-bottom: 16px; color: var(--text2); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; padding: 10px 12px; color: var(--text2); font-weight: 500; border-bottom: 1px solid #EDF2F7; }
+td { padding: 10px 12px; border-bottom: 1px solid #F7FAFC; }
+td:last-child, th:last-child { text-align: right; }
+tr:hover td { background: #F7FAFC; }
+
+/* Marketplace pills */
+.pill { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+.pill.ozon { background: #EBF4FF; color: var(--blue); }
+.pill.wb { background: #F0FFF4; color: var(--green); }
+
+/* Alerts */
+.alert-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.alert-item {
+  background: var(--card); border-radius: 10px; padding: 14px 18px;
+  box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px;
+  font-size: 14px; cursor: pointer;
+}
+.alert-item .severity {
+  width: 6px; height: 36px; border-radius: 3px; flex-shrink: 0;
+}
+.alert-item .severity.high { background: var(--red); }
+.alert-item .severity.medium { background: var(--orange); }
+
+/* Collapsible */
+.collapsible summary {
+  cursor: pointer; font-weight: 600; font-size: 15px;
+  padding: 8px 0; color: var(--text);
+}
+
+/* Loading */
+.loading { text-align: center; padding: 60px 0; color: var(--text2); }
+.loading .spinner { display: inline-block; width: 32px; height: 32px; border: 3px solid #E2E8F0; border-top-color: var(--blue); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main { padding: 20px 16px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kpi-card .value { font-size: 20px; }
+  .chart-row { grid-template-columns: 1fr; }
+  .mobile-menu { display: flex; }
+}
+.mobile-menu {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--card); border-top: 1px solid #EDF2F7;
+  padding: 8px 0; z-index: 50; justify-content: space-around;
+}
+.mobile-menu a { text-decoration: none; color: var(--text2); font-size: 12px; text-align: center; padding: 6px 12px; }
+.mobile-menu a.active { color: var(--blue); }
+
+/* Recommendation cards */
+.rec-card {
+  background: var(--card); border-radius: 12px; padding: 18px 20px;
+  box-shadow: var(--shadow); margin-bottom: 12px;
+  border-left: 4px solid var(--blue);
+  cursor: pointer; transition: all 0.15s;
+}
+.rec-card:hover { transform: translateX(4px); }
+.rec-card.high { border-left-color: var(--red); }
+.rec-card.medium { border-left-color: var(--orange); }
+.rec-card .rec-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.rec-card .rec-desc { font-size: 14px; color: var(--text2); line-height: 1.4; }
+.rec-card .rec-meta { display: flex; gap: 12px; margin-top: 10px; font-size: 12px; color: var(--text2); }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h1>📊 Маркетплейсы</h1>
+    <div class="subtitle">Аналитика Ozon + Wildberries</div>
+    <nav>
+      <a href="#" class="active" onclick="showSection('dashboard')">📈 Дашборд</a>
+      <a href="#" onclick="showSection('products')">📦 Товары</a>
+      <a href="#" onclick="showSection('recommendations')">💡 Рекомендации</a>
+      <a href="#" onclick="showSection('alerts')">🔔 Алерты</a>
+      <a href="#" onclick="showSection('settings')">⚙️ Настройки</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div id="loading" class="loading"><div class="spinner"></div><br>Загрузка данных...</div>
+
+    <!-- Dashboard section -->
+    <div id="section-dashboard" style="display:none">
+      <h2>📈 Общая аналитика</h2>
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="chart-row">
+        <div class="chart-box"><h3>📊 Продажи по дням</h3><canvas id="salesChart"></canvas></div>
+        <div class="chart-box"><h3>💰 Выручка по площадкам</h3><canvas id="marketplaceChart"></canvas></div>
+      </div>
+
+      <details class="collapsible">
+        <summary>📋 ТОП товаров по выручке</summary>
+        <div class="table-wrap" style="margin-top:12px" id="topProducts"></div>
+      </details>
+    </div>
+
+    <!-- Products section -->
+    <div id="section-products" style="display:none">
+      <h2>📦 Товары</h2>
+      <details class="collapsible" open>
+        <summary>🔴 Низкий остаток</summary>
+        <div class="table-wrap" style="margin-top:12px" id="lowStockTable"></div>
+      </details>
+      <details class="collapsible" open>
+        <summary>🏆 Лидеры продаж</summary>
+        <div class="table-wrap" style="margin-top:12px" id="allProducts"></div>
+      </details>
+    </div>
+
+    <!-- Recommendations section -->
+    <div id="section-recommendations" style="display:none">
+      <h2>💡 Рекомендации AI-ассистента</h2>
+      <p style="color:var(--text2); margin-bottom:20px; font-size:15px">
+        Аналитик маркетплейсов анализирует данные и предлагает улучшения. 
+        Нажмите на рекомендацию, чтобы принять.
+      </p>
+      <div id="recList"></div>
+    </div>
+
+    <!-- Alerts section -->
+    <div id="section-alerts" style="display:none">
+      <h2>🔔 Алерты</h2>
+      <p style="color:var(--text2); margin-bottom:20px; font-size:15px">
+        Критические ситуации, требующие внимания.
+      </p>
+      <div class="alert-list" id="alertList"></div>
+    </div>
+
+    <!-- Settings section -->
+    <div id="section-settings" style="display:none">
+      <h2>⚙️ Настройки</h2>
+      <div class="table-wrap">
+        <h3>🔑 API-ключи</h3>
+        <p style="color:var(--text2); margin-bottom:12px; font-size:14px">
+          Подключите API-ключи для получения реальных данных.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:12px; max-width:400px">
+          <div><label style="font-size:14px; color:var(--text2)">Ozon Client ID</label><br><input type="text" id="ozonClient" placeholder="Введите Client ID" style="width:100%; padding:10px; border:1px solid #E2E8F0; border-radius:8px; margin-top:4px; font-size:14px"></div>
+          <div><label style="font-size:14px; color:var(--text2)">Ozon API Key</label><br><input type="password" id="ozonKey" placeholder="Введите API Key" style="width:100%; padding:10px; border:1px solid #E2E8F0; border-radius:8px; margin-top:4px; font-size:14px"></div>
+          <div><label style="font-size:14px; color:var(--text2)">Wildberries API Key</label><br><input type="password" id="wbKey" placeholder="Введите API Key" style="width:100%; padding:10px; border:1px solid #E2E8F0; border-radius:8px; margin-top:4px; font-size:14px"></div>
+          <button onclick="saveKeys()" style="background:var(--blue); color:white; border:none; padding:12px; border-radius:8px; font-size:15px; cursor:pointer">💾 Сохранить ключи</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile menu -->
+<nav class="mobile-menu">
+  <a href="#" class="active" onclick="showSection('dashboard')">📈</a>
+  <a href="#" onclick="showSection('products')">📦</a>
+  <a href="#" onclick="showSection('recommendations')">💡</a>
+  <a href="#" onclick="showSection('alerts')">🔔</a>
+  <a href="#" onclick="showSection('settings')">⚙️</a>
+</nav>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <p id="modalBody"></p>
+    <button class="modal-close" onclick="closeModal()">Понятно</button>
+  </div>
+</div>
+
+<script>
+// ─── Data ────────────────────────────────────────────────
+
+let dailyData = [];
+let topProducts = [];
+let recommendations = [];
+let alertsData = [];
+
+async function fetchAPI(url) {
+  try {
+    const r = await fetch(url);
+    return await r.json();
+  } catch(e) {
+    console.error(url, e);
+    return null;
+  }
+}
+
+// ─── Modals ─────────────────────────────────────────────
+
+function showModal(title, body) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').textContent = body;
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+document.getElementById('modal').addEventListener('click', e => {
+  if(e.target === e.currentTarget) closeModal();
+});
+
+// ─── KPI Cards ──────────────────────────────────────────
+
+function formatMoney(n) {
+  if (n >= 1000000) return (n/1000000).toFixed(1) + 'M ₽';
+  if (n >= 1000) return (n/1000).toFixed(1) + 'K ₽';
+  return n.toLocaleString() + ' ₽';
+}
+
+function renderKPI(data) {
+  const grid = document.getElementById('kpiGrid');
+  const m = data.month.total;
+  const items = [
+    { label: '💰 Выручка (месяц)', value: formatMoney(m.revenue), change: 'За 30 дней', icon: '💰' },
+    { label: '📦 Заказов (месяц)', value: m.orders.toLocaleString(), change: `${m.sold} товаров продано`, icon: '📦' },
+    { label: '🛒 Средний чек', value: formatMoney(m.avg_check), change: 'Средняя стоимость заказа', icon: '🛒' },
+    { label: '💵 Прибыль (месяц)', value: formatMoney(m.profit), change: 'Чистая прибыль', icon: '💵' },
+    { label: '📊 Ozon', value: formatMoney(data.month.per_marketplace.ozon?.revenue || 0), change: `${data.month.per_marketplace.ozon?.orders || 0} заказов`, icon: '🔵' },
+    { label: '📊 Wildberries', value: formatMoney(data.month.per_marketplace.wildberries?.revenue || 0), change: `${data.month.per_marketplace.wildberries?.orders || 0} заказов`, icon: '🟢' },
+  ];
+  grid.innerHTML = items.map(item => `
+    <div class="kpi-card" onclick="showModal('${item.label}', '${item.change}. Кликните для детальной аналитики.')">
+      <span class="kpi-icon">${item.icon}</span>
+      <div class="label">${item.label}</div>
+      <div class="value">${item.value}</div>
+      <div class="change up">${item.change}</div>
+    </div>
+  `).join('');
+}
+
+// ─── Charts ─────────────────────────────────────────────
+
+let salesChartInstance = null;
+let mpChartInstance = null;
+
+function renderCharts(daily) {
+  const dates = daily.map(d => d.date.slice(5));
+  
+  // Sales chart
+  const ctx1 = document.getElementById('salesChart').getContext('2d');
+  if (salesChartInstance) salesChartInstance.destroy();
+  salesChartInstance = new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: dates,
+      datasets: [
+        { label: 'Ozon', data: daily.map(d => d.ozon_revenue), borderColor: '#3182CE', backgroundColor: 'rgba(49,130,206,0.1)', fill: true, tension: 0.3 },
+        { label: 'Wildberries', data: daily.map(d => d.wb_revenue), borderColor: '#48BB78', backgroundColor: 'rgba(72,187,120,0.1)', fill: true, tension: 0.3 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => v/1000 + 'K' } } }
+    }
+  });
+
+  // Marketplace pie
+  const ctx2 = document.getElementById('marketplaceChart').getContext('2d');
+  if (mpChartInstance) mpChartInstance.destroy();
+  const ozonTotal = daily.reduce((s, d) => s + d.ozon_revenue, 0);
+  const wbTotal = daily.reduce((s, d) => s + d.wb_revenue, 0);
+  mpChartInstance = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels: ['Ozon', 'Wildberries'],
+      datasets: [{ data: [ozonTotal, wbTotal], backgroundColor: ['#3182CE', '#48BB78'] }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: { callbacks: { label: ctx => ctx.label + ': ' + formatMoney(ctx.raw) } }
+      }
+    }
+  });
+}
+
+// ─── Tables ─────────────────────────────────────────────
+
+function renderTopProducts(products) {
+  const div = document.getElementById('topProducts');
+  div.innerHTML = `<table>
+    <thead><tr><th>Артикул</th><th>Название</th><th>Площадка</th><th>Цена</th><th>Остаток</th><th>Продаж/30д</th><th>Выручка/30д</th><th>Рейтинг</th></tr></thead>
+    <tbody>
+    ${products.map(p => `<tr>
+      <td>${p.sku}</td>
+      <td><strong>${p.name}</strong></td>
+      <td><span class="pill ${p.marketplace}">${p.marketplace}</span></td>
+      <td>${p.price.toLocaleString()} ₽</td>
+      <td>${p.stock}</td>
+      <td>${p.orders_30d}</td>
+      <td><strong>${formatMoney(p.revenue_30d)}</strong></td>
+      <td>${'⭐'.repeat(Math.round(p.rating))}</td>
+    </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function renderLowStock(products) {
+  const div = document.getElementById('lowStockTable');
+  if (!products.length) {
+    div.innerHTML = '<p style="color:var(--green); padding:20px">✅ Все товары в достаточном количестве</p>';
+    return;
+  }
+  div.innerHTML = `<table>
+    <thead><tr><th>Артикул</th><th>Название</th><th>Площадка</th><th>Цена</th><th>Остаток</th><th>Продаж/30д</th></tr></thead>
+    <tbody>
+    ${products.map(p => `<tr>
+      <td>${p.sku}</td>
+      <td><strong>${p.name}</strong> 🔴</td>
+      <td><span class="pill ${p.marketplace}">${p.marketplace}</span></td>
+      <td>${p.price.toLocaleString()} ₽</td>
+      <td><strong style="color:var(--red)">${p.stock} шт</strong></td>
+      <td>${p.orders_30d}</td>
+    </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function renderAllProducts(products) {
+  const div = document.getElementById('allProducts');
+  div.innerHTML = `<table>
+    <thead><tr><th>Артикул</th><th>Название</th><th>Площадка</th><th>Цена</th><th>Остаток</th><th>Продаж/30д</th><th>Выручка/30д</th><th>Рейтинг</th></tr></thead>
+    <tbody>
+    ${products.map(p => `<tr>
+      <td>${p.sku}</td>
+      <td><strong>${p.name}</strong></td>
+      <td><span class="pill ${p.marketplace}">${p.marketplace}</span></td>
+      <td>${p.price.toLocaleString()} ₽</td>
+      <td>${p.stock}</td>
+      <td>${p.orders_30d}</td>
+      <td><strong>${formatMoney(p.revenue_30d)}</strong></td>
+      <td>${'⭐'.repeat(Math.round(p.rating))}</td>
+    </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+// ─── Recommendations ───────────────────────────────────
+
+function renderRecommendations(recs) {
+  const div = document.getElementById('recList');
+  if (!recs.length) {
+    div.innerHTML = '<p style="color:var(--text2)">✅ Все рекомендации обработаны. Новых нет.</p>';
+    return;
+  }
+  div.innerHTML = recs.map(r => `
+    <div class="rec-card ${r.impact}" onclick="applyRec(${r.id})">
+      <div class="rec-title">${r.title}</div>
+      <div class="rec-desc">${r.description}</div>
+      <div class="rec-meta">
+        <span>🎯 ${r.category}</span>
+        <span>⚡ ${r.impact === 'high' ? 'Высокий приоритет' : 'Средний'}</span>
+        <span>👆 Нажмите, чтобы принять</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function applyRec(id) {
+  await fetchAPI(`/api/recommendations/${id}/apply`);
+  loadRecommendations();
+}
+
+// ─── Alerts ─────────────────────────────────────────────
+
+function renderAlerts(alerts) {
+  const div = document.getElementById('alertList');
+  if (!alerts.length) {
+    div.innerHTML = '<p style="color:var(--green)">✅ Всё спокойно, критических ситуаций нет</p>';
+    return;
+  }
+  div.innerHTML = alerts.map(a => `
+    <div class="alert-item" onclick="showModal('🔔 ${a.type === 'low_stock' ? 'Низкий остаток' : 'Рекомендация'}', '${a.message}')">
+      <div class="severity ${a.severity}"></div>
+      <div>${a.message}</div>
+    </div>
+  `).join('');
+}
+
+// ─── Navigation ─────────────────────────────────────────
+
+function showSection(name) {
+  document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+  document.getElementById(`section-${name}`).style.display = 'block';
+  document.querySelectorAll('.sidebar nav a, .mobile-menu a').forEach(a => a.classList.remove('active'));
+  document.querySelectorAll(`[onclick*="'${name}'"]`).forEach(a => a.classList.add('active'));
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'products') loadProducts();
+  if (name === 'recommendations') loadRecommendations();
+  if (name === 'alerts') loadAlerts();
+}
+
+// ─── Loaders ───────────────────────────────────────────
+
+async function loadDashboard() {
+  const [overview, daily, products] = await Promise.all([
+    fetchAPI('/api/overview'),
+    fetchAPI('/api/sales/daily'),
+    fetchAPI('/api/products/top'),
+  ]);
+  dailyData = daily || [];
+  topProducts = products || [];
+  if (overview) renderKPI(overview);
+  if (daily && daily.length) renderCharts(daily);
+  if (products && products.length) renderTopProducts(products);
+}
+
+async function loadProducts() {
+  const [top, low] = await Promise.all([
+    fetchAPI('/api/products/top?limit=50'),
+    fetchAPI('/api/products/low-stock'),
+  ]);
+  if (top) renderAllProducts(top);
+  if (low) renderLowStock(low);
+}
+
+async function loadRecommendations() {
+  const recs = await fetchAPI('/api/recommendations');
+  recommendations = recs || [];
+  renderRecommendations(recommendations);
+}
+
+async function loadAlerts() {
+  const alerts = await fetchAPI('/api/alerts');
+  alertsData = alerts || [];
+  renderAlerts(alertsData);
+}
+
+// ─── Settings ──────────────────────────────────────────
+
+function saveKeys() {
+  const ozonClient = document.getElementById('ozonClient').value;
+  const ozonKey = document.getElementById('ozonKey').value;
+  const wbKey = document.getElementById('wbKey').value;
+  localStorage.setItem('ozon_client', ozonClient);
+  localStorage.setItem('ozon_key', ozonKey);
+  localStorage.setItem('wb_key', wbKey);
+  showModal('✅ Ключи сохранены', 'API-ключи сохранены локально. Для подключения к реальным данным сервер должен быть перезапущен.');
+}
+
+// ─── Init ──────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', async () => {
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('section-dashboard').style.display = 'block';
+  loadDashboard();
+  loadAlerts();
+});
+</script>
+</body>
+</html>

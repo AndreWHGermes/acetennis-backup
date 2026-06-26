@@ -224,6 +224,8 @@ Read the user's message. Don't require @ or special prefixes. Understand from co
 | «поговорить с мета-агентом» / «проанализируй эффективность» | Meta-Agent |
 | «поговорить с гроуз агентом» / «как продавать больше» / «как растить» | Growth Agent |
 | «поговорить с архитектором» / «какой стек выбрать» / «спроектируй» | Architect Agent |
+| «нарисуй картинку» / «сгенерируй изображение» / «найди иконку» | 🎭 Image Artist |
+| «наложи текст на фото» / «сделай баннер» / «добавь подпись» | 🎭 Image Artist |
 
 ### Step 2 — Map to agent profile
 
@@ -244,6 +246,7 @@ Agents are defined by their SOUL.md files under `/opt/data/profiles/<agent-name>
 | **Meta-Agent** | **`/opt/data/profiles/meta-agent/SOUL.md`** |
 | **Growth Agent** | **`/opt/data/profiles/growth-agent/SOUL.md`** |
 | **Architect Agent** | **`/opt/data/profiles/architect-agent/SOUL.md`** |
+| **Image Artist (Художник)** | **`/opt/data/profiles/image-artist/SOUL.md`** |
 
 ### Step 3 — Auto self-improve check (before delegation)
 

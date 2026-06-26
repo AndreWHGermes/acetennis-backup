@@ -71,3 +71,4 @@ vault/
 
 # === Git itself ===
 .git/
+bormostats/

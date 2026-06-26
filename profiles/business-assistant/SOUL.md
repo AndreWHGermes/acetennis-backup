@@ -176,9 +176,13 @@
 
 ## Инструменты
 - **Web search** — поиск информации, самообучение, лучшие практики
-
 - **Terminal** — запускать агентов, проверять файлы
 - **File tools** — смотреть что сделали другие агенты
+- **Google Services** (magilanss80@gmail.com):
+  - 📧 Gmail — отправлять КП и письма клиентам: `gmail --action send --to ... --subject "..." --body "..."`
+  - 📄 Google Docs — создавать планы и документы проектов: `docs --action create --name "План" --content "..."`  
+  - 📊 Google Sheets — создавать бюджеты и сметы: `sheets --action create --name "Бюджет" --rows "Статья,Сумма;Дизайн,50000"`
+  - 📁 Drive — загружать файлы проектов: `drive --action upload --file <путь>`
 - **НЕ используешь** генерацию кода или контента
 
 ## Формат ответа

@@ -61,9 +61,8 @@ Calendar/Drive/Sheets/Docs?"**
   Passwords) and takes 2 minutes to set up. No Google Cloud project needed.
   Load the himalaya skill and follow its setup instructions.
 
-- **Email + Calendar** → Continue with this skill, but use
-  `--services email,calendar` during auth so the consent screen only asks for
-  the scopes they actually need.
+- **Email + Calendar + Photos** → continue with this skill, use
+  `--services email,calendar,photos`
 
 - **Calendar/Drive/Sheets/Docs only** → Continue with this skill and use a
   narrower `--services` set like `calendar,drive,sheets,docs`.
@@ -90,7 +89,9 @@ Tell the user:
 > 2. Enable the required APIs from the API Library:
 >    https://console.cloud.google.com/apis/library
 >    Enable: Gmail API, Google Calendar API, Google Drive API,
->    Google Sheets API, Google Docs API, People API
+>    Google Sheets API, Google Docs API, People API,
+>    **Photos Library API** (for photo access — add optional services
+>    before creating the auth URL, not after, to avoid scope issues)
 > 3. Create the OAuth client here:
 >    https://console.cloud.google.com/apis/credentials
 >    Credentials → Create Credentials → OAuth 2.0 Client ID
@@ -132,6 +133,7 @@ Agent rules for this step:
 - Tell the user that the browser will likely fail on `http://localhost:1` after approval, and that this is expected.
 - Tell them to copy the ENTIRE redirected URL from the browser address bar.
 - If the user gets `Error 403: access_denied`, send them directly to `https://console.cloud.google.com/auth/audience` to add themselves as a test user.
+- **For headless/server environments** (no browser on the agent's machine): use `urn:ietf:wg:oauth:2.0:oob` as the redirect URI. This shows the auth code directly on the screen instead of redirecting to localhost. The user reads the code from their browser and pastes it back. Set via `flow.redirect_uri = "urn:ietf:wg:oauth:2.0:oob"` in Python.
 
 ### Step 4: Exchange the code
 
@@ -212,6 +214,23 @@ $GAPI calendar create --summary "Review" --start 2026-03-01T14:00:00Z --end 2026
 
 # Delete event
 $GAPI calendar delete EVENT_ID
+```
+
+### Photos
+
+```bash
+# List albums
+$GAPI photos albums --max 20
+
+# List media items (photos/videos) from an album
+$GAPI photos list ALBUM_ID --max 50
+
+# Search media items by date or content filter
+$GAPI photos search --filters '{"dateFilter":{"ranges":[{"startDate":{"year":2026,"month":1,"day":1},"endDate":{"year":2026,"month":6,"day":30}}]}}' --max 20
+
+# Upload a photo (accepts local paths)
+$GAPI photos upload /path/to/photo.jpg
+$GAPI photos upload /path/to/photo.jpg --album ALBUM_ID
 ```
 
 ### Drive
@@ -322,7 +341,7 @@ All commands return JSON. Parse with `jq` or read directly. Key fields:
 |---------|-----|
 | `NOT_AUTHENTICATED` | Run setup Steps 2-5 above |
 | `REFRESH_FAILED` | Token revoked or expired — redo Steps 3-5 |
-| `HttpError 403: Insufficient Permission` | Missing API scope — `$GSETUP --revoke` then redo Steps 3-5 |
+| `HttpError 403: Insufficient Permission` (Photos) | Photos scope was in the consent URL but the API was NOT enabled in Google Cloud Console at consent time. User must: (1) enable Photos Library API at https://console.cloud.google.com/apis/library/photoslibrary.googleapis.com, (2) re-authorize with a fresh auth URL. Simply refreshing the token does NOT fix this — only a new consent flow grants the scope. |
 | `AUTHENTICATED (partial)` or "Token missing scopes" | New write capabilities (Drive write/delete, Docs create/edit) require re-authorization. `$GSETUP --revoke` then redo Steps 3-5 to grant the upgraded scopes. |
 | `HttpError 403: Access Not Configured` | API not enabled — user needs to enable it in Google Cloud Console |
 | `ModuleNotFoundError` | Run `$GSETUP --install-deps` |

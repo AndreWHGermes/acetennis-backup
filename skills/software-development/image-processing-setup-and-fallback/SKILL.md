@@ -315,6 +315,12 @@ curl http://localhost:11434/v1/chat/completions \
 
 > 📎 See `references/docker-host-ollama-via-ssh.md` for step-by-step SSH-based setup when Hermes runs inside a Docker container and Ollama must be deployed on the host.
 
+### HuggingFace Inference API (alternative to Ollama)
+
+HuggingFace provides free inference for vision and image-generation models through their Inference API (requires `HF_TOKEN` env var). Registration is manual-only (CloudFront WAF blocks datacenter IPs; reCAPTCHA can't be automated).
+
+> 📎 See `references/huggingface-setup.md` for full setup: token acquisition (blockers & workaround), provider config, model IDs, and testing commands.
+
 ### Google Gemini quota exhaustion (HTTP 429)
 
 Google Gemini free tier has daily rate limits (~60 req/min, ~1500 req/day). When exceeded, the API returns:

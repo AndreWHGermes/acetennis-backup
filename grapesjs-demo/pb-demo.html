@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMS + GrapesJS Demo</title>
+  <link rel="stylesheet" href="https://unpkg.com/grapesjs/dist/css/grapes.min.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; }
+    .topbar { position:fixed; top:0; left:0; right:0; z-index:999; background:#1a1a2e; color:#fff; padding:8px 16px; display:flex; align-items:center; gap:8px; height:44px; font-size:13px; }
+    .topbar .logo { font-weight:700; margin-right:auto; font-size:14px; }
+    .topbar button { border:none; padding:6px 12px; border-radius:5px; cursor:pointer; font-size:12px; font-weight:600; }
+    .topbar .green { background:#059669; color:#fff; }
+    .topbar .blue { background:#3b82f6; color:#fff; }
+    .topbar .red { background:#dc2626; color:#fff; }
+    .topbar input { background:#2d2d4e; color:#fff; border:1px solid #4a4a6a; border-radius:4px; padding:4px 8px; font-size:12px; width:160px; }
+    .topbar select { background:#2d2d4e; color:#fff; border:1px solid #4a4a6a; border-radius:4px; padding:4px 8px; font-size:12px; width:180px; }
+    #gjs { margin-top: 44px; height: calc(100vh - 44px); }
+    .toast { position:fixed; bottom:20px; right:20px; z-index:9999; background:#1f2937; color:#fff; padding:12px 20px; border-radius:10px; font-size:13px; box-shadow:0 4px 12px rgba(0,0,0,0.2); display:none; max-width:400px; }
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <span class="logo">🧱 CMS + GrapesJS</span>
+  <input id="pageTitle" placeholder="Название страницы..." value="Моя страница">
+  <select id="pageSelect" style="min-width:180px;">
+    <option value="">— Загрузить —</option>
+  </select>
+  <button class="green" onclick="savePage()">💾 Сохранить</button>
+  <button class="blue" onclick="saveAsNew()">➕ Новая</button>
+  <button onclick="exportHTML()">📤 HTML</button>
+  <button onclick="deletePage()" class="red" id="delBtn" style="display:none;">🗑 Удалить</button>
+</div>
+<div id="gjs"></div>
+<div id="toast" class="toast"></div>
+
+<script src="https://unpkg.com/grapesjs"></script>
+<script>
+const API = window.location.origin + '/api';
+let currentPageId = null;
+
+function toast(msg, err) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = err ? '#dc2626' : '#1f2937';
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+async function loadList() {
+  try {
+    const r = await fetch(API + '/collections/pages/records?sort=-created&fields=id,title');
+    const d = await r.json();
+    const sel = document.getElementById('pageSelect');
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">— Загрузить —</option>';
+    d.items.forEach(function(p) {
+      var o = document.createElement('option');
+      o.value = p.id; o.textContent = p.title;
+      sel.appendChild(o);
+    });
+    if (prev && document.querySelector('option[value="'+prev+'"]')) sel.value = prev;
+    document.getElementById('delBtn').style.display = currentPageId ? 'inline-block' : 'none';
+  } catch(e) { toast('Ошибка списка: '+e.message, 1); }
+}
+
+document.getElementById('pageSelect').onchange = async function() {
+  if (!this.value) { currentPageId = null; editor.setComponents(''); document.getElementById('delBtn').style.display = 'none'; return; }
+  try {
+    const r = await fetch(API + '/collections/pages/records/' + this.value);
+    const p = await r.json();
+    currentPageId = p.id;
+    document.getElementById('pageTitle').value = p.title;
+    editor.setComponents(p.html || '');
+    toast('✓ Загружено: ' + p.title);
+    document.getElementById('delBtn').style.display = 'inline-block';
+  } catch(e) { toast('Ошибка: '+e.message, 1); }
+};
+
+async function savePage() {
+  var title = document.getElementById('pageTitle').value.trim();
+  if (!title) { toast('❌ Введите название', 1); return; }
+  var slug = title.toLowerCase().replace(/[^a-zа-я0-9\s]/g, '').replace(/\s+/g, '-').slice(0, 60);
+  var html = editor.getHtml();
+  var text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+  var body = { title: title, slug: slug, html: html, content: text, template: 'default' };
+
+  try {
+    if (currentPageId) {
+      await fetch(API + '/collections/pages/records/' + currentPageId, { method: 'PATCH', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      toast('✅ Сохранено: ' + title);
+    } else {
+      var r = await fetch(API + '/collections/pages/records', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      var p = await r.json();
+      currentPageId = p.id;
+      document.getElementById('delBtn').style.display = 'inline-block';
+      toast('✅ Создано: ' + title);
+    }
+    loadList();
+  } catch(e) { toast('❌ Ошибка: '+e.message, 1); }
+}
+
+async function saveAsNew() {
+  currentPageId = null;
+  document.getElementById('delBtn').style.display = 'none';
+  var sel = document.getElementById('pageSelect');
+  sel.value = '';
+  await savePage();
+}
+
+async function deletePage() {
+  if (!currentPageId) return;
+  if (!confirm('Удалить страницу?')) return;
+  try {
+    await fetch(API + '/collections/pages/records/' + currentPageId, { method: 'DELETE' });
+    toast('🗑 Удалено');
+    currentPageId = null;
+    document.getElementById('delBtn').style.display = 'none';
+    editor.setComponents('');
+    document.getElementById('pageTitle').value = 'Моя страница';
+    document.getElementById('pageSelect').value = '';
+    loadList();
+  } catch(e) { toast('❌ Ошибка: '+e.message, 1); }
+}
+
+function exportHTML() {
+  var h = editor.getHtml().replace(/<style>[\s\S]*?<\/style>/, '');
+  var full = '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>'+document.getElementById('pageTitle').value+'</title></head><body>'+h+'</body></html>';
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([full], {type:'text/html'}));
+  a.download = (document.getElementById('pageTitle').value || 'site') + '.html';
+  a.click();
+  toast('📤 Экспортировано');
+}
+
+// ===== GRAPESJS =====
+var editor = grapesjs.init({
+  container: '#gjs', fromElement: true, storageManager: false,
+  selectorManager: { label: 'Классы' },
+  styleManager: { sectors: [
+    { name: '📐 Grid', open: true, buildProps: ['display','grid-template-columns','grid-template-rows','gap','grid-column','grid-row'],
+      properties: [
+        { property: 'display', type: 'select', defaults: 'block', options: [{value:'block',name:'Блочный'},{value:'flex',name:'Flexbox'},{value:'grid',name:'CSS Grid'}]},
+        { property: 'grid-template-columns', type: 'input', label: 'Колонки', placeholder: '1fr 1fr 1fr' },
+        { property: 'gap', type: 'integer', label: 'Gap', units: ['px'], defaults: 0 },
+        { property: 'grid-column', type: 'input', label: 'Span', placeholder: 'span 2' },
+        { property: 'grid-row', type: 'input', label: 'Span row', placeholder: 'span 2' }
+      ]
+    },
+    { name: '🎨 Стили', open: true, buildProps: ['background-color','border-radius','box-shadow','padding','margin'] },
+    { name: '🔤 Текст', open: false, buildProps: ['font-size','font-weight','color','text-align'] }
+  ]}
+});
+
+// Блоки
+function g(cols, i) { return '<div style="display:grid;grid-template-columns:'+cols+';gap:16px;padding:16px;">'+(i||cols.split(' ').map(function(_,n){return '<div style="background:#f3f4f6;border-radius:12px;padding:20px;min-height:80px;display:flex;align-items:center;justify-content:center;">'+(n+1)+'</div>';}).join(''))+'</div>'; }
+editor.BlockManager.add('g2', { label: '2 колонки', category: 'Сетка', content: g('1fr 1fr') });
+editor.BlockManager.add('g3', { label: '3 колонки', category: 'Сетка', content: g('1fr 1fr 1fr') });
+editor.BlockManager.add('g4', { label: '4 колонки', category: 'Сетка', content: g('1fr 1fr 1fr 1fr') });
+editor.BlockManager.add('g21', { label: '2:1 кол.', category: 'Сетка', content: '<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;padding:16px;"><div style="background:#eef2ff;border-radius:12px;padding:24px;min-height:100px;display:flex;align-items:center;justify-content:center;font-weight:600;color:#4338ca;">2fr</div><div style="background:#f3f4f6;border-radius:12px;padding:24px;display:flex;align-items:center;justify-content:center;color:#666;">1fr</div></div>' });
+editor.BlockManager.add('bento', { label: 'Hero 2×2', category: 'Bento', content: '<div style="display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:16px;padding:16px;"><div style="grid-column:span 2;grid-row:span 2;background:linear-gradient(135deg,#1e1b4b,#4338ca);color:#fff;border-radius:16px;padding:32px;display:flex;flex-direction:column;justify-content:center;"><h3 style="margin:0;color:#fff;">2×2</h3><p style="margin:4px 0 0;opacity:.8;">span 2×2</p></div><div style="background:#f3f4f6;border-radius:12px;padding:20px;"><h4 style="margin:0;">A</h4></div><div style="background:#f3f4f6;border-radius:12px;padding:20px;"><h4 style="margin:0;">B</h4></div><div style="background:#fef2f2;border-radius:12px;padding:20px;"><h4 style="margin:0;">C</h4></div></div>' });
+editor.BlockManager.add('bw', { label: 'Блок 2×1', category: 'Bento', content: '<div style="background:#ecfdf5;border-radius:16px;padding:24px;grid-column:span 2;border:2px dashed #059669;display:flex;align-items:center;justify-content:center;font-weight:600;color:#059669;">span 2 кол</div>' });
+editor.BlockManager.add('bt', { label: 'Блок 1×2', category: 'Bento', content: '<div style="background:#fef2f2;border-radius:16px;padding:24px;grid-row:span 2;border:2px dashed #dc2626;display:flex;align-items:center;justify-content:center;font-weight:600;color:#dc2626;">span 2 ряда</div>' });
+editor.BlockManager.add('bb', { label: 'Блок 2×2', category: 'Bento', content: '<div style="background:#eef2ff;border-radius:16px;padding:24px;grid-column:span 2;grid-row:span 2;border:2px dashed #4338ca;display:flex;align-items:center;justify-content:center;font-weight:600;color:#4338ca;">span 2×2</div>' });
+editor.BlockManager.add('card', { label: 'Карточка', category: 'Карточки', content: '<div style="border:1px solid #e5e7eb;border-radius:12px;padding:24px;text-align:center;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);"><div style="width:48px;height:48px;background:#eef2ff;border-radius:12px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;">⭐</div><h4 style="margin:0;">Заголовок</h4><p style="margin:4px 0 0;font-size:0.85rem;color:#666;">Описание</p></div>' });
+editor.BlockManager.add('c3', { label: '3 карточки', category: 'Карточки', content: g('1fr 1fr 1fr','<div style="border:1px solid #e5e7eb;border-radius:12px;padding:16px;text-align:center;background:#fff;"><h4 style="margin:0;">1</h4></div><div style="border:1px solid #e5e7eb;border-radius:12px;padding:16px;text-align:center;background:#fff;"><h4 style="margin:0;">2</h4></div><div style="border:1px solid #e5e7eb;border-radius:12px;padding:16px;text-align:center;background:#fff;"><h4 style="margin:0;">3</h4></div>') });
+editor.BlockManager.add('text', { label: 'Текст', category: 'Текст', content: '<p style="padding:10px;font-size:16px;">Текст</p>' });
+editor.BlockManager.add('h1', { label: 'H1', category: 'Текст', content: '<h1 style="padding:10px;font-size:48px;font-weight:700;">Заголовок</h1>' });
+editor.BlockManager.add('btn', { label: 'Кнопка', category: 'Медиа', content: '<div style="text-align:center;padding:10px;"><a style="display:inline-block;padding:14px 32px;background:#4f46e5;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">Кнопка</a></div>' });
+editor.BlockManager.add('img', { label: 'Фото', category: 'Медиа', content: '<img src="https://placehold.co/800x400/e2e8f0/64748b?text=Фото" style="max-width:100%;border-radius:12px;display:block;margin:10px auto;" />' });
+editor.BlockManager.add('sec', { label: 'Секция', category: 'Медиа', content: '<section style="padding:60px 20px;"><div style="max-width:1140px;margin:0 auto;">Секция</div></section>' });
+
+// Инициализация
+loadList();
+setTimeout(function() {
+  var btn = editor.Panels.getButton('views', 'open-blocks');
+  if (btn) btn.set('active', true);
+}, 500);
+</script>
+</body>
+</html>

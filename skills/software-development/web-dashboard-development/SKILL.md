@@ -42,7 +42,173 @@ For dashboard redesigns, use the multi-role orchestration pattern:
 
 See `subagent-driven-development` skill → `references/multi-role-team-orchestration.md` for the orchestration pattern.
 
-## User Design Preferences (this environment)
+## Marketplace Analytics Dashboard Pattern
+
+For dashboards that track sales across multiple marketplace accounts (Ozon, Wildberries, etc.), use this FastAPI backend + Chart.js frontend pattern.
+
+### Backend Structure (FastAPI + SQLite)
+
+```python
+from fastapi import FastAPI, Query
+from fastapi.staticfiles import StaticFiles
+import sqlite3
+from datetime import datetime, timedelta
+
+app = FastAPI(title="Marketplace Analytics")
+
+# SQLite schema for marketplace data:
+# - sales: date, marketplace, orders, revenue, commissions, profit, products_sold
+# - products: sku, name, marketplace, price, stock, orders_30d, revenue_30d, rating
+# - recommendations: category, title, description, impact (high/medium/low), status
+
+# ─── API endpoints ──────────────────────────────────────
+
+@app.get("/api/overview")
+def overview():
+    """Главные KPI: выручка, заказы, средний чек, прибыль — 
+    с разбивкой per_marketplace (ozon, wildberries)
+    и периодами (today, week, month)"""
+    return {
+        "today": {"total": {...}, "per_marketplace": {"ozon": {...}, "wildberries": {...}}},
+        "week": {...},
+        "month": {...}
+    }
+
+@app.get("/api/sales/daily")
+def daily_sales(days: int = 30):
+    """Продажи по дням: [{date, ozon_orders, ozon_revenue, wb_orders, wb_revenue, total_revenue}]"""
+    pass
+
+@app.get("/api/products/top")
+def top_products(limit: int = 10):
+    """ТОП товаров по выручке с информацией: sku, name, marketplace, price, stock, rating"""
+    pass
+
+@app.get("/api/products/low-stock")
+def low_stock(threshold: int = 10):
+    """Товары с низким остатком — для алертов"""
+    pass
+
+@app.get("/api/recommendations")
+def recommendations(status: str = "new"):
+    """Рекомендации AI-ассистента: что улучшить"""
+    pass
+
+@app.get("/api/alerts")
+def alerts():
+    """Сводка алертов: низкие остатки + критические рекомендации"""
+    pass
+
+# Serve frontend static files
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
+```
+
+### Multi-Account Data Model (SQLite)
+
+```sql
+-- Каждая запись = день × площадка
+CREATE TABLE sales (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL,
+    marketplace TEXT NOT NULL CHECK(marketplace IN ('ozon','wildberries','yandex_market')),
+    orders INTEGER DEFAULT 0,
+    revenue REAL DEFAULT 0.0,
+    commissions REAL DEFAULT 0.0,
+    profit REAL DEFAULT 0.0,
+    products_sold INTEGER DEFAULT 0
+);
+
+-- Товары с привязкой к площадке
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sku TEXT NOT NULL,
+    name TEXT NOT NULL,
+    marketplace TEXT NOT NULL,
+    price REAL DEFAULT 0.0,
+    stock INTEGER DEFAULT 0,
+    orders_30d INTEGER DEFAULT 0,
+    revenue_30d REAL DEFAULT 0.0,
+    rating REAL DEFAULT 0.0
+);
+
+-- Рекомендации с категоризацией
+CREATE TABLE recommendations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category TEXT NOT NULL,       -- pricing, stock, cards, rating
+    title TEXT NOT NULL,
+    description TEXT,
+    impact TEXT CHECK(impact IN ('high','medium','low')),
+    status TEXT DEFAULT 'new'
+);
+```
+
+**Ключевые принципы:**
+1. **`per_marketplace`** — данные по каждой площадке возвращаются отдельным ключом в JSON
+2. **Итоги (total)** — агрегируются из per_marketplace на сервере, не на клиенте
+3. **SQLite** — достаточно для MVP; для продакшена — PostgreSQL
+
+### Frontend: Chart.js Dual-Dataset Pattern
+
+```javascript
+// График продаж по дням — две линии (Ozon + WB)
+const ctx = document.getElementById('salesChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: dailyData.map(d => d.date.slice(5)),  // "06-25"
+    datasets: [
+      {
+        label: 'Ozon',
+        data: dailyData.map(d => d.ozon_revenue),
+        borderColor: '#3182CE',
+        backgroundColor: 'rgba(49,130,206,0.1)',
+        fill: true,
+        tension: 0.3
+      },
+      {
+        label: 'Wildberries',
+        data: dailyData.map(d => d.wb_revenue),
+        borderColor: '#48BB78',
+        backgroundColor: 'rgba(72,187,120,0.1)',
+        fill: true,
+        tension: 0.3
+      }
+    ]
+  },
+  options: {
+    scales: { y: { beginAtZero: true, ticks: { callback: v => (v/1000).toFixed(0) + 'K' } } }
+  }
+});
+
+// Круговая диаграмма — доля выручки по площадкам
+new Chart(ctx2, {
+  type: 'doughnut',
+  data: {
+    labels: ['Ozon', 'Wildberries'],
+    datasets: [{ data: [ozonTotal, wbTotal], backgroundColor: ['#3182CE', '#48BB78'] }]
+  }
+});
+```
+
+### Multi-Account Display (UI Pattern)
+
+Для отображения нескольких аккаунтов (напр. 2 Ozon + 2 WB) в KPI-карточках:
+
+```javascript
+// API возвращает per_marketplace с названием аккаунта
+// "ozon_1", "ozon_2", "wildberries_1", "wildberries_2"
+// Фронтенд группирует по площадке
+
+const perMarketplace = data.month.per_marketplace;
+const ozonTotal = Object.keys(perMarketplace)
+  .filter(k => k.startsWith('ozon'))
+  .reduce((s, k) => s + perMarketplace[k].revenue, 0);
+const wbTotal = Object.keys(perMarketplace)
+  .filter(k => k.startsWith('wildberries'))
+  .reduce((s, k) => s + perMarketplace[k].revenue, 0);
+```
+
+### User Design Preferences (this environment)
 
 - **Theme**: LIGHT only — soft gray background (#F5F7FA), white cards, no dark/black themes
 - **Accent**: Soft blue (#3182CE) + teal (#4FD1C5), never purple/violet

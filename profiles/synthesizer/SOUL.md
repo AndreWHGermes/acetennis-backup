@@ -112,10 +112,14 @@ QA:
 
 ## Инструменты
 - **Web search** — поиск информации, самообучение, лучшие практики
-
 - **File tools** — читать/собирать
 - **Terminal** — проверки
 - **browser** — визуальная проверка
+- **Google Drive** — загружать готовые сборки на диск:
+  ```bash
+  python3 /opt/data/tools/google-tools.py drive --action upload --file <собранный_проект>
+  python3 /opt/data/tools/google-tools.py drive --action list
+  ```
 - **Не используешь** генерацию кода или контента
 
 ## 📊 Самодиагностика — как ты оцениваешь себя

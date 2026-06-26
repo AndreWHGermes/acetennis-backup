@@ -368,7 +368,7 @@ cwebp -q 85 -alpha_q 85 input.png -o output.webp
 | Hero/Главная | Реальное фото продукта (крупно, сочно) | Unsplash, Pexels | JPEG/WebP (фон естественный) |
 | Каталог/Продукт | Реальное фото продукта | Unsplash | JPEG/WebP |
 | О нас/Ферма | Реальное фото с места | Unsplash | JPEG/WebP |
-| Иконки/SVG | Lucide SVG (не эмодзи!) | lucide.dev/icons | SVG |
+| Иконки/SVG | Lucide/Tabler SVG (не эмодзи!) | `icon-sourcing.py --search` | SVG (локально) |
 | Декоративные элементы | SVG-иллюстрации | Встроить inline SVG | SVG |
 
 ### Важные правила:
@@ -386,3 +386,91 @@ cwebp -q 85 -alpha_q 85 input.png -o output.webp
 3. ❌ **Неправильный путь** — `images/file.webp` без ведущего `/` не сработает
 4. ❌ **Не выставить права** — chmod 644 + chown caddy:caddy
 5. ❌ **Забыть удалить старые CDN-ссылки** — grep проверить
+
+---
+
+## 📝 Наложение текста и графики на изображения
+
+AI-генераторы не умеют писать текст. Когда нужно добавить на картинку **русский текст, логотип, бейдж, графику** — используй `image-overlay.py`.
+
+### Три движка
+
+| Движок | Когда | Пример | 
+|--------|-------|--------|
+| **ffmpeg drawtext** | Простой текст на фото | `--text "Привет" --position bottom` |
+| **Pillow (Python)** | Сложная графика, карточки, фигуры | `--card --title "Заголовок"` |
+| **cairosvg (SVG)** | Баннеры с градиентом, кнопки | `--banner --gradient-from #3182CE` |
+
+### Инструмент
+
+`/opt/data/tools/image-overlay.py`
+
+```bash
+# Простой текст внизу (ffmpeg — быстрый)
+python3 /opt/data/tools/image-overlay.py --input photo.jpg \\
+  --text "Бизнес-Машина" --position bottom
+
+# Водяной знак (полупрозрачный по центру)
+python3 /opt/data/tools/image-overlay.py --input photo.jpg \\
+  --text "БИЗНЕС-МАШИНА" --watermark
+
+# Бейдж акции + текст
+python3 /opt/data/tools/image-overlay.py --input photo.jpg \\
+  --badge "СКИДКА 30%" --text "Лестницы под заказ"
+
+# Информационная карточка (Pillow)
+python3 /opt/data/tools/image-overlay.py --input photo.jpg \\
+  --title "Бизнес-Машина" --desc "Платформа AI-агентов" \\
+  --card --footer "© 2026"
+
+# SVG-баннер с градиентом
+python3 /opt/data/tools/image-overlay.py --input photo.jpg \\
+  --text "Бизнес-Машина" --desc "AI-агенты для бизнеса" \\
+  --badge "УЗНАТЬ" --banner
+
+# Кастомный градиент
+python3 /opt/data/tools/image-overlay.py --input photo.jpg \\
+  --text "Акция" --banner \\
+  --gradient-from "#EB4235" --gradient-to "#FC8181"
+```
+
+### Позиции текста
+
+`top`, `bottom`, `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`
+
+### Технические детали
+
+- **Русский текст:** работает через все три движка (шрифты DejaVu/FreeSans/Liberation с кириллицей)
+- **Прозрачность:** Pillow работает с RGBA, поддерживает альфа-канал
+- **SVG:** cairosvg конвертирует SVG с русским текстом в PNG с высоким разрешением
+- **Важно:** Pillow и cairosvg живут в uv venv (`/opt/hermes/.venv`). Из системного `python3` — добавлять venv в `sys.path` или запускать через `/opt/hermes/.venv/bin/python3`
+- **Размер:** ffmpeg ~45KB, Pillow ~560KB (PNG), cairosvg ~280KB (PNG)
+- **CDN скачивание изображений:** CDN `tempfile.aiquickdraw.com` (Kie.ai) блокирует Python urllib (HTTP 403). Использовать curl с `User-Agent: Mozilla/5.0` + `Referer: https://api.kie.ai/`. Обёртка встроена в `image-gen.py` generate_kie().
+
+### Когда какой подход
+
+| Нужно | Инструмент |
+|-------|-----------|
+| Подпись на фото (кратко) | `image-overlay.py` (ffmpeg) |
+| Водяной знак | `image-overlay.py --watermark` |
+| Карточка с иконками и текстом | `image-overlay.py --card` (Pillow) |
+| Баннер с кнопкой и градиентом | `image-overlay.py --banner` (cairosvg) |
+| Сложная графика (стрелки, схемы) | Pillow вручную (Python) |
+| Иконки для UI | `icon-sourcing.py` (SVG) |
+
+---
+
+## 📜 История
+
+- **26.06.2026:** Добавлен раздел «Наложение текста и графики на изображения» — `image-overlay.py` (три движка: ffmpeg drawtext, Pillow, cairosvg). Русский текст, бейджи, баннеры с градиентом.
+- **25.06.2026:** Image processing skill создан. WebP, прозрачность PNG, Hero peeking technique.
+
+## Связанные скиллы
+
+| Skill | Что покрывает |
+|---|---|
+| `image-generation` | AI-генерация (Kie, Pollinations, Flux) |
+| `icon-sourcing` | SVG-иконки (Lucide, Tabler) |
+| `image-sourcing` | Реальные фото (Wikimedia, Unsplash) |
+| `image-processing-setup-and-fallback` | Vision-proxy config, fallbacks |
+

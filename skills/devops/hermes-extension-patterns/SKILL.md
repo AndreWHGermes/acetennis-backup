@@ -22,7 +22,9 @@ Load this skill when the user asks about:
 - "human in the loop" / "подтверждение через Telegram"
 - "состояние в JSON" / "управление состоянием"
 - "мониторинг инфраструктуры" / "наблюдение за системой"
-- "логирование событий" / "event sourcing"
+- **логирование событий** / "event sourcing"
+
+**Also triggers:** пользователь говорит «точечки бегут», «постоянно пишет», «бот показывает что печатает», «typing indicator», «почему бегут точечки» — diagnostic pattern for Telegram UX noise from background processes.
 
 ## Core Principle
 
@@ -967,9 +969,116 @@ fi
 | `scripts/load-guard.sh` | Production load guard script at `/opt/data/scripts/load-guard.sh` — 3-level (green/yellow/red) by load + Hermes process count |
 | `scripts/load-watchdog.sh` | Passive no_agent cron monitoring load every 5 min, logs to `/opt/data/logs/load-watchdog.log` |
 
+## Telegram UX Noise (Typing Dots) Diagnostics
+
+When the user reports **constant "typing..." dots** in Telegram DM even when Hermes is not actively responding, investigate with this checklist.
+
+### Step 1: Check for duplicate gateway processes
+
+```bash
+ps aux | grep "gateway run" | grep -v grep
+```
+
+**Normal:** 1 process (active gateway).  
+**Problem:** 2+ processes — the duplicate sends continuous chat actions.
+
+**Fix — kill duplicate(s):**
+```bash
+ps aux | grep "[h]ermes.*gateway run" | awk '{print $2, $3"%", $11}'
+# Kill the newest one (highest PID unless it's the only one)
+kill <duplicate_pid>
+```
+
+If duplicate keeps reappearing after kill → s6 is restarting it. See Step 4.
+
+### Step 2: Check auto_tts setting
+
+```bash
+grep auto_tts /opt/data/config.yaml
+```
+
+If `auto_tts: true`, the bot sends `sendChatAction(recording_voice)` after every response — perceived as constant dots during conversations.
+
+**Fix:**
+```bash
+sed -i 's/auto_tts: true/auto_tts: false/' /opt/data/config.yaml
+```
+Takes effect immediately (read per-message, no restart needed).
+
+### Step 3: Check cron jobs delivering to "origin"
+
+Each cron job completing and delivering to "origin" (user's DM) briefly shows typing. With many jobs every 5-10 min, this creates near-constant dots.
+
+```bash
+# List jobs, look for short schedules (every 5m, every 10m, etc.)
+cronjob action=list
+```
+
+**Culprits to pause (confirm with user first):**
+- Load Watchdog (every 5m)
+- RAG Watchdog (every 5m)
+- Fixic Level 1 (every 10m)
+- System Maintenance (every 10m)
+
+**Fix — pause non-critical:**
+```
+cronjob(action='pause', job_id='<job_id>')
+```
+
+Keep only daily/weekly critical jobs (backup, key verification, daily cleanup).
+
+### Step 4: Check s6 auto-restarting zombie gateways
+
+If duplicate gateway processes reappear after killing them, s6-supervise is auto-restarting old/inactive gateway profiles:
+
+```
+root         118  0.0  0.0   232    84 s6-supervise gateway-business-assistant
+root         126  0.0  0.0   232    84 s6-supervise gateway-chief-programmer
+```
+
+**Fix — replace run script with sleep stub:**
+```bash
+# Replace the run script so s6 keeps the process alive but idle
+cat > /etc/s6/services/gateway-<name>/run << 'EOF'
+#!/bin/sh
+# Stopped by Hermes on YYYY-MM-DD — no longer needed
+sleep 86400
+EOF
+chmod +x /etc/s6/services/gateway-<name>/run
+```
+
+s6 re-reads `run` on restart; `sleep 86400` keeps 0% CPU, ~1KB memory.
+
+**Alternative (weaker):** `touch /etc/s6/services/gateway-*/down`
+
+### Step 5: Explain to the user in simple terms
+
+- **Duplicate gateway:** «Было запущено два одинаковых процесса — они мешали друг другу и постоянно дергали Telegram. Один убрали.»
+- **auto_tts:** «Голосовые ответы отключены — они заставляли бота показывать «запись голоса» после каждого сообщения.»
+- **Cron jobs:** «Фоновые проверки каждые 5 минут дергали Telegram. Остановили лишние, оставили важные ежедневные.»
+- **s6 gateways:** «Старые сервисы пытались перезапускаться. Поставили заглушки — теперь спят.»
+
+### Root causes summary
+
+| Cause | Symptom | Fix |
+|-------|---------|-----|
+| Duplicate gateway | Constant dots, 100% CPU on extra process | Kill duplicate, prevent s6 restart |
+| `auto_tts: true` | "Recording voice" indicator after every response | Disable in config.yaml |
+| Frequent cron (5-10m) | Brief dots every few minutes | Pause non-critical cron jobs |
+| s6 zombie gateways | Duplicates reappear after kill | Replace run script with sleep stub |
+
+### Pitfalls
+
+| Pitfall | Prevention |
+|---------|-----------|
+| **User thinks you're writing to someone else** | Immediately explain: «Я никому не пишу — это технические процессы, сейчас уберу.» |
+| **s6 ignores down-file for running services** | sleep-stub is bulletproof; down-file may not stop an already-running service |
+| **Gateway restart loses the fix** | Config.yaml and cron pauses persist across restarts. Only s6 run stubs need re-apply if container rebuilt. |
+| **auto_tts not taking effect** | Read per-message — no restart needed. Verify with `grep auto_tts /opt/data/config.yaml` |
+
 ## History
 
-- 2026-06-24: **Crash Investigation Workflow** — added 6-step diagnostic for system crashes: timeline reconstruction, host CPU hog identification, zombie Swarm service detection/removal, Docker resource limits (`docker update`), load guard system creation, and verification. Covers the real crash scenario from this date (load 46, dockerd 35%, udevd 12%, 2 zombie Swarm services restarting every 5s).
+- 2026-06-25: **Telegram UX Noise (Typing Dots) Diagnostics** — 5-step diagnostic for constant typing indicators in Telegram DM: duplicate gateway detection, auto_tts disable, noisy cron pause, s6 zombie gateway sleep-stub, user communication templates. — added 6-step diagnostic for system crashes: timeline reconstruction, host CPU hog identification, zombie Swarm service detection/removal, Docker resource limits (`docker update`), load guard system creation, and verification. Covers the real crash scenario from this date (load 46, dockerd 35%, udevd 12%, 2 zombie Swarm services restarting every 5s).
 - 2026-06-24: **Docker Resource Limits** — added `docker update --cpus --memory --memory-swap` pattern for applying limits to running containers. Rule of thumb table for 4-core VPS. Persistence via docker-compose.yml.
 - 2026-06-24: **Load Guard System** — added standards for `/opt/data/scripts/load-guard.sh` (3-level, JSON output, integration into system-maintenance.sh).
 - 2026-06-23: **Telegram Topics Visibility reference**. Added `references/telegram-topics-visibility.md` — bot must be a group admin (even without rights) to see ALL topics in a supergroup with Topics enabled. Added pitfall to Multi-Agent Routing table.

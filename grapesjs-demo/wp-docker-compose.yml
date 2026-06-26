@@ -1,0 +1,53 @@
+services:
+  wordpress:
+    image: wordpress:6.7
+    container_name: wp-demo
+    restart: unless-stopped
+    ports:
+      - "8095:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wpuser
+      WORDPRESS_DB_PASSWORD: wppass123
+      WORDPRESS_DB_NAME: wpdemo
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_DEBUG', false);
+        define('WP_POST_REVISIONS', 5);
+        define('WP_AUTO_SAVE_INTERVAL', 120);
+    volumes:
+      - wp_data:/var/www/html
+      - wp_plugins:/var/www/html/wp-content/plugins
+      - wp_themes:/var/www/html/wp-content/themes
+      - wp_uploads:/var/www/html/wp-content/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/wp-admin/install.php"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  db:
+    image: mariadb:11
+    container_name: wp-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass123
+      MYSQL_DATABASE: wpdemo
+      MYSQL_USER: wpuser
+      MYSQL_PASSWORD: wppass123
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  wp_data:
+  wp_plugins:
+  wp_themes:
+  wp_uploads:
+  db_data:

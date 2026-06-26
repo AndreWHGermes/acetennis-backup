@@ -1,0 +1,449 @@
+<main id="primary" class="site-main site-main--page">
+			<article id="post-87" class="post-87 page type-page status-publish hentry">
+			<div class="entry-content">
+				
+<h1 class="wp-block-heading">Все варианты блоков</h1>
+
+
+
+<p class="wp-block-paragraph">Демонстрация всех Gutenberg блоков и GBM-режимов на BM Theme. Одна картинка на все блоки.</p>
+
+
+
+<div style="height:20px" aria-hidden="true" class="wp-block-spacer"></div>
+
+
+
+<h2 class="wp-block-heading">1. Hero — Cover на весь фон (bm-card-hero)</h2>
+
+
+
+<div class="wp-block-cover alignfull bm-card-hero" style="min-height:60vh;aspect-ratio:unset;"><img fetchpriority="high" decoding="async" width="1920" height="1280" class="wp-block-cover__image-background wp-image-90" alt="" src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" data-object-fit="cover" srcset="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.webp 1920w, http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg-300x200.webp 300w, http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg-1024x683.webp 1024w, http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg-768x512.webp 768w, http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg-1536x1024.webp 1536w" sizes="(max-width: 1920px) 100vw, 1920px"><span aria-hidden="true" class="wp-block-cover__background has-foreground-background-color has-background-dim-40 has-background-dim"></span><div class="wp-block-cover__inner-container is-layout-flow wp-block-cover-is-layout-flow">
+<h2 class="wp-block-heading has-base-color has-text-color has-x-large-font-size">Современные лестницы под заказ</h2>
+
+
+
+<p class="has-base-color has-text-color has-large-font-size wp-block-paragraph">От классики до хай-тека. Индивидуальный проект под ваш интерьер.</p>
+
+
+
+<div class="wp-block-buttons is-layout-flex wp-block-buttons-is-layout-flex">
+<div class="wp-block-button is-style-outline is-style-outline--1"><a class="wp-block-button__link wp-element-button">Заказать проект</a></div>
+</div>
+</div></div>
+
+
+
+<h2 class="wp-block-heading has-text-align-center">6 Hero-блоков — разные форматы</h2>
+
+
+
+<p class="has-text-align-center wp-block-paragraph">Современные Hero секции для лендинга лестниц</p>
+
+
+<p><!-- ===== HERO 1: Слева текст, справа крупная картинка (media-text) ===== --></p>
+
+
+<div class="wp-block-media-text alignfull is-stacked-on-mobile is-image-fill-element is-image-fill has-background" style="background-color:#0f172a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;grid-template-columns:55% auto"><figure class="wp-block-media-text__media"><img decoding="async" width="1920" height="1280" src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" alt="" class="wp-image-90 size-full" style="object-position:50% 50%" srcset="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.webp 1920w, http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg-300x200.webp 300w, http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg-1024x683.webp 1024w, http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg-768x512.webp 768w, http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg-1536x1024.webp 1536w" sizes="(max-width: 1920px) 100vw, 1920px"></figure><div class="wp-block-media-text__content">
+<h2 class="wp-block-heading has-base-color has-text-color" style="font-size:clamp(2rem,4vw,3.5rem);line-height:1.1">Лестницы<br>из натурального<br>дуба</h2>
+
+
+
+<p class="has-base-color has-text-color wp-block-paragraph">Индивидуальное проектирование, собственное производство, профессиональный монтаж.</p>
+
+
+
+<div class="wp-block-buttons is-layout-flex wp-block-buttons-is-layout-flex">
+<div class="wp-block-button"><a class="wp-block-button__link has-text-color has-background wp-element-button" style="color:#0f172a;background-color:#C9A84C">Заказать проект</a></div>
+</div>
+</div></div>
+
+
+<p><!-- ===== HERO 2: Картинка на фоне + текст/кнопка по центру ===== --></p>
+
+
+<div class="wp-block-cover alignfull has-background" style="background-color:#0f172a;padding-top:7rem;padding-right:2rem;padding-bottom:7rem;padding-left:2rem;min-height:80vh;aspect-ratio:unset;"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container is-layout-flow wp-block-cover-is-layout-flow">
+<h2 class="wp-block-heading has-text-align-center has-base-color has-text-color" style="font-size:clamp(2.5rem,6vw,4.5rem);line-height:1.1">Современные лестницы<br>под заказ</h2>
+
+
+
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph" style="font-size:1.25rem">От классики до хай-тека. Индивидуальный проект под ваш интерьер.</p>
+
+
+
+<div class="wp-block-buttons is-content-justification-center is-layout-flex wp-container-core-buttons-is-layout-c0117da7 wp-block-buttons-is-layout-flex" style="margin-top:2rem">
+<div class="wp-block-button is-style-outline is-style-outline--2"><a class="wp-block-button__link wp-element-button">Смотреть проекты</a></div>
+</div>
+</div></div>
+
+
+<p><!-- ===== HERO 3: Слева текст, справа 4 преимущества сеткой ===== --></p>
+
+
+<div class="wp-block-cover alignfull" style="padding-top:5rem;padding-right:2rem;padding-bottom:5rem;padding-left:2rem;min-height:60vh;aspect-ratio:unset;"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container is-layout-flow wp-block-cover-is-layout-flow">
+<div class="wp-block-columns is-layout-flex wp-container-core-columns-is-layout-8f761849 wp-block-columns-is-layout-flex">
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow" style="flex-basis:40%">
+<h2 class="wp-block-heading has-base-color has-text-color" style="font-size:clamp(2rem,4vw,3rem);line-height:1.1">Почему выбирают нас</h2>
+
+
+
+<p class="has-base-color has-text-color wp-block-paragraph">15 лет создаём лестницы, которые становятся украшением дома.</p>
+
+
+
+<div class="wp-block-buttons is-layout-flex wp-block-buttons-is-layout-flex">
+<div class="wp-block-button"><a class="wp-block-button__link has-text-color has-background wp-element-button" style="color:#ffffff;background-color:#0d9488">Подробнее</a></div>
+</div>
+</div>
+
+
+
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow" style="flex-basis:60%">
+<div class="wp-block-columns is-layout-flex wp-container-core-columns-is-layout-4f869fd9 wp-block-columns-is-layout-flex">
+<div class="wp-block-column bm-card-stack has-base-background-color has-background is-layout-flow wp-block-column-is-layout-flow" style="padding-top:1.5rem;padding-right:1.5rem;padding-bottom:1.5rem;padding-left:1.5rem">
+<p class="has-accent-color has-text-color wp-block-paragraph" style="font-size:2rem;font-weight:700">15+</p>
+
+
+
+<p class="wp-block-paragraph">лет на рынке</p>
+</div>
+
+
+
+<div class="wp-block-column bm-card-stack has-base-background-color has-background is-layout-flow wp-block-column-is-layout-flow" style="padding-top:1.5rem;padding-right:1.5rem;padding-bottom:1.5rem;padding-left:1.5rem">
+<p class="has-accent-color has-text-color wp-block-paragraph" style="font-size:2rem;font-weight:700">500+</p>
+
+
+
+<p class="wp-block-paragraph">проектов</p>
+</div>
+</div>
+
+
+
+<div class="wp-block-columns is-layout-flex wp-container-core-columns-is-layout-4f869fd9 wp-block-columns-is-layout-flex">
+<div class="wp-block-column bm-card-stack has-base-background-color has-background is-layout-flow wp-block-column-is-layout-flow" style="padding-top:1.5rem;padding-right:1.5rem;padding-bottom:1.5rem;padding-left:1.5rem">
+<p class="has-accent-color has-text-color wp-block-paragraph" style="font-size:2rem;font-weight:700">5 лет</p>
+
+
+
+<p class="wp-block-paragraph">гарантии</p>
+</div>
+
+
+
+<div class="wp-block-column bm-card-stack has-base-background-color has-background is-layout-flow wp-block-column-is-layout-flow" style="padding-top:1.5rem;padding-right:1.5rem;padding-bottom:1.5rem;padding-left:1.5rem">
+<p class="has-accent-color has-text-color wp-block-paragraph" style="font-size:2rem;font-weight:700">14 дней</p>
+
+
+
+<p class="wp-block-paragraph">срок изготовления</p>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+
+
+<p><!-- ===== HERO 4: Тёмный + 3 цифры + CTA ===== --></p>
+
+
+<div class="wp-block-cover alignfull" style="padding-top:6rem;padding-right:2rem;padding-bottom:6rem;padding-left:2rem;min-height:60vh;aspect-ratio:unset;"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container is-layout-flow wp-block-cover-is-layout-flow">
+<h2 class="wp-block-heading has-text-align-center has-base-color has-text-color" style="font-size:clamp(2rem,4vw,3.5rem);line-height:1.1">Цифры говорят сами за себя</h2>
+
+
+
+<div class="wp-block-columns is-layout-flex wp-container-core-columns-is-layout-3dd437ed wp-block-columns-is-layout-flex" style="margin-top:3rem">
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph" style="font-size:clamp(2.5rem,5vw,4rem);font-weight:700">15+</p>
+
+
+
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph">лет безупречной работы</p>
+</div>
+
+
+
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph" style="font-size:clamp(2.5rem,5vw,4rem);font-weight:700">500+</p>
+
+
+
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph">реализованных проектов</p>
+</div>
+
+
+
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph" style="font-size:clamp(2.5rem,5vw,4rem);font-weight:700">98%</p>
+
+
+
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph">клиентов рекомендуют нас</p>
+</div>
+</div>
+
+
+
+<div class="wp-block-buttons is-content-justification-center is-layout-flex wp-container-core-buttons-is-layout-c0117da7 wp-block-buttons-is-layout-flex" style="margin-top:2rem">
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" style="background-color:#C9A84C;color:#0a0a0a">Смотреть работы</a></div>
+</div>
+</div></div>
+
+
+<p><!-- ===== HERO 5: Сплит — картинка слева, текст справа ===== --></p>
+
+
+<div class="wp-block-media-text alignfull is-stacked-on-mobile is-image-fill-element is-image-fill has-background" style="background-color:#ffffff;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem"><figure class="wp-block-media-text__media"><img decoding="async" width="1920" height="1280" src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" alt="" class="wp-image-90 size-full" style="object-position:50% 50%" srcset="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.webp 1920w, http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg-300x200.webp 300w, http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg-1024x683.webp 1024w, http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg-768x512.webp 768w, http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg-1536x1024.webp 1536w" sizes="(max-width: 1920px) 100vw, 1920px"></figure><div class="wp-block-media-text__content">
+<h2 class="wp-block-heading" style="font-size:clamp(1.5rem,3vw,2.5rem);line-height:1.1">Индивидуальный подход к каждому проекту</h2>
+
+
+
+<p class="wp-block-paragraph">Выезд на замер, 3D-визуализация, согласование дизайна — всё включено в стоимость.</p>
+
+
+
+<p class="wp-block-paragraph" style="font-size:0.9rem"><strong>✓ Бесплатный замер</strong> · <strong>✓ 3D-проект</strong> · <strong>✓ Доставка и монтаж</strong></p>
+
+
+
+<div class="wp-block-buttons is-layout-flex wp-block-buttons-is-layout-flex">
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" style="background-color:#0d9488;color:#ffffff">Заказать замер</a></div>
+</div>
+</div></div>
+
+
+<p><!-- ===== HERO 6: Бирюзовый CTA с цифрами ===== --></p>
+
+
+<div class="wp-block-cover alignfull" style="padding-top:5rem;padding-right:2rem;padding-bottom:5rem;padding-left:2rem;min-height:50vh;aspect-ratio:unset;"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container is-layout-flow wp-block-cover-is-layout-flow">
+<h2 class="wp-block-heading has-text-align-center has-base-color has-text-color" style="font-size:clamp(2rem,4vw,3.5rem);line-height:1.1">Готовы начать проект?</h2>
+
+
+
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph" style="font-size:1.25rem">Рассчитаем стоимость за 1 день и пришлём каталог</p>
+
+
+
+<div class="wp-block-columns is-layout-flex wp-container-core-columns-is-layout-c6de4dfc wp-block-columns-is-layout-flex" style="margin-top:2rem">
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph" style="font-size:clamp(1.5rem,3vw,2.5rem);font-weight:700">1 день</p>
+
+
+
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph">расчёт стоимости</p>
+</div>
+
+
+
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph" style="font-size:clamp(1.5rem,3vw,2.5rem);font-weight:700">Бесплатно</p>
+
+
+
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph">замер и консультация</p>
+</div>
+
+
+
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph" style="font-size:clamp(1.5rem,3vw,2.5rem);font-weight:700">5 лет</p>
+
+
+
+<p class="has-text-align-center has-base-color has-text-color wp-block-paragraph">гарантии</p>
+</div>
+</div>
+
+
+
+<div class="wp-block-buttons is-content-justification-center is-layout-flex wp-container-core-buttons-is-layout-c0117da7 wp-block-buttons-is-layout-flex" style="margin-top:2rem">
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" style="background-color:#ffffff;color:#0d9488">Оставить заявку</a></div>
+</div>
+</div></div>
+
+
+<p><!-- ===== СЕКЦИЯ ТИПОГРАФИКИ ===== --></p>
+
+
+<div class="wp-block-cover alignfull has-background" style="background-color:#ffffff;padding-top:4rem;padding-right:2rem;padding-bottom:4rem;padding-left:2rem"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container is-layout-flow wp-block-cover-is-layout-flow">
+<h2 class="wp-block-heading has-text-align-center">Типографика — заголовки h1–h6</h2>
+
+
+
+<p class="has-text-align-center wp-block-paragraph">Все 6 уровней заголовков Gutenberg с настройками через Style Manager</p>
+
+
+
+<div style="height:2rem" aria-hidden="true" class="wp-block-spacer"></div>
+
+
+
+<h1 class="wp-block-heading" style="font-size:clamp(2rem,4vw,3.5rem)">Заголовок h1 — Современные лестницы под заказ</h1>
+
+
+
+<div style="height:1rem" aria-hidden="true" class="wp-block-spacer"></div>
+
+
+
+<h2 class="wp-block-heading" style="font-size:clamp(1.5rem,3vw,2.5rem)">Заголовок h2 — Индивидуальный подход к каждому проекту</h2>
+
+
+
+<div style="height:0.75rem" aria-hidden="true" class="wp-block-spacer"></div>
+
+
+
+<h3 class="wp-block-heading" style="font-size:clamp(1.25rem,2.5vw,1.75rem)">Заголовок h3 — Из натурального дуба с резными балясинами</h3>
+
+
+
+<div style="height:0.75rem" aria-hidden="true" class="wp-block-spacer"></div>
+
+
+
+<h4 class="wp-block-heading">Заголовок h4 — Преимущества работы с нами</h4>
+
+
+
+<div style="height:0.5rem" aria-hidden="true" class="wp-block-spacer"></div>
+
+
+
+<h5 class="wp-block-heading">Заголовок h5 — Бесплатный замер и консультация</h5>
+
+
+
+<div style="height:0.5rem" aria-hidden="true" class="wp-block-spacer"></div>
+
+
+
+<h6 class="wp-block-heading">Заголовок h6 — Массив дуба, 21 день, гарантия 5 лет</h6>
+
+
+
+<div style="height:3rem" aria-hidden="true" class="wp-block-spacer"></div>
+
+
+
+<h2 class="wp-block-heading has-text-align-center">4 размера текста (Gutenberg)</h2>
+
+
+
+<p class="wp-block-paragraph" style="font-size:2rem"><strong>Огромный</strong> — Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+
+
+
+<p class="wp-block-paragraph" style="font-size:1.5rem"><strong>Большой</strong> — Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+
+
+
+<p class="wp-block-paragraph" style="font-size:1.125rem"><strong>Средний (дефолт)</strong> — Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.</p>
+
+
+
+<p class="wp-block-paragraph" style="font-size:0.875rem"><strong>Маленький</strong> — Вспомогательный текст, подписи, сноски. Lorem ipsum dolor sit amet.</p>
+</div></div>
+
+
+<p><!-- ===== СЕКЦИЯ СПИСКОВ ===== --></p>
+
+
+<div class="wp-block-cover alignfull has-background" style="background-color:#f8f9fa;padding-top:4rem;padding-right:2rem;padding-bottom:4rem;padding-left:2rem"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container is-layout-flow wp-block-cover-is-layout-flow">
+<h2 class="wp-block-heading has-text-align-center">Списки — дизайн</h2>
+
+
+
+<div class="wp-block-columns is-layout-flex wp-container-core-columns-is-layout-8f761849 wp-block-columns-is-layout-flex">
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<h3 class="wp-block-heading">Маркированный список</h3>
+
+
+
+<ul class="wp-block-list bm-list-check">
+<li>Индивидуальное проектирование</li>
+
+
+
+<li>3D-визуализация бесплатно</li>
+
+
+
+<li>Собственное производство</li>
+
+
+
+<li>Профессиональный монтаж</li>
+
+
+
+<li>Гарантия до 5 лет</li>
+</ul>
+</div>
+
+
+
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<h3 class="wp-block-heading">Нумерованный список</h3>
+
+
+
+<ol class="wp-block-list bm-list-number">
+<li>Заявка на сайте</li>
+
+
+
+<li>Бесплатный замер</li>
+
+
+
+<li>Дизайн-проект</li>
+
+
+
+<li>Изготовление</li>
+
+
+
+<li>Монтаж под ключ</li>
+</ol>
+</div>
+</div>
+</div></div>
+
+
+<p><!-- ===== СЕКЦИЯ ТАБЛИЦЫ ===== --></p>
+
+
+<div class="wp-block-cover alignfull has-background" style="background-color:#ffffff;padding-top:4rem;padding-right:2rem;padding-bottom:4rem;padding-left:2rem"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container is-layout-flow wp-block-cover-is-layout-flow">
+<h2 class="wp-block-heading has-text-align-center">Таблица — сравнение материалов</h2>
+
+
+
+<p class="has-text-align-center wp-block-paragraph">Горизонтальный скролл на мобильных устройствах</p>
+
+
+
+<div class="wp-block-group bm-table-wrap"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
+<figure class="wp-block-table"><table class="wp-block-table"><thead><tr><th>Материал</th><th>Срок службы</th><th>Цена от</th><th>Стиль</th><th>Вес</th><th>Уход</th></tr></thead><tbody><tr><td>Дуб массив</td><td>50+ лет</td><td>120 000 ₽</td><td>Классика</td><td>Тяжёлый</td><td>Лак/масло</td></tr><tr><td>Ясень</td><td>40+ лет</td><td>95 000 ₽</td><td>Классика/модерн</td><td>Средний</td><td>Лак/масло</td></tr><tr><td>Бук</td><td>30+ лет</td><td>85 000 ₽</td><td>Классика</td><td>Тяжёлый</td><td>Лак</td></tr><tr><td>Сосна</td><td>20+ лет</td><td>55 000 ₽</td><td>Кантри</td><td>Лёгкий</td><td>Краска/лак</td></tr><tr><td>Металл</td><td>50+ лет</td><td>90 000 ₽</td><td>Лофт/хай-тек</td><td>Средний</td><td>Покраска</td></tr><tr><td>Стекло + металл</td><td>30+ лет</td><td>150 000 ₽</td><td>Хай-тек</td><td>Лёгкий</td><td>Стеклоочиститель</td></tr><tr><td>Бетон</td><td>100+ лет</td><td>200 000 ₽</td><td>Лофт/минимализм</td><td>Очень тяжёлый</td><td>Не требует</td></tr></tbody></table></figure>
+</div></div>
+</div></div>
+
+
+
+<h3 class="wp-block-heading">Хай-тек минимализм</h3>
+
+
+
+<p class="wp-block-paragraph">Стекло, нержавейка, LED-подсветка.</p>
+
+
+
+<div class="wp-block-buttons is-layout-flex wp-block-buttons-is-layout-flex">
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Подробнее</a></div>
+</div>
+
+
+</div>
+<p><!-- /wp:post-content --></p></article></main>

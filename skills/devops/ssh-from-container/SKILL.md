@@ -128,9 +128,22 @@ echo 'alias host="ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1"' >> ~/.
 - Key already authorized but fails: Try `ssh -i /path/to/key` explicitly — the default key search may not find your keys if `$HOME` is unusual.
 - **Vault operations via SSH**: When the host has a secure vault (`/opt/data/vault/vault.py` on host) that's owned by root and inaccessible from the container, run vault.py via SSH to the host with explicit `-i` key:
   ```bash
-  ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1 \\
+  ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1 \\\\
     "python3 /opt/data/vault/vault.py save <name> <value> [--description ...]"
-  ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1 \\
+  ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1 \\\\
     "python3 /opt/data/vault/vault.py list"
   ```
   This works even when the vault file on the container side has `root:root` ownership and `chmod 700`.
+- **Heredocs timeout in pexpect**: `cat >> file << EOF` with multi-line heredocs causes pexpect timeouts. Use line-by-line `echo` approach or printf.
+- **Echo with special chars fails over SSH**: Characters like `{`, `}`, `$`, backtick in `echo "text {...}"` get eaten or cause shell errors. For multi-line blocks with curly braces, the most reliable approach is:
+  ```python
+  # Write a Python script TO the host, then execute it
+  child.sendline("cat > /tmp/write_it.py << 'PYEOF'")
+  child.expect('> ', timeout=3)
+  child.sendline("open('/etc/caddy/Caddyfile','a').write('\\\\n\\\\n# My block\\\\nsite.nip.io {\\\\n    reverse_proxy 127.0.0.1:8080\\\\n}' + chr(10))")
+  child.expect('> ', timeout=3)
+  child.sendline('PYEOF')
+  child.expect('[#$] ', timeout=5)
+  child.sendline('python3 /tmp/write_it.py')
+  ```
+  This avoids all shell escaping issues because the Python code handles the special characters as string literals.

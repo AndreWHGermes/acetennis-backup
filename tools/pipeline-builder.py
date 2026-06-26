@@ -22,7 +22,7 @@ PIPELINE_DAG = {
             "name": "Исследование",
             "parallel": ["business-assistant", "scout", "growth-agent", "rlm-analyst"],
             "description": "Стратегия + референсы + воронка + анализ — всё параллельно",
-            "synthesize": True  # Synthesizer собирает результаты перед следующей стадией
+            "synthesize": True
         },
         {
             "name": "Проектирование",
@@ -31,9 +31,15 @@ PIPELINE_DAG = {
             "synthesize": True
         },
         {
+            "name": "Изображения",
+            "parallel": ["image-artist"],
+            "description": "Художник создаёт изображения по заданию дизайнера",
+            "synthesize": True
+        },
+        {
             "name": "Реализация",
             "parallel": ["chief-programmer"],
-            "description": "Вёрстка и деплой (один, но можно расширить)",
+            "description": "Вёрстка и деплой с готовыми изображениями",
             "synthesize": False
         },
         {

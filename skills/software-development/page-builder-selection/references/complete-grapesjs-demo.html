@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GrapesJS — Page Builder</title>
+  <link rel="stylesheet" href="https://unpkg.com/grapesjs/dist/css/grapes.min.css">
+  <link rel="stylesheet" href="grapesjs-plugin-toolbox.min.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .topbar { position:fixed; top:0; left:0; right:0; z-index:999; background:#1a1a2e; color:#fff; padding:8px 16px; display:flex; align-items:center; gap:8px; height:44px; font-size:13px; }
+    .topbar .logo { font-weight:700; margin-right:auto; }
+    .topbar button { background:#4f46e5; color:#fff; border:none; padding:6px 12px; border-radius:5px; cursor:pointer; font-size:12px; }
+    .topbar .green { background:#059669; }
+    .topbar .orange { background:#d97706; }
+    #gjs { margin-top: 44px; height: calc(100vh - 44px); }
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <span class="logo">GrapesJS + Toolbox</span>
+  <button class="green" onclick="saveProject()">Сохранить</button>
+  <button class="orange" onclick="loadProject()">Загрузить</button>
+  <button onclick="exportHTML()">Экспорт HTML</button>
+</div>
+<div id="gjs"></div>
+
+<script src="https://unpkg.com/grapesjs"></script>
+<script src="grapesjs-plugin-toolbox.min.js"></script>
+
+<script>
+var editor = grapesjs.init({
+  container: '#gjs',
+  fromElement: true,            // обязательно — иначе iframe может быть пуст
+  storageManager: false,        // не используем встроенное хранилище
+  selectorManager: { label: 'Классы' },
+  plugins: ['grapesjs-plugin-toolbox'],
+  pluginsOpts: {
+    'grapesjs-plugin-toolbox': {
+      panels: 0, resizer: 1, breadcrumbs: 1, palette: 1, traitsInSm: 1,
+      labelGrid: 'CSS Grid', categoryGrid: 'Сетка',
+      gridClass: 'grid', gridCellClass: 'grid-cell', cellItemClass: 'cell-item'
+    }
+  },
+  // ===== Style Manager — полный набор секторов =====
+  styleManager: {
+    sectors: [
+      { name: 'CSS Grid', open: true,
+        buildProps: ['display','grid-template-columns','grid-template-rows','gap','grid-column','grid-row','align-items','justify-items'],
+        properties: [
+          { property: 'display', type: 'select', defaults: 'block', options: [
+            { value: 'block', name: 'Блочный' }, { value: 'flex', name: 'Flexbox' },
+            { value: 'grid', name: 'CSS Grid' }
+          ]},
+          { property: 'grid-template-columns', type: 'input', label: 'Колонки', placeholder: '1fr 1fr 1fr' },
+          { property: 'grid-template-rows', type: 'input', label: 'Строки', placeholder: 'auto auto' },
+          { property: 'gap', type: 'integer', label: 'Gap', defaults: 0, units: ['px'] },
+          { property: 'grid-column', type: 'input', label: 'Span колонок', placeholder: 'span 2' },
+          { property: 'grid-row', type: 'input', label: 'Span строк', placeholder: 'span 2' }
+        ]
+      },
+      { name: 'Размеры', open: true, buildProps: ['width','height','padding','margin'] },
+      { name: 'Оформление', open: true, buildProps: ['background-color','border-radius','box-shadow'] },
+      { name: 'Текст', open: false, buildProps: ['font-size','font-weight','color','text-align'] },
+      { name: 'Flexbox', open: false, buildProps: ['flex-direction','justify-content','align-items','gap','flex'] }
+    ]
+  }
+});
+
+// ===== ПРЕСЕТЫ БЛОКОВ =====
+// Регистрируются сразу после init() — не обязательно ждать load event
+
+// --- сетки ---
+editor.BlockManager.add('grid2', { label: '2 колонки', category: 'Сетка',
+  content: '<div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;"><div style="background:#f3f4f6;border-radius:12px;padding:20px;min-height:80px;">Блок 1</div><div style="background:#f3f4f6;border-radius:12px;padding:20px;min-height:80px;">Блок 2</div></div>' });
+editor.BlockManager.add('grid3', { label: '3 колонки', category: 'Сетка',
+  content: '<div class="grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding:16px;"><div style="background:#f3f4f6;border-radius:12px;padding:20px;">1</div><div style="background:#f3f4f6;border-radius:12px;padding:20px;">2</div><div style="background:#f3f4f6;border-radius:12px;padding:20px;">3</div></div>' });
+editor.BlockManager.add('grid-asym', { label: '2:1 колонки', category: 'Сетка',
+  content: '<div class="grid" style="display:grid;grid-template-columns:2fr 1fr;gap:16px;padding:16px;"><div style="background:#eef2ff;border-radius:12px;padding:24px;font-weight:600;">Большая 2fr</div><div style="background:#f3f4f6;border-radius:12px;padding:24px;">Малая 1fr</div></div>' });
+
+// --- bento ---
+editor.BlockManager.add('bento-hero', { label: 'Hero 2x2+3', category: 'Bento',
+  content: '<div class="grid" style="display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:16px;padding:16px;"><div style="grid-column:span 2;grid-row:span 2;background:linear-gradient(135deg,#1e1b4b,#4338ca);color:#fff;border-radius:16px;padding:32px;"><h3 style="margin:0;">Главный 2x2</h3></div><div style="background:#f3f4f6;border-radius:12px;padding:20px;"><h4 style="margin:0;">A</h4></div><div style="background:#f3f4f6;border-radius:12px;padding:20px;"><h4 style="margin:0;">B</h4></div><div style="background:#fef2f2;border-radius:12px;padding:20px;"><h4 style="margin:0;">C</h4></div></div>' });
+editor.BlockManager.add('bento-wide', { label: 'Блок 2x1', category: 'Bento',
+  content: '<div style="background:#ecfdf5;border-radius:16px;padding:24px;grid-column:span 2;border:2px dashed #059669;display:flex;align-items:center;justify-content:center;">span 2 колонки</div>' });
+editor.BlockManager.add('bento-tall', { label: 'Блок 1x2', category: 'Bento',
+  content: '<div style="background:#fef2f2;border-radius:16px;padding:24px;grid-row:span 2;border:2px dashed #dc2626;display:flex;align-items:center;justify-content:center;">span 2 ряда</div>' });
+
+// --- карточки ---
+editor.BlockManager.add('card-basic', { label: 'Карточка', category: 'Карточки',
+  content: '<div class="card" style="border:1px solid #e5e7eb;border-radius:12px;padding:24px;text-align:center;background:#fff;"><h4 style="margin:0;">Заголовок</h4><p style="font-size:0.85rem;color:#666;">Описание</p></div>' });
+editor.BlockManager.add('cards-3col', { label: '3 карточки', category: 'Карточки',
+  content: '<div class="grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;padding:16px;"><div class="card" style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;background:#fff;"><h4>Услуга</h4></div><div class="card" style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;background:#fff;"><h4>Услуга</h4></div><div class="card" style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;background:#fff;"><h4>Услуга</h4></div></div>' });
+editor.BlockManager.add('card-wide', { label: 'Карточка 2x1', category: 'Карточки',
+  content: '<div class="card" style="border:1px solid #e5e7eb;border-radius:12px;padding:24px;background:#fff;grid-column:span 2;display:flex;gap:20px;"><div style="width:64px;height:64px;background:#eef2ff;border-radius:14px;flex-shrink:0;"></div><div><h4 style="margin:0;">На 2 колонки</h4><p style="font-size:0.85rem;color:#666;">grid-column: span 2</p></div></div>' });
+editor.BlockManager.add('card-tall', { label: 'Карточка 1x2', category: 'Карточки',
+  content: '<div class="card" style="border:1px solid #e5e7eb;border-radius:12px;padding:24px;background:#fff;grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;"><h4 style="margin:0;">На 2 ряда</h4><p style="font-size:0.85rem;color:#666;">grid-row: span 2</p></div>' });
+
+// ===== ЗАГРУЗКА КОНТЕНТА =====
+// ВАЖНО: editor.on('load') срабатывает ДО того, как мы регистрируем хендлер.
+// Поэтому контент загружаем синхронно сразу после регистрации блоков.
+
+var savedData = null;
+try { savedData = localStorage.getItem('gjs'); } catch(e) {}
+
+if (savedData) {
+  try { editor.loadProjectData(JSON.parse(savedData)); } catch(e) {}
+} else {
+  // Демо-контент при первом запуске
+  editor.setComponents(
+    '<section style="padding:60px 20px;background:#eef2ff;text-align:center;">' +
+      '<h1 style="font-size:48px;">Добро пожаловать</h1>' +
+      '<p style="font-size:18px;color:#666;">Начните с этого шаблона</p>' +
+    '</section>' +
+    '<section style="padding:60px 20px;">' +
+      '<h2>Пресеты сеток</h2>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">' +
+        '<div style="background:#f9fafb;border-radius:16px;padding:24px;text-align:center;">CSS Grid</div>' +
+        '<div style="background:#f9fafb;border-radius:16px;padding:24px;text-align:center;">Bento</div>' +
+        '<div style="background:#f9fafb;border-radius:16px;padding:24px;text-align:center;">Карточки</div>' +
+      '</div>' +
+    '</section>'
+  );
+  // Сразу сохраняем, чтоб при перезагрузке не сбросилось
+  try { localStorage.setItem('gjs', JSON.stringify(editor.getProjectData())); } catch(e) {}
+}
+
+// ===== АВТОСОХРАНЕНИЕ =====
+// Используем набор событий, а не просто 'update'
+editor.on('component:update component:add component:remove styleManager:change', function() {
+  try { localStorage.setItem('gjs', JSON.stringify(editor.getProjectData())); } catch(e) {}
+});
+
+// Открываем панель блоков
+setTimeout(function() {
+  var btn = editor.Panels.getButton('views', 'open-blocks');
+  if (btn) btn.set('active', true);
+}, 500);
+
+function saveProject() { try { localStorage.setItem('gjs', JSON.stringify(editor.getProjectData())); } catch(e) {} }
+function loadProject() {
+  try {
+    var d = localStorage.getItem('gjs');
+    if (d) editor.loadProjectData(JSON.parse(d));
+  } catch(e) {}
+}
+function exportHTML() {
+  var h = editor.getHtml().replace(/<style>[\s\S]*?<\/style>/, '');
+  var full = '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Site</title></head><body>'+h+'</body></html>';
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([full], {type:'text/html'}));
+  a.download = 'site.html'; a.click();
+}
+</script>
+</body>
+</html>

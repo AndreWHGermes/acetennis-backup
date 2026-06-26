@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" width="1200" height="1600">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0F4F8"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A202C"/>
+      <stop offset="100%" stop-color="#2D3748"/>
+    </linearGradient>
+    <linearGradient id="levelBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4FACFE"/>
+      <stop offset="100%" stop-color="#00F2FE"/>
+    </linearGradient>
+    <linearGradient id="levelOrange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FA709A"/>
+      <stop offset="100%" stop-color="#FEE140"/>
+    </linearGradient>
+    <linearGradient id="levelGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#43E97B"/>
+      <stop offset="100%" stop-color="#38F9D7"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="115%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#00000020"/>
+    </filter>
+    <filter id="shadowLight" x="-5%" y="-5%" width="115%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#00000015"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8899AA"/>
+    </marker>
+  </defs>
+
+  <!-- Фон -->
+  <rect width="1200" height="1600" fill="url(#bgGrad)" rx="0"/>
+
+  <!-- Заголовок -->
+  <rect x="250" y="30" width="700" height="70" rx="14" fill="url(#headerGrad)" filter="url(#shadow)"/>
+  <text x="600" y="75" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="bold" fill="white" text-anchor="middle" letter-spacing="2">⚙️ НАЗВАНИЕ СХЕМЫ</text>
+
+  <text x="600" y="130" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#718096" text-anchor="middle">Подзаголовок — краткое описание</text>
+
+  <!-- Стрелка вниз -->
+  <line x1="600" y1="150" x2="600" y2="185" stroke="#8899AA" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- БЛОК 1 — например ВХОД -->
+  <rect x="100" y="195" width="1000" height="70" rx="12" fill="url(#levelBlue)" filter="url(#shadow)"/>
+  <text x="130" y="240" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="white">📥 НАЗВАНИЕ БЛОКА 1</text>
+
+  <rect x="320" y="206" width="200" height="48" rx="10" fill="white" opacity="0.2"/>
+  <text x="420" y="238" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="white" text-anchor="middle" font-weight="bold">Элемент 1</text>
+
+  <rect x="545" y="206" width="200" height="48" rx="10" fill="white" opacity="0.2"/>
+  <text x="645" y="238" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="white" text-anchor="middle" font-weight="bold">Элемент 2</text>
+
+  <rect x="770" y="206" width="200" height="48" rx="10" fill="white" opacity="0.2"/>
+  <text x="870" y="238" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="white" text-anchor="middle" font-weight="bold">Элемент 3</text>
+
+  <!-- Стрелка -->
+  <line x1="600" y1="265" x2="600" y2="300" stroke="#8899AA" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ГРУППА КАРТОЧЕК -->
+  <rect x="60" y="310" width="1080" height="250" rx="14" fill="white" filter="url(#shadowLight)" stroke="#4FACFE" stroke-width="2"/>
+  <rect x="60" y="310" width="1080" height="45" rx="14" fill="url(#levelBlue)"/>
+  <rect x="60" y="340" width="1080" height="15" rx="0" fill="url(#levelBlue)"/>
+  <text x="600" y="340" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">🔷 НАЗВАНИЕ ГРУППЫ</text>
+
+  <!-- Карточка агента 1 -->
+  <rect x="90" y="375" width="240" height="165" rx="10" fill="#F7FAFC" stroke="#E2E8F0" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="210" y="415" font-family="Arial, Helvetica, sans-serif" font-size="28">🎯</text>
+  <text x="210" y="445" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#2B6CB0" text-anchor="middle">Имя агента</text>
+  <text x="210" y="467" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Описание строки 1</text>
+  <text x="210" y="485" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Описание строки 2</text>
+  <text x="210" y="503" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Описание строки 3</text>
+  <text x="210" y="525" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#718096" text-anchor="middle" font-style="italic">"Ключевой вопрос"</text>
+
+  <!-- Карточка агента 2 -->
+  <rect x="350" y="375" width="240" height="165" rx="10" fill="#F7FAFC" stroke="#E2E8F0" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="470" y="415" font-family="Arial, Helvetica, sans-serif" font-size="28">🛠️</text>
+  <text x="470" y="445" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#2B6CB0" text-anchor="middle">Имя агента 2</text>
+  <text x="470" y="467" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Описание строки 1</text>
+  <text x="470" y="485" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Описание строки 2</text>
+  <text x="470" y="503" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Описание строки 3</text>
+  <text x="470" y="525" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#718096" text-anchor="middle" font-style="italic">"Ключевой вопрос"</text>
+
+  <!-- Карточка агента 3 -->
+  <rect x="610" y="375" width="240" height="165" rx="10" fill="#F7FAFC" stroke="#E2E8F0" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="730" y="415" font-family="Arial, Helvetica, sans-serif" font-size="28">📊</text>
+  <text x="730" y="445" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#2B6CB0" text-anchor="middle">Имя агента 3</text>
+  <text x="730" y="467" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Описание строки 1</text>
+  <text x="730" y="485" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Описание строки 2</text>
+  <text x="730" y="503" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Описание строки 3</text>
+  <text x="730" y="525" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#718096" text-anchor="middle" font-style="italic">"Ключевой вопрос"</text>
+
+  <!-- Карточка агента 4 -->
+  <rect x="870" y="375" width="240" height="165" rx="10" fill="#F7FAFC" stroke="#E2E8F0" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="990" y="415" font-family="Arial, Helvetica, sans-serif" font-size="28">🔬</text>
+  <text x="990" y="445" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#2B6CB0" text-anchor="middle">Имя агента 4</text>
+  <text x="990" y="467" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Описание строки 1</text>
+  <text x="990" y="485" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Описание строки 2</text>
+  <text x="990" y="503" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Описание строки 3</text>
+  <text x="990" y="525" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#718096" text-anchor="middle" font-style="italic">"Ключевой вопрос"</text>
+
+  <!-- Стрелка вниз -->
+  <line x1="600" y1="563" x2="600" y2="595" stroke="#8899AA" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ЕЩЁ ГРУППА — оранжевая -->
+  <rect x="160" y="605" width="880" height="200" rx="14" fill="white" filter="url(#shadowLight)" stroke="#FA709A" stroke-width="2"/>
+  <rect x="160" y="605" width="880" height="45" rx="14" fill="url(#levelOrange)"/>
+  <rect x="160" y="635" width="880" height="15" rx="0" fill="url(#levelOrange)"/>
+  <text x="600" y="635" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">🔶 ГРУППА 2</text>
+
+  <!-- Большая карточка на полгруппы -->
+  <rect x="190" y="670" width="400" height="120" rx="10" fill="#FFF5F5" stroke="#FA709A" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="250" y="710" font-family="Arial, Helvetica, sans-serif" font-size="28">🎯</text>
+  <text x="270" y="710" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#C53030" text-anchor="start">Название — должность</text>
+  <text x="210" y="735" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#4A5568">• Пункт описания 1</text>
+  <text x="210" y="755" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#4A5568">• Пункт описания 2</text>
+  <text x="210" y="775" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#4A5568">• Пункт описания 3</text>
+
+  <!-- Вторая карточка -->
+  <rect x="610" y="670" width="400" height="120" rx="10" fill="#FFF5F5" stroke="#FA709A" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="670" y="710" font-family="Arial, Helvetica, sans-serif" font-size="28">🔄</text>
+  <text x="690" y="710" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#C53030" text-anchor="start">Название 2</text>
+  <text x="630" y="735" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#4A5568">• Пункт описания 1</text>
+  <text x="630" y="755" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#4A5568">• Пункт описания 2</text>
+  <text x="630" y="775" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#4A5568">• Пункт описания 3</text>
+
+  <!-- Стрелка -->
+  <line x1="600" y1="808" x2="600" y2="840" stroke="#8899AA" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ГРУППА 3 — зелёная, с 2 рядами карточек -->
+  <rect x="60" y="850" width="1080" height="350" rx="14" fill="white" filter="url(#shadowLight)" stroke="#43E97B" stroke-width="2"/>
+  <rect x="60" y="850" width="1080" height="45" rx="14" fill="url(#levelGreen)"/>
+  <rect x="60" y="880" width="1080" height="15" rx="0" fill="url(#levelGreen)"/>
+  <text x="600" y="880" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">🟢 ГРУППА 3 — Исполнители</text>
+
+  <!-- Ряд 1: 4 узких карточки -->
+  <rect x="85" y="915" width="240" height="130" rx="10" fill="#F0FFF4" stroke="#43E97B" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="205" y="955" font-family="Arial, Helvetica, sans-serif" font-size="26">🔍</text>
+  <text x="205" y="980" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#276749" text-anchor="middle">Имя</text>
+  <text x="205" y="1000" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Краткое описание</text>
+  <text x="205" y="1020" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Вторая строка</text>
+
+  <rect x="345" y="915" width="240" height="130" rx="10" fill="#F0FFF4" stroke="#43E97B" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="465" y="955" font-family="Arial, Helvetica, sans-serif" font-size="26">📊</text>
+  <text x="465" y="980" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#276749" text-anchor="middle">Имя 2</text>
+  <text x="465" y="1000" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Краткое описание</text>
+  <text x="465" y="1020" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Вторая строка</text>
+
+  <rect x="605" y="915" width="240" height="130" rx="10" fill="#F0FFF4" stroke="#43E97B" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="725" y="955" font-family="Arial, Helvetica, sans-serif" font-size="26">📈</text>
+  <text x="725" y="980" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#276749" text-anchor="middle">Имя 3</text>
+  <text x="725" y="1000" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Краткое описание</text>
+  <text x="725" y="1020" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Вторая строка</text>
+
+  <rect x="865" y="915" width="245" height="130" rx="10" fill="#F0FFF4" stroke="#43E97B" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="988" y="955" font-family="Arial, Helvetica, sans-serif" font-size="26">🏗️</text>
+  <text x="988" y="980" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#276749" text-anchor="middle">Имя 4</text>
+  <text x="988" y="1000" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Краткое описание</text>
+  <text x="988" y="1020" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568" text-anchor="middle">Вторая строка</text>
+
+  <!-- Ряд 2: широкие карточки -->
+  <rect x="85" y="1060" width="325" height="120" rx="10" fill="#F0FFF4" stroke="#43E97B" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="160" y="1100" font-family="Arial, Helvetica, sans-serif" font-size="26">🎨</text>
+  <text x="175" y="1100" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#276749" text-anchor="start">Имя 5</text>
+  <text x="135" y="1125" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568">Описание строки 1</text>
+  <text x="135" y="1143" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568">Описание строки 2</text>
+  <text x="135" y="1165" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#718096" font-style="italic">"Девиз"</text>
+
+  <rect x="430" y="1060" width="325" height="120" rx="10" fill="#F0FFF4" stroke="#43E97B" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="505" y="1100" font-family="Arial, Helvetica, sans-serif" font-size="26">✍️</text>
+  <text x="520" y="1100" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#276749" text-anchor="start">Имя 6</text>
+  <text x="480" y="1125" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568">Описание строки 1</text>
+  <text x="480" y="1143" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568">Описание строки 2</text>
+  <text x="480" y="1165" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#718096" font-style="italic">"Девиз"</text>
+
+  <rect x="775" y="1060" width="335" height="120" rx="10" fill="#F0FFF4" stroke="#43E97B" stroke-width="1" filter="url(#shadowLight)"/>
+  <text x="840" y="1100" font-family="Arial, Helvetica, sans-serif" font-size="26">💻</text>
+  <text x="855" y="1100" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#276749" text-anchor="start">Имя 7</text>
+  <text x="810" y="1125" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568">Описание строки 1</text>
+  <text x="810" y="1143" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568">Описание строки 2</text>
+  <text x="810" y="1165" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#718096" font-style="italic">"Девиз"</text>
+
+  <!-- Стрелка -->
+  <line x1="600" y1="1203" x2="600" y2="1240" stroke="#8899AA" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ВЫХОД -->
+  <rect x="100" y="1250" width="1000" height="70" rx="12" fill="url(#levelOrange)" filter="url(#shadow)"/>
+  <text x="130" y="1295" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="white">📤 НАЗВАНИЕ БЛОКА ВЫХОДА</text>
+
+  <rect x="320" y="1261" width="180" height="48" rx="10" fill="white" opacity="0.25"/>
+  <text x="410" y="1293" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="white" text-anchor="middle" font-weight="bold">Выход 1</text>
+
+  <rect x="520" y="1261" width="180" height="48" rx="10" fill="white" opacity="0.25"/>
+  <text x="610" y="1293" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="white" text-anchor="middle" font-weight="bold">Выход 2</text>
+
+  <rect x="720" y="1261" width="180" height="48" rx="10" fill="white" opacity="0.25"/>
+  <text x="810" y="1293" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="white" text-anchor="middle" font-weight="bold">Выход 3</text>
+
+  <rect x="920" y="1261" width="150" height="48" rx="10" fill="white" opacity="0.25"/>
+  <text x="995" y="1293" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="white" text-anchor="middle" font-weight="bold">Выход 4</text>
+
+  <!-- Подвал -->
+  <rect x="300" y="1370" width="600" height="50" rx="10" fill="#1A202C" opacity="0.9" filter="url(#shadow)"/>
+  <text x="600" y="1402" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="white" text-anchor="middle">Статус • Количество элементов • Дата</text>
+
+  <text x="600" y="1450" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#A0AEC0" text-anchor="middle">Название v1.0 • Месяц Год</text>
+
+  <!-- Легенда -->
+  <rect x="30" y="30" width="180" height="135" rx="8" fill="white" filter="url(#shadowLight)" stroke="#CBD5E0" stroke-width="1"/>
+  <text x="120" y="52" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#4A5568" text-anchor="middle">📋 Условные обозначения</text>
+  <rect x="40" y="63" width="14" height="14" rx="3" fill="url(#levelBlue)"/>
+  <text x="60" y="75" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568">Группа 1</text>
+  <rect x="40" y="85" width="14" height="14" rx="3" fill="url(#levelOrange)"/>
+  <text x="60" y="97" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568">Группа 2</text>
+  <rect x="40" y="107" width="14" height="14" rx="3" fill="url(#levelGreen)"/>
+  <text x="60" y="119" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568">Группа 3</text>
+  <line x1="40" y1="134" x2="54" y2="134" stroke="#8899AA" stroke-width="2"/>
+  <text x="60" y="138" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4A5568">Поток данных</text>
+</svg>

@@ -1,0 +1,16 @@
+{
+  "id": "kie.ai",
+  "service": "Kie.ai - AI API агрегатор (изображения, видео, музыка)",
+  "account": {
+    "email": "anres87@gmail.com",
+    "name": "Андрей Вишняков"
+  },
+  "keys": {
+    "standard": "9b4454ede842bf5d1191c30ba0d8bbbc",
+    "extended": "027f7c2526c5eb7a73450bed0560868e1dab7ed2fa7ca20fadbe626ba3281364"
+  },
+  "balance": 92.5,
+  "api_base": "https://api.kie.ai",
+  "notes": "Расширенный ключ — повышенные лимиты. Стандартный — 92.5 кредитов.",
+  "saved_at": "2026-06-25T06:30:49.504084"
+}

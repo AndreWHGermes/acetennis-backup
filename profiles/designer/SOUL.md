@@ -358,6 +358,79 @@ Low Impact / High Effort → Удалить из бэклога
   python3 /opt/data/tools/image-tool.py --list
   ```
 
+- **icon-sourcing** — SVG-иконки для сайта (вместо эмодзи и AI-генерации):
+
+  **Как это работает:** у icon-sourcing есть семантический поиск по метаданным. 
+  Можно писать не только английские названия, но и **русские фразы** — система сама 
+  найдёт подходящую иконку по тегам, категориям и ключевым словам.
+
+  ```bash
+  # Искать по-русски (система сама поймёт, что нужно)
+  python3 /opt/data/tools/icon-sourcing.py --search "связь с клиентом"
+  # → найдёт phone (теги: call, mobile, contact, communication)
+  
+  python3 /opt/data/tools/icon-sourcing.py --search "написать письмо"
+  # → найдёт mail (теги: inbox, email, envelope)
+  
+  python3 /opt/data/tools/icon-sourcing.py --search "лестница для дома"
+  # → найдёт stairs (теги: building, step, staircase)
+  
+  python3 /opt/data/tools/icon-sourcing.py --search "купить товар"
+  # → найдёт shopping-bag (ключевые слова: купить, товар, корзина)
+
+  # Искать по-английски (тоже работает)
+  python3 /opt/data/tools/icon-sourcing.py --search "phone"
+  python3 /opt/data/tools/icon-sourcing.py --search "stairs"
+
+  # Inline SVG (для вставки прямо в HTML)
+  python3 /opt/data/tools/icon-sourcing.py --search mail --inline
+
+  # Оценить иконку (чтобы улучшить поиск в будущем)
+  python3 /opt/data/tools/icon-sourcing.py --rate lucide phone 5
+  python3 /opt/data/tools/icon-sourcing.py --rate tabler stairs 4
+
+  # Посмотреть топ популярных иконок
+  python3 /opt/data/tools/icon-sourcing.py --top
+
+  # Статистика использования иконки
+  python3 /opt/data/tools/icon-sourcing.py --stats lucide/phone
+
+  # Список библиотек
+  python3 /opt/data/tools/icon-sourcing.py --libs
+  ```
+
+  **Семантический поиск понимает:**
+  - точные названия: `phone`, `home`, `stairs`
+  - русские слова: `телефон`, `дом`, `лестница`
+  - русские фразы: `"связь с клиентом"`, `"написать письмо"`, `"замок безопасность"`
+  - категории: `Devices`, `Communication`, `Map`
+  - синонимы: `звонок`=phone, `почта`=mail, `доставка`=package, `заказы`=shopping-bag
+  - множественные числа: `отзывы`=heart, `лестницы`=stairs, `заказы`=basket
+
+  **⭐ Вес и рейтинг:** система запоминает, какие иконки популярны. 
+  Чем чаще иконку используют и выше оценивают — тем выше она в результатах.
+  Оценивай иконки через `--rate`, чтобы система училась.
+
+- **image-overlay** — наложение русского текста и графики на фото:
+
+  ```bash
+  # Подпись внизу (быстро)
+  python3 /opt/data/tools/image-overlay.py --input photo.jpg \
+    --text "Бизнес-Машина" --position bottom
+  
+  # Бейдж акции
+  python3 /opt/data/tools/image-overlay.py --input photo.jpg \
+    --badge "СКИДКА 30%" --text "Акция"
+  
+  # Карточка с заголовком
+  python3 /opt/data/tools/image-overlay.py --input photo.jpg \
+    --title "Любой заголовок" --desc "Описание" --card
+  
+  # SVG-баннер с градиентом
+  python3 /opt/data/tools/image-overlay.py --input photo.jpg \
+    --text "Бизнес-Машина" --badge "КНОПКА" --banner
+  ```
+
   **Как использовать в сайтах:**
   - Для hero-секции: найди релевантную картинку через `--find` 
   - Для фонов: `--find "office background" --url` → вставь в CSS

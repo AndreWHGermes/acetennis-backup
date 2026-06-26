@@ -1,0 +1,71 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "bm/card",
+    "title": "BM Card",
+    "category": "design",
+    "icon": "cover-image",
+    "description": "Card with flexible image modes, border and shadow",
+    "keywords": ["card", "box", "image"],
+    "version": "1.0.0",
+    "textdomain": "bm-blocks",
+    "attributes": {
+        "imageMode": {
+            "type": "string",
+            "default": "top"
+        },
+        "imageUrl": {
+            "type": "string",
+            "default": ""
+        },
+        "imageId": {
+            "type": "number",
+            "default": 0
+        },
+        "imageAlt": {
+            "type": "string",
+            "default": ""
+        },
+        "borderWidth": {
+            "type": "number",
+            "default": 0
+        },
+        "borderColor": {
+            "type": "string",
+            "default": ""
+        },
+        "borderRadius": {
+            "type": "number",
+            "default": 8
+        },
+        "shadow": {
+            "type": "boolean",
+            "default": false
+        },
+        "overlayOpacity": {
+            "type": "number",
+            "default": 50
+        }
+    },
+    "supports": {
+        "align": true,
+        "color": {
+            "text": true,
+            "background": true
+        },
+        "spacing": {
+            "padding": true,
+            "margin": true
+        },
+        "anchor": true,
+        "__experimentalBorder": {
+            "color": true,
+            "radius": true,
+            "width": true,
+            "style": true
+        }
+    },
+    "usesContext": ["postId"],
+    "style": "file:../../build/card/style-index.css",
+    "render": "file:./render.php"
+}

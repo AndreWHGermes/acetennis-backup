@@ -1,0 +1,17 @@
+/* BM Slider */
+.bm-slider-wrap {
+  position: relative;
+}
+
+.bm-slider-wrap .splide__slide {
+  display: flex;
+  align-items: stretch;
+}
+
+.bm-slider-wrap .splide__slide > * {
+  width: 100%;
+}
+
+.bm-slider-editor-label {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}

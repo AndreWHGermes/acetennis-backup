@@ -38,6 +38,227 @@ Serve static web pages/sites on the server by configuring the host's Caddy rever
 
 **Последствия нарушения:** пользователь видит битую/пустую страницу → потеря доверия → «ты не доделал работу, ты тратишь наше время».
 
+## 🚨 КРИТИЧЕСКОЕ: ПУСТЫЕ СТРОКИ В Caddyfile — НЕ УДАЛЯТЬ
+
+**Caddyfile использует пустые строки как разделители между блоками сайтов.** Если удалить пустые строки (например через `grep -v '^$'` или любое другое сжатие), следующий блок будет интерпретирован как директива предыдущего, а не как новый сайт.
+
+**Симптом ошибки:** `unrecognized directive: sitename.91.132.57.16.nip.io` или `ambiguous site definition`
+
+**Что НЕЛЬЗЯ делать с Caddyfile:**
+```bash
+# ❌ НИКОГДА — удалит разделители между блоками
+grep -v '^$' /etc/caddy/Caddyfile  # СЛОМАЕТ конфиг
+
+# ❌ НИКОГДА — sed с флагом /d без проверки
+sed -i '/marketplace/,/^}/d' /etc/caddy/Caddyfile  # Удалит всё между первым совпадением и первой }
+
+# ❌ НИКОГДА — удаление пустых строк
+tr -s '\n' < /etc/caddy/Caddyfile  # СЛОМАЕТ конфиг
+```
+
+**Что МОЖНО делать:**
+```bash
+# ✅ Таргетное удаление конкретной строки с директивой
+sed -i '/unwanted-directive/d' /etc/caddy/Caddyfile
+
+# ✅ Или удаление конкретной строки по номеру
+sed -i '14d' /etc/caddy/Caddyfile
+
+# ✅ Всегда проверять после редактирования:
+caddy validate --config /etc/caddy/Caddyfile
+```
+
+**Добавление нового блока в конец файла (безопасный способ):**
+```bash
+cat >> /etc/caddy/Caddyfile << 'EOF'
+
+mysite.91.132.57.16.nip.io {
+    reverse_proxy 172.17.0.3:8097
+}
+EOF
+```
+Обратите внимание: пустая строка перед `mysite...` — это разделитель, она обязательна.
+
+## 🚨 ОПАСНОСТЬ: `sed -i '/pattern1/,/pattern2/d'` с overlapping паттернами
+
+Когда используешь `sed -i '/START/,/END/d'` для удаления блоков между двумя паттернами, sed удаляет ВСЁ от первого вхождения START до первого вхождения END. Если в файле есть ДВЕ секции, начинающиеся с одной строки (например, два одинаковых комментария `# Marketplace Dashboard`), sed удалит от ПЕРВОЙ такой строки до ПЕРВОЙ закрывающей `}` после неё. Это может уничтожить соседние блоки.
+
+**Симптом:** после `sed -i '/pattern1/,/^}/d'` в файле остаются неполные блоки без закрывающих `}`. Caddy validate может пройти (если файл всё ещё валиден), но блок может быть удалён.
+
+**Правило:** не используй `sed -i '/START/,/END/d'` для удаления блоков в Caddyfile, если START может совпасть с другими строками. Лучше:
+1. Удалить конкретные строки по номеру: `sed -i '100d' /etc/caddy/Caddyfile`
+2. Или использовать Python для точного удаления: прочитать файл, найти точные границы блоков, перезаписать
+
+**Также опасно:** `sed -i '/marketplace.91/d' /etc/caddy/Caddyfile` — удалит ВСЕ строки с этим паттерном. Если их несколько, удалит все.
+
+## Диагностика: `cat -A` для проверки непечатных символов
+
+Когда Caddyfile не парсится, но выглядит правильным, используй `cat -A` для проверки:
+
+```bash
+# Покажет скрытые символы: $ = конец строки, TAB = ^I
+cat -A /etc/caddy/Caddyfile | tail -10
+```
+
+Полезно когда:
+- `echo` команды не дописали содержимое (пустые строки показываются как `$`)
+- Файл повреждён спецсимволами
+- Надо проверить что блок действительно дописан в конец файла
+
+## Диагностика: `journalctl` для реальных ошибок Caddy
+
+Когда `caddy validate --config` проходит, но `systemctl restart caddy` падает — смотри `journalctl`:
+
+```bash
+journalctl -xeu caddy.service --no-pager | grep -i error
+# Или
+journalctl -xeu caddy.service --no-pager | grep -A 5 "Error:"
+```
+
+Типичные ошибки, которые видны только в journalctl:
+- `ambiguous site definition: sitename.nip.io` — дубликат блока
+- `unrecognized directive: sitename.nip.io` — нет пустой строки-разделителя
+- `DNS identifier is invalid [listen]` — блок пытается получить сертификат для неверного домена
+
+## Добавление блоков в Caddyfile: безопасный способ
+
+Проблема с pexpect heredoc: `cat >> file << EOF` через pexpect часто приводит к таймауту, потому что pexpect не может правильно обработать многострочный ввод.
+
+**✅ Надёжный способ — Python на хосте:**
+
+```python
+# Внутри pexpect сессии:
+child.sendline("python3 << 'PYEOF'")
+child.expect('> ', timeout=3)
+child.sendline("with open('/etc/caddy/Caddyfile','a') as f:")
+child.expect('> ', timeout=3)
+child.sendline("    f.write('\\n\\n')")
+child.expect('> ', timeout=3)
+child.sendline("    f.write('# Marketplace Analytics Dashboard\\n')")
+child.expect('> ', timeout=3)
+child.sendline("    f.write('http://marketplace.91.132.57.16.nip.io {\\n')")
+child.expect('> ', timeout=3)
+child.sendline("    f.write('    reverse_proxy 172.17.0.3:8097\\n')")
+child.expect('> ', timeout=3)
+child.sendline("    f.write('}\\n')")
+child.expect('> ', timeout=3)
+child.sendline('PYEOF')
+child.expect('[#$] ', timeout=5)
+```
+
+**ИЛИ — написать Python скрипт на хосте и выполнить:**
+
+```python
+# Основной pexpect скрипт:
+child.sendline("cat > /tmp/make_caddy.py << 'MAKEPY'")
+child.expect('> ', timeout=3)
+child.sendline("content = open('/etc/caddy/Caddyfile','r').read()")
+child.expect('> ', timeout=3)
+child.sendline("content += chr(10) + chr(10)")
+child.expect('> ', timeout=3)
+child.sendline("content += '# New block\\n'")
+child.expect('> ', timeout=3)
+child.sendline("content += 'http://domain.nip.io {\\n'")
+child.expect('> ', timeout=3)
+child.sendline("content += '    reverse_proxy 172.17.0.3:PORT\\n'")
+child.expect('> ', timeout=3)
+child.sendline("content += '}' + chr(10)")
+child.expect('> ', timeout=3)
+child.sendline("open('/etc/caddy/Caddyfile','w').write(content)")
+child.expect('> ', timeout=3)
+child.sendline('MAKEPY')
+child.expect('[#$] ', timeout=5)
+child.sendline('python3 /tmp/make_caddy.py')
+```
+
+**ВАЖНО:** Пиши escape-последовательности как `\\n` (двойной бэкслеш для Python, который будет передан на хост). В Python на хосте они станут `\n` (одинарный).
+
+## 🚨 КРИТИЧЕСКОЕ: reload vs restart
+
+`systemctl reload caddy` — **безопасный**, применяет новый конфиг без остановки сервера. НО если конфиг битый, reload тихо падает, старый конфиг остаётся работать. `systemctl status caddy.service` покажет `active (running)` но с ошибкой в `ExecReload`.
+
+`systemctl restart caddy` — **жёсткий**, полностью перезапускает сервер. Если конфиг битый, сервер не запустится вообще.
+
+**Workflow при проблемах:**
+```bash
+# 1. Сначала validate
+caddy validate --config /etc/caddy/Caddyfile
+
+# 2. Если validate прошёл, но reload не работает — нужен restart
+systemctl restart caddy
+
+# 3. Проверить что Caddy запустился
+systemctl status caddy.service
+systemctl is-active caddy  # должно быть "active"
+```
+
+Если `validate` прошёл, а `restart` упал — значит файл конфига на диске ИЗМЕНИЛСЯ между validate и restart. Типичные причины:
+
+1. **Дубликаты блоков** — несколько одинаковых site blocks. Симптом: `ambiguous site definition: sitename.91.132.57.16.nip.io`. Решение: удалить дубликаты (sed или перезаписать файл целиком).
+2. **Конкурентный процесс** — другой скрипт/поток дописывает/изменяет Caddyfile параллельно.
+3. **Повреждение от sed** — `sed -i '/pattern1/,/pattern2/d'` удалил больше чем нужно (например, удалил блок который начинался с той же строки, что и удаляемый).
+4. **`grep -v '^$'` удалил пустые строки** — без пустых строк между блоками Caddyfile не парсится.
+
+Проверить: `journalctl -xeu caddy.service | grep Error`
+
+## Добавление Reverse Proxy (а не только file_server)
+
+Помимо раздачи статики (`file_server`), Caddy может проксировать на внутренние сервисы. Это нужно когда внутри контейнера работает Python/FastAPI сервер.
+
+**Паттерн для reverse_proxy:**
+```
+marketplace.91.132.57.16.nip.io {
+    reverse_proxy 172.17.0.3:8097
+}
+```
+
+Без `tls internal` и без `http://` префикса — Caddy будет пытаться получить Let's Encrypt сертификат для этого домена. Для nip.io это НЕ сработает (невозможно получить сертификат на *.nip.io). 
+
+**Два варианта для nip.io:**
+1. `http://sitename.91.132.57.16.nip.io { ... }` — HTTP только, без TLS. Просто, но не шифровано.
+2. `sitename.91.132.57.16.nip.io { tls internal; ... }` — HTTPS с самоподписанным сертификатом. Браузер будет ругаться.
+
+**Глобальная опция `auto_https disable_redirects`:**
+В нашем Caddyfile есть эта опция. Она:
+- Отключает авторедирект HTTP→HTTPS для всех сайтов
+- НО **не отключает** попытки получить Let's Encrypt сертификат для доменов без `http://` префикса
+- Если ты добавляешь блок как `sitename.91.132.57.16.nip.io { ... }` (без `http://` префикса, без `tls internal`) — Caddy попытается получить сертификат у Let's Encrypt, что на nip.io НЕ сработает (`DNS identifier is invalid`), и запросы к домену будут падать
+
+**Правило:**
+- Для nip.io доменов: всегда используй `http://` префикс → `http://sitename.91.132.57.16.nip.io { ... }`
+- Для собственных доменов с Let's Encrypt: просто домен → `example.com { ... }` — Caddy сам получит сертификат
+- Для internal-сервисов без домена: порт → `http://:PORT { ... }`
+
+## SSH из контейнера на хост (pexpect)
+
+Внутри контейнера Hermes нет прямого `ssh` клиента, который можно вызывать из shell. Для SSH на хост используй pexpect через `/opt/hermes/.venv/bin/python3`.
+
+**Добавление строк в Caddyfile через pexpect (безопасно, построчно):**
+```python
+import pexpect
+child = pexpect.spawn('ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1', timeout=15)
+child.expect('[#$] ', timeout=15)
+
+# Добавить каждую строку отдельно
+child.sendline('echo "# comment" >> /etc/caddy/Caddyfile')
+child.expect('[#$] ', timeout=3)
+child.sendline('echo "sitename.nip.io {" >> /etc/caddy/Caddyfile')
+child.expect('[#$] ', timeout=3)
+# ... и т.д.
+```
+
+**Почему не heredoc:** `cat >> file << EOF` внутри pexpect приводит к таймауту — pexpect не может правильно обработать многострочный ввод.
+
+**Проверка результата:**
+```python
+child.sendline('caddy validate --config /etc/caddy/Caddyfile 2>&1')
+child.expect('[#$] ', timeout=10)
+out = child.before.decode()
+if 'Error' not in out:
+    child.sendline('systemctl reload caddy 2>&1')
+    child.expect('[#$] ', timeout=5)
+```
+
 ## Editing Existing Sites (SSH Workflow)
 
 When an existing deployed site needs CSS/HTML fixes, use the SSH-to-host workflow:

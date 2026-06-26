@@ -1,0 +1,153 @@
+{
+  "lucide/phone": {
+    "uses": 11,
+    "rating": 5.0,
+    "rating_count": 1,
+    "first_used": "2026-06-25T08:52:47.512053",
+    "last_used": "2026-06-25T08:59:20.610744",
+    "queries": [
+      "телефон",
+      "связь с клиентом",
+      "написать письмо",
+      "замок безопасность",
+      "купить товар",
+      "контакты",
+      "отзывы",
+      "звонок",
+      "заказы"
+    ]
+  },
+  "lucide/home": {
+    "uses": 3,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T08:52:48.010177",
+    "last_used": "2026-06-25T08:57:34.743443",
+    "queries": [
+      "дом"
+    ]
+  },
+  "tabler/stairs": {
+    "uses": 2,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T08:52:48.239501",
+    "last_used": "2026-06-25T08:57:32.692846",
+    "queries": [
+      "stairs",
+      "лестница для дома"
+    ]
+  },
+  "tabler/building": {
+    "uses": 2,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T08:57:31.422774",
+    "last_used": "2026-06-25T09:00:13.823949",
+    "queries": [
+      "building",
+      "о компании"
+    ]
+  },
+  "lucide/mail": {
+    "uses": 2,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T08:58:38.004164",
+    "last_used": "2026-06-25T09:00:05.398926",
+    "queries": [
+      "написать письмо"
+    ]
+  },
+  "lucide/lock": {
+    "uses": 1,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T08:58:39.130470",
+    "last_used": "2026-06-25T08:58:39.130470",
+    "queries": [
+      "замок безопасность"
+    ]
+  },
+  "lucide/shopping-bag": {
+    "uses": 2,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T08:58:40.232813",
+    "last_used": "2026-06-25T09:00:02.641447",
+    "queries": [
+      "купить товар",
+      "заказы"
+    ]
+  },
+  "lucide/help-circle": {
+    "uses": 1,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T08:58:44.223529",
+    "last_used": "2026-06-25T08:58:44.223529",
+    "queries": [
+      "помощь"
+    ]
+  },
+  "lucide/heart": {
+    "uses": 2,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T08:59:17.782452",
+    "last_used": "2026-06-25T09:00:04.098480",
+    "queries": [
+      "отзывы"
+    ]
+  },
+  "lucide/package": {
+    "uses": 2,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T08:59:21.921745",
+    "last_used": "2026-06-25T09:00:06.830920",
+    "queries": [
+      "доставка"
+    ]
+  },
+  "lucide/settings": {
+    "uses": 2,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T08:59:22.664514",
+    "last_used": "2026-06-25T09:00:08.911491",
+    "queries": [
+      "личный кабинет"
+    ]
+  },
+  "lucide/credit-card": {
+    "uses": 1,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T09:00:10.741378",
+    "last_used": "2026-06-25T09:00:10.741378",
+    "queries": [
+      "цены"
+    ]
+  },
+  "lucide/award": {
+    "uses": 1,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T09:00:12.322919",
+    "last_used": "2026-06-25T09:00:12.322919",
+    "queries": [
+      "гарантия"
+    ]
+  },
+  "tabler/brand-vk": {
+    "uses": 1,
+    "rating": 3.0,
+    "rating_count": 0,
+    "first_used": "2026-06-25T09:26:36.934715",
+    "last_used": "2026-06-25T09:26:36.934715",
+    "queries": [
+      "vk"
+    ]
+  }
+}

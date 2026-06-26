@@ -165,6 +165,33 @@ Exit code 0 = можно обрабатывать. Подробнее в `refere
 
 ## Диагностика повреждения state.db
 
+### SQLite backup: prefer Python over sqlite3 CLI
+
+The `sqlite3` binary is NOT guaranteed to be in the container. **Always use Python's `sqlite3.Connection.backup()` instead** — it's always available and handles WAL mode correctly:
+
+```python
+import sqlite3
+src_conn = sqlite3.connect('/opt/data/state.db')
+dst_conn = sqlite3.connect('/path/to/backup.db')
+src_conn.backup(dst_conn)  # consistent snapshot even with WAL
+src_conn.close()
+dst_conn.close()
+```
+
+The `.dump` command via CLI (`sqlite3 state.db ".dump" > backup.sql`) fails silently when `sqlite3` is missing. The Python backup API produces a binary copy that can be opened directly.
+
+### Git backup: permission pitfalls
+
+When running `git add -A` in `/opt/data`, root-owned directories from previous host-level restores will cause `Permission denied` errors. **Add them to `.gitignore` first:**
+
+- `profiles.restored/` — restored profiles from host (root:root, mode 700)
+- `secure-vault/` — credential vault (root:root)
+- `vault/` — additional vault directory (root:root)
+
+If you forget, `git add -A` aborts entirely. The fix is: add to `.gitignore` → `git rm -r --cached <dir>/` → `git add -A` again.
+
+Full daily backup workflow → see `references/keeper-daily-backup-workflow.md`.
+
 После переустановки/обновления state.db может оказаться повреждённым («malformed database disk image», ошибка `DatabaseError: database disk image is malformed`). Проверить целостность:
 
 ```bash
@@ -562,6 +589,7 @@ ls -lhS /var/log/*.log             # большие логи
 | `references/profiles-managed-file.md` | .managed file ownership issues |
 | `references/cron-mode-restrictions.md` | Tool restrictions and workarounds in cron jobs |
 | `references/state-db-corruption.md` | Diagnose and recover from corrupted state.db |
+| `references/keeper-daily-backup-workflow.md` | End-to-end daily backup: git commit + SQLite dump + configs tarball + GitHub push |
 | `scripts/keeper-readiness-check.py` | Pre-flight check for keeper profile readiness |
 
 ## История
@@ -573,3 +601,4 @@ ls -lhS /var/log/*.log             # большие логи
 - 2026-06-22: Добавлена диагностика прав профилей и раздел «ЧЕГО НЕ ДЕЛАТЬ» с предупреждением о symlink
 - 2026-06-22: Добавлен раздел «Cron Mode Tool Restrictions» (execute_code blocked, python3 -c approval, workaround через write_file + terminal) и references/cron-mode-restrictions.md
 - 2026-06-23: Добавлен раздел «Host Disk Maintenance via SSH Bridge» — disk cleanup/journal vacuum/log rotation через Docker gateway
+- 2026-06-25: Добавлен раздел «SQLite backup via Python» (Connection.backup() вместо sqlite3 CLI) и «Git backup: permission pitfalls» (root-owned directories ломают git add -A). Добавлен references/keeper-daily-backup-workflow.md — полный workflow ежедневного бэкапа Keeper.

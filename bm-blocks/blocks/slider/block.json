@@ -1,0 +1,64 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "bm/slider",
+    "title": "BM Slider",
+    "category": "design",
+    "icon": "slides",
+    "description": "Responsive slider with customizable slides per view",
+    "keywords": ["slider", "carousel", "slideshow"],
+    "version": "1.0.0",
+    "textdomain": "bm-blocks",
+    "attributes": {
+        "slidesDesktop": {
+            "type": "number",
+            "default": 3
+        },
+        "slidesTablet": {
+            "type": "number",
+            "default": 2
+        },
+        "slidesMobile": {
+            "type": "number",
+            "default": 1
+        },
+        "gap": {
+            "type": "number",
+            "default": 16
+        },
+        "autoplay": {
+            "type": "boolean",
+            "default": false
+        },
+        "autoplaySpeed": {
+            "type": "number",
+            "default": 3000
+        },
+        "arrows": {
+            "type": "boolean",
+            "default": true
+        },
+        "dots": {
+            "type": "boolean",
+            "default": true
+        },
+        "loop": {
+            "type": "boolean",
+            "default": true
+        },
+        "height": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "supports": {
+        "align": ["wide", "full"],
+        "spacing": {
+            "padding": true,
+            "margin": true
+        },
+        "anchor": true
+    },
+    "style": "file:../../build/slider/style-index.css",
+    "render": "file:./render.php"
+}

@@ -13,18 +13,18 @@
 | grapesjs-plugin-toolbox | latest | npm, dist скопирован на хост |
 | Caddy | 2.11.3 | хост Ubuntu |
 
-## Структура на хосте
+## Структура на хосте (текущая)
 
 ```
 /var/www/grapesjs-demo/
-├── index.html          # сам редактор
-├── js/
-│   ├── grapes.min.js   # 1.1 MB (290KB gzip)
-│   └── grapesjs-plugin-toolbox.min.js  # 43 KB
-└── css/
-    ├── grapes.min.css   # 61 KB
-    └── grapesjs-plugin-toolbox.min.css  # 10 KB
+├── index.html                          # сам редактор
+├── grapesjs-plugin-toolbox.min.js      # 43 KB — из node_modules/
+└── grapesjs-plugin-toolbox.min.css     # 10 KB — из node_modules/
 ```
+
+> **Важно:** toolbox-файлы класть в корень, не в поддиректории. GrapesJS core — через CDN (unpkg.com), не локально. Для продакшн-сборки можно webpack/vite с бандлом.
+
+## Caddy config
 
 ## Caddy config
 
@@ -38,39 +38,32 @@ http://:8092 {
 ## Что работает в демо
 
 ### Панель управления (верхняя)
-- 💾 **Сохранить** — проект в localStorage, автосохранение каждые 30 сек
+- 💾 **Сохранить** — проект в localStorage
 - 📂 **Загрузить** — восстановить из localStorage
-- 📄 **Экспорт HTML** — скачать site.html (полный документ с inline стилями)
-- 📋 **Экспорт JSON** — скачать project-data.json (для передачи/бэкапа)
-- **Ctrl+S** — быстрое сохранение
+- 📄 **Экспорт HTML** — скачать site.html
 
 ### Визуальный редактор
-- Левая панель: блоки (текст, заголовки, изображения, кнопки, видео, карты, embed)
+- Левая панель: блоки (сетки, bento, карточки, текст, медиа, слайдер, секции)
 - Центр: WYSIWYG канвас с drag-and-drop
-- Верхняя панель: слои, стили, настройки, device preview (desktop/tablet/mobile)
-- Правая панель: Style Manager с секцией CSS Grid
+- Правая панель: Style Manager с 6 секторами — CSS Grid, Размеры, Оформление, Текст, Flexbox, Позиционирование
 
-### CSS Grid (через grapesjs-plugin-toolbox)
-Плагин добавляет компонент `css-grid` с:
-- Визуальные направляющие на канвасе
-- Настройка `grid-template-columns` / `grid-template-rows`
-- Поддержка `fr`, `px`, `%`, `em`, `rem`, `minmax()`, `auto-fill`
-- Настройка column-gap / row-gap
-- Drag-and-drop ячеек
+### CSS Grid (через grapesjs-plugin-toolbox — локальные файлы)
+Плагин добавляет визуальный редактор сетки (sdras/cssgridgenerator):
+- Drag-and-drop расстановка дочерних блоков по ячейкам
+- Редактирование колонок/строк в fr/px/%/em/rem/minmax
+- Column-gap / row-gap
+- Breadcrumbs, palette, traits-in-sm (настройки в Style Manager)
 
-### Style Manager — секция "CSS Grid"
-Добавлена кастомно через JavaScript после инициализации редактора:
-```js
-styleManager: {
-  sectors: [
-    { name: 'CSS Grid', open: false, buildProps: [
-      'display', 'grid-template-columns', 'grid-template-rows',
-      'grid-auto-flow', 'gap', 'justify-items', 'align-items',
-      'justify-content', 'align-content',
-    ]},
-  ]
-}
-```
+### Пресеты блоков (17 штук, 6 категорий)
+
+| Категория | Блоки |
+|-----------|-------|
+| 📐 Сетка | 2/3/4 колонки, 2:1, 1:2:1, сайдбар+контент |
+| 🧱 Bento | Hero+3, блок 2×1, блок 1×2, блок 2×2, каскад 3×3 |
+| 📇 Карточки | Одиночная, 2/3/4 в ряд, 2×1(широкая), 1×2(высокая) |
+| 📝 Текст | Абзац, H1, H2, H3 |
+| 🖼 Медиа | Кнопка, изображение, слайдер |
+| 📦 Секции | Секция, контейнер |
 
 ## Как использовать
 

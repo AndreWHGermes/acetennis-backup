@@ -154,6 +154,28 @@ comfy install
 comfy model download --url "..." --relative-path models/checkpoints
 ```
 
+## After you find an image: what next?
+
+`image-sourcing` finds real photos. But for a complete website image, you usually need more:
+
+| After finding/creating... | Use this tool | Skill |
+|---|---|---|
+| Need an **icon** (home, phone, menu) | `icon-sourcing.py --search телефон` | icon-sourcing |
+| Need **Russian text** on the photo | `image-overlay.py --text "..."` | image-processing |
+| Need a **badge / discount sticker** | `image-overlay.py --badge "СКИДКА 30%"` | image-processing |
+| Need a **gradient banner** with text | `image-overlay.py --banner --text "..."` | image-processing |
+| Need to **compress** for the web | `ffmpeg → WebP` | image-processing |
+| Need a **different image entirely** (AI gen) | `image-gen.py --source kie` | image-generation |
+
+**Full pipeline for a website hero section:**
+```
+1. image-tool.py --find "..."          → find photo
+2. image-overlay.py --badge "..."      → add text/graphics
+3. ffmpeg → WebP                       → compress for web
+4. icon-sourcing.py --search телефон   → get SVG icons
+5. All → Chief Programmer              → into HTML
+```
+
 ### Square crop for card icons (replace emoji with real photos)
 
 When building service/feature cards, **use real photo thumbnails instead of emoji icons**. The user explicitly rejects emoji/icons in business cards.
@@ -255,3 +277,7 @@ This works because Caddy runs on the host (port 80) and serves files from the ho
 - **WebP permissions** — при копировании через SCP на хост, файлы могут быть 600 (root-only). Caddy не сможет их прочитать. Ставь `chmod 644`
 - **Контейнер без портов** — если контейнер не имеет портов, открытых наружу (`docker port` пуст), файлы нужно копировать на хост через SCP и отдавать через Caddy/nginx хоста, а не через Python http.server в контейнере
 - **Проверять все изображения** — после деплоя обязательно curl'ом проверить HTTP 200 для каждого /images/*.webp
+- **После поиска фото — подумай о тексте** — если на фото нужен русский текст, используй `image-overlay.py` (см. раздел "After you find an image" выше). AI не пишет текст.
+
+## История
+- **26.06.2026:** Added "After you find an image" cross-reference section linking to icon-sourcing, image-overlay, and image-generation. Full pipeline flow documented.

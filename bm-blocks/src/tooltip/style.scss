@@ -1,0 +1,94 @@
+.wp-block-bm-tooltip {
+    .bm-details {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+
+        &__summary {
+            padding: 12px 16px;
+            background: #f7f7f7;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            list-style: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            &:hover {
+                background: #f0f0f0;
+            }
+
+            .bm-details__icon {
+                font-size: 18px;
+                color: #999;
+                transition: transform 0.2s;
+            }
+        }
+
+        &__content {
+            padding: 16px;
+        }
+
+        &[open] {
+            .bm-details__icon {
+                content: '−';
+            }
+        }
+    }
+
+    // Changes icon when open
+    details[open] .bm-details__icon {
+        &::after {
+            display: none;
+        }
+    }
+
+    .bm-tooltip__wrapper {
+        display: inline-block;
+        position: relative;
+        cursor: pointer;
+
+        .bm-tooltip__trigger {
+            border-bottom: 1px dashed #999;
+            padding-bottom: 1px;
+        }
+
+        .bm-tooltip__content {
+            display: none;
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            max-width: 280px;
+            min-width: 200px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+
+            &::after {
+                content: '';
+                position: absolute;
+                top: 100%;
+                left: 50%;
+                transform: translateX(-50%);
+                border: 8px solid transparent;
+                border-top-color: #333;
+            }
+        }
+
+        &:hover .bm-tooltip__content {
+            display: block;
+        }
+    }
+}

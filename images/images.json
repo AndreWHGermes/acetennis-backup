@@ -1,100 +1,250 @@
-{
-  "images": [
-    {
-      "filename": "wooden_stairs_6fb3d8.jpg",
-      "source": "wikimedia",
-      "query": "wooden stairs",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Wooden_spiral_stairs_%28Neboti%C4%8Dnik%2C_Ljubljana%29.jpg/800px-Wooden_spiral_stairs_%28Neboti%C4%8Dnik%2C_Ljubljana%29.jpg",
-      "downloaded": "2026-06-24T10:33:05.868164",
-      "used_in": null
-    },
-    {
-      "filename": "placeholder_Лестница_из_дуба.png",
-      "source": "placeholder",
-      "query": "Лестница из дуба",
-      "url": "https://placehold.co/800x600/3b82f6/ffffff?text=%D0%9B%D0%B5%D1%81%D1%82%D0%BD%D0%B8%D1%86%D0%B0%20%D0%B8%D0%B7%20%D0%B4%D1%83%D0%B1%D0%B0",
-      "downloaded": "2026-06-24T10:33:06.206864",
-      "used_in": null
-    },
-    {
-      "filename": "wooden_stairs_inside_house_1dad18.jpg",
-      "source": "wikimedia",
-      "query": "wooden stairs inside house",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Inside_House-Kunio-Maekawa_in_the_Edo-Tokyo_Open_Air_Architectural_Museum.jpg",
-      "downloaded": "2026-06-24T10:33:49.477341",
-      "used_in": null
-    },
-    {
-      "filename": "wooden_staircase_modern_interior_48f9dd.jpg",
-      "source": "wikimedia",
-      "query": "wooden staircase modern interior",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Contemporary_Three-Storey_Residential_Building_with_External_Staircase_%E2%80%93_Urban_Design_in_India.jpg",
-      "downloaded": "2026-06-24T10:38:20.278718",
-      "used_in": null
-    },
-    {
-      "filename": "modern_open_office_workspace_ce8524.jpg",
-      "source": "wikimedia",
-      "query": "modern open office workspace",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Person_writing_in_notebook_while_using_laptop_at_a_modern_workspace.jpg",
-      "downloaded": "2026-06-24T10:38:22.165637",
-      "used_in": null
-    },
-    {
-      "filename": "placeholder_Скоро_здесь_будет_фото.png",
-      "source": "placeholder",
-      "query": "Скоро здесь будет фото",
-      "url": "https://placehold.co/800x400/3b82f6/ffffff?text=%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%20%D0%B7%D0%B4%D0%B5%D1%81%D1%8C%20%D0%B1%D1%83%D0%B4%D0%B5%D1%82%20%D1%84%D0%BE%D1%82%D0%BE",
-      "downloaded": "2026-06-24T10:38:22.462592",
-      "used_in": null
-    },
-    {
-      "filename": "picsum_bali_indonesia_beach_tropical_paradise_bd7138.jpg",
-      "source": "picsum",
-      "query": "bali indonesia beach tropical paradise",
-      "url": "https://picsum.photos/seed/bali-indonesia-beach-tropical-paradise/800/600",
-      "downloaded": "2026-06-24T14:33:10.812959",
-      "used_in": null
-    },
-    {
-      "filename": "pura_ulun_danu_bali_temple_07160d.jpg",
-      "source": "wikimedia",
-      "query": "pura ulun danu bali temple",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Brantan_Bali_Pura-Ulun-Danu-Bratan-01.jpg",
-      "downloaded": "2026-06-24T14:33:15.907449",
-      "used_in": null
-    },
-    {
-      "filename": "rice_terraces_bali_indonesia_ba595e.jpg",
-      "source": "wikimedia",
-      "query": "rice terraces bali indonesia",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Bali%2C_Rice_fields%2C_Rice_terraces_in_East_Bali%2C_Indonesia.jpg",
-      "downloaded": "2026-06-24T14:33:22.794842",
-      "used_in": null
-    },
-    {
-      "filename": "monkey_forest_bali_ubud_80df46.jpg",
-      "source": "wikimedia",
-      "query": "monkey forest bali ubud",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Macaca_fascicularis%2C_Ubud_Monkey_Forest%2C_Bali%2C_20220822_0957_9910.jpg",
-      "downloaded": "2026-06-24T14:33:30.560869",
-      "used_in": null
-    },
-    {
-      "filename": "indonesian_beach_sunset_palm_trees_c3a978.jpg",
-      "source": "wikimedia",
-      "query": "indonesian beach sunset palm trees",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Koh_Mak_%28island%29%2C_Thailand%2C_Sunset_on_the_beach_with_palms.jpg",
-      "downloaded": "2026-06-24T14:33:33.640214",
-      "used_in": null
-    },
-    {
-      "filename": "picsum_coworking_space_digital_nomad_laptop_636b4c.jpg",
-      "source": "picsum",
-      "query": "coworking space digital nomad laptop",
-      "url": "https://picsum.photos/seed/coworking-space-digital-nomad-laptop/800/600",
-      "downloaded": "2026-06-24T14:33:35.411003",
-      "used_in": null
-    }
-  ]
-}
+[
+  {
+    "filename": "wooden_stairs_6fb3d8.jpg",
+    "source": "wikimedia",
+    "query": "wooden stairs",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Wooden_spiral_stairs_%28Neboti%C4%8Dnik%2C_Ljubljana%29.jpg/800px-Wooden_spiral_stairs_%28Neboti%C4%8Dnik%2C_Ljubljana%29.jpg",
+    "downloaded": "2026-06-24T10:33:05.868164",
+    "used_in": null
+  },
+  {
+    "filename": "placeholder_Лестница_из_дуба.png",
+    "source": "placeholder",
+    "query": "Лестница из дуба",
+    "url": "https://placehold.co/800x600/3b82f6/ffffff?text=%D0%9B%D0%B5%D1%81%D1%82%D0%BD%D0%B8%D1%86%D0%B0%20%D0%B8%D0%B7%20%D0%B4%D1%83%D0%B1%D0%B0",
+    "downloaded": "2026-06-24T10:33:06.206864",
+    "used_in": null
+  },
+  {
+    "filename": "wooden_stairs_inside_house_1dad18.jpg",
+    "source": "wikimedia",
+    "query": "wooden stairs inside house",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Inside_House-Kunio-Maekawa_in_the_Edo-Tokyo_Open_Air_Architectural_Museum.jpg",
+    "downloaded": "2026-06-24T10:33:49.477341",
+    "used_in": null
+  },
+  {
+    "filename": "wooden_staircase_modern_interior_48f9dd.jpg",
+    "source": "wikimedia",
+    "query": "wooden staircase modern interior",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Contemporary_Three-Storey_Residential_Building_with_External_Staircase_%E2%80%93_Urban_Design_in_India.jpg",
+    "downloaded": "2026-06-24T10:38:20.278718",
+    "used_in": null
+  },
+  {
+    "filename": "modern_open_office_workspace_ce8524.jpg",
+    "source": "wikimedia",
+    "query": "modern open office workspace",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Person_writing_in_notebook_while_using_laptop_at_a_modern_workspace.jpg",
+    "downloaded": "2026-06-24T10:38:22.165637",
+    "used_in": null
+  },
+  {
+    "filename": "placeholder_Скоро_здесь_будет_фото.png",
+    "source": "placeholder",
+    "query": "Скоро здесь будет фото",
+    "url": "https://placehold.co/800x400/3b82f6/ffffff?text=%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%20%D0%B7%D0%B4%D0%B5%D1%81%D1%8C%20%D0%B1%D1%83%D0%B4%D0%B5%D1%82%20%D1%84%D0%BE%D1%82%D0%BE",
+    "downloaded": "2026-06-24T10:38:22.462592",
+    "used_in": null
+  },
+  {
+    "filename": "picsum_bali_indonesia_beach_tropical_paradise_bd7138.jpg",
+    "source": "picsum",
+    "query": "bali indonesia beach tropical paradise",
+    "url": "https://picsum.photos/seed/bali-indonesia-beach-tropical-paradise/800/600",
+    "downloaded": "2026-06-24T14:33:10.812959",
+    "used_in": null
+  },
+  {
+    "filename": "pura_ulun_danu_bali_temple_07160d.jpg",
+    "source": "wikimedia",
+    "query": "pura ulun danu bali temple",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Brantan_Bali_Pura-Ulun-Danu-Bratan-01.jpg",
+    "downloaded": "2026-06-24T14:33:15.907449",
+    "used_in": null
+  },
+  {
+    "filename": "rice_terraces_bali_indonesia_ba595e.jpg",
+    "source": "wikimedia",
+    "query": "rice terraces bali indonesia",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Bali%2C_Rice_fields%2C_Rice_terraces_in_East_Bali%2C_Indonesia.jpg",
+    "downloaded": "2026-06-24T14:33:22.794842",
+    "used_in": null
+  },
+  {
+    "filename": "monkey_forest_bali_ubud_80df46.jpg",
+    "source": "wikimedia",
+    "query": "monkey forest bali ubud",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Macaca_fascicularis%2C_Ubud_Monkey_Forest%2C_Bali%2C_20220822_0957_9910.jpg",
+    "downloaded": "2026-06-24T14:33:30.560869",
+    "used_in": null
+  },
+  {
+    "filename": "indonesian_beach_sunset_palm_trees_c3a978.jpg",
+    "source": "wikimedia",
+    "query": "indonesian beach sunset palm trees",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Koh_Mak_%28island%29%2C_Thailand%2C_Sunset_on_the_beach_with_palms.jpg",
+    "downloaded": "2026-06-24T14:33:33.640214",
+    "used_in": null
+  },
+  {
+    "filename": "picsum_coworking_space_digital_nomad_laptop_636b4c.jpg",
+    "source": "picsum",
+    "query": "coworking space digital nomad laptop",
+    "url": "https://picsum.photos/seed/coworking-space-digital-nomad-laptop/800/600",
+    "downloaded": "2026-06-24T14:33:35.411003",
+    "used_in": null
+  },
+  {
+    "filename": "pollinations_f100754b.jpg",
+    "source": "pollinations",
+    "style": "photorealistic",
+    "prompt": "modern wooden staircase luxury interior",
+    "category": "hero",
+    "created_at": "2026-06-25T06:37:47.032668"
+  },
+  {
+    "filename": "pollinations_878766fe.jpg",
+    "source": "pollinations",
+    "style": "premium",
+    "prompt": "стеклянная лестница хай-тек",
+    "category": "hero",
+    "created_at": "2026-06-25T06:39:52.335821"
+  },
+  {
+    "filename": "pollinations_da5c0e3d.jpg",
+    "source": "pollinations",
+    "style": "illustration",
+    "prompt": "Business Machine system infographic poster, AI agents architecture diagram showing 3 levels of organization: Level 3 Management (Business Assistant, Keeper, Meta-Agent, Security Officer), Level 2 Quality Control (Critic, Synthesizer), Level 1 Execution (Scout, RLM Analyst, Growth Agent, Architect, Designer, Copywriter, Chief Programmer, Image Artist). Input flows from top: Ideas, Tasks, Requests. Hermes orchestrator in center routes to agents. Output flows bottom: Websites, Code, Content, Analytics, Images. Modern professional infographic style, connected nodes, flow arrows, organized boxes, clean hierarchy, professional business diagram, vector illustration style, color-coded levels, on light background",
+    "category": "hero",
+    "created_at": "2026-06-25T07:03:02.835888"
+  },
+  {
+    "filename": "pollinations_5e9b5076.jpg",
+    "source": "pollinations",
+    "style": "photorealistic",
+    "prompt": "Hermes the Orchestrator, mythological messenger god reimagined as a modern AI system conductor, standing at the center of a glowing 'Business Machine' data universe, wearing an elegant dark suit with a flowing digital cloak made of luminous data streams, holding a glowing conductor baton that shoots beams of light to holographic panels floating around him showing AI agent symbols: a magnifying glass for Scout, paint palette for Designer, quill for Copywriter, code bracket for Chief Programmer, target for Critic, charts for RLM Analyst. Behind him a grand circular architecture with 3 rings representing 3 levels of agents, golden and blue cosmic lighting, cinematic digital painting, epic fantasy meets sci-fi, warm amber and cyan color palette, ethereal glow, ultra detailed, art station quality",
+    "category": "hero",
+    "created_at": "2026-06-25T07:15:22.183653"
+  },
+  {
+    "filename": "placeholder_f72fc117.png",
+    "source": "placeholder",
+    "style": "placeholder",
+    "prompt": "wooden modern staircase interior",
+    "category": "hero",
+    "created_at": "2026-06-25T08:11:25.601508"
+  },
+  {
+    "filename": "pollinations_f7473d97.jpg",
+    "source": "pollinations",
+    "style": "photorealistic",
+    "prompt": "wooden modern staircase interior",
+    "category": "hero",
+    "created_at": "2026-06-25T08:11:35.143977"
+  },
+  {
+    "filename": "placeholder_61394812.png",
+    "source": "placeholder",
+    "style": "placeholder",
+    "prompt": "A modern wooden staircase with glass railings in a luxury villa interior, photorealistic, soft natural lighting, wide angle",
+    "category": "hero",
+    "created_at": "2026-06-25T08:11:46.834343"
+  },
+  {
+    "filename": "pollinations_4f4492e5.jpg",
+    "source": "pollinations",
+    "style": "photorealistic",
+    "prompt": "strawberry field at sunrise, lush green plants, ripe red berries, morning light, dew drops, wide angle, Leningrad region farm",
+    "category": "hero",
+    "created_at": "2026-06-25T08:44:40.886295"
+  },
+  {
+    "filename": "pollinations_04640112.jpg",
+    "source": "pollinations",
+    "style": "photorealistic",
+    "prompt": "strawberry on bush, ripe red berry, green leaves, close up, garden",
+    "category": "product",
+    "created_at": "2026-06-25T08:45:25.883110"
+  },
+  {
+    "filename": "placeholder_b0bdae2e.png",
+    "source": "placeholder",
+    "style": "placeholder",
+    "prompt": "strawberry harvesting, hands picking ripe strawberries, basket, farm workers",
+    "category": "team",
+    "created_at": "2026-06-25T08:45:57.943117"
+  },
+  {
+    "filename": "placeholder_bb04c3f9.png",
+    "source": "placeholder",
+    "style": "placeholder",
+    "prompt": "boxes of fresh strawberries, wooden crates, market display, red berries",
+    "category": "product",
+    "created_at": "2026-06-25T08:45:59.791414"
+  },
+  {
+    "filename": "placeholder_61b2e01d.png",
+    "source": "placeholder",
+    "style": "placeholder",
+    "prompt": "fresh strawberries on white plate, macro photography, juicy red, water drops",
+    "category": "product",
+    "created_at": "2026-06-25T08:46:02.088683"
+  },
+  {
+    "filename": "pollinations_4606f20a.jpg",
+    "source": "pollinations",
+    "style": "photorealistic",
+    "prompt": "Albion strawberry variety, large dark red berries, premium quality, studio lighting, isolated on white",
+    "category": "product",
+    "created_at": "2026-06-25T08:46:55.636310"
+  },
+  {
+    "filename": "placeholder_ede134fe.png",
+    "source": "placeholder",
+    "style": "placeholder",
+    "prompt": "San Andreas strawberry variety, sweet juicy red berries, California variety, studio lighting",
+    "category": "product",
+    "created_at": "2026-06-25T08:47:27.783020"
+  },
+  {
+    "filename": "placeholder_a35c3633.png",
+    "source": "placeholder",
+    "style": "placeholder",
+    "prompt": "Murano strawberry variety, bright red glossy berries, Italian variety, studio photography",
+    "category": "product",
+    "created_at": "2026-06-25T08:47:30.682584"
+  },
+  {
+    "filename": "placeholder_59885a74.png",
+    "source": "placeholder",
+    "style": "placeholder",
+    "prompt": "Malvina strawberry variety, dark burgundy red berries, late season variety, studio quality",
+    "category": "product",
+    "created_at": "2026-06-25T08:47:33.802395"
+  },
+  {
+    "filename": "placeholder_3bef41dd.png",
+    "source": "placeholder",
+    "style": "placeholder",
+    "prompt": "fresh ripe strawberries, red berries, studio photography",
+    "category": "product",
+    "created_at": "2026-06-25T08:48:11.190106"
+  },
+  {
+    "filename": "placeholder_18e4e6ff.png",
+    "source": "placeholder",
+    "style": "placeholder",
+    "prompt": "strawberry farm, greenhouse, rows of strawberry plants, agriculture",
+    "category": "background",
+    "created_at": "2026-06-25T08:48:13.236103"
+  },
+  {
+    "filename": "placeholder_c288af37.png",
+    "source": "placeholder",
+    "style": "placeholder",
+    "prompt": "strawberry picking, hands harvesting ripe strawberries, farm workers, basket",
+    "category": "team",
+    "created_at": "2026-06-25T08:48:15.541580"
+  }
+]
