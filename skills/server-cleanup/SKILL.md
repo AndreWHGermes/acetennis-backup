@@ -25,15 +25,18 @@ echo "$HOME"
 The canonical cleanup script lives at `scripts/cleanup.sh` inside this skill. To use it as a cron target:
 
 ```bash
-# Copy it somewhere stable (one-time setup)
+# One-time setup: copy the script to a stable location
 cp "$(skill_view server-cleanup file_path=scripts/cleanup.sh)/scripts/cleanup.sh" /opt/data/scripts/cleanup.sh
 chmod +x /opt/data/scripts/cleanup.sh
+
+# Verify the script landed where cron expects it
+test -x /opt/data/scripts/cleanup.sh && echo "OK" || echo "MISSING"
 
 # Then run it directly
 /opt/data/scripts/cleanup.sh
 ```
 
-Or run individual steps via terminal (see below).
+> **Cron setup check:** If your cron job fails with "Script not found: /opt/data/scripts/cleanup.sh", the one-time `cp` step above was never run. Run it now, then schedule via `crontab -e`.
 
 ## Cleanup Steps (in order, highest-gain first)
 
@@ -112,9 +115,19 @@ dpkg -l 'linux-image-*' 2>/dev/null | grep '^ii' | awk '{print $2}' | grep -v "$
 
 ### 5. /tmp — stale files
 ```bash
+# Primary: files not accessed in 1 day
 find /tmp -type f -atime +1 -delete 2>/dev/null
+# Secondary: files with anomalously old mtime (e.g. unpacked archives with
+# timestamps set to 1985, stale build artifacts).  -atime misses these when
+# diagnostic commands (du, ls, stat) recently bumped the access time.
+find /tmp -type f -mtime +60 -delete 2>/dev/null
 find /tmp -type d -empty -delete 2>/dev/null
 ```
+
+**Known large /tmp items on container hosts:**
+- `fastembed_cache` (241 MB+) — ML embedding cache, actively used by Hermes. Keep unless >7 days stale.
+- `icon-download` — temp icon staging during icon-sourcing tasks. Cleaned by mtime pass after 60 days.
+- `tirith-install-*` — tool installer leftovers. <7 days, keep.
 
 ### 6. Package manager caches
 ```bash
@@ -189,14 +202,58 @@ find "$HOME/profiles" -maxdepth 3 \( -name image_cache -o -name cache \) -type d
 find "$HOME" -maxdepth 3 -name "*.log" -mtime +14 -delete 2>/dev/null
 ```
 
+### 11. Stale AI coding tool artifacts — Codex/Claude Code and LSP servers
+
+Coding AI assistants (Claude Code / Codex) and their LSP (Language Server Protocol) processes can silently consume significant memory and disk even when not actively used.
+
+**Memory hogs (check with `ps aux`):**
+- `tsserver.js` (TypeScript Language Server) — 150-200 MB each, often 2-3 processes (~400 MB total)
+- `typescript-language-server` — 50-70 MB
+- Node-based LSP for Python (pyright), PHP (intelephense), YAML, Bash — each 50-100 MB when running
+
+**Disk hogs (check with `du -sh`):**
+- `~/.codex/` — Claude Code home directory, 80-90 MB (sessions, logs, configs, SQLite databases)
+- `lsp/` — Language server packages (typescript, pyright, intelephense, etc.), 240-250 MB
+
+**How to detect:**
+```bash
+# Running LSP processes
+ps aux | grep -E 'tsserver|typescript-language-server|pyright-langserver|intelephense' | grep -v grep
+
+# Codex directory
+du -sh ~/.codex/ 2>/dev/null || echo "no .codex"
+
+# LSP installation
+du -sh /opt/data/lsp/ 2>/dev/null || echo "no lsp/"
+```
+
+**Cleanup:**
+```bash
+# Kill all LSP processes
+pkill -f tsserver 2>/dev/null || true
+pkill -f typescript-language-server 2>/dev/null || true
+pkill -f pyright-langserver 2>/dev/null || true
+pkill -f intelephense 2>/dev/null || true
+
+# Remove Codex completely (only if user confirms they don't use it)
+rm -rf ~/.codex/ 2>/dev/null || true
+
+# Remove LSP packages
+rm -rf /opt/data/lsp/ 2>/dev/null || true
+```
+
+**⚠️ Check with user first:** Codex/Claude Code is a tool the user may use actively. Always ask before removing. The LSP servers auto-start when Codex opens a project and may linger after the session ends.
+
 ## Pitfalls
 
+- **`-atime +1` can miss stale files** when diagnostic commands (du, ls, stat) bump the access time. The cleanup script now runs a secondary `-mtime +60` pass. If /tmp is still large after cleanup, check atime vs mtime.
+- **`fastembed_cache` in /tmp (241 MB+)** — actively used ML embedding cache. Do NOT delete aggressively; only files >60 days old via the mtime secondary pass.
 - **journalctl missing** → You're in a container. Skip step 8 gracefully (no error).
 - **pip missing** → PEP 668 environment; use `pip3` or `uv` instead. Skip gracefully.
 - **apt-get clean fails** → Possibly no apt (Alpine: `apk cache clean`). Try the distro-appropriate command.
 - **Never delete files modified in the last 24h** from cache dirs — they may be in active use by a running agent or build.
 - **`atime +1` in /tmp** is preferred over `mtime` because files can be created old (unpacked archives). Use `atime` or `mtime` depending on context.
-- **node-compile-cache in /tmp owned by root** — If `/tmp/node-compile-cache` exists with root-owned files, `rm -rf` will fail with "Permission denied" for the hermes user. This is an overlay/container artifact; only root (or the container host) can clean it. On a managed host, skip it (5–6 MB is negligible) or escalate to the infra team.
+- **node-compile-cache in /tmp owned by root** — If /tmp/node-compile-cache exists with root-owned files, rm -rf will fail with Permission denied for the hermes user. Only root (or container host) can clean it. On a managed host, skip it (5-6 MB is negligible) or escalate.
 - **Check disk before/after** to confirm actual savings:
   ```bash
   df -h / | tail -1

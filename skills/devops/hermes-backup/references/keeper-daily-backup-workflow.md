@@ -20,6 +20,7 @@ git branch -m main
 echo "profiles.restored/" >> .gitignore
 echo "secure-vault/" >> .gitignore
 echo "vault/" >> .gitignore
+echo "bormostats/" >> .gitignore
 # If you forget this, git add -A will FAIL with "Permission denied"
 
 # Stage all allowed files
@@ -90,6 +91,9 @@ profiles.restored/
 secure-vault/
 vault/
 
+# Embedded git repos (subprojects with own .git)
+bormostats/
+
 # Large binaries
 *.db
 *.db-shm
@@ -118,3 +122,4 @@ backups/
 - **GitHub SSH key not added to account** — the ed25519 key exists but may not be registered at github.com. Test with `ssh -T git@github.com`.
 - **No GitHub token** — check `~/.hermes/.env`, `~/.git-credentials`, and `GITHUB_TOKEN` env var. None may be set.
 - **PostgreSQL is usually not installed** — the system runs on SQLite. The `business_machine` database reference in the cron prompt refers to state.db.
+- **`bormostats/` is an embedded git repo** — the `bormostats/` directory contains its own `.git`, causing `git add -A` to emit `warning: adding embedded git repository: bormostats`. Fix: add `bormostats/` to `.gitignore` and `git rm --cached bormostats` if already staged.

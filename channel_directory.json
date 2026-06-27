@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-06-26T03:55:18.579332",
+  "updated_at": "2026-06-27T04:02:21.320668",
   "platforms": {
     "telegram": [
       {
@@ -115,10 +115,17 @@
         "name": "Бизнес-Машина Germes / topic 1576",
         "type": "group",
         "thread_id": "1576"
+      },
+      {
+        "id": "-1004361806139",
+        "name": "БАнда",
+        "type": "group",
+        "thread_id": null
       }
     ],
     "discord": [],
     "whatsapp": [],
+    "whatsapp_cloud": [],
     "slack": [],
     "signal": [],
     "mattermost": [],
@@ -135,10 +142,13 @@
     "bluebubbles": [],
     "qqbot": [],
     "yuanbao": [],
+    "relay": [],
     "google_chat": [],
     "irc": [],
     "line": [],
     "ntfy": [],
+    "photon": [],
+    "raft": [],
     "simplex": [],
     "teams": []
   }

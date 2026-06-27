@@ -12,7 +12,13 @@ REPORT=""
 cleanup_tmp() {
   local before after
   before=$(du -sh /tmp 2>/dev/null | cut -f1)
+  # Primary: files not accessed in 1 day
   find /tmp -type f -atime +1 -delete 2>/dev/null || true
+  # Secondary: files with anomalously old mtime (e.g. unpacked .tgz archives
+  # that set timestamps to 1985, or stale build artifacts).  -atime can miss
+  # these when diagnostic commands (du, ls, stat) bumped the access time.
+  # -mtime +60 is safe — no legitimately-current file has mtime > 60 days.
+  find /tmp -type f -mtime +60 -delete 2>/dev/null || true
   find /tmp -type d -empty -delete 2>/dev/null || true
   after=$(du -sh /tmp 2>/dev/null | cut -f1)
   REPORT="${REPORT}• /tmp: ${before} → ${after}\n"

@@ -69,47 +69,66 @@ The theme (Twenty Twenty-Five and similar FSE themes) overrides TWO critical Swi
 
 **Диагностика:** в browser_console проверить `getComputedStyle(wrapper).display` — должно быть `"flex"`, а `getComputedStyle(slide).flexShrink` — `"0"`.
 
-## Partial reveal pattern (мобильный — 75%, десктоп — полная ширина/колонки)
+## Partial reveal pattern with slidesOffsetBefore/After (мобильный — 75%, десктоп — полная ширина/колонки)
 
-Требование пользователя: на мобильном слайд занимает ~75% контейнера, чтобы был виден край следующего слайда («видно, что это слайдер»).
+Требование: на мобильном слайд занимает ~75% контейнера, чтобы был виден край следующего слайда. Отступы от краёв экрана — через Swiper API, не через CSS.
 
 **Swiper config:**
 
 ```javascript
-// Mobile: auto (CSS управляет шириной 75%)
-// Desktop: N колонок (Swiper управляет шириной)
 function getSwiperConfig(el) {
     if (el.classList.contains('gbm-slider')) {
         return {
-            slidesPerView: 'auto',       // mobile: CSS width 75%
+            slidesPerView: 'auto',
             spaceBetween: 12,
+            slidesOffsetBefore: 24,   // ← отступ слева на мобильном
+            slidesOffsetAfter: 24,    // ← отступ справа на мобильном
             breakpoints: {
-                781: { slidesPerView: 1, spaceBetween: 0 }  // desktop: full width
+                781: {
+                    slidesPerView: 1,
+                    spaceBetween: 0,
+                    slidesOffsetBefore: 0,  // ← сброс на десктопе
+                    slidesOffsetAfter: 0    // ← сброс на десктопе
+                }
             }
         };
     }
     if (el.classList.contains('gbm-slider-2')) {
         return {
-            slidesPerView: 'auto',       // mobile: CSS width 75%
+            slidesPerView: 'auto',
             spaceBetween: 12,
+            slidesOffsetBefore: 24,
+            slidesOffsetAfter: 24,
             breakpoints: {
-                781: { slidesPerView: 2, spaceBetween: 16 } // desktop: 2 kolonki
+                781: {
+                    slidesPerView: 2,
+                    spaceBetween: 16,
+                    slidesOffsetBefore: 0,
+                    slidesOffsetAfter: 0
+                }
             }
         };
     }
     if (el.classList.contains('gbm-slider-3')) {
         return {
-            slidesPerView: 'auto',       // mobile: CSS width 75%
+            slidesPerView: 'auto',
             spaceBetween: 12,
+            slidesOffsetBefore: 24,
+            slidesOffsetAfter: 24,
             breakpoints: {
-                781: { slidesPerView: 3, spaceBetween: 16 } // desktop: 3 kolonki
+                781: {
+                    slidesPerView: 3,
+                    spaceBetween: 16,
+                    slidesOffsetBefore: 0,
+                    slidesOffsetAfter: 0
+                }
             }
         };
     }
 }
 ```
 
-**CSS:**
+**CSS — только width, никаких padding-костылей:**
 
 ```css
 /* Default (all): mobile partial reveal 75% */
@@ -128,9 +147,76 @@ function getSwiperConfig(el) {
     /* Multi-sliders: НЕ ставить width — Swiper управляет через inline style */
     /* .gbm-slider-2.swiper .swiper-slide { width: auto !important; }  ← НЕ НАДО */
 }
+
+/* Mobile: full-width stretch (100vw) */
+@media (max-width: 781px) {
+    .gbm-slider.swiper,
+    .gbm-slider-2.swiper,
+    .gbm-slider-3.swiper,
+    .gbm-slider-mob.swiper {
+        width: 100vw !important;
+        margin-left: calc(-50vw + 50%) !important;
+        margin-right: calc(-50vw + 50%) !important;
+        max-width: none !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;  /* ⚠️ НЕ visible — Swiper сам управляет translateX */
+    }
+}
 ```
 
-### ⚠️ width: auto !important — разрывает расчёт Swiper
+### slidesOffsetBefore/After — critical notes
+
+**⚠️ Всегда сбрасывать в 0 в breakpoints.** Если не сбросить, отступ останется и на десктопе — контейнер будет иметь пустое пространство слева и справа.
+
+**⚠️ Не добавлять CSS padding на .swiper-wrapper одновременно с slidesOffsetBefore/After.** Если и то и другое — будет двойной отступ (24px от Swiper + 24px от CSS = 48px).
+
+**⚠️ Не менять overflow на visible.** `overflow: hidden` необходим, чтобы Swiper мог скрывать слайды за пределами viewport. `overflow: visible` покажет слайды, которые Swiper уже сдвинул translateX, и пользователь увидит все слайды одновременно.
+
+### Чего НЕ делать — известные сломанные подходы
+
+| Подход | Почему сломано |
+|---|---|
+| `padding-left: 24px` на `.swiper-slide:first-child` | Отступ только у первого слайда, остальные прижаты к краю |
+| `padding-left: 24px` на `.swiper-wrapper` + `overflow: visible` | `overflow: visible` ломает скрытие слайдов; + padding не влияет на Swiper-расчёт translateX |
+| `width: auto !important` на десктопе для multi-slider | `!important` перебивает Swiper inline-width, слайды становятся шире контейнера |
+
+## ⚠️ Theme slider.js conflict (CRITICAL — hard to diagnose)
+
+Если в теме WordPress есть свой `slider.js`, который делает:
+
+```javascript
+// 🚫 Theme slider.js — ломает GBM слайдеры
+document.querySelectorAll('.swiper').forEach(function(el) {
+    new Swiper(el, {
+        loop: true,
+        autoplay: { delay: 5000 },
+        breakpoints: { 640: { slidesPerView: 1 }, 768: { slidesPerView: 2 } }
+    });
+});
+```
+
+...то он найдёт `.swiper`, уже созданный gblocks frontend.js, и создаст **второй** Swiper поверх. Симптомы:
+- `loop: true` (должно быть `false`)
+- autoplay включается
+- breakpoints не совпадают с gbm-настройками
+- CSS padding-костыли и `overflow: visible` могут добавиться
+
+**Диагностика:**
+```javascript
+// Проверить, сколько .swiper элементов
+document.querySelectorAll('.swiper').length;
+// Проверить, нет ли второго инициализатора
+document.querySelectorAll('script[src*="slider"]').forEach(s => console.log(s.src));
+```
+
+**Фикс:** закомментировать enqueue theme slider.js в functions.php темы:
+```php
+// wp_enqueue_script( 'bm-theme-slider-js', ... );
+```
+
+Оставить только gblocks frontend.js как единственный инициализатор.
+
+## ⚠️ width: auto !important — разрывает расчёт Swiper
 
 ```css
 /* 🚫 НЕВЕРНО — ломает multi-slider на десктопе */
@@ -205,6 +291,8 @@ To override for mobile grid modes (e.g. gbm-grid-2-mob), use `body .classname` i
 | «Контейнер дёргается при переключении» | autoHeight: true | autoHeight: false |
 | «Слайды прилипли друг к другу, нет gap» | Тема перебивает `display: flex` на `.swiper-wrapper` | `display: flex !important` + `flex-shrink: 0 !important` |
 | «На мобильном не видно что это слайдер — все слайды видны сразу на всю ширину» | Нет partial reveal (slidesPerView:'auto' + CSS 75%) | `slidesPerView:'auto'` + `width:75% !important` на mobile |
+| «Первый слайд с отступом, остальные — прижаты к краю» | CSS `padding-left` на `:first-child` вместо Swiper-параметров | Использовать `slidesOffsetBefore: 24` + `slidesOffsetAfter: 24` |
+| «Все слайды видны сразу, не листаются» | `overflow: visible` на контейнере (CSS-подход к padding ломает скрытие) | Вернуть `overflow: hidden`, использовать JS-параметры |
 
 ## Diagnostic workflow: Slider not working (browser console)
 
@@ -230,7 +318,7 @@ var slide = el.querySelector('.swiper-slide');
 // → slide > container: CSS width:auto !important broke Swiper's calc → remove !important
 
 // Step 5 — Check Swiper params
-el.swiperInstance.params  // slidesPerView, spaceBetween, slidesPerGroup, loop
+el.swiperInstance.params  // slidesPerView, spaceBetween, slidesPerGroup, loop, slidesOffsetBefore/After
 ```
 
 ## gbm-slider-mob lifecycle

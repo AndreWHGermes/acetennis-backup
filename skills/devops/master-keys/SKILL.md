@@ -105,7 +105,13 @@ curl -s -H 'Authorization: Bearer <TOKEN>' 'https://api.github.com/user'
 ```
 
 #### Yonote
-Поиск токена в процессе (PID 224): `cat /proc/224/cmdline | tr '\0' ' '`
+Токен в аргументах процесса yonote-dist:
+```bash
+# Найти PID динамически
+YONOTE_PID=$(pgrep -f 'yonote-dist' | head -1)
+cat /proc/$YONOTE_PID/cmdline | tr '\0' ' ' | grep -oP '--token \K\S+'
+```
+**Альтернативно — проверка через MCP** (надёжнее): Yonote MCP-инструменты (`mcp_yonote_auth_info`) проверяют подключение без ручного извлечения токена. Успешный ответ = ключ работает.
 
 ---
 
@@ -188,8 +194,10 @@ done
 ## ⚠️ Pitfalls
 
 - **Усечённые ключи в vault**: `keys.json` содержит значения с `...` и `***`. Полные ключи доступны ТОЛЬКО через работающий vault server.
+- **Hermes маскирует ключи в env**: переменные окружения (`DEEPSEEK_API_KEY`, `TELEGRAM_BOT_TOKEN`, `OPENROUTER_API_KEY`) содержат буквально `***` (три звёздочки), а не усечённые значения. Извлечь полные ключи из env невозможно — только через vault.
+- **OpenRouter /models публичный**: эндпоинт `https://openrouter.ai/api/v1/models` возвращает HTTP 200 без авторизации. Это НЕ подтверждает валидность ключа — только доступность сервиса.
 - **Bash-экранирование**: ключи с `$`, `!`, `\` ломают curl. Используй Python `urllib` для сложных ключей.
-- **Yonote**: токен хранится в аргументах командной строки (PID 224), доступен через `/proc/224/cmdline`.
-- **execute_code заблокирован в cron**: для cron-задач используй отдельные terminal-вызовы или Python one-liner'ы.
+- **Yonote PID не фиксирован**: номер процесса yonote-dist меняется при перезапусках. Используй `pgrep -f 'yonote-dist'` для динамического поиска.
+- **execute_code недоступен в cron**: инструмент `execute_code` не работает в cron-сессиях. Используй `terminal()` с Python one-liner'ами — они работают без ограничений. Для сложной логики — несколько последовательных terminal-вызовов.
 - **Reg.ru API требует POST**: GET с query-параметрами возвращает `ONLY_POST_ALLOWED`.
 - **Kie.ai API**: эндпоинт `https://api.kie.ai/v1/chat/completions`, ошибка 403/1010 = ключ недействителен.

@@ -25,13 +25,14 @@ model = None
 
 
 def init_rag():
-    """Поднять sentence_transformers + ChromaDB."""
-    global collection, model
+    """Поднять fastembed + ChromaDB."""
+    global collection, model, EMBED_DIM
 
-    from sentence_transformers import SentenceTransformer
+    from fastembed import TextEmbedding
     print(f"[rag] Loading model: paraphrase-multilingual-MiniLM-L12-v2 ...")
-    model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
-    print(f"[rag] Model dimension: {model.get_embedding_dimension()}")
+    model = TextEmbedding("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+    EMBED_DIM = 384
+    print(f"[rag] Model dimension: 384")
 
     import chromadb
     client = chromadb.PersistentClient(path=str(CHROMA_DIR))
@@ -76,7 +77,7 @@ def add_document(filepath):
         batch = chunks[i:i + batch_size]
         ids = [f"{doc_name}_{i + j}" for j in range(len(batch))]
         metadatas = [{"source": doc_name, "chunk": i + j} for j in range(len(batch))]
-        embeddings = model.encode(batch, show_progress_bar=False).tolist()
+        embeddings = [emb.tolist() for emb in model.embed(batch)]
         collection.add(
             ids=ids,
             documents=batch,
@@ -107,7 +108,7 @@ def search_documents(query, n_results=5):
     if collection.count() == 0:
         return {"results": [], "total": 0}
 
-    query_emb = model.encode([query], show_progress_bar=False).tolist()
+    query_emb = [emb.tolist() for emb in model.embed([query])]
     results = collection.query(query_embeddings=query_emb, n_results=n_results)
 
     hits = []
@@ -127,7 +128,8 @@ def status():
     return {
         "total_chunks": collection.count(),
         "model": "paraphrase-multilingual-MiniLM-L12-v2",
-        "dimension": model.get_embedding_dimension(),
+        "dimension": 384,
+        "encoder": "fastembed",
         "chroma_dir": str(CHROMA_DIR),
         "documents_dir": str(DOCUMENTS_DIR)
     }

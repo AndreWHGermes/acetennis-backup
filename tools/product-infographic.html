@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Инфографика товара 3:4 — Ozon / Wildberries</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #e5e7eb;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    font-family: -apple-system, 'Inter', 'Segoe UI', Arial, sans-serif;
+    padding: 30px;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  /* === BASE CARD — 3:4 ratio, 900×1200 for clarity === */
+  .card {
+    width: 900px;
+    height: 1200px;
+    background: #ffffff;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* === LAYOUT GRID === */
+  .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 0;
+  }
+
+  /* === TOP BAR === */
+  .top-bar {
+    padding: 24px 32px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .top-bar .brand {
+    font-size: 14px;
+    font-weight: 600;
+    color: #6366f1;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .top-bar .sku {
+    font-size: 12px;
+    color: #9ca3af;
+  }
+
+  /* === MAIN CONTENT === */
+  .content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* LEFT — product photo */
+  .photo {
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .photo .product-bg {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #eef2ff 0%, #dbeafe 50%, #c7d2fe 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .photo .product-silhouette {
+    width: 280px;
+    height: 380px;
+    background: linear-gradient(160deg, #4f46e5 0%, #4338ca 60%, #3730a3 100%);
+    border-radius: 40px 12px 40px 12px;
+    opacity: 0.88;
+    box-shadow: 0 16px 48px rgba(79,70,229,0.30);
+    position: relative;
+  }
+  /* highlight */
+  .photo .product-silhouette::after {
+    content: '';
+    position: absolute;
+    top: -16px; right: -16px;
+    width: 72px; height: 72px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 50%;
+  }
+
+  /* RIGHT — specifications infographic */
+  .specs {
+    padding: 32px 36px 28px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .specs .product-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.2;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #eef2ff;
+  }
+
+  .spec-row {
+    display: flex;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px dashed #e5e7eb;
+  }
+  .spec-row:last-child { border-bottom: none; }
+
+  .spec-label {
+    width: 120px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b7280;
+    flex-shrink: 0;
+  }
+  .spec-value {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1f2937;
+  }
+  .spec-value .highlight {
+    background: #eef2ff;
+    color: #4338ca;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  /* Icon + feature mini cards */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .feature-item {
+    background: #f9fafb;
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+    border: 1px solid #f3f4f6;
+  }
+  .feature-item .icon {
+    font-size: 24px;
+    margin-bottom: 4px;
+  }
+  .feature-item .label {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 500;
+  }
+  .feature-item .value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    margin-top: 2px;
+  }
+
+  /* === BOTTOM STRIP — key info === */
+  .bottom-strip {
+    background: #f8fafc;
+    border-top: 1px solid #e5e7eb;
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .bottom-strip .barcode {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .bottom-strip .barcode .bars {
+    font-family: monospace;
+    font-size: 24px;
+    letter-spacing: 3px;
+    color: #374151;
+  }
+  .bottom-strip .barcode .num {
+    font-size: 11px;
+    color: #6b7280;
+  }
+  .bottom-strip .made-in {
+    font-size: 12px;
+    color: #9ca3af;
+  }
+
+  /* ===== SAMPLE 2 — другого товара ===== */
+  .card.v2 .photo .product-bg {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 50%, #fecaca 100%);
+  }
+  .card.v2 .photo .product-silhouette {
+    width: 340px;
+    height: 260px;
+    border-radius: 100px 100px 30px 30px;
+    background: linear-gradient(160deg, #ef4444 0%, #dc2626 60%, #b91c1c 100%);
+  }
+  .card.v2 .top-bar .brand { color: #ef4444; }
+  .card.v2 .specs .product-name { border-bottom-color: #fef2f2; }
+  .card.v2 .spec-value .highlight { background: #fef2f2; color: #dc2626; }
+
+  /* ===== SAMPLE 3 — товар с размерами ===== */
+  .card.v3 .photo .product-bg {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%);
+  }
+  .card.v3 .photo .product-silhouette {
+    width: 200px;
+    height: 360px;
+    border-radius: 20px 20px 60px 60px;
+    background: linear-gradient(160deg, #16a34a 0%, #15803d 60%, #166534 100%);
+  }
+  .card.v3 .top-bar .brand { color: #16a34a; }
+  .card.v3 .specs .product-name { border-bottom-color: #f0fdf4; }
+  .card.v3 .spec-value .highlight { background: #f0fdf4; color: #16a34a; }
+  .card.v3 .specs { justify-content: flex-start; padding-top: 40px; }
+
+  /* Annotation */
+  .annotation {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.78);
+    backdrop-filter: blur(6px);
+    color: #e2e8f0;
+    font-size: 12px;
+    padding: 10px 28px;
+    border-radius: 12px;
+    display: flex;
+    gap: 28px;
+    z-index: 20;
+    white-space: nowrap;
+  }
+  .annotation span strong { color: #a5b4fc; }
+
+  .title-label {
+    width: 100%;
+    text-align: center;
+    font-size: 14px;
+    color: #4b5563;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .card-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="card-wrapper">
+  <div class="title-label">📱 Электроника · Наушники</div>
+  <div class="card">
+    <div class="grid">
+      <div class="top-bar">
+        <span class="brand">TechPro</span>
+        <span class="sku">Арт. TP-8492-01</span>
+      </div>
+      <div class="content">
+        <div class="photo">
+          <div class="product-bg">
+            <div class="product-silhouette"></div>
+          </div>
+        </div>
+        <div class="specs">
+          <div class="product-name">Беспроводные наушники с шумоподавлением Pro</div>
+
+          <div class="spec-row">
+            <span class="spec-label">Тип</span>
+            <span class="spec-value">Полноразмерные, закрытые</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Подключение</span>
+            <span class="spec-value">Bluetooth 5.3 / USB-C</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Аккумулятор</span>
+            <span class="spec-value">до <span class="highlight">60 ч</span></span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Вес</span>
+            <span class="spec-value">250 г</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Частотный диапазон</span>
+            <span class="spec-value">20 Гц – 40 кГц</span>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feature-item">
+              <div class="icon">🎤</div>
+              <div class="label">Микрофон</div>
+              <div class="value">CVC 8.0</div>
+            </div>
+            <div class="feature-item">
+              <div class="icon">🔊</div>
+              <div class="label">Импеданс</div>
+              <div class="value">32 Ом</div>
+            </div>
+            <div class="feature-item">
+              <div class="icon">📦</div>
+              <div class="label">В комплекте</div>
+              <div class="value">Кейс, кабель</div>
+            </div>
+            <div class="feature-item">
+              <div class="icon">🌍</div>
+              <div class="label">Страна</div>
+              <div class="value">Китай</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-strip">
+        <div class="barcode">
+          <span class="bars">▌▌▌▌▌▌▌▌▌▌▌▌</span>
+          <span class="num">4 601234 567890</span>
+        </div>
+        <span class="made-in">Сделано в Китае</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card-wrapper">
+  <div class="title-label">🧴 Косметика · Крем для лица</div>
+  <div class="card v2">
+    <div class="grid">
+      <div class="top-bar">
+        <span class="brand">NatureLuxe</span>
+        <span class="sku">Арт. NL-5037-02</span>
+      </div>
+      <div class="content">
+        <div class="photo">
+          <div class="product-bg">
+            <div class="product-silhouette"></div>
+          </div>
+        </div>
+        <div class="specs">
+          <div class="product-name">Увлажняющий крем с гиалуроновой кислотой</div>
+
+          <div class="spec-row">
+            <span class="spec-label">Объём</span>
+            <span class="spec-value"><span class="highlight">50 мл</span></span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Тип кожи</span>
+            <span class="spec-value">Все типы, чувствительная</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Активные компоненты</span>
+            <span class="spec-value">Гиалуроновая к-та, коллаген</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Срок годности</span>
+            <span class="spec-value">24 месяца</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Применение</span>
+            <span class="spec-value">Утром и вечером</span>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feature-item">
+              <div class="icon">🧪</div>
+              <div class="label">Состав</div>
+              <div class="value">Натуральный</div>
+            </div>
+            <div class="feature-item">
+              <div class="icon">🚫</div>
+              <div class="label">Парабены</div>
+              <div class="value">Нет</div>
+            </div>
+            <div class="feature-item">
+              <div class="icon">🐰</div>
+              <div class="label">Тесты</div>
+              <div class="value">Не тестируется</div>
+            </div>
+            <div class="feature-item">
+              <div class="icon">🌍</div>
+              <div class="label">Страна</div>
+              <div class="value">Россия</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-strip">
+        <div class="barcode">
+          <span class="bars">▌▌▌▌▌▌▌▌▌▌▌▌</span>
+          <span class="num">4 605432 109876</span>
+        </div>
+        <span class="made-in">Сделано в России</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card-wrapper">
+  <div class="title-label">🌿 Здоровье · Витамины</div>
+  <div class="card v3">
+    <div class="grid">
+      <div class="top-bar">
+        <span class="brand">VitaPlus</span>
+        <span class="sku">Арт. VP-1201-03</span>
+      </div>
+      <div class="content">
+        <div class="photo">
+          <div class="product-bg">
+            <div class="product-silhouette"></div>
+          </div>
+        </div>
+        <div class="specs">
+          <div class="product-name">Витамин D3 2000 МЕ, 60 капсул</div>
+
+          <div class="spec-row">
+            <span class="spec-label">Дозировка</span>
+            <span class="spec-value"><span class="highlight">2000 МЕ</span></span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Количество</span>
+            <span class="spec-value">60 капсул / 2 мес.</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Форма выпуска</span>
+            <span class="spec-value">Капсулы желатиновые</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Приём</span>
+            <span class="spec-value">1 капс. в день</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Противопоказания</span>
+            <span class="spec-value">Индивидуальная непереносимость</span>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feature-item">
+              <div class="icon">✅</div>
+              <div class="label">БАД</div>
+              <div class="value">Сертификат</div>
+            </div>
+            <div class="feature-item">
+              <div class="icon">🌿</div>
+              <div class="label">Состав</div>
+              <div class="value">Без ГМО</div>
+            </div>
+            <div class="feature-item">
+              <div class="icon">📅</div>
+              <div class="label">Срок годности</div>
+              <div class="value">36 мес.</div>
+            </div>
+            <div class="feature-item">
+              <div class="icon">🌍</div>
+              <div class="label">Страна</div>
+              <div class="value">Германия</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-strip">
+        <div class="barcode">
+          <span class="bars">▌▌▌▌▌▌▌▌▌▌▌▌</span>
+          <span class="num">4 040123 456789</span>
+        </div>
+        <span class="made-in">Сделано в Германии</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="annotation">
+  <span>📐 <strong>900×1200 px</strong> (3:4)</span>
+  <span>🖼 Фото товара <strong>50%</strong></span>
+  <span>📊 Характеристики <strong>50%</strong></span>
+  <span>🏷 Штрихкод / артикул</span>
+  <span>⚠️ Текст &lt;30% площади</span>
+</div>
+
+</body>
+</html>

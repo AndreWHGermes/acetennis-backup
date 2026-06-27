@@ -1,4 +1,4 @@
-# Реестр ключей Бизнес-Машины (26.06.2026)
+# Реестр ключей Бизнес-Машины (27.06.2026)
 
 ## Структура vault (keys.json)
 
@@ -22,7 +22,7 @@
 
 | Сервис | Токен | Где найден |
 |--------|-------|-----------|
-| Yonote | `WVJHiUzTBGNKqZQKo0TOpgjttgQWzW1XZTIjY5` | `/proc/224/cmdline` |
+| Yonote | `WVJHiUzTBGNKqZQKo0TOpgjttgQWzW1XZTIjY5` | `/proc/$(pgrep -f yonote-dist)/cmdline` (PID динамический) |
 | Kie.ai standard | `9b4454ede842bf5d1191c30ba0d8bbbc` | `/opt/data/state/kie_keys.json` |
 | Kie.ai extended | `027f7c2526c5eb7a73450bed0560868e1dab7ed2fa7ca20fadbe626ba3281364` | `/opt/data/state/kie_keys.json` |
 
@@ -60,19 +60,24 @@
 - Без ключа: HTTP 401 `{"message":"Requires authentication"}`
 - С невалидным ключом: HTTP 401 `{"message":"Bad credentials"}`
 
-## Результаты последней верификации (26.06.2026)
+## Результаты последней верификации (27.06.2026)
 
 ### 🟢 Подтверждены
 - **google_anres87 SMTP** — App Password `xlwbwldabrtlucul` работает
 - **regru_account** — API nop → success, user_id=15817851
+- **Yonote MCP** — подключён, пользователь Андрей Вишня (magilanss80@gmail.com), команда Expobaza
+
+### 🟡 Имплицитно работают (не проверены прямой аутентификацией)
+- **DeepSeek ds01** — активная модель deepseek-v4-pro, ключ используется системой
+- **OpenRouter** — публичный эндпоинт доступен, ключ усечён в env
+- **@GermesMCP_bot** — cron-доставка работает, токен усечён
 
 ### 🔴 Мёртвые
-- **Kie.ai standard** — HTTP 403, error_code=1010 (ключ заблокирован)
-- **Kie.ai extended** — HTTP 403 Forbidden (ключ заблокирован)
+- **Kie.ai standard** — HTTP 403, error_code=1010 (ключ заблокирован — второй день подряд)
+- **Kie.ai extended** — HTTP 403, error_code=1010 (ключ заблокирован — второй день подряд)
 
-### 🔴 Не проверены (усечены в vault)
-- ds01, ea01, tg_main, tg_office, gh01, gh02
+### 🔴 Не проверены (усечены в vault, vault server DOWN)
+- ds01, ea01, tg_main, tg_office, gh01, gh02, google_magilanss
 
-### 🟡 Частично
-- **Yonote** — процесс жив (PID 224), но HTTP не слушает
-- **google_magilanss** — OAuth2 не проверен (нет модуля google-auth)
+### 🔴 Инфраструктура
+- **Vault server** (localhost:8766) — ВЫКЛЮЧЕН (connection refused)

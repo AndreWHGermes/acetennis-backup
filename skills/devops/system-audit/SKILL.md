@@ -13,7 +13,7 @@ Systematically verify a running multi-agent system against its written specifica
 
 - **Mode 1: Verification (spec-against-reality)** — use when the user provides a written spec/architecture and wants you to check if reality matches. Default mode.
 - **Mode 2: Discovery audit** — use when the user asks for the opposite: "what do we have?" — an exploratory audit of all projects, services, and business processes from scratch, with no spec to verify against. Overrides the verification sequence with the discovery sequence below.
-- **Mode 3: Healthcheck** — use when the user asks for a quick "всё ли работает" / "полная проверка работоспособности" of the multi-agent system. Runs through a set of checkpoints (profiles, state, scripts, cron, system resources) with ✅/⚠️/🔴 statuses and a categorized final summary. See [Healthcheck mode](#healthcheck-mode) below.
+- **Mode 4: Independent strategic audit** — use when an external third party (ChatGPT, another LLM, external consultant) requests a full audit. Uses a 10-section framework (architecture, workflow graph, meta-agent, memory, tools, decision logic, self-assessment, observability, self-improvement, recommendations) with a maturity rating 1-10. See `references/independent-audit-framework.md`.
 
 ### Mode detection heuristics
 

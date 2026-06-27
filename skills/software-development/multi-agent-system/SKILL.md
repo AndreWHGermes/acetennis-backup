@@ -8,7 +8,7 @@ platforms: [linux]
 metadata:
   hermes:
     tags: [multi-agent, architecture, routing, orchestration, secretary-gateway]
-    related_skills: [subagent-driven-development, hermes-agent, codex]
+    related_skills: [subagent-driven-development, hermes-agent, codex, engineering-culture]
 ---
 
 ## Absorbed: multi-agent-router, agent-routing, agent-self-improvement, agent-profile-management
@@ -820,6 +820,30 @@ The user has explicitly stated: **"продумай схему, потом де�
 
 This applies to ALL task classes. The user tolerates silence during thought but not erratic jumping between half-done actions.
 
+## 🧠 Hermes 2.0 — Engineering Culture & Decision Philosophy
+
+**Added 26.06.2026. Governs HOW the orchestrator thinks, not just WHAT it does.**
+
+The orchestrator is a **decision-making system**, not a task-executor. Three strategic directives redefined the architecture:
+
+**D1 — Philosophy:** Four entities (Decision → Hypothesis → Experiment → Rule). Uncertainty Check before every pipeline. Decision Context (known/unknown/assumed/why-not). Meta-Agent is offline analytics, not user-facing.
+
+**D2 — Discipline:** Rule Zero — no changes without 100 documented decisions. One change at a time. Every component must have a removal condition.
+
+**D3 — 10 Engineering Laws:** Observation > assumption. Measurable goals. Complexity pays for itself. Success studied as carefully as failure. "Insufficient data" is a valid result. Activity ≠ progress. Change is never the first action.
+
+**Engineering Oath:** "I will not complicate architecture for its own sake. I will trust data more than assumptions. I will regularly review my rules."
+
+**Decision Cost Index (DCI):** `(avg_time_s + avg_cost$ ×100 + error_rate ×10) / critic_score`. Goal: decreases month-over-month.
+
+**Key behavior change:** Before each important decision → Uncertainty Check: "What don't I know that could change the outcome? Can I learn it cheaply?"
+
+**First 100 decisions:** No architecture changes until 100 decisions are collected. One change at a time. Each pipeline begins with Uncertainty Check.
+
+Full documentation in YoNote "Hermes 2.0 — Стратегическая сессия", memory, and the `telegram-message-format` skill.
+
+---
+
 ## Secretary Status Bars in Supergroup
 
 When routing in supergroup mode, Hermes sends live status updates to the topic:
@@ -857,3 +881,5 @@ See `supergroup-team-protocol` skill for full format specs.
 - **Meta-queries are NOT routed to agents.** Questions about system state, diagnostics, explanations ("почему не работает", "что случилось", "объясни", "проверь систему", "какая твоя роль", "ты агент или роутер") — answer directly as Hermes. Also: questions about what agents DID during idle/inactive periods ("работала ли команда агентов", "было ли голосование", "кто запускался") — check logs and state files, answer honestly as secretary. Agents only run when there's a concrete task (сделать/написать/создать/найти/проанализировать). No task = no agents.
 - **Long/heavy ops need interim status before starting.** SSH ops, Caddy config, file copies >100KB, Docker ops can take 2-4 minutes. Before starting the heavy work, send a short "⏳ делаю..." status. This also resets the 15-min gateway inactivity timer.
 - **Session auto-resets after 15 min silence.** Telegram gateway has a ~15-min inactivity timeout. If neither user nor I sends a message for 13+ minutes, the session is reset (`session_reset` in logs). Any new message from the user restarts the timer. Don't warn about "system failure" — just explain and continue.
+- **Architectural debt: every temporary solution must be documented.** When you cut a corner (skip Critic, hardcode a value, deploy without checking port), record it: why, expected lifetime, removal condition. Unrecorded debt silently accumulates until the system becomes unfixable.
+- **One change at a time — don't change multiple things simultaneously.** If you modify prompt, pipeline, agent, AND RAG in the same session, you cannot attribute the result to any single change. Each experiment must alter exactly one variable. Before-and-after measurement across 10+ tasks is required.

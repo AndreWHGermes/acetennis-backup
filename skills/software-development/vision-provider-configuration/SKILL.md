@@ -7,6 +7,19 @@ description: Настройка вспомогательной vision-модел
 
 Настройка `auxiliary.vision` в `config.yaml` для анализа изображений (скриншотов) в Hermes Agent.
 
+## Установка через CLI (предпочтительно)
+
+Вместо ручного редактирования config.yaml:
+
+```bash
+hermes config set auxiliary.vision.provider openai
+hermes config set auxiliary.vision.model "gemini-2.5-flash"
+hermes config set auxiliary.vision.base_url "https://generativelanguage.googleapis.com/v1beta/openai/"
+hermes config set auxiliary.vision.api_key "AIza..."
+```
+
+После изменений — `/reset` для применения в текущем диалоге.
+
 ## Структура конфига
 
 ```yaml
@@ -48,12 +61,27 @@ curl -s -X POST "https://generativelanguage.googleapis.com/v1beta/openai/chat/co
 ```
 
 **Квоты бесплатного тарифа:**
-- У каждой модели Gemini **своя квота**
-- `gemini-2.0-flash` — 1500 запросов/день, популярная, квота часто исчерпана
-- `gemini-2.5-flash` — новее, квота обычно есть, когда на 2.0-flash уже 429
-- `gemini-2.5-flash-lite` — ещё одна модель с отдельной квотой
-- Если на старой модели 429 — всегда пробовать более новую модель, не сдаваться
+- Free tier Gemini — **20 запросов/день на ВЕСЬ Google Cloud проект**, не на модель
+- Если одна кончилась — другие модели того же проекта тоже скоро кончатся
 - Квота обновляется ~полночь по тихоокеанскому времени (UTC-7)
+
+**Стратегия обхода квоты — несколько проектов/ключей (бесплатно):**
+Вместо платного API (Qwen и т.п.) — создать несколько Google Cloud проектов на одном аккаунте Google. Каждый проект — отдельная квота 20 запросов/день. 3-5 проектов = 60-100 vision-запросов/день бесплатно.
+
+```
+Проект 1 → ключ AIza...aaa → квота 20/день
+Проект 2 → ключ AIza...bbb → квота 20/день
+Проект 3 → ключ AIza...ccc → квота 20/день
+```
+
+Как сделать:
+1. Зайти на https://aistudio.google.com/apikey
+2. Нажать «Create API Key» → «Create new project» (создаёт новый проект)
+3. Повторить 2-3 раза — получить N ключей от N разных проектов
+4. При 429 на первом ключе — переключить config.yaml на следующий
+5. `/reset` — продолжать работу
+
+**Формат ключа:**\n- Классический Gemini API ключ: `AIza...` (из AI Studio)\n- Также работают ключи Google Cloud API с префиксом `AQ.Ab8...` (из Google Cloud Console, если включён Gemini API)\n- **Признак работоспособности — не префикс, а ответ API.** Тестировать: `curl -s "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$KEY" -H "Content-Type: application/json" -d '{"contents":[{"parts":[{"text":"hi"}]}]}'` — если вернул `{"candidates":[...]}`, ключ работает независимо от формата.
 
 ### 2. Ollama (локально на сервере, безлимитно)
 
@@ -100,6 +128,45 @@ auxiliary:
     api_key: <optional>
 ```
 
+### 4. Alibaba Cloud DashScope — Qwen VL (платная, без квоты)
+
+**Когда нужен:** Gemini в квоте (429), а vision-функция нужна прямо сейчас.
+**Что это:** API Alibaba Cloud Model Studio (DashScope/百炼) — OpenAI-совместимый эндпоинт, плата за токены.
+
+**Актуальные модели (июнь 2026):**
+
+| Модель | Описание |
+|--------|----------|
+| `qwen3-vl-plus` | Vision-language, spatial reasoning, 1M контекст |
+| `qwen3.5-omni-plus` | Полная мультимодальность (текст+изображение+аудио) |
+
+> Старая модель `qwen-vl-max` заменена на `qwen3-vl-plus`. В HuggingFace лежит Qwen-VL-7B (open-source, нужен GPU).
+
+```yaml
+auxiliary:
+  vision:
+    provider: openai
+    model: qwen3-vl-plus              # или qwen3.5-omni-plus
+    base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    api_key: sk-xxxx...               # DashScope API key
+```
+
+**Цены (примерные, за 1k токенов):**
+- Input: ¥0.003 (~$0.0004)
+- Output: ¥0.012 (~$0.0017)
+- Одна картинка (224×224) ≈ 258 токенов → ~$0.0001
+
+**Получение ключа:**
+1. Зарегистрироваться на [bailian.console.aliyun.com](https://bailian.console.aliyun.com)
+2. Создать API-ключ DashScope (sk-...)
+3. Новым пользователям дают бесплатные токены (~1M токенов)
+
+**Как отличить open-source от API:**
+- HuggingFace → open-source модель, требует GPU для запуска
+- DashScope/百炼 → API, платишь за вызовы
+- Qwen-VL (HF: `Qwen/Qwen-VL`) = 7B open-source
+- Qwen-VL-Max / Qwen3-VL-Plus = API на DashScope
+
 ### Gemini 2.5 Flash Lite — запасная модель
 
 Если `gemini-2.5-flash` (основная) вернула 429, попробуй `gemini-2.5-flash-lite`:
@@ -114,12 +181,6 @@ auxiliary:
 ```
 
 Но: **free tier даёт всего 20 запросов/день на ВЕСЬ проект Google Cloud**, не на модель. Когда `gemini-2.5-flash` даёт 429 — обычно и `gemini-2.5-flash-lite` тоже скоро 429. Все модели Gemini под одним проектом бьются в общий лимит.
-
-**Стратегия экономии квоты:**
-- Не делать тестовых vision-запросов впустую — каждый запрос сжигает квоту
-- Если квота кончилась — ждать ~07:00 UTC (10:00 МСК) до сброса
-- Альтернатива: другой Google Cloud проект с отдельной квотой (если есть второй ключ AIza...)
-- Или: создать второй Google Cloud проект, включить Gemini API, получить второй ключ
 
 ### Gemini Native API Proxy (когда OpenAI endpoint падает)
 
@@ -148,6 +209,20 @@ auxiliary:
 
 **Подробнее:** `scripts/gemini-vision-proxy.py` — исполняемый скрипт прокси. `references/gemini-native-proxy.md` — документация, установка, запуск, автозапуск.
 
+## Отслеживание остатка квоты (usage tracker)
+
+Gemini free tier не отдаёт остаток по квоте через API. Для отслеживания — локальный счётчик:
+
+```bash
+python3 /opt/data/scripts/vision-counter.py use     # +1 запрос, показать остаток
+python3 /opt/data/scripts/vision-counter.py check   # просто показать остаток
+```
+
+Счётчик файловый, сбрасывается каждый день. Лимит: 30 запросов/день.
+
+> 📎 `scripts/vision-counter.py` — исполняемый скрипт счётчика.
+> 📎 `references/vision-usage-counter.md` — детали работы и расширения.
+
 ## Рекомендуемая архитектура: Cold-Spare
 
 На серверах без GPU используй Gemini 2.5 Flash как основной провайдер, а Ollama держи как «холодный резерв» — движок без моделей. Модели скачиваются только когда Gemini недоступен (квота 429).
@@ -156,31 +231,23 @@ auxiliary:
 
 Если `browser_vision` возвращает ошибку 404, 401, или пустой ответ:
 
-### 1. Проверь ключ API
-```bash
-# В контейнере Hermes:
-cat /opt/data/home/.env | grep GOOGLE_API_KEY
-# Если пусто — ключ пропал. Добавь в .env:
-echo 'GOOGLE_API_KEY=AIza...' >> /opt/data/home/.env
-```
+### 1. Проверь валидность ключа
 
-Ключ может быть:
-- `AIza...` — стандартный ключ Google AI Studio
-- `AQ...` — OAuth-токен (альтернативный формат, тоже работает)
-
-### 2. Проверь доступность Gemini
+**Проверка что ключ реально работает (независимо от префикса AIza/AQ):**
 ```bash
-# Текстовый запрос (быстрая проверка квоты)
+# Быстрый тест — вернёт ответ, если ключ валидный
 curl -s -X POST "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$KEY" \
   -H "Content-Type: application/json" \
   -d '{"contents": [{"parts":[{"text":"hi"}]}]}'
+# Ожидаемый ответ: {"candidates":[...]} — ключ работает
+# Если {"error":...} — ключ невалидный / квота кончилась / не тот формат
 ```
 
 ### 3. Типичные коды ошибок
 
 | Код | Причина | Действие |
 |-----|---------|----------|
-| 401 | Невалидный ключ | Проверь .env, перезагрузи gateway |
+| 401 | Невалидный ключ | Проверить прямым curl: `curl -s "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$KEY" -H "Content-Type: application/json" -d '{"contents":[{"parts":[{"text":"hi"}]}]}'`. Если ошибка — ключ истёк или Gemini API не включён для проекта. Перевыпустить в AI Studio |
 | 404 | Модель не найдена | Попробуй другую модель (gemini-2.5-flash-lite, gemini-3.5-flash) |
 | 429 | Квота исчерпана | Жди ~24ч или переключи модель (у каждой модели своя квота) |
 | 503 | Модель перегружена | Повтори через 1-5 секунд с backoff (1s, 2s, 4s). Если не помогает — пробуй другую модель |
@@ -214,13 +281,17 @@ curl -s "https://generativelanguage.googleapis.com/v1beta/models?key=$GOOGLE_API
 unknown variant `image_url`, expected `text`
 ```
 
-**Это НЕ ошибка формата запроса.** Это Gemini API вернул HTTP 429 (quota exceeded) или 4xx, но тело ответа не в OpenAI-формате, и Hermes не может его распарсить. Настоящая проблема — квота или недоступность модели, а не формат image_url.
+**Две возможные причины:**
 
-**Что делать при этой ошибке:**
+1. **Gemini API вернул ошибку** (429 quota exceeded, 401 invalid key, 503 overloaded) — тело ответа не в OpenAI-формате, Hermes не может распарсить. Проверить прямым curl-запросом к native Gemini API.
 
-1. Проверить квоту Gemini прямым curl-запросом (см. раздел «Диагностика: vision не работает»)
-2. Если 429 — подождать до сброса квоты (~10:00 МСК) или переключить модель
-3. Если другая 4xx — проверить ключ и base_url
+2. **base_url указывает на неработающий локальный прокси** — если `base_url: http://127.0.0.1:8643`, а proxy-скрипт не запущен, curl возвращает ошибку соединения, которая тоже парсится как "unknown variant". Проверить: `curl -s http://127.0.0.1:8643` — должен ответить, а не висеть/отваливаться.
+
+**Что делать:**
+
+1. Проверить, какой base_url в config.yaml: `grep -A2 'base_url' /opt/data/config.yaml | grep vision -A3`
+2. Если указан `127.0.0.1:8643` — убедиться что gemini-vision-proxy запущен (systemctl status gemini-vision-proxy)
+3. Лучше: переключиться на прямой OpenAI-совместимый эндпоинт Google вместо локального прокси:
 
 **Важно:** Gemini 2.5 Flash free tier даёт всего **20 запросов в день**. Этого хватает на час активной работы с картинками. Планировать использование vision экономно.
 
@@ -239,3 +310,7 @@ unknown variant `image_url`, expected `text`
 6. **Ollama на CPU — любая vision-модель медленная.** Даже moondream (1.6 GB) отвечает 30–60 секунд на картинку — неприемлемо для日常工作. На сервере без GPU не рассчитывай на локальные vision-модели как основной вариант. Держи их как холодный резерв (без загруженных моделей) для аварийного переключения, когда облачный API недоступен.
 
 7. **Контейнер Hermes не видит localhost хоста.** Используй `172.17.0.1` (Docker gateway) для доступа к сервисам на хосте.
+
+8. **Локальный proxy (`127.0.0.1:8643`) не запущен — ошибка "unknown variant `image_url`".** Если `base_url: http://127.0.0.1:8643`, а gemini-vision-proxy не запущен (нет systemd unit / упал процесс), Hermes получает ошибку соединения и выдаёт ту же ошибку, что и при 429. Диагностика: `curl -s http://127.0.0.1:8643` — должен ответить. Решение: переключиться на прямой Google OpenAI-эндпоинт или запустить прокси.
+
+9. **После переноса ключа из .env в config.yaml (api_key) — удалить дублирующие строки из .env.** Hermes читает api_key из config.yaml в приоритете над .env. Но если оставить дубли в .env, при отладке легко запутаться, какой из них реально используется.

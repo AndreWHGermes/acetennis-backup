@@ -230,43 +230,44 @@ base.spaceBetween = 0;  // (только для gbm-slider, где 1 слайд 
 
 Для одиночного слайдера (gbm-slider): `spaceBetween: 0` на десктопе (1 слайд во всю ширину), `spaceBetween: 12` на мобильном (75% partial reveal).
 
-### Mobile edge padding: два подхода
+### Mobile edge padding: slidesOffsetBefore/After (рекомендуется)
 
 Когда слайдер на мобильном растянут на всю ширину экрана (100vw + negative margin), первый слайд прилипает к левому краю — выглядит так, как будто обрезан.
 
-#### Подход A: Swiper slidesOffsetBefore/After (риск конфликта)
+#### ✅ Подход A: Swiper slidesOffsetBefore/After (рекомендуется)
 
-`slidesOffsetBefore`/`slidesOffsetAfter` — нативные Swiper-параметры, добавляющие отступ от краёв слайдера.
+`slidesOffsetBefore`/`slidesOffsetAfter` — нативные Swiper-параметры, добавляющие отступ от краёв слайдера. Работает с `overflow: hidden` на контейнере (не ломает скрытие слайдов).
 
 ```javascript
 var base = {
-    slidesOffsetBefore: 24,
-    slidesOffsetAfter: 24,
-    slidesPerView: 'auto',
-    spaceBetween: 12,
+    slidesOffsetBefore: 24,        // отступ слева на мобильном
+    slidesOffsetAfter: 24,         // отступ справа на мобильном
+    slidesPerView: 'auto',         // mobile: CSS width 75%
+    spaceBetween: 12,              // gap между слайдами на мобильном
     breakpoints: {
-        781: { slidesOffsetBefore: 0, slidesOffsetAfter: 0, ... }
+        781: { 
+            slidesPerView: 1,
+            spaceBetween: 0,
+            slidesOffsetBefore: 0, // на десктопе без отступов
+            slidesOffsetAfter: 0
+        }
     }
 };
 ```
 
-**⚠️ Риск:** В некоторых версиях Swiper `slidesOffsetBefore` с `slidesPerView: 'auto'` конфликтует с расчётом ширины контейнера. Пользователь может сообщить, что "контейнер не на всю ширину" — на самом деле контейнер 100vw, но offset сдвигает первый слайд, создавая впечатление суженного контейнера.
+**Критически:** `slidesOffsetBefore/After` НУЖНО сбрасывать в 0 в breakpoints для десктопа. Если не сбросить, отступ останется и на больших экранах.
 
-#### ✅ Подход B: CSS padding на .swiper-wrapper (надёжнее)
-
-Убрать `slidesOffsetBefore/After` из JS полностью. Добавить отступ через CSS на `.swiper-wrapper`:
+**CSS при этом подходе:** только `width: 75% !important` на mobile, никаких padding-костылей:
 
 ```css
-.swiper-wrapper {
-    padding-left: 24px !important;
-    padding-right: 24px !important;
-}
-```
-
-Но для full-width слайдера нужно сменить `overflow: hidden` на `overflow: visible`, иначе padding не даст эффекта (контент обрежется):
-
-```css
+/* Mobile: partial reveal + full-width stretch */
 @media (max-width: 781px) {
+    .gbm-slider.swiper .swiper-slide,
+    .gbm-slider-2.swiper .swiper-slide,
+    .gbm-slider-3.swiper .swiper-slide,
+    .gbm-slider-mob.swiper .swiper-slide {
+        width: 75% !important;
+    }
     .gbm-slider.swiper,
     .gbm-slider-2.swiper,
     .gbm-slider-3.swiper,
@@ -276,25 +277,28 @@ var base = {
         margin-right: calc(-50vw + 50%) !important;
         max-width: none !important;
         border-radius: 0 !important;
-        overflow: visible !important; /* ⚠️ важно: не hidden! */
+        overflow: hidden !important;  /* ⚠️ keep hidden — Swiper сам управляет translateX */
     }
-    .gbm-slider .swiper-wrapper,
-    .gbm-slider-2 .swiper-wrapper,
-    .gbm-slider-3 .swiper-wrapper,
-    .gbm-slider-mob .swiper-wrapper {
-        padding-left: 24px !important;
-        padding-right: 24px !important;
-    }
+}
+/* Desktop: single slider full width */
+@media (min-width: 782px) {
+    .gbm-slider.swiper .swiper-slide { width: 100% !important; }
 }
 ```
 
-**Почему это работает:**
-- Контейнер 100vw — пользователь видит full-width ✅
-- `.swiper-wrapper` имеет padding 24px — первый слайд не прилипает к краю ✅
-- `overflow: visible` — padding не срезается
-- Нет JS-конфликтов с расчётом ширины Swiper
+**Почему это лучше CSS-подхода:**
+- Единообразный отступ для ВСЕХ слайдов (не только first-child) ✅
+- `overflow: hidden` сохраняется — Swiper корректно скрывает слайды за пределами viewport ✅
+- Нет CSS-специфичности и !important войны ✅
+- Отступ переносит слайд, а не добавляет padding внутри — расчёт ширины не ломается ✅
 
-**Выбор подхода:** Начинай с Подхода B (CSS padding). Он проще, надёжнее и не зависит от версии Swiper. Используй Подход A только если нужно динамическое управление отступом (меняется в рантайме).
+**❌ Чего НЕ нужно делать (известные проблемы):**
+
+| Подход | Проблема |
+|---|---|
+| `padding-left: 24px` на `.swiper-slide:first-child` | Только первый слайд имеет отступ, остальные прижаты к краю |
+| `padding-left: 24px` на `.swiper-wrapper` + `overflow: visible` | `overflow: visible` ломает скрытие слайдов — все слайды видны одновременно |
+| `width: auto !important` на десктопе для мульти-слайдеров | `!important` перебивает inline-расчёт ширины Swiper → слайды шире контейнера |
 
 **Проверка в браузере:**
 ```javascript
@@ -358,6 +362,8 @@ document.querySelectorAll('.swiper').forEach(function(el) {
 | "На десктопе показывает 1 слайд вместо 3" | breakpoints перевёрнуты (mobile override на десктопе) | См. «Swiper breakpoints direction» ниже |
 | "Слайдер не работает на мобильном" | `gbm-slider-mob` init не проверяет ширину экрана | init только при `innerWidth < 781` |
 | "Контейнер дёргается при переключении" | `autoHeight: true` | `autoHeight: false` |
+| "Первый слайд с отступом, остальные — прижаты к краю" | CSS `padding-left` на `:first-child` вместо Swiper-параметров | Использовать `slidesOffsetBefore: 24` + `slidesOffsetAfter: 24` в Swiper config |
+| "Все слайды видны сразу, слайдер не листается" | `overflow: visible` на контейнере (из-за CSS-подхода к padding) | Вернуть `overflow: hidden`, использовать `slidesOffsetBefore/After` |
 
 ### Swiper breakpoints direction (CRITICAL)
 
@@ -561,3 +567,5 @@ See `references/gutenberg-content-patterns.md` for reusable Gutenberg block mark
 - **DB updates without mysql CLI**: use `php -r 'global $wpdb; require "/var/www/html/wp-load.php"; $wpdb->update(...)'` inside the container — works even when `wp db query` fails due to missing mysql binary
 - **WP-CLI content update**: `--post_content-file` may produce empty content — use `CONTENT=$(cat file) && wp post update N --post_content="$CONTENT"` instead
 - **GBM rename pitfall**: when renaming a mode class, update BOTH the `newClasses` map in editor.js AND the `$migrations` map in PHP — otherwise existing posts lose their mode
+- **Conflicting theme slider.js**: если в теме WordPress есть свой `slider.js`, который ищет `.swiper` через `document.querySelectorAll('.swiper')` и создаёт Swiper поверх существующего — он перебивает конфигурацию gblocks. Симптомы: `loop: true` (вместо `false`), autoplay включается, breakpoints ломаются. Фикс: закомментировать enqueue theme slider.js в functions.php темы, оставить только gblocks frontend.js
+- **CSS padding-блоки-дубликаты**: не должно быть нескольких `@media`-блоков с разными `padding-left/right` на `.swiper-slide:first-child` — последний перебивает предыдущие. Начинать всегда с чистого листа — `slidesOffsetBefore/After` в JS, никаких CSS-костылей на слайдах
