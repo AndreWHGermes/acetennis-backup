@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/hermes/.venv/bin/python3
 """
 Cloud Code — генератор кода через DeepSeek API.
 Используется Chief Programmer для написания и редактирования кода.

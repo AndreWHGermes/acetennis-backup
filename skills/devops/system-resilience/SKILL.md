@@ -151,6 +151,7 @@ docker service rm <name> <name2>
 - **Не путай нагрузку контейнера и хоста**: `docker stats` показывает только внутри контейнера
 - **load average ≠ CPU%**: load 10 на 4 ядрах — очередь из 10 процессов, CPU может быть 60% (не 1000%)
 - **После удаления Traefik/Swarm service**: проверь что Caddy/nginx перенастроены, иначе сайты могут отвечать пустотой
+- **Docker daemon не запущен после ребута хоста — нет доступа из контейнера**: Из контейнера Hermes docker.sock не примонтирован, SSH ключи `~/.ssh/` обычно для GitHub, а не для хоста. **Косвенный диагноз:** Caddy отвечает (живёт на хосте вне Docker), но все Docker-сервисы таймаутятся. `who -b` показывает время ребута. Единственное решение — попросить пользователя поднять Docker на хосте (`systemctl start docker`). См. `references/host-reboot-docker-daemon-down.md`.
 
 ## Verification
 
@@ -198,6 +199,37 @@ kill -9 $(pgrep -f "hermes -p <profile> gateway" 2>/dev/null)
 
 После падения контейнера обязательно проверить:
 
+### Шаг 0: Был ли это рестарт хоста или только контейнера?
+
+```bash
+# Uptime контейнера
+uptime
+
+# Когда перезагружался хост
+who -b
+
+# Работает ли Docker daemon (после рестарта хоста он часто не стартует)
+docker ps -a 2>/dev/null || echo "Docker daemon не запущен — нужно поднять на хосте"
+```
+
+Если `who -b` показывает время в пределах последних часов — хост перезагружался, и Docker мог не стартануть автоматически. Это причина, а не следствие.
+
+### Шаг 1: Что говорят логи о самом падении
+
+```bash
+# Gateway лог — последние строки перед падением
+tail -50 /opt/data/logs/gateway.log
+
+# Diagnostic логи (пишутся при SIGTERM от s6)
+cat /opt/data/logs/gateway-shutdown-diag.log 2>/dev/null
+cat /opt/data/logs/gateway-exit-diag.log 2>/dev/null
+
+# Load watchdog (если есть)
+tail -20 /opt/data/logs/load-watchdog.log 2>/dev/null
+```
+
+**Важно:** если падение было на стороне хостинга, в gateway.log могут быть сообщения от других пользователей, которые уже всё выяснили и обсудили. Проверь последние сообщения в gateway.log — они покажут, знает ли команда о причине. Полный пример такого кейса — см. `references/host-reboot-docker-daemon-down.md`.
+
 ### База данных (state.db)
 ```bash
 # Размер и целостность
@@ -223,6 +255,20 @@ for p in /opt/data/profiles/*/; do echo "$(basename $p): $(stat -c%s "$p/SOUL.md
 ```bash
 python3 -c "import json; d=json.load(open('/opt/data/vault/keys.json')); print(f'Keys: {len(d.get(\"keys\",{}))}')"
 ```
+
+### Проверка Docker daemon
+
+После хостовой перезагрузки Docker часто не стартует автоматически:
+
+```bash
+# Внутри контейнера (если есть docker.sock)
+docker ps -a 2>/dev/null
+
+# С хоста через SSH
+ssh root@host "docker ps -a --format 'table {{.Names}}\t{{.Status}}'"
+```
+
+Если Docker daemon не запущен — все контейнеры (WordPress, сайты, базы) упали. Поднять: `ssh root@host "systemctl start docker"`.
 
 ### Cron-задачи
 ```bash

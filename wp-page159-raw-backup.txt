@@ -1,0 +1,38 @@
+<!-- wp:cover {"overlayColor":"accent","dimRatio":30,"minHeight":300,"align":"full","tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:300px"><span aria-hidden="true" class="wp-block-cover__background has-accent-background-color has-background-dim-30 has-background-dim"></span><div class="wp-block-cover__inner-container">
+
+<!-- wp:heading {"textAlign":"center","level":3,"style":{"color":{"text":"#ffffff"}}} -->
+<h3 class="wp-block-heading has-text-align-center" style="color:#ffffff">🎯 Cover + Слайдер — тест</h3>
+<!-- /wp:heading -->
+
+<!-- wp:group {"className":"gbm-slider swiper","layout":{"type":"flex","flexWrap":"nowrap"}} -->
+<div class="wp-block-group gbm-slider swiper">
+
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+<div class="card-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Слайд 1</h3><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Первый слайд с текстом</p><!-- /wp:paragraph --></div></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+<div class="card-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Слайд 2</h3><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Второй слайд с текстом</p><!-- /wp:paragraph --></div></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+<div class="card-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Слайд 3</h3><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Третий слайд с текстом</p><!-- /wp:paragraph --></div></div>
+<!-- /wp:group -->
+
+</div>
+<!-- /wp:group -->
+
+</div></div>
+<!-- /wp:cover -->
+
+<!-- wp:spacer {"height":"40px"} --><div style="height:40px" aria-hidden="true" class="wp-block-spacer"></div><!-- /wp:spacer -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">После Cover — обычный контент</h2><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Этот текст вне Cover блока, для сравнения.</p><!-- /wp:paragraph -->

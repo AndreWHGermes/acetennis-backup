@@ -71,13 +71,23 @@ next_start = current.find(next_marker)
 
 ### Revisions storage
 
-WordPress keeps automatic revisions. Revisions before the current state can be found:
+WordPress keeps automatic revisions. **WordPress auto-deletes old revisions once they exceed ~5 per post** (configurable via `WP_POST_REVISIONS` in wp-config.php). If you update a post 6+ times, the oldest revision with original content is silently deleted.
+
 ```bash
+# List revisions
 wp post list --post_type=revision --post_parent=<POST_ID> --format=table --fields=ID,post_date
-wp post get <REVISION_ID> --field=post_content > restore.html
+
+# Get the oldest available revision
+REV_ID=$(wp db query "SELECT ID FROM wp_posts WHERE post_type='revision' AND post_parent=<ID> ORDER BY ID ASC LIMIT 1")
+wp post get $REV_ID --field=post_content > oldest.html
 ```
 
-The oldest revision often has the original full content (before any edits).
+**Consequence:** multiple rapid `wp post update` calls (e.g., testing cover block creation) can permanently lose original content. **Always backup BEFORE any content edits:**
+```bash
+wp post get <ID> --field=post_content > backup-$(date +%s).html
+```
+
+The oldest revision often has the original full content (before any edits). But once it's auto-purged, the only recovery option is a database restore from a SQL dump.
 
 ## 🚨 Rule 2: Fix File Permissions After `docker cp`
 
@@ -334,7 +344,115 @@ wp post get <ID> --field=post_content | grep -c 'wp-block-cover'
 
 If the rendered count is 0 but the DB count > 0, the Gutenberg comment format is broken — restore from backup.
 
-## Pitfalls
+## CSS Deployment via WordPress Customizer (when plugin editor is read-only)
+
+When `DISALLOW_FILE_EDIT` is set in `wp-config.php` or file permissions prevent direct editing via the Plugin/Theme Editor, use the **WordPress Customizer**:
+
+**Path:** Внешний вид → Настроить → Дополнительные стили
+
+**Когда использовать:**
+- Plugin editor shows "Просмотр (неактивен)" — файл нередактируемый
+- Нет доступа к Docker контейнеру для `docker cp`
+- Нужно быстро протестировать CSS-правило без деплоя
+
+**Как:**
+1. `http://site/wp-admin/customize.php`
+2. Войти (session может не persist при переходе между админ-страницами — браузерный инструмент не хранит cookies между разными browser_navigate)
+3. Найти в боковой панели «Дополнительные стили» (Additional CSS)
+4. Вставить CSS-код в текстовое поле
+5. Для публикации: кнопка «Опубликовать» (Publish) появляется только при наличии несохранённых изменений. Если кнопка серая «Опубликовано» — изменения уже автосохранены. Если кнопка неактивна, попробовать закрыть кастомайзер — изменения могут быть опубликованы при закрытии.
+
+**Плюсы и минусы:**
+- ✅ Не требует файловых прав, SSH, Docker
+- ✅ Живой preview (сразу видно результат в iframe)
+- ❌ CSS применяется через инлайн `<style>` в `<head>`, а не через файл — ниже специфичность
+- ❌ Не подходит для больших объёмов CSS (сотни строк)
+- ❌ Не идёт в Git/репозиторий темы
+- ❌ `!important` может потребоваться для переопределения существующих правил
+
+**Когда НЕ использовать:**
+- Нужно изменить JS (customizer только для CSS)
+- Нужны долгоживущие изменения, которые должны пережить смену темы
+- Объём CSS > 50-100 строк (лучше деплоить через docker cp/SFTP)
+
+## 🚨 Rule 5: Safe Cover block wrapping — regex over serialize_blocks
+
+**Critical lesson (27.06.2026):** `parse_blocks()` + `serialize_blocks()` can DROP inner block content if `innerHTML` and `innerContent` are not properly populated. Creating a `core/cover` block via the array API loses nested content on serialization.
+
+**🚨 Дополнительная опасность — str_replace('-->', ''):** Никогда не используйте глобальное удаление `-->` для «очистки битых комментариев». WordPress все блоки оборачивает в `<!-- ... -->`, и удаление `-->` превращает КАЖДЫЙ блок в видимый текст `<!— wp:blockname`. Страница становится непригодной. Вместо этого удаляйте ТОЛЬКО точную строку: `str_replace('<!-- wp:separator -->', '', $content)`.
+
+**✅ Safe approach — wrap existing block markup with Cover comments via preg_replace:**
+
+```php
+$existing_block_markup = '<!-- wp:heading --><h2>...</h2><!-- /wp:heading -->...';
+$cover = '<!-- wp:cover {"overlayColor":"accent","dimRatio":20,"minHeight":300,"align":"full","tagName":"div"} -->'
+    . "\n" . '<div class="wp-block-cover" style="min-height:300px">'
+    . '<span aria-hidden="true" class="wp-block-cover__background has-accent-background-color has-background-dim-20 has-background-dim"></span>'
+    . '<div class="wp-block-cover__inner-container">' . "\n"
+    . $existing_block_markup
+    . "\n</div></div>\n"
+    . '<!-- /wp:cover -->' . "\n";
+```
+
+Use regex with `/s` flag for multi-line matching of existing sections.
+
+## 🚨 Rule 6: Gutenberg layout="constrained" breaks Swiper
+
+`layout: {"type":"constrained"}` on Group blocks adds horizontal padding (`padding: 4rem 2rem`) that conflicts with full-width slider styles. **Fix — use `layout: {"type":"flex","flexWrap":"nowrap"}` for slider groups.**
+
+**Diagnosis:** `wp post get <ID> --field=post_content | grep 'constrained'`
+
+## 🚨 Rule 7: Swiper breakpoints = min-width (inverted from CSS)
+
+Breakpoints use **min-width**, not max-width:
+- **Base config** → mobile (< breakpoint value)
+- **breakpoints[N]** → desktop (≥ N)
+
+```javascript
+var BP = 781;
+slidesPerView: 1,              // mobile: 1 slide
+breakpoints[BP]: {
+    slidesPerView: 3,          // desktop: 3 slides
+    slidesOffsetBefore: 0,     // reset mobile offset
+}
+```
+
+## 🚨 Rule 8: Browser sessions don't persist
+
+Headless browser may lose login cookies across `browser_navigate`. Gutenberg editor often times out. **Use wp-cli for admin ops, browser only for visual check.**
+
+## 🚨 Rule 9: SSH file transfer — base64 inline works
+
+Reliable pattern for deploying PHP to Docker:
+```bash
+B64=$(cat script.php | base64 -w0)
+ssh host "echo '${B64}' | base64 -d | docker exec -i container php"
+```
+stdin piping (`< file` after setsid SSH) fails with "Connection closed."
+
+## 🚨 Rule 10: Технические CSS-значения — только через код файлов
+
+**User preference (Фёдор, закреплено 27.06.2026):** Для проверки технических CSS-значений (padding, margin, отступы слайдера, slidesOffsetBefore, border-radius и т.п.) — НЕ использовать браузер/скриншоты/визуальную проверку. Только чтение исходных CSS-файлов темы или плагина через `cat`, `grep` и т.д.
+
+**Правильный подход:**
+```bash
+# ✅ Смотреть padding Cover блока:
+docker exec wp-demo sh -c 'grep -A5 "wp-block-cover" /var/www/html/wp-content/themes/bm-theme/assets/css/sections.css'
+
+# ✅ Смотреть конфиг Swiper:
+docker exec wp-demo sh -c 'grep -A10 "gbm-slider" /var/www/html/wp-content/plugins/gblocks-block-modes/assets/frontend.js'
+```
+
+**Неправильный подход:**
+- ❌ Открывать страницу в браузере и смотреть computed styles через DevTools
+- ❌ Делать скриншот и спрашивать "какой тут отступ?"
+- ❌ Использовать `browser_vision` для определения CSS-свойств
+
+**Когда можно визуально:**
+- Проверка расположения блоков, адаптива, отзывчивости
+- Проверка цветов, шрифтов, иконок
+- UI/UX ревью (Critic mode)
+- НО не для технических значений padding/margin/offset
 
 - **Always backup before edits.** Save the current post content to a file before making ANY changes. Use `wp post get <ID> --field=post_content > backup-$(date +%s).html`.
 - **Don't pipe large content through shell.** For content >5KB, write to a temp file and use `--post_content="$(cat /tmp/file.html)"` instead of inline strings.

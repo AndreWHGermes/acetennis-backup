@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 2200" width="1280" height="2200">
+<defs>
+<marker id="ah" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#38bdf8"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="2200" rx="6" fill="#0f172a" stroke="#475569" stroke-width="0"/>
+<text x="640" y="40" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="24" font-weight="bold">Hermes Agent - Pipeline sborki sistemnogo prompta</text>
+<text x="640" y="62" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="12">Ot zaprosa polzovatelya do otveta neyroseti</text>
+<rect x="40" y="90" width="1200" height="140" rx="6" fill="#3b2f1a" stroke="#475569" stroke-width="2" stroke-dasharray="6,3"/>
+<text x="60" y="112" text-anchor="start" fill="#fbbf24" font-family="monospace" font-size="14" font-weight="bold">[1] VHOD - Zapros polzovatelya</text>
+<rect x="70" y="125" width="170" height="36" rx="6" fill="#2a2010" stroke="#475569" stroke-width="1"/>
+<text x="78" y="138" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">Telegram</text>
+<text x="78" y="153" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">t.me/3989457196</text>
+<rect x="260" y="125" width="170" height="36" rx="6" fill="#2a2010" stroke="#475569" stroke-width="1"/>
+<text x="268" y="138" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">CLI / Terminal</text>
+<text x="268" y="153" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">hermes ask ...</text>
+<rect x="450" y="125" width="170" height="36" rx="6" fill="#2a2010" stroke="#475569" stroke-width="1"/>
+<text x="458" y="138" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">API / HTTP</text>
+<text x="458" y="153" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">REST endpoint</text>
+<rect x="640" y="125" width="170" height="36" rx="6" fill="#2a2010" stroke="#475569" stroke-width="1"/>
+<text x="648" y="138" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">Cron / Scheduler</text>
+<text x="648" y="153" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">avtozadachi</text>
+<rect x="830" y="125" width="170" height="36" rx="6" fill="#2a2010" stroke="#475569" stroke-width="1"/>
+<text x="838" y="138" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">Delegation</text>
+<text x="838" y="153" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">delegirovanie</text>
+<rect x="1020" y="125" width="170" height="36" rx="6" fill="#2a2010" stroke="#475569" stroke-width="1"/>
+<text x="1028" y="138" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">MCP / Plugin</text>
+<text x="1028" y="153" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">vneshnie kanaly</text>
+<line x1="750" y1="161" x2="750" y2="190" stroke="#38bdf8" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="470" y="190" width="560" height="50" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+<text x="750" y="211" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="13" font-weight="bold">Marshrutizatsiya (gateway)</text>
+<text x="750" y="230" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">Opredelyaet: profil agenta / topik / platformu / otpravitelya / tip zadachi</text>
+<rect x="40" y="260" width="1200" height="830" rx="6" fill="#0f172a" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="6,3"/>
+<text x="60" y="282" text-anchor="start" fill="#38bdf8" font-family="monospace" font-size="14" font-weight="bold">[2] SBORKA SISTEMNOGO PROMPTA (build_system_prompt_parts)</text>
+<text x="1060" y="282" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="10">keshiruetsya na sessiyu</text>
+<rect x="60" y="298" width="340" height="740" rx="6" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1"/>
+<text x="230" y="317" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">STABLE - Bazovye direktivy (neizmenny v sessii)</text>
+<rect x="70" y="338" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="360" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(1) SOUL.md / Agent Identity</text>
+<rect x="70" y="338" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="350" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="383" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="405" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(2) Hermes Help Guidance</text>
+<rect x="70" y="383" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="395" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="428" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="450" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(3) Task Completion Guidance</text>
+<rect x="70" y="428" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="440" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="473" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="495" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(4) Parallel Tool Call Guidance</text>
+<rect x="70" y="473" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="485" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="518" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="540" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(5) Tool-specific guidance (memory/skills)</text>
+<rect x="70" y="518" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="530" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="563" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="585" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(6) Computer Use Guidance</text>
+<rect x="70" y="563" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="575" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="608" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="630" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(7) Nous Subscription Prompt</text>
+<rect x="70" y="608" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="620" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="653" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="675" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(8) Tool-Use Enforcement</text>
+<rect x="70" y="653" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="665" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="698" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="720" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(9) Model-family guidance (GPT/Gemini...)</text>
+<rect x="70" y="698" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="710" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="743" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="765" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(10) Skills Index Prompt</text>
+<rect x="70" y="743" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="755" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="788" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="810" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(11) Environment Hints</text>
+<rect x="70" y="788" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="800" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="833" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="855" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(12) Coding Posture Blocks</text>
+<rect x="70" y="833" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="845" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="878" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="900" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(13) Python Environment Probe</text>
+<rect x="70" y="878" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="890" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="923" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="945" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(14) Active Profile Hint</text>
+<rect x="70" y="923" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="935" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<rect x="70" y="968" width="320" height="38" rx="6" fill="#162a4a" stroke="#38bdf8" stroke-width="1"/>
+<text x="80" y="990" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">(15) Platform Hint</text>
+<rect x="70" y="968" width="4" height="38" rx="2" fill="#854d0e" stroke="#475569" stroke-width="0"/>
+<text x="376" y="980" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="8">G</text>
+<text x="376" y="370" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">~/.hermes/SOUL.md</text>
+<text x="376" y="415" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">konstanta</text>
+<text x="376" y="460" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">config: task_completion_guidance</text>
+<text x="376" y="505" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">config: parallel_tool_call</text>
+<text x="376" y="550" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">po imeni instrumenta</text>
+<text x="376" y="595" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">pri computer_use v toolkit</text>
+<text x="376" y="640" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">podpiska Nous</text>
+<text x="376" y="685" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">config: tool_use_enforcement</text>
+<text x="376" y="730" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">po modeli (regex)</text>
+<text x="376" y="775" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">~/.hermes/skills/*.md</text>
+<text x="376" y="820" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">OS/lokalny backend</text>
+<text x="376" y="865" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">pri code-srede</text>
+<text x="376" y="910" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">python/pip/uv status</text>
+<text x="376" y="955" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">~/.hermes/profiles/&lt;name&gt;</text>
+<text x="376" y="1000" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8">Telegram/CLI/API</text>
+<rect x="430" y="298" width="340" height="190" rx="6" fill="#3b1f3b" stroke="#a855f7" stroke-width="1"/>
+<text x="600" y="317" text-anchor="middle" fill="#a855f7" font-family="monospace" font-size="11" font-weight="bold">CONTEXT - Kontekstnye fayly</text>
+<rect x="440" y="338" width="320" height="26" rx="6" fill="#2a1540" stroke="#a855f7" stroke-width="1"/>
+<text x="448" y="349" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="9" font-weight="bold">Caller system_message</text>
+<text x="448" y="360" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">iz gateway/CLI</text>
+<rect x="440" y="368" width="320" height="26" rx="6" fill="#2a1540" stroke="#a855f7" stroke-width="1"/>
+<text x="448" y="379" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="9" font-weight="bold">AGENTS.md / agents.md</text>
+<text x="448" y="390" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">koren proekta</text>
+<rect x="440" y="398" width="320" height="26" rx="6" fill="#2a1540" stroke="#a855f7" stroke-width="1"/>
+<text x="448" y="409" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="9" font-weight="bold">CLAUDE.md / claude.md</text>
+<text x="448" y="420" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">koren proekta</text>
+<rect x="440" y="428" width="320" height="26" rx="6" fill="#2a1540" stroke="#a855f7" stroke-width="1"/>
+<text x="448" y="439" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="9" font-weight="bold">.cursorrules + .cursor/rules/*.mdc</text>
+<text x="448" y="450" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">koren proekta</text>
+<rect x="440" y="458" width="320" height="26" rx="6" fill="#2a1540" stroke="#a855f7" stroke-width="1"/>
+<text x="448" y="469" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="9" font-weight="bold">.hermes.md / HERMES.md</text>
+<text x="448" y="480" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">git root (walk up)</text>
+<rect x="440" y="488" width="320" height="26" rx="6" fill="#2a1540" stroke="#a855f7" stroke-width="1"/>
+<text x="448" y="499" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="9" font-weight="bold">Prioritet: .hermes.md &gt; AGENTS.md &gt; .cursor</text>
+<text x="448" y="510" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">scanner order</text>
+<rect x="800" y="298" width="400" height="190" rx="6" fill="#1a3a2a" stroke="#4ade80" stroke-width="1"/>
+<text x="1000" y="317" text-anchor="middle" fill="#4ade80" font-family="monospace" font-size="11" font-weight="bold">VOLATILE - Pamyat i metadannye</text>
+<rect x="810" y="338" width="380" height="24" rx="6" fill="#143024" stroke="#4ade80" stroke-width="1"/>
+<text x="818" y="348" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="9" font-weight="bold">[M] Memory Snapshot (MEMORY.md)</text>
+<text x="818" y="359" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">memory_tool.py slepok</text>
+<rect x="810" y="366" width="380" height="24" rx="6" fill="#143024" stroke="#4ade80" stroke-width="1"/>
+<text x="818" y="376" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="9" font-weight="bold">[U] User Profile (USER.md)</text>
+<text x="818" y="387" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">memory_tool.py slepok</text>
+<rect x="810" y="394" width="380" height="24" rx="6" fill="#143024" stroke="#4ade80" stroke-width="1"/>
+<text x="818" y="404" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="9" font-weight="bold">External Memory Provider</text>
+<text x="818" y="415" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">plagin/ACP</text>
+<rect x="810" y="422" width="380" height="24" rx="6" fill="#143024" stroke="#4ade80" stroke-width="1"/>
+<text x="818" y="432" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="9" font-weight="bold">[C] Timestamp (data, bez minut)</text>
+<text x="818" y="443" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">hermes_time.now()</text>
+<rect x="810" y="450" width="380" height="24" rx="6" fill="#143024" stroke="#4ade80" stroke-width="1"/>
+<text x="818" y="460" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="9" font-weight="bold">Session ID + Model + Provider</text>
+<text x="818" y="471" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">identifikatory sessii</text>
+<rect x="430" y="500" width="770" height="200" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="450" y="520" text-anchor="start" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">Skills Index - kak podklyuchayutsya skilly</text>
+<rect x="450" y="528" width="730" height="28" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+<text x="460" y="539" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10" font-weight="bold">[1] Skanirovanie</text>
+<text x="460" y="550" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="9">~/.hermes/skills/ + skills.external_dirs (vse *.md)</text>
+<rect x="450" y="560" width="730" height="28" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+<text x="460" y="571" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10" font-weight="bold">[2] Dvukhurovnevy kesh</text>
+<text x="460" y="582" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="9">in-process LRU + .skills_prompt_snapshot.json</text>
+<rect x="450" y="592" width="730" height="28" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+<text x="460" y="603" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10" font-weight="bold">[3] Filtratsiya</text>
+<text x="460" y="614" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="9">platforma / okruzhenie / disabled / conditions</text>
+<rect x="450" y="624" width="730" height="28" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+<text x="460" y="635" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10" font-weight="bold">[4] Rendering</text>
+<text x="460" y="646" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="9">build_skills_system_prompt() v prompt_builder.py:1354</text>
+<rect x="450" y="656" width="730" height="28" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+<text x="460" y="667" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10" font-weight="bold">[5] Vstraivanie v STABLE</text>
+<text x="460" y="678" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="9">kak Skills Index Prompt (blok 1.10)</text>
+<rect x="430" y="700" width="770" height="170" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="450" y="720" text-anchor="start" fill="#fbbf24" font-family="monospace" font-size="12" font-weight="bold">Usloviya vklyucheniya blokov (Gates)</text>
+<rect x="450" y="728" width="730" height="24" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+<text x="460" y="737" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10" font-weight="bold">Gate cherez config.yaml</text>
+<text x="460" y="748" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">agent.* parametry (task_completion, memory_enabled...)</text>
+<rect x="450" y="756" width="730" height="24" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+<text x="460" y="765" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10" font-weight="bold">Gate cherez nalichie instrumenta</text>
+<text x="460" y="776" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">valid_tool_names soderzhit imya (memory, skills_list...)</text>
+<rect x="450" y="784" width="730" height="24" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+<text x="460" y="793" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10" font-weight="bold">Gate cherez model (regex)</text>
+<text x="460" y="804" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">sovpadenie s shablonom: gpt|gemini|grok|deepseek|qwen...</text>
+<rect x="450" y="812" width="730" height="24" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+<text x="460" y="821" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10" font-weight="bold">Gate cherez provaydera</text>
+<text x="460" y="832" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">alternativnye bloki dlya Alibaba, Google, OpenAI</text>
+<rect x="450" y="840" width="730" height="24" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+<text x="460" y="849" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10" font-weight="bold">Gate cherez okruzhenie</text>
+<text x="460" y="860" text-anchor="start" fill="#94a3b8" font-family="monospace" font-size="8">lokalny vs udalenny backend, coding-snapshot, WSL</text>
+<rect x="40" y="1100" width="1200" height="110" rx="6" fill="#0f172a" stroke="#1a2a3b" stroke-width="2" stroke-dasharray="6,3"/>
+<text x="60" y="1122" text-anchor="start" fill="#4ade80" font-family="monospace" font-size="14" font-weight="bold">[3] FORMIROVANIE POLNOGO ZAPROSA -&gt; LLM</text>
+<rect x="70" y="1135" width="340" height="30" rx="6" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1"/>
+<text x="240" y="1154" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">SYSTEM (stable + context + volatile)</text>
+<text x="420" y="1152" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="18">+</text>
+<rect x="440" y="1135" width="260" height="30" rx="6" fill="#2d1b4e" stroke="#a855f7" stroke-width="1"/>
+<text x="570" y="1154" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">History (istoriya chata)</text>
+<text x="710" y="1152" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="18">+</text>
+<rect x="730" y="1135" width="260" height="30" rx="6" fill="#1a3b2a" stroke="#4ade80" stroke-width="1"/>
+<text x="860" y="1154" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">USER (vkhodnoe soobshchenie)</text>
+<line x1="860" y1="1168" x2="860" y2="1195" stroke="#38bdf8" stroke-width="2" marker-end="url(#ah)"/>
+<text x="860" y="1208" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">Ephemeral system_prompt (optional, na urovne API-vyzova)</text>
+<rect x="40" y="1220" width="1200" height="130" rx="6" fill="#0f172a" stroke="#1a2a3b" stroke-width="2" stroke-dasharray="6,3"/>
+<text x="60" y="1242" text-anchor="start" fill="#38bdf8" font-family="monospace" font-size="14" font-weight="bold">[4] LLM - Ispolnenie cherez provaydera</text>
+<rect x="70" y="1255" width="270" height="55" rx="6" fill="#1a2a3b" stroke="#475569" stroke-width="1"/>
+<text x="78" y="1277" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">OpenAI-sovmestimyy API</text>
+<text x="78" y="1292" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">vybranny provayder</text>
+<rect x="360" y="1255" width="270" height="55" rx="6" fill="#1a2a3b" stroke="#475569" stroke-width="1"/>
+<text x="368" y="1277" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">Failover: rewrite_prompt_</text>
+<text x="368" y="1292" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">model_identity()</text>
+<rect x="650" y="1255" width="270" height="55" rx="6" fill="#1a2a3b" stroke="#475569" stroke-width="1"/>
+<text x="658" y="1277" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">Streaming / Non-streaming</text>
+<text x="658" y="1292" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">konfiguratsiya</text>
+<rect x="940" y="1255" width="270" height="55" rx="6" fill="#1a2a3b" stroke="#475569" stroke-width="1"/>
+<text x="948" y="1277" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">Tool calls -&gt; execution</text>
+<text x="948" y="1292" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">parsing + validatsiya</text>
+<rect x="40" y="1355" width="1200" height="150" rx="6" fill="#0f172a" stroke="#2a1f3b" stroke-width="2" stroke-dasharray="6,3"/>
+<text x="60" y="1377" text-anchor="start" fill="#fb7185" font-family="monospace" font-size="14" font-weight="bold">[5] VYKHOD - Otvet polzovatelyu + pobochnye effekty</text>
+<rect x="70" y="1390" width="210" height="55" rx="6" fill="#2a1f3b" stroke="#475569" stroke-width="1"/>
+<text x="78" y="1412" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">Tekstovy otvet</text>
+<text x="78" y="1427" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">polzovatelyu</text>
+<rect x="300" y="1390" width="210" height="55" rx="6" fill="#2a1f3b" stroke="#475569" stroke-width="1"/>
+<text x="308" y="1412" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">Rezultaty</text>
+<text x="308" y="1427" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">instrumentov</text>
+<rect x="530" y="1390" width="210" height="55" rx="6" fill="#2a1f3b" stroke="#475569" stroke-width="1"/>
+<text x="538" y="1412" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">Side-effekty</text>
+<text x="538" y="1427" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">fayly/cron/deploy</text>
+<rect x="760" y="1390" width="210" height="55" rx="6" fill="#2a1f3b" stroke="#475569" stroke-width="1"/>
+<text x="768" y="1412" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">Obnovlenie pamyati</text>
+<text x="768" y="1427" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">MEMORY.md / USER.md</text>
+<rect x="990" y="1390" width="210" height="55" rx="6" fill="#2a1f3b" stroke="#475569" stroke-width="1"/>
+<text x="998" y="1412" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">Cron zadachi</text>
+<text x="998" y="1427" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="12">fonovye zadaniya</text>
+<rect x="40" y="1530" width="1200" height="100" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+<text x="60" y="1552" text-anchor="start" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">Uslovnye oboznacheniya:</text>
+<rect x="60" y="1560" width="16" height="16" rx="6" fill="#1e3a5f" stroke="#475569" stroke-width="1"/>
+<text x="82" y="1572" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">STABLE - bazovye direktivy</text>
+<rect x="265" y="1560" width="16" height="16" rx="6" fill="#3b1f3b" stroke="#475569" stroke-width="1"/>
+<text x="287" y="1572" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">CONTEXT - proekt-spetsifichnye fayly</text>
+<rect x="470" y="1560" width="16" height="16" rx="6" fill="#1a3a2a" stroke="#475569" stroke-width="1"/>
+<text x="492" y="1572" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">VOLATILE - pamyat/metadannye</text>
+<rect x="675" y="1560" width="16" height="16" rx="6" fill="#3b2f1a" stroke="#475569" stroke-width="1"/>
+<text x="697" y="1572" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">Vkhodnye kanaly</text>
+<rect x="880" y="1560" width="16" height="16" rx="6" fill="#1a2a3b" stroke="#475569" stroke-width="1"/>
+<text x="902" y="1572" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">LLM ispolnenie</text>
+<rect x="1085" y="1560" width="16" height="16" rx="6" fill="#2a1f3b" stroke="#475569" stroke-width="1"/>
+<text x="1107" y="1572" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">Vykhodnye kanaly</text>
+<rect x="60" y="1584" width="16" height="16" rx="6" fill="#854d0e" stroke="#475569" stroke-width="1"/>
+<text x="82" y="1596" text-anchor="start" fill="#e2e8f0" font-family="monospace" font-size="10">[G] Gate - uslovie vklyucheniya bloka (config / flag / nalichie instrumenta)</text>
+<text x="20" y="1100" text-anchor="start" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">Potok:</text>
+<rect x="8" y="254" width="22" height="16" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+<text x="19" y="266" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="9">1</text>
+<rect x="8" y="264" width="22" height="16" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+<text x="19" y="276" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="9">2</text>
+<rect x="8" y="1104" width="22" height="16" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+<text x="19" y="1116" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="9">3</text>
+<rect x="8" y="1224" width="22" height="16" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+<text x="19" y="1236" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="9">4</text>
+<rect x="8" y="1359" width="22" height="16" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+<text x="19" y="1371" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="9">5</text>
+</svg>

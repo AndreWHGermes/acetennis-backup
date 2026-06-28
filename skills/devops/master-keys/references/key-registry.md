@@ -60,24 +60,26 @@
 - Без ключа: HTTP 401 `{"message":"Requires authentication"}`
 - С невалидным ключом: HTTP 401 `{"message":"Bad credentials"}`
 
-## Результаты последней верификации (27.06.2026)
+## Результаты последней верификации (28.06.2026)
 
 ### 🟢 Подтверждены
-- **google_anres87 SMTP** — App Password `xlwbwldabrtlucul` работает
-- **regru_account** — API nop → success, user_id=15817851
+- **@GermesMCP_bot (tg_main)** — getMe OK: id=8751647587, username=@GermesMCP_bot, «GermesMCP · Оркестратор»
+- **google_anres87 SMTP** — App Password `xlwbwldabrtlucul` работает (SMTP_OK)
+- **regru_account** — API nop → success, user_id=15817851, login=magilanss80@gmail.com
 - **Yonote MCP** — подключён, пользователь Андрей Вишня (magilanss80@gmail.com), команда Expobaza
 
-### 🟡 Имплицитно работают (не проверены прямой аутентификацией)
-- **DeepSeek ds01** — активная модель deepseek-v4-pro, ключ используется системой
-- **OpenRouter** — публичный эндпоинт доступен, ключ усечён в env
-- **@GermesMCP_bot** — cron-доставка работает, токен усечён
+### 🟡 Имплицитно работают (не проверены прямой аутентификацией — ключ замаскирован в env `***`)
+- **DeepSeek ds01** — активная модель deepseek-v4-pro, ключ используется системой. Прямая проверка через curl невозможна (ключ `***` во всех env).
+- **OpenRouter** — публичный эндпоинт (339 моделей) доступен, но ключ замаскирован `***` в env. Auth-check возвращает 401 (no cookie).
+- **@GermesVizar_bot (tg_office)** — токен отсутствует в .env, в vault усечён `8745439816:***`. Vault server DOWN — невозможно извлечь полный токен.
+- **GitHub gh01/gh02** — токены усечены в vault (`ghp_Jm...jX2I`, `ghp_l3...fNpO`), `gh` CLI не установлен. Прямая верификация невозможна без vault server.
 
 ### 🔴 Мёртвые
-- **Kie.ai standard** — HTTP 403, error_code=1010 (ключ заблокирован — второй день подряд)
-- **Kie.ai extended** — HTTP 403, error_code=1010 (ключ заблокирован — второй день подряд)
-
-### 🔴 Не проверены (усечены в vault, vault server DOWN)
-- ds01, ea01, tg_main, tg_office, gh01, gh02, google_magilanss
+- **Kie.ai standard** — HTTP 403, error_code=1010 (ключ заблокирован — ТРЕТИЙ день подряд! 🚨)
+- **Kie.ai extended** — HTTP 403, error_code=1010 (ключ заблокирован — ТРЕТИЙ день подряд! 🚨)
+- **google_magilanss80 SMTP** — PLACEHOLDER в vault, пароль не задан
+- **Google OAuth token** — просрочен (expiry 2026-06-25)
 
 ### 🔴 Инфраструктура
-- **Vault server** (localhost:8766) — ВЫКЛЮЧЕН (connection refused)
+- **Vault server** (localhost:8766) — ВЫКЛЮЧЕН (connection refused) — 2-й день подряд!
+- **EastAI ea01** — ключ усечён `sk-gJK...o4GP`, vault DOWN — не проверен

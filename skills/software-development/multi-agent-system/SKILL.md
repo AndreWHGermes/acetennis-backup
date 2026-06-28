@@ -165,10 +165,69 @@ When multiple agents contributed to a result, summarize:
 
 ### Secretary Self-Response (simple questions)
 
+### Secretary Self-Response (simple questions)
+
+```{/* router response */}
 ```
-**📋 Секретарь**
-Задача принята. Передаю Chief Programmer...
+
+### Live Delegation Status
+
+При делегировании задачи через `delegate_task` роутер использует `live-delegation-status` skill для отображения живого индикатора выполнения (моргающие точки + секунды + кнопка отмены). Инструмент: `/opt/data/tools/tg_status.py`.
+
+После делегирования:
+1. Отправить статус-сообщение с кнопкой ❌
+2. Запустить polling в background
+3. Когда результат вернулся — убить polling, обновить на ✅
+
+Подробный протокол — skill `live-delegation-status`.
+
+## 🚨 ЖЁСТКОЕ ПРАВИЛО РОУТЕРА (супергруппа)
+
+**В супергруппе я — только роутер. НИКОГДА не пишу решение сам. Всегда делегирую.**
+
+Даже если задача кажется простой и я могу ответить сам — в супергруппе это запрещено. Любая рабочая задача (код/дизайн/контент/багфикс/анализ/текст) - delegate_task соответствующему агенту.
+
+**Исключения — можно ответить самому:**
+- Мета-вопросы («почему не работает», «что случилось», «проверь систему»)
+- Статус системы («какая нагрузка», «жив ли сервер»)
+- Диагностика («проверь логи», «найди ошибку»)
+
+**Всё остальное — делегировать.**
+
+### Формат технического сообщения при делегировании
+
+Каждое делегирование сопровождается цепочкой тех-сообщений:
+
 ```
+Hermes · Роутер
+Задача отправлена Программист, жду результат
+```
+
+```
+Hermes · Роутер
+Задача отправлена:
+  Дизайнер — [что делает]
+  Программист — [что делает]
+Жду результаты.
+```
+
+Когда агент завершил работу, его ответ приходит с подписью:
+
+```
+Программист · WordPress-разработчик
+[результат работы]
+Задача выполнена
+```
+
+### Тех-сообщения обязательны
+
+Без тех-сообщений пользователь не видит, что система работает. Каждый шаг:
+1. Router — определил задачу, выбрал агентов
+2. Задача отправлена агентам, жду
+3. Передача между агентами (если pipeline)
+4. Результат готов
+
+**Нарушение:** если я написал ответ сам вместо делегирования — это ошибка роутинга. Пользователь должен поправить.
 
 ## 3-Tier Architecture (2026)
 
@@ -332,7 +391,7 @@ Cloud Code Availability Per Agent
 | Critic | ⚠️ --explain only, never generate | Code analysis, bug finding |
 | Others | ❌ Not available | — |
 
-Cloud Code commands: `python3 /opt/data/tools/cloud-code.py "prompt"` (generate), `--file file.py "edit"` (edit), `--explain file.py` (explain), `"prompt" --exec` (generate + run).
+Cloud Code commands: cloud-code "prompt" (generate), cloud-code --file file.py "edit" (edit), cloud-code --explain file.py (explain), cloud-code "prompt" --exec (generate + run). Также: cloud-code --model deepseek-v4-flash "prompt" для V4 Flash.
 
 ## On-demand agents (via delegate_task with SOUL.md)
 
@@ -383,8 +442,33 @@ Some workflows involve multiple agents. Understanding when to run agents **seque
 
 ### Intermediate Status Reporting
 
-**The user MUST see who is working and what they produced at each phase.** Do not run a multi-phase pipeline silently and dump the final result. After each phase completes, post a structured status update:
+**The user MUST see who is working and what they produced at each phase.** Do not run a multi-phase pipeline silently and dump the final result. After each phase completes, post a structured status update.
 
+#### ✅ Compact format (preferred — the user explicitly corrected verbosity)
+One line per agent, no ASCII boxes, no verbose explanations:
+
+```
+▶ Фаза 1 — Исследование
+🕵️ Scout — изучает рынок
+📊 RLM — считает юнит-экономику
+```
+
+```
+▶ Фаза 2 — Сборка
+👨‍💻 Chief — пишет код
+🎯 Critic — проверяет качество
+```
+
+**Rules:**
+- Одна строка на агента. Эмодзи + имя + что делает (3-5 слов)
+- Без вложенных блоков, ASCII-рамок, таблиц
+- Всегда на русском
+- Только конкретика: что делает, не как и почему
+
+#### ❌ Verbose format (avoid — user complained)
+Do NOT send multi-line ASCII boxes, detailed phase tables, or streaming progress messages. The user explicitly said "слишком много сообщений" and "более конкретно писать".
+
+#### Old format (deprecated — use compact instead)
 ```
 Phase 1 — Research & Analysis
 ┌─────────────────────┐  ┌───────────────────────┐
@@ -395,12 +479,44 @@ Phase 1 — Research & Analysis
 └─────────────────────┘  └───────────────────────┘
 ```
 
-Format for reporting:
-1. **Phase header** with phase number and name
-2. **Per-agent row**: agent emoji + name → what they took in work → what they produced → who they passed to
-3. **Arrow flow**: who → who in the pipeline (sequential) or "parallel" indicator
-
 This applies to ALL multi-agent pipelines, not just website work. The user wants to see the conveyor belt moving, not just the final widget.
+
+### Business Research / Market Analysis Pipeline (no code, no design)
+
+For «разработай бизнес-план» / «проанализируй рынок» / «исследуй сегменты и цены» / «сформируй оффер» requests where:
+- The deliverable is a structured document (not a website or code)
+- No visual design or programming needed
+- Research + analysis + strategy are the core
+
+**Pipeline structure:**
+
+```
+Фаза 1 — Исследование 🔀 Параллельно
+  🔍 Scout  — конкуренты, цены, модели, тренды
+  🔬 RLM    — юнит-экономика, CAPEX/OPEX, маржинальность
+  📈 Growth — ЦА, УТП, воронка, пакетные предложения
+        │
+        ▼
+Фаза 2 — Сборка ➡ Последовательно
+  🤵 BA        — бизнес-план (10 разделов, файл /opt/data/biznes-plan-<project>.md)
+  🏗️ Architect — оценка бизнес-модели, масштабирование, риски
+  🤖 Meta      — стратегическая оценка, сценарии, альтернативы
+        │
+        ▼
+Фаза 3 — Контроль и финал
+  🎯 Critic   — проверка логики/цифр/рисков
+  🧩 Synth    — финальная сборка
+  📜 Keeper   — сохранение
+```
+
+**Ключевые правила:**
+- Фаза 1 всегда параллельна (Scout + RLM + Growth независимы)
+- BA получает все три отчёта — обязательное условие
+- Architect + Meta-Agent — только если 6+ активных агентов
+- Оффер (3-5 предложений для рекламы) — обязательная часть результата
+- Chief Programmer, Designer, Image Artist, Master Keys — не участвуют
+
+Подробный case study: `references/business-research-pipeline.md`
 
 ### SEO Lead Gen / Partner Service Pipeline (no visual design)
 
@@ -735,6 +851,7 @@ See `references/agent-rating-system.md` for full schema, EMA formulas, and thres
 
 - **`references/gutenberg-alignfull-css.md`** — WordPress Gutenberg alignfull CSS pitfalls: how to contain blocks (not stretch full-width), scrollbar gap fix, gallery mobile 2-column, Swiper slider styling, post content surgery to remove broken blocks. Read this before touching `.alignfull` CSS in a WordPress theme.
 - **`references/bento-box-website-pipeline.md`** — Complete case study of a real bento-box website build with Critic quality gate and rejection recovery.
+- **`references/business-research-pipeline.md`** — Business research / market analysis pipeline: agent roles, phase structure, key differences from website pipeline. For business plan, market analysis, offer strategy requests.
 - **`references/agent-profile-training-methodology.md`** — How to design and train agent profiles with deep learning content: embedded frameworks, scoring rubrics, checklists, tool boundaries, and the narrow-specialist methodology. Read before creating or upgrading any agent SOUL.md.
 - **`references/agent-rating-system.md`** — Full documentation of the rating/feedback/self-referral system: schema, EMA formulas, thresholds, self-improvement protocol.
 - **`references/marketplace-infrastructure-research-2026-06.md`** — Complete marketplace system architecture research: Sentry WMS base, OzonAPI + wb-api connectors, multi-account setup, label printing. Used when building marketplace automation systems.
@@ -820,6 +937,22 @@ The user has explicitly stated: **"продумай схему, потом де�
 
 This applies to ALL task classes. The user tolerates silence during thought but not erratic jumping between half-done actions.
 
+---
+
+## 📌 МЕТА-ПРАВИЛО: сохранение знаний (27.06.2026)
+
+**Правила и протоколы, рождённые в диалоге с пользователем, НЕЛЬЗЯ оставлять только в контексте сессии.** При сбросе сессии (ошибка модели, таймаут, перезапуск) весь контекст теряется навсегда.
+
+**Алгоритм сохранения:**
+- Если правило/протокол **очевидно цельное и готовое** → сразу оформить как skill — файл на диске, не пропадёт
+- Если правило **сырое, спорное, неочевидное** → записать в memory — как заметку, откуда потом можно достать
+
+**Чего НЕ делать:** не оставлять правила только в тексте диалога. Session DB может быть сломана (malformed), session_search не найдёт.
+
+**Пример:** протокол vision-анализа → готовый, цельный → сразу skill `hub/vision-tokendance`. Обсуждение ZeroToken → сырое, неоформленное → в память, вернуться позже.
+
+---
+
 ## 🧠 Hermes 2.0 — Engineering Culture & Decision Philosophy
 
 **Added 26.06.2026. Governs HOW the orchestrator thinks, not just WHAT it does.**
@@ -858,6 +991,43 @@ When routing in supergroup mode, Hermes sends live status updates to the topic:
 | Done | ✅ Работа завершена! Pipeline: ✅ все. Оцени 1-5 |
 
 See `supergroup-team-protocol` skill for full format specs.
+
+## Topic-Presence Agent Pattern (cronjob + attach_to_session)
+
+When a user wants a dedicated agent present in a Telegram topic for direct interaction (not just one-shot delegation), create a **cronjob** with `attach_to_session=true`:
+
+```yaml
+# This creates a separate thread/topic the user can reply to
+# The agent runs on schedule and checks for new messages
+cronjob:
+  action: create
+  name: "agent-name"          # e.g. "chief-programmer"
+  schedule: "every 1m"        # checks for new messages every minute
+  # Skills the agent loads for context
+  skills: ["wordpress-theme-development", "wordpress-gutenberg-blocks"]
+  prompt: |
+    Ты — **👨‍💻 Agent Name · Role** в системе Бизнес-Машина.
+    [agent-specific instructions, tools, context]
+    Жди задач от пользователя в этом топике.
+  enabled_toolsets: ["terminal", "file", "search", "web"]
+  attach_to_session: true     # ← KEY: opens a dedicated thread
+```
+
+**How it works:**
+1. On first run, a cron delivery opens a thread in the topic
+2. The user replies in that thread with tasks
+3. On each tick (every 1m), the cronjob re-reads the thread context and responds
+4. The agent stays present and accessible
+
+**Limitations:**
+- Agent doesn't "listen" in real-time — it checks only on schedule ticks. Every 1m is near-real-time for human interaction.
+- The agent reads the thread history fresh each run, so it can continue conversations across ticks.
+- Cronjob content is NOT included in skills list display (the skill listed is just the first one in the array for display purposes). All skills are loaded on each run.
+
+**When to use this pattern:**
+- User asks "выдели агента в этот топик" / "я хочу общаться с X напрямую"
+- Ongoing maintenance/bugfix tasks where the agent needs context of the conversation
+- User wants to interact without going through the orchestrator each time
 
 ## Pitfalls
 

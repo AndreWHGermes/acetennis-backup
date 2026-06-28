@@ -50,6 +50,7 @@ Example: `gbm-grid-2-mob` (not `gbm-grid-2`) — the `-mob` tells the user at a 
 | `gbm-slider-2` | all | Swiper, 2 slides desktop / 1 mobile |
 | `gbm-slider-3` | all | Swiper, 3 slides desktop / 1 mobile |
 | `gbm-slider-mob` | mobile only | Swiper on mobile, normal layout on desktop |
+| `gbm-slider-free` | all | Swiper + freeMode — свободное листание как scroll (без пагинации/навигации) |
 | `gbm-hide-mob` | mobile only | `display: none` |
 | `gbm-quote-accent` | all | Styled blockquote with accent border + background |
 
@@ -198,7 +199,60 @@ base.breakpoints[781] = {
 // Если slideW > containerW — CSS width перебил расчёт Swiper
 ```
 
-## Swiper config tuning
+### Free‑слайдер — Swiper + freeMode (scroll‑like)
+
+Для блоков, которые должны вести себя как горизонтальный скролл, но через Swiper (плавное листание, `slidesOffsetBefore`, отзывчивость):
+
+```javascript
+// gbm-slider-free config
+base.slidesPerView = 'auto';
+base.spaceBetween = 12;
+base.slidesOffsetBefore = 16;
+base.slidesOffsetAfter = 0;
+base.freeMode = true;               // ← ключевой параметр
+base.freeModeMomentum = true;        // инерция после отпускания
+base.freeModeMomentumRatio = 1;      // скорость затухания
+```
+
+**Особенности:**
+- Не нужна пагинация и навигация — `addSliderUI()` должна проверять `config.freeMode` и `return` раньше
+- Слайды 75% на мобильном, `slidesOffsetBefore` задаёт отступ первого слайда
+- `overflow: hidden` на контейнере — обязателен (как для обычных слайдеров)
+- CSS-стили — те же, что для gbm-slider (100vw, negative margin на мобильном)
+
+### Добавление нового GBM-режима (полный цикл)
+
+1. **frontend.js** — добавить `else if` блок в `getSwiperConfig()` и селектор в `initAll()`
+2. **frontend.css** — добавить стили для нового класса (мобильный full-width, ширина слайдов и т.д.)
+3. **БД** — вставить запись в `wp_gblocks_block_modes`:
+
+```php
+// Через PHP внутри контейнера (если нет mysql CLI)
+require_once '/var/www/html/wp-load.php';
+global $wpdb;
+$table = $wpdb->prefix . 'gblocks_block_modes';
+$wpdb->insert($table, [
+    'block_name'    => 'core/group',
+    'control_label' => 'Режим блока',
+    'option_label'  => 'Free-слайдер',
+    'option_class'  => 'gbm-slider-free',
+    'sort_order'    => $max_sort + 1,
+    'is_active'     => 1,
+]);
+```
+
+4. **Проверка** — выбрать режим в редакторе WordPress для любого Group/Gallery блока
+
+### addSliderUI — freeMode guard
+
+```javascript
+function addSliderUI(el, config) {
+    if (config.freeMode) return; // freeMode — без UI (пагинация/навигация)
+    // ... стандартное добавление pagination + navigation ...
+}
+```
+
+### Swiper config tuning
 
 ```javascript
 // REQUIRED for all GBM sliders:
@@ -210,6 +264,50 @@ base.breakpoints[781] = {
     watchSlidesProgress: true,
 }
 ```
+
+### 🚨 Swiper v11 CDN — use swiper-bundle.min.js, not swiper.min.js
+
+Swiper v11 CDN `swiper.min.js` is **core only** — no Pagination or Navigation modules. Use `swiper-bundle.min.js`:
+```javascript
+// ✅ CORRECT — includes all modules
+wp_enqueue_script('swiper', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js', [], '11', true);
+```
+
+### 🚨 Pagination needs explicit type: 'bullets'
+
+In Swiper v11, pass `type: 'bullets'` explicitly:
+```javascript
+config.pagination = { el: pag, clickable: true, type: 'bullets' };
+```
+
+**⚠️ CRITICAL — use DOM reference, NOT string selector:**
+```javascript
+// ✅ RIGHT — scopes to this Swiper instance
+config.pagination = { el: pag, clickable: true, type: 'bullets' };
+
+// ❌ WRONG — string selector matches FIRST element globally
+// When multiple Swipers on one page, all try to use the first .swiper-pagination
+config.pagination = { el: '.swiper-pagination', clickable: true, type: 'bullets' };
+```
+
+Same for navigation:
+```javascript
+// ✅ RIGHT
+config.navigation = { nextEl: nextBtn, prevEl: prevBtn };
+
+// ❌ WRONG — string selector .swiper-button-next matches first one globally
+config.navigation = { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' };
+```
+
+**SYMPTOM:** when multiple Swipers are on the same page with CSS string selectors — pagination/navigation of the first slider controls ALL sliders, or pagination bullets are missing on subsequent sliders.
+
+### 🚨 Navigation buttons vs pagination — diagnosis
+
+Two white circles with border = navigation buttons (`.swiper-button-prev/next`), not pagination. Check before fixing.
+
+### 🚨 slidesOffsetBefore causes spacing issues
+
+Set `slidesOffsetBefore: 0` and `slidesOffsetAfter: 0` unless explicit padding is desired. Always reset in breakpoints.
 
 **`loop: false` — сознательное решение.** Фёдор явно сказал: "Слайдеры как будто прокручиваются бесконечно, они не должны прокручиваться бесконечно." Sliders reach the last slide and stop. No circular scroll. If the user asks for infinite scroll later, switch to `loop: true`. This is a DIRECT user preference — do not default to `loop: true` when creating new sliders.
 
@@ -256,6 +354,8 @@ var base = {
 ```
 
 **Критически:** `slidesOffsetBefore/After` НУЖНО сбрасывать в 0 в breakpoints для десктопа. Если не сбросить, отступ останется и на больших экранах.
+
+**Точная настройка:** пользователь может запрашивать изменение `slidesOffsetBefore` по 2px (20→18→16→...). Это нормальный процесс подгонки под визуальный дизайн. Каждое изменение — через `sed -i "s/slidesOffsetBefore = N;/slidesOffsetBefore = M;/g"` в JS файле. Применяется сразу (JS без кеширования).
 
 **CSS при этом подходе:** только `width: 75% !important` на mobile, никаких padding-костылей:
 
@@ -364,6 +464,118 @@ document.querySelectorAll('.swiper').forEach(function(el) {
 | "Контейнер дёргается при переключении" | `autoHeight: true` | `autoHeight: false` |
 | "Первый слайд с отступом, остальные — прижаты к краю" | CSS `padding-left` на `:first-child` вместо Swiper-параметров | Использовать `slidesOffsetBefore: 24` + `slidesOffsetAfter: 24` в Swiper config |
 | "Все слайды видны сразу, слайдер не листается" | `overflow: visible` на контейнере (из-за CSS-подхода к padding) | Вернуть `overflow: hidden`, использовать `slidesOffsetBefore/After` |
+| "Слайдер съехал влево / слайды смещены" | Group block имеет `layout: {"type":"constrained"}` — добавляет padding и max-width, конфликтует с full-width CSS слайдера (100vw + negative margin) | В редакторе: выбрать блок → Block → Layout → сменить с Constrained на Flex / Flex Wrap: nowrap. Или через wp-cli: заменить `"type":"constrained"` на `"type":"flex","flexWrap":"nowrap"` в post_content через php: `str_replace('"type":"constrained"', '"type":"flex","flexWrap":"nowrap"', $post->post_content)` |
+
+### 🚨 Layout `constrained` — главная причина смещения слайдеров
+
+Когда Group блок в Gutenberg имеет `layout: {"type":"constrained"}`, WordPress добавляет:
+- Внутренние padding (`padding-left`, `padding-right`)
+- `max-width` на контейнер
+
+Эти стили **конфликтуют** с full-width CSS слайдера (`width: 100vw !important; margin-left: calc(-50vw + 50%)`). Padding не даёт слайдеру правильно выровняться по краю экрана.
+
+**Симптомы:**
+- На мобильном слайды съехали влево (смещены)
+- Отступ между слайдами и краем экрана не совпадает с ожидаемым
+- Контейнер слайдера уже viewport из-за padding родителя
+
+**Фикс через wp-cli:**
+```php
+require_once '/var/www/html/wp-load.php';
+$post = get_post(POST_ID);
+$content = str_replace(
+    '"type":"constrained"',
+    '"type":"flex","flexWrap":"nowrap"',
+    $post->post_content
+);
+wp_update_post(['ID' => POST_ID, 'post_content' => $content]);
+```
+
+**Фикс в редакторе:** выбрать блок → Block → Layout → сменить Constrained на Flex.
+
+### 🚨 str_replace('-->', '') — разрушает ВСЕ блоки WordPress
+
+```php
+// ❌ НИКОГДА так не делайте — удаляет закрывающие комментарии ВСЕХ блоков!
+$content = str_replace('-->', '', $content);  // уничтожает <!-- /wp:heading -->, <!-- /wp:paragraph --> и т.д.
+```
+
+WordPress блоки обрамлены `<!-- wp:blockname -->` / `<!-- /wp:blockname -->`. Удаление `-->` превращает каждый HTML-комментарий в видимый текст `<!— wp:blockname` — вся страница становится непригодной для чтения.
+
+**Безопасная альтернатива — удалять ТОЛЬКО точную строку:**
+```php
+// ✅ Удаляет только полный комментарий separator
+$content = str_replace('<!-- wp:separator -->', '', $content);
+
+// ✅ Удаляет фрагмент только если он торчит как текст после битого блока
+$content = str_replace('wp:separator', '', $content);
+```
+
+### Правило редактирования CSS/JS файлов: НЕ ПЕРЕЗАПИСЫВАТЬ ЦЕЛИКОМ
+
+**Критическое правило:** никогда не переписывать CSS и JS файлы полностью через `write_file` или base64-заливку, когда нужно только добавить новый класс или модифицировать пару строк.
+
+Почему:
+- Легко потерять невидимые правки (scroll-snap, gap, padding)
+- CSS порядок правил может измениться, ломая каскад
+- Размер файла и контрольные суммы меняются — сложнее откатить
+
+**Правильная процедура:**
+1. Прочитать файл через `docker exec container cat`
+2. Внести точечные изменения через `sed` или `patch`
+3. Проверить diff после каждого изменения
+
+Для добавления нового селектора к существующему CSS-правилу:
+```bash
+# ✅ Правильно: добавить селектор к существующему правилу
+docker exec wp-demo sh -c "sed -i 's/.gbm-slider-mob.swiper/.gbm-slider-mob.swiper, .gbm-slider-free.swiper/g' frontend.css"
+
+# ❌ Неправильно: переписать весь CSS файл
+echo "new content" > frontend.css  # НЕТ!
+```
+
+Для добавления нового блока в JS:
+```bash
+# ✅ Правильно: вставить строку перед маркером
+docker exec wp-demo sh -c "sed -i '/return base;/i\\        } else if (el.classList.contains(\\\"gbm-slider-free\\\")) { ...' frontend.js"
+```
+
+### slidesPerView на мобильном — 'auto' vs 1
+
+Конфигурация Swiper с `slidesPerView='auto'` на мобильном (базовый конфиг) И `slidesPerView=3` на десктопе (breakpoint) даёт частичный показ: каждый слайд 75% контейнера, видно ~1.3 слайда.
+
+Если нужно **1 слайд целиком** на мобильном, а несколько на десктопе:
+```javascript
+// ✅ Правильная мобильная конфигурация
+base.slidesPerView = 1;              // mobile: 1 полный слайд
+base.breakpoints[781] = {
+    slidesPerView: 3,                // desktop: 3 слайда
+    spaceBetween: 16
+};
+
+// ❌ Неправильно (слайды видны все сразу на мобильном)
+base.slidesPerView = 'auto';         // mobile: 75% — частичный показ
+base.breakpoints[781] = {
+    slidesPerView: 3,                // desktop: 3
+};
+```
+
+**Правило:** `slidesPerView` в base = mobile. Если нужен строго 1 слайд — пиши `1`, а не `'auto'`. `'auto'` используй только когда нужен partial reveal (когда видно край следующего слайда).
+
+### Debugging workflow: когда слайдеры сломались
+
+Последовательность проверки (от внешнего к внутреннему):
+
+1. **JS-консоль браузера** — проверить, что Swiper инициализирован: `document.querySelectorAll('.swiper-initialized').length`. Если 0 — JS не выполняется (синтаксическая ошибка в frontend.js, не загрузился CDN, конфликт с другим скриптом).
+2. **frontend.js (плагин)** — проверить содержимое: `docker exec wp-demo cat /var/www/html/wp-content/plugins/gblocks-block-modes/assets/frontend.js`. Убедиться, что файл не был повреждён при передаче (сравнить размер/хэш с локальной копией).
+3. **frontend.css (плагин)** — проверить CSS правила для мобильного (≤781px) и десктопа (≥782px). Убедиться что `overflow: hidden !important` есть для мобильного full-width.
+4. **Контент страницы в БД (post_content)** — самая частая скрытая причина. Проверить через: `docker exec wp-demo wp --allow-root post get ID --field=post_content | grep 'gbm-slider'`. Искать:
+   - `"layout":{"type":"constrained"}` — добавляет padding, ломает full-width
+   - `"swiper"` в className — добавляется вручную? не критично, но может дублироваться
+   - Правильные классы `gbm-slider`, `gbm-slider-2` и т.д.
+5. **Размер экрана** — проблема может быть только на мобильном (<781px). Проверять на телефоне или эмуляции.
+6. **Откат изменений пошагово** — если внесено несколько правок, откатить до заведомо рабочей версии (.bak) и добавлять изменения по одному, проверяя после каждого.
+7. **Gutenberg редактор** — проверить настройки блока: Layout, дополнительные CSS классы. Конфликтующие настройки могут быть не видны в post_content напрямую (хранятся в блоке).
 
 ### Swiper breakpoints direction (CRITICAL)
 
@@ -541,9 +753,16 @@ wp-content/plugins/bm-blocks/
 - **Swiper v11** — slider/carousel (preferred over Splide)
 - Load via CDN, enqueue in `wp_enqueue_scripts` hook
 
-## 📦 Content patterns (hero, typography, lists, tables)
+## 📖 References
 
-See `references/gutenberg-content-patterns.md` for reusable Gutenberg block markup:
+- `references/headless-browser-limitations.md` — Gutenberg editor does NOT load in headless Chromium; safe fallbacks
+- See `wordpress-safe-editing` skill for backup/restore protocol when editing WordPress content
+
+### 📦 Content patterns (hero, typography, lists, tables) + Programmatic content editing
+
+See `references/gutenberg-content-patterns.md` for reusable Gutenberg block markup.
+
+See `references/php-block-content-editing.md` for programmatically modifying Gutenberg block attributes in post_content via PHP (`parse_blocks()` + `serialize_blocks()`). Useful for batch-updating Cover block colors, swapping GBM layout modes, or fixing block attributes across multiple posts without going through the editor.
 - **6 Hero formats**: text+image split, image background, text+stats grid, dark+numbers, light split, CTA gradient
 - **Typography**: all 6 heading levels with responsive `clamp()` sizes, 4 paragraph sizes
 - **Styled lists**: checkmark list (✓) and numbered circles with CSS counter
@@ -562,10 +781,11 @@ See `references/gutenberg-content-patterns.md` for reusable Gutenberg block mark
 - **Mobile full-width**: sliders on mobile should span `100vw` + negative margin — see `references/mobile-fullwidth-and-scroll-fix.md`
 - **Scroll blocks with Gutenberg**: `gbm-scroll` and `gbm-scroll-sm` need `> .wp-block-group__inner-container` + `> * > *` selectors because Gutenberg wraps children in `__inner-container` — see `references/mobile-fullwidth-and-scroll-fix.md`
 - **Swiper UI order**: NEVER create pagination/nav elements before wrapping slides in `.swiper-wrapper` — they'll end up inside the wrapper as extra `.swiper-slide` elements
-- **File deployment to Docker containers**: use `cat localfile | ssh host "docker exec -i container sh -c 'cat > /path/in/container'"` — `docker cp` from SSH pipe doesn't work reliably
+- **File deployment to Docker containers**: use `cat localfile | ssh host "docker exec -i container sh -c 'cat > /path/in/container'"` — `docker cp` from SSH pipe doesn't work reliably. For JS/PHP files with quotes that get stripped by SSH, use **base64 method**: encode locally, copy to host, decode into container (см. `ssh-from-container` skill).
 - **SSH heredoc + quotes**: `ssh host "cat > file << \"DELIM\""` strips ALL quotes from the content (single AND double quotes in JS/PHP become bare identifiers). Never pass JS/PHP via heredoc over SSH. Always write the file locally, then `cat localfile | ssh host "..."` or use Python with proper escaping. Example of the bug: `'use strict'` becomes `use strict`, `'swiper'` becomes `swiper`, causing SyntaxError.
 - **DB updates without mysql CLI**: use `php -r 'global $wpdb; require "/var/www/html/wp-load.php"; $wpdb->update(...)'` inside the container — works even when `wp db query` fails due to missing mysql binary
 - **WP-CLI content update**: `--post_content-file` may produce empty content — use `CONTENT=$(cat file) && wp post update N --post_content="$CONTENT"` instead
 - **GBM rename pitfall**: when renaming a mode class, update BOTH the `newClasses` map in editor.js AND the `$migrations` map in PHP — otherwise existing posts lose their mode
 - **Conflicting theme slider.js**: если в теме WordPress есть свой `slider.js`, который ищет `.swiper` через `document.querySelectorAll('.swiper')` и создаёт Swiper поверх существующего — он перебивает конфигурацию gblocks. Симптомы: `loop: true` (вместо `false`), autoplay включается, breakpoints ломаются. Фикс: закомментировать enqueue theme slider.js в functions.php темы, оставить только gblocks frontend.js
-- **CSS padding-блоки-дубликаты**: не должно быть нескольких `@media`-блоков с разными `padding-left/right` на `.swiper-slide:first-child` — последний перебивает предыдущие. Начинать всегда с чистого листа — `slidesOffsetBefore/After` в JS, никаких CSS-костылей на слайдах
+- **Смотреть технические отступы (padding, margin, gap) в CSS-коде, не в браузере.** Фёдор явно запретил визуальную проверку через скриншоты/браузер для технических CSS-значений. Для этого есть grep/read_file по CSS файлам темы и плагинов. Исключение — визуальные проверки вёрстки (Critic) по команде. Если Фёдор спрашивает "какой padding у блока" — ответ из CSS кода, а не через браузер.
+- **gbm-scroll (CSS scroll) vs gbm-slider (Swiper) — разная природа.** `slidesOffsetBefore/After` работает только в Swiper. Для `gbm-scroll`/`gbm-scroll-sm` отступ задаётся через CSS `padding-left/padding-right` на контейнере. Не путать. Диагностика: если "первый слайд от края" — для Swiper смотреть `slidesOffsetBefore`, для scroll — CSS `padding`.

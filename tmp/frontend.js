@@ -25,17 +25,18 @@
         el.appendChild(wrapper);
     }
     function addSliderUI(el, config) {
+        if (config.freeMode) return; // freeMode — без UI (пагинация/навигация)
         var pag = document.createElement('div');
         pag.className = 'swiper-pagination';
         el.appendChild(pag);
-        config.pagination = { el: pag, clickable: true };
+        config.pagination = { el: '.swiper-pagination', clickable: true, type: 'bullets' };
         var next = document.createElement('div');
         next.className = 'swiper-button-next';
         el.appendChild(next);
         var prev = document.createElement('div');
         prev.className = 'swiper-button-prev';
         el.appendChild(prev);
-        config.navigation = { nextEl: next, prevEl: prev };
+        config.navigation = { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' };
     }
     function getSwiperConfig(el) {
         var base = {
@@ -48,8 +49,8 @@
         if (el.classList.contains('gbm-slider')) {
             base.slidesPerView = 'auto';
             base.spaceBetween = 12;
-            base.slidesOffsetBefore = 24;
-            base.slidesOffsetAfter = 24;
+            base.slidesOffsetBefore = 16;
+            base.slidesOffsetAfter = 16;
             base.breakpoints = {};
             base.breakpoints[MOBILE_BREAKPOINT] = {
                 slidesPerView: 1,
@@ -60,8 +61,8 @@
         } else if (el.classList.contains('gbm-slider-2')) {
             base.slidesPerView = 'auto';
             base.spaceBetween = 12;
-            base.slidesOffsetBefore = 24;
-            base.slidesOffsetAfter = 24;
+            base.slidesOffsetBefore = 16;
+            base.slidesOffsetAfter = 16;
             base.breakpoints = {};
             base.breakpoints[MOBILE_BREAKPOINT] = {
                 slidesPerView: 2,
@@ -72,8 +73,8 @@
         } else if (el.classList.contains('gbm-slider-3')) {
             base.slidesPerView = 'auto';
             base.spaceBetween = 12;
-            base.slidesOffsetBefore = 24;
-            base.slidesOffsetAfter = 24;
+            base.slidesOffsetBefore = 16;
+            base.slidesOffsetAfter = 16;
             base.breakpoints = {};
             base.breakpoints[MOBILE_BREAKPOINT] = {
                 slidesPerView: 3,
@@ -85,8 +86,16 @@
             if (window.innerWidth >= MOBILE_BREAKPOINT) return null;
             base.slidesPerView = 'auto';
             base.spaceBetween = 12;
-            base.slidesOffsetBefore = 24;
-            base.slidesOffsetAfter = 24;
+            base.slidesOffsetBefore = 16;
+            base.slidesOffsetAfter = 0;
+        } else if (el.classList.contains('gbm-slider-free')) {
+            base.slidesPerView = 'auto';
+            base.spaceBetween = 12;
+            base.slidesOffsetBefore = 16;
+            base.slidesOffsetAfter = 0;
+            base.freeMode = true;
+            base.freeModeMomentum = true;
+            base.freeModeMomentumRatio = 1;
         }
         return base;
     }
@@ -106,7 +115,7 @@
     }
     function initAll() {
         try {
-            document.querySelectorAll('.gbm-slider, .gbm-slider-2, .gbm-slider-3, .gbm-slider-mob').forEach(initSlider);
+            document.querySelectorAll('.gbm-slider, .gbm-slider-2, .gbm-slider-3, .gbm-slider-mob, .gbm-slider-free').forEach(initSlider);
         } catch(e) {
             if (window.console) console.warn('GBM Slider error:', e && (e.message || e));
         }

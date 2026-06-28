@@ -1,0 +1,14 @@
+# Hermes Agent config — created 2026-06-27 to fix vision routing
+# AUXILIARY_VISION_* env vars are set in /opt/data/.env but Hermes
+# load_config reads from this file, not from env vars directly.
+
+auxiliary:
+  vision:
+    # custom provider with explicit base_url pointing to Gemini's
+    # OpenAI-compatible endpoint
+    provider: custom
+    model: models/gemini-2.5-flash
+    # Прямой OpenAI-совместимый эндпоинт Gemini — НЕ через OpenRouter
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key: "${GOOGLE_API_KEY}"
+    timeout: 120

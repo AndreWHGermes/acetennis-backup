@@ -219,6 +219,13 @@ Headers: Authorization: Bearer <TOKEN>, Content-Type: application/json
 
 ---
 
+## References
+
+- `references/prompt-audit-protocol.md` — 6-step protocol для полной инвентаризации всех компонентов промпта. Когда нужно узнать, что реально летит в LLM — от config.yaml до всех SOUL.md.
+- `references/prompt-stack-overview.md` — обзор 9-компонентного стека.
+- `references/skills-optimizer.md` — рейтинг и отключение неиспользуемых скиллов.
+- `references/audit-case-study-2026-06-28.md` — реальный аудит: USER.md 4.8KB→1.7KB (−65%), MEMORY.md 20.8KB→3.6KB (−83%). Конкретные примеры дублирования (TokenDance 4×, Vision 5×), методика grep-детекции дублей, уроки для будущих аудитов.
+
 ## Target sizes
 
 - **USER.md**: 2-3 КБ (идеал), 5 КБ (порог чистки)

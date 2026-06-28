@@ -296,6 +296,14 @@ curl -H "Authorization: Bearer $(cat /opt/data/vault/google_tokens.json | jq -r 
 
 ---
 
+## Reference-файлы
+
+| Файл | О чём |
+|------|-------|
+| `references/chinese-llm-provider-tokendance.md` | EastAI/TokenDance — китайский LLM API-агрегатор на движке New API. Полностью OpenAI-совместим. Архитектура, API endpoints, альтернативные протоколы (Anthropic/Gemini), процедура подключения. |
+
+| `references/zerotoken-free-ai-proxy.md` | ZeroToken — бесплатный AI API-прокси через браузерную автоматизацию. Позволяет конвертировать бесплатные веб-аккаунты AI (Claude, ChatGPT, Gemini, Grok, DeepSeek и др.) в OpenAI-совместимый локальный API. Node.js, Playwright, порт 18790. |
+
 ## Related / absorbed skills
 
 `agent-web-autonomy` has been absorbed into this skill. It was a shorter, higher-level summary of the same 3-layer architecture. Its content is fully covered here.

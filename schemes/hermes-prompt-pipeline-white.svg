@@ -1,0 +1,290 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 2600" width="1400" height="2600">
+<defs>
+<marker id="ah-2563eb" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#2563eb"/></marker>
+<marker id="ah-059669" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#059669"/></marker>
+<marker id="ah-d97706" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#d97706"/></marker>
+<marker id="ah-7c3aed" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#7c3aed"/></marker>
+<marker id="ah-dc2626" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#dc2626"/></marker>
+</defs>
+<rect x="0" y="0" width="1400" height="2600" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="0"/>
+<rect x="30" y="20" width="1340" height="120" rx="6" fill="#eef2ff" stroke="#2563eb" stroke-width="2"/>
+<text x="50" y="50" text-anchor="start" fill="#2563eb" font-family="Arial,sans-serif" font-size="22" font-weight="bold">Hermes Agent</text>
+<text x="50" y="74" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="14">AI-assistent dlya avtomatizatsii i razrabotki</text>
+<text x="50" y="94" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="12">Dolzhnost: Sistemnyy orkestrator i ispolnitelnyy agent</text>
+<rect x="550" y="35" width="400" height="90" rx="6" fill="white" stroke="#2563eb" stroke-width="1"/>
+<text x="565" y="55" text-anchor="start" fill="#2563eb" font-family="Arial,sans-serif" font-size="11" font-weight="bold">Klyuchevye kharakteristiki:</text>
+<text x="565" y="73" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10">* Sobiraet kontekst iz 3 urovney (STABLE/CONTEXT/VOLATILE)</text>
+<text x="565" y="88" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10">* Primnyaet Gates-filtry dlya aktivatsii blokov</text>
+<text x="565" y="103" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10">* Keshiruet prompt na vsyu sessiyu (bayt-stabilnost)</text>
+<rect x="1020" y="35" width="320" height="90" rx="6" fill="#f0fdf4" stroke="#059669" stroke-width="1"/>
+<text x="1035" y="55" text-anchor="start" fill="#059669" font-family="Arial,sans-serif" font-size="11" font-weight="bold">Logicheskie potoki:</text>
+<text x="1035" y="73" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">Sinii = sborka prompta</text>
+<text x="1035" y="88" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">Zelenyy = polzovatelskiy potok</text>
+<text x="1035" y="103" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">Oranzhevyy = config/upravlenie</text>
+<text x="1035" y="118" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">Fioletovyy = vneshnie kanaly</text>
+<rect x="30" y="165" width="1340" height="130" rx="6" fill="#eff6ff" stroke="#059669" stroke-width="2"/>
+<text x="50" y="193" text-anchor="start" fill="#059669" font-family="Arial,sans-serif" font-size="15" font-weight="bold">1  VKHOD - Zapros polzovatelya postupayet iz raznykh kanalov</text>
+<rect x="50" y="215" width="160" height="35" rx="6" fill="#eff6ff" stroke="#059669" stroke-width="1"/>
+<text x="58" y="227" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">Telegram</text>
+<text x="58" y="239" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">chaty, gruppy, topiki</text>
+<rect x="230" y="215" width="160" height="35" rx="6" fill="#eff6ff" stroke="#059669" stroke-width="1"/>
+<text x="238" y="227" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">CLI / Terminal</text>
+<text x="238" y="239" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">neposredstvennyy vvod</text>
+<rect x="410" y="215" width="160" height="35" rx="6" fill="#eff6ff" stroke="#059669" stroke-width="1"/>
+<text x="418" y="227" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">API / HTTP</text>
+<text x="418" y="239" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">vneshnie sistemy</text>
+<rect x="590" y="215" width="160" height="35" rx="6" fill="#eff6ff" stroke="#059669" stroke-width="1"/>
+<text x="598" y="227" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">Cron</text>
+<text x="598" y="239" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">avtomaticheskie zadachi</text>
+<rect x="770" y="215" width="160" height="35" rx="6" fill="#eff6ff" stroke="#059669" stroke-width="1"/>
+<text x="778" y="227" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">Delegation</text>
+<text x="778" y="239" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">delegatsiya ot drugikh agentov</text>
+<rect x="950" y="215" width="160" height="35" rx="6" fill="#eff6ff" stroke="#059669" stroke-width="1"/>
+<text x="958" y="227" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">MCP / Pluginy</text>
+<text x="958" y="239" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9">vneshnie integratsii</text>
+<rect x="420" y="260" width="560" height="50" rx="6" fill="#fefce8" stroke="#d97706" stroke-width="1.5"/>
+<text x="700" y="282" text-anchor="middle" fill="#d97706" font-family="Arial,sans-serif" font-size="13" font-weight="bold">Marshrutizator (Gateway)</text>
+<text x="700" y="302" text-anchor="middle" fill="#64748b" font-family="Arial,sans-serif" font-size="10">Opredelyaet: profil agenta | topik | platformu | otpravitelya | tip zadachi</text>
+<line x1="700" y1="250" x2="700" y2="260" stroke="#059669" stroke-width="2" marker-end="url(#ah-059669)"/>
+<rect x="30" y="315" width="1340" height="900" rx="6" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+<text x="50" y="343" text-anchor="start" fill="#2563eb" font-family="Arial,sans-serif" font-size="15" font-weight="bold">2  SBORKA SISTEMNOGO PROMPTA (build_system_prompt_parts)</text>
+<rect x="50" y="351" width="108" height="16" rx="3" fill="#2563eb"/>
+<text x="56" y="363" fill="white" font-family="Arial,sans-serif" font-size="9" font-weight="bold">system_prompt.py</text>
+<text x="1200" y="345" text-anchor="end" fill="#64748b" font-family="Arial,sans-serif" font-size="10">Keshiruetsya na vsyu sessiyu -&gt; prefix-cache LLM</text>
+<rect x="1010" y="360" width="330" height="65" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1"/>
+<text x="1020" y="377" text-anchor="start" fill="#d97706" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Kommentariy:</text>
+<text x="1020" y="393" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10">Kazhdyy blok v STABLE imeet uslovie</text>
+<text x="1020" y="408" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10">vklyucheniya (Gate). Yesli uslovie ne</text>
+<text x="1020" y="420" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10">vypolneno - blok propuskayetsya</text>
+<rect x="50" y="365" width="360" height="795" rx="6" fill="#e0e7ff" stroke="#2563eb" stroke-width="1"/>
+<text x="60" y="387" text-anchor="start" fill="#2563eb" font-family="Arial,sans-serif" font-size="12" font-weight="bold">STABLE - Bazovye direktivy</text>
+<text x="60" y="401" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">Sobiravutsya odin raz, ne menyayutsya v sessii</text>
+<rect x="58" y="415" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="430" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">1. SOUL.md - identichnost agenta</text>
+<text x="68" y="445" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: ~/.hermes/SOUL.md</text>
+<rect x="58" y="415" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="427" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="460" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="475" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">2. Hermes Help Guidance</text>
+<text x="68" y="490" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: konstanta</text>
+<rect x="58" y="460" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="472" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="505" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="520" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">3. Task Completion Guidance</text>
+<text x="68" y="535" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: config: task_completion_guidance</text>
+<rect x="58" y="505" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="517" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="550" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="565" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">4. Parallel Tool Call Guidance</text>
+<text x="68" y="580" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: config: parallel_tool_call</text>
+<rect x="58" y="550" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="562" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="595" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="610" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">5. Tool-specific guidance</text>
+<text x="68" y="625" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: po tipu instrumenta</text>
+<rect x="58" y="595" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="607" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="640" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="655" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">6. Computer Use Guidance</text>
+<text x="68" y="670" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: pri computer_use</text>
+<rect x="58" y="640" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="652" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="685" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="700" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">7. Nous Subscription</text>
+<text x="68" y="715" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: podpiska Nous</text>
+<rect x="58" y="685" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="697" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="730" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="745" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">8. Tool-Use Enforcement</text>
+<text x="68" y="760" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: config: tool_use_enforcement</text>
+<rect x="58" y="730" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="742" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="775" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="790" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">9. Model-family guidance</text>
+<text x="68" y="805" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: match regex</text>
+<rect x="58" y="775" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="787" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="820" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="835" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">10. Skills Index Prompt</text>
+<text x="68" y="850" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: ~/.hermes/skills/*.md</text>
+<rect x="58" y="820" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="832" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="865" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="880" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">11. Environment Hints</text>
+<text x="68" y="895" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: OS / lokalnyy bek</text>
+<rect x="58" y="865" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="877" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="910" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="925" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">12. Coding Posture Blocks</text>
+<text x="68" y="940" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: pri code-srede</text>
+<rect x="58" y="910" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="922" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="955" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="970" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">13. Python Env Probe</text>
+<text x="68" y="985" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: python/pip/uv</text>
+<rect x="58" y="955" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="967" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="1000" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="1015" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">14. Active Profile Hint</text>
+<text x="68" y="1030" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: profile name</text>
+<rect x="58" y="1000" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="1012" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="1045" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="1060" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">15. Platform Hint</text>
+<text x="68" y="1075" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: Telegram/CLI/API</text>
+<rect x="58" y="1045" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="1057" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="58" y="1090" width="344" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="68" y="1105" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">16. Alibaba workaround</text>
+<text x="68" y="1120" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Istochnik: provider=alibaba</text>
+<rect x="58" y="1090" width="4" height="38" rx="2" fill="#d97706" stroke="#cbd5e1" stroke-width="0"/>
+<text x="395" y="1102" text-anchor="end" fill="#d97706" font-family="Arial,sans-serif" font-size="8">G</text>
+<rect x="450" y="365" width="400" height="280" rx="6" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1"/>
+<text x="460" y="387" text-anchor="start" fill="#7c3aed" font-family="Arial,sans-serif" font-size="12" font-weight="bold">CONTEXT - Kontekstnye fayly proekta</text>
+<text x="460" y="401" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">Skanyruyutsya v korne proekta, pervyy naydennyy pobezhdayet</text>
+<rect x="458" y="415" width="384" height="28" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+<text x="466" y="426" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9" font-weight="bold">Caller system_message</text>
+<text x="466" y="437" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">iz gateway / CLI / API</text>
+<rect x="458" y="449" width="384" height="28" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+<text x="466" y="460" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9" font-weight="bold">AGENTS.md / agents.md</text>
+<text x="466" y="471" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">koren proekta</text>
+<rect x="458" y="483" width="384" height="28" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+<text x="466" y="494" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9" font-weight="bold">CLAUDE.md / claude.md</text>
+<text x="466" y="505" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">koren proekta</text>
+<rect x="458" y="517" width="384" height="28" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+<text x="466" y="528" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9" font-weight="bold">.cursorrules + .cursor/rules/*.mdc</text>
+<text x="466" y="539" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">koren proekta</text>
+<rect x="458" y="551" width="384" height="28" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+<text x="466" y="562" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9" font-weight="bold">.hermes.md / HERMES.md</text>
+<text x="466" y="573" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">git root (walk up)</text>
+<rect x="458" y="585" width="384" height="28" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+<text x="466" y="596" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9" font-weight="bold">Prioritet poiska</text>
+<text x="466" y="607" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">.hermes.md &gt; AGENTS &gt; CLAUDE &gt; .cursor</text>
+<rect x="890" y="365" width="440" height="280" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+<text x="900" y="387" text-anchor="start" fill="#059669" font-family="Arial,sans-serif" font-size="12" font-weight="bold">VOLATILE - Pamyat, metadannye, vneshnie provaydery</text>
+<text x="900" y="401" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">Slepki na start sessii, fiksiruyutsya vnutri odnov</text>
+<rect x="898" y="415" width="424" height="36" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+<text x="906" y="425" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9" font-weight="bold">MEMORY.md</text>
+<text x="906" y="436" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">MemoryStore.format_for_system_prompt() + slepok iz SQLite</text>
+<rect x="898" y="457" width="424" height="36" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+<text x="906" y="467" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9" font-weight="bold">USER.md - profil polzovatelya</text>
+<text x="906" y="478" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">iz memory_tool.py: predpochteniya / kontekst</text>
+<rect x="898" y="499" width="424" height="36" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+<text x="906" y="509" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9" font-weight="bold">External Memory Provider</text>
+<text x="906" y="520" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">plagin / ACP - vneshnyaya pamyat</text>
+<rect x="898" y="541" width="424" height="36" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+<text x="906" y="551" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9" font-weight="bold">Timestamp (data, bez minut)</text>
+<text x="906" y="562" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">hermes_time.now() - bayt-stabilnost</text>
+<rect x="898" y="583" width="424" height="36" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+<text x="906" y="593" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="9" font-weight="bold">Session ID + Model + Provider</text>
+<text x="906" y="604" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">konfiguratsiya sessii - identifikatsiya</text>
+<rect x="450" y="660" width="860" height="195" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1" stroke-dasharray="6,3"/>
+<text x="460" y="682" text-anchor="start" fill="#d97706" font-family="Arial,sans-serif" font-size="12" font-weight="bold">Detalizatsiya: Skills Index (build_skills_system_prompt)</text>
+<rect x="458" y="692" width="813" height="26" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1"/>
+<text x="470" y="702" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">1. Skanirovanie</text>
+<text x="620" y="702" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">~/.hermes/skills/ + skills.external_dirs</text>
+<rect x="458" y="722" width="813" height="26" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1"/>
+<text x="470" y="732" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">2. Keshirovanie</text>
+<text x="620" y="732" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">in-process LRU + .skills_prompt_snapshot.json</text>
+<rect x="458" y="752" width="813" height="26" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1"/>
+<text x="470" y="762" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">3. Filtratsiya</text>
+<text x="620" y="762" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">platforma / okruzhenie / disabled / conditions</text>
+<rect x="458" y="782" width="813" height="26" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1"/>
+<text x="470" y="792" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">4. Rendering</text>
+<text x="620" y="792" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">build_skills_system_prompt() v prompt_builder.py:1354</text>
+<rect x="458" y="812" width="813" height="26" rx="6" fill="#fff7ed" stroke="#d97706" stroke-width="1"/>
+<text x="470" y="822" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">5. Vstraivanie</text>
+<text x="620" y="822" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">v STABLE kak Skills Index Prompt (blok 10)</text>
+<rect x="450" y="865" width="860" height="175" rx="6" fill="#fefce8" stroke="#d97706" stroke-width="1"/>
+<text x="460" y="887" text-anchor="start" fill="#d97706" font-family="Arial,sans-serif" font-size="12" font-weight="bold">Detalizatsiya: Gates - usloviya vklyucheniya blokov</text>
+<rect x="458" y="897" width="813" height="23" rx="6" fill="#fefce8" stroke="#d97706" stroke-width="1"/>
+<text x="468" y="906" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">config.yaml</text>
+<text x="670" y="906" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">agent.* parametry</text>
+<text x="890" y="906" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Primer: task_completion, parallel_tool_call, memory_enabled...</text>
+<rect x="458" y="924" width="813" height="23" rx="6" fill="#fefce8" stroke="#d97706" stroke-width="1"/>
+<text x="468" y="933" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Nalichie instrumenta</text>
+<text x="670" y="933" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">valid_tool_names</text>
+<text x="890" y="933" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Primer: memory, skills_list, computer_use...</text>
+<rect x="458" y="951" width="813" height="23" rx="6" fill="#fefce8" stroke="#d97706" stroke-width="1"/>
+<text x="468" y="960" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Regex po modeli</text>
+<text x="670" y="960" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">TOOL_USE_ENFORCEMENT_MODELS</text>
+<text x="890" y="960" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Primer: gpt|gemini|grok|deepseek|qwen|glm...</text>
+<rect x="458" y="978" width="813" height="23" rx="6" fill="#fefce8" stroke="#d97706" stroke-width="1"/>
+<text x="468" y="987" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Provayder</text>
+<text x="670" y="987" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">agent.provider</text>
+<text x="890" y="987" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Primer: alibaba / google / openai / custom</text>
+<rect x="458" y="1005" width="813" height="23" rx="6" fill="#fefce8" stroke="#d97706" stroke-width="1"/>
+<text x="468" y="1014" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Okruzhenie</text>
+<text x="670" y="1014" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">backend + platform</text>
+<text x="890" y="1014" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="8">Primer: lokalny / udalenny, coding snapshot, WSL</text>
+<rect x="30" y="1220" width="1340" height="120" rx="6" fill="#f0fdf4" stroke="#059669" stroke-width="2"/>
+<text x="50" y="1248" text-anchor="start" fill="#059669" font-family="Arial,sans-serif" font-size="15" font-weight="bold">3  FORMIROVANIE POLNOGO ZAPROSA K LLM</text>
+<rect x="60" y="1265" width="340" height="40" rx="6" fill="#e0e7ff" stroke="#2563eb" stroke-width="1"/>
+<text x="230" y="1288" text-anchor="middle" fill="#1e293b" font-family="Arial,sans-serif" font-size="11">SYSTEM (stable + context + volatile)</text>
+<rect x="430" y="1265" width="260" height="40" rx="6" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1"/>
+<text x="560" y="1288" text-anchor="middle" fill="#1e293b" font-family="Arial,sans-serif" font-size="11">History (istoriya chata)</text>
+<rect x="720" y="1265" width="260" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+<text x="850" y="1288" text-anchor="middle" fill="#1e293b" font-family="Arial,sans-serif" font-size="11">USER (vkhodnoye soobshcheniye)</text>
+<text x="415" y="1288" text-anchor="middle" fill="#2563eb" font-family="Arial,sans-serif" font-size="20">+</text>
+<text x="705" y="1288" text-anchor="middle" fill="#2563eb" font-family="Arial,sans-serif" font-size="20">+</text>
+<text x="1000" y="1278" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="10">Dopolnitelno:</text>
+<rect x="1000" y="1285" width="310" height="25" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+<text x="1155" y="1303" text-anchor="middle" fill="#1e293b" font-family="Arial,sans-serif" font-size="10">Ephemeral system_prompt (opts.)</text>
+<text x="70" y="1328" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">Kommentariy: Vse 3 chasti soyedinyayutsya cherez newline. K keshirovannomu SYSTEM kazhdyy raund dobavlyayutsya novyy USER i History.</text>
+<rect x="30" y="1350" width="1340" height="130" rx="6" fill="#eff6ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="50" y="1378" text-anchor="start" fill="#7c3aed" font-family="Arial,sans-serif" font-size="15" font-weight="bold">4  ISPOLNENIYE V LLM CHEREZ PROVAYDERA</text>
+<rect x="60" y="1395" width="220" height="50" rx="6" fill="#dbeafe" stroke="#7c3aed" stroke-width="1"/>
+<text x="68" y="1412" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">OpenAI-sovmestimyy API</text>
+<text x="68" y="1432" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">provayder iz konfiga</text>
+<rect x="310" y="1395" width="220" height="50" rx="6" fill="#dbeafe" stroke="#7c3aed" stroke-width="1"/>
+<text x="318" y="1412" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Failover</text>
+<text x="318" y="1432" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">rewrite_prompt_model_identity()</text>
+<rect x="560" y="1395" width="220" height="50" rx="6" fill="#dbeafe" stroke="#7c3aed" stroke-width="1"/>
+<text x="568" y="1412" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Streaming / Non-streaming</text>
+<text x="568" y="1432" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">potok / polnyy otvet</text>
+<rect x="810" y="1395" width="220" height="50" rx="6" fill="#dbeafe" stroke="#7c3aed" stroke-width="1"/>
+<text x="818" y="1412" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Tool calls -&gt; execution</text>
+<text x="818" y="1432" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">parsing + validatsiya + zapusk</text>
+<rect x="1060" y="1395" width="220" height="50" rx="6" fill="#dbeafe" stroke="#7c3aed" stroke-width="1"/>
+<text x="1068" y="1412" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Prefix caching</text>
+<text x="1068" y="1432" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">bayt-stabilnost</text>
+<text x="70" y="1467" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">Kommentariy: Pri smene provaydera vyzyvaetsya rewrite_prompt_model_identity() - zamenyayet stroki Model/Provider pryamo v kesh, bez peresborki vsego prompta.</text>
+<rect x="30" y="1490" width="1340" height="180" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="50" y="1518" text-anchor="start" fill="#dc2626" font-family="Arial,sans-serif" font-size="15" font-weight="bold">5  VYKHOD - Otvet polzovatelyu + pobochnye effekty</text>
+<rect x="60" y="1535" width="160" height="45" rx="6" fill="#fff5f5" stroke="#dc2626" stroke-width="1"/>
+<text x="68" y="1552" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Tekstovyy otvet</text>
+<text x="68" y="1570" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">v chat polzovatelya</text>
+<rect x="230" y="1535" width="160" height="45" rx="6" fill="#fff5f5" stroke="#dc2626" stroke-width="1"/>
+<text x="238" y="1552" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Rezultaty instrumentov</text>
+<text x="238" y="1570" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">terminal / browser / file</text>
+<rect x="400" y="1535" width="160" height="45" rx="6" fill="#fff5f5" stroke="#dc2626" stroke-width="1"/>
+<text x="408" y="1552" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Side-effekty</text>
+<text x="408" y="1570" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">fayly / cron / deploy</text>
+<rect x="570" y="1535" width="160" height="45" rx="6" fill="#fff5f5" stroke="#dc2626" stroke-width="1"/>
+<text x="578" y="1552" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Obnovlenie pamyati</text>
+<text x="578" y="1570" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">MEMORY.md / USER.md</text>
+<rect x="740" y="1535" width="160" height="45" rx="6" fill="#fff5f5" stroke="#dc2626" stroke-width="1"/>
+<text x="748" y="1552" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Cron zadachi</text>
+<text x="748" y="1570" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">fonovye zadaniya</text>
+<rect x="910" y="1535" width="160" height="45" rx="6" fill="#fff5f5" stroke="#dc2626" stroke-width="1"/>
+<text x="918" y="1552" text-anchor="start" fill="#1e293b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Delegatsiya dalshe</text>
+<text x="918" y="1570" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">podagenty</text>
+<text x="60" y="1595" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="10" font-weight="bold">Obratnaya svyaz:</text>
+<text x="60" y="1612" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="10">* Pamyat (MEMORY.md / USER.md) obnovlyayetsya i budet podkhvachena v sleduyushchey sessii</text>
+<text x="60" y="1628" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="10">* Pri szhatii konteksta (context_compressor) - kesh prompta invalidiruyetsya</text>
+<text x="60" y="1644" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="10">* Cron i Delegation zapuskayut novye sessii s novoy sborkoy prompta</text>
+<line x1="700" y1="295" x2="700" y2="330" stroke="#059669" stroke-width="2" marker-end="url(#ah-059669)"/>
+<line x1="700" y1="1215" x2="700" y2="1220" stroke="#2563eb" stroke-width="2" marker-end="url(#ah-2563eb)"/>
+<line x1="700" y1="1340" x2="700" y2="1350" stroke="#059669" stroke-width="2" marker-end="url(#ah-059669)"/>
+<line x1="700" y1="1480" x2="700" y2="1490" stroke="#7c3aed" stroke-width="2" marker-end="url(#ah-7c3aed)"/>
+<line x1="410" y1="765" x2="450" y2="765" stroke="#2563eb" stroke-width="2" marker-end="url(#ah-2563eb)" stroke-dasharray="6,3"/>
+<text x="430" y="757" text-anchor="middle" fill="#64748b" font-family="Arial,sans-serif" font-size="9">Stroki prosto skleivayutsya cherez newline</text>
+<line x1="850" y1="765" x2="890" y2="765" stroke="#2563eb" stroke-width="2" marker-end="url(#ah-2563eb)" stroke-dasharray="6,3"/>
+<rect x="30" y="1685" width="1340" height="80" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="50" y="1707" text-anchor="start" fill="#2563eb" font-family="Arial,sans-serif" font-size="11" font-weight="bold">Istochniki dannykh dlya skhemy:</text>
+<text x="50" y="1725" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">* /opt/hermes/agent/system_prompt.py (orkestrator sborki)</text>
+<text x="730" y="1725" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">* /opt/hermes/agent/prompt_builder.py (konstanty, zagruzchiki)</text>
+<text x="50" y="1743" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">* /opt/hermes/agent/context_compressor.py (invalidatsiya kesha)</text>
+<text x="730" y="1743" text-anchor="start" fill="#64748b" font-family="Arial,sans-serif" font-size="9">* /opt/hermes/tools/memory_tool.py (slepki pamyati)</text>
+<text x="50" y="1761" text-anchor="start" fill="#94a3b8" font-family="Arial,sans-serif" font-size="9">Data sbora: 27 iyunya 2026 g.</text>
+</svg>

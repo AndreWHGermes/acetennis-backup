@@ -1,0 +1,166 @@
+/* ============================================
+   GBlocks Block Modes — Frontend CSS
+   ============================================ */
+
+/* ---------- GIANT COVER inside scroll rows ---------- */
+@media (max-width: 781px) {
+    .gbm-scroll > .wp-block-group__inner-container,
+    .gbm-scroll > .bm-card-stack {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.75rem;
+    }
+    .gbm-scroll-sm > .wp-block-group__inner-container,
+    .gbm-scroll-sm > .bm-card-stack {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.75rem;
+    }
+    .gbm-scroll > .wp-block-group__inner-container > *,
+    .gbm-scroll > .bm-card-stack { width: 75%; }
+    .gbm-scroll-sm > .wp-block-group__inner-container > *,
+    .gbm-scroll-sm > .bm-card-stack { width: 40%; }
+    .gbm-scroll::-webkit-scrollbar,
+    .gbm-scroll-sm::-webkit-scrollbar { display: none; }
+    .gbm-scroll, .gbm-scroll-sm { scrollbar-width: none; }
+
+    .gbm-scroll .bm-card-stack img,
+    .gbm-scroll-sm .bm-card-stack img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 12px 12px 0 0;
+    }
+
+    /* Все карточки в скролле одинаковой высоты */
+    .gbm-scroll .bm-card-stack,
+    .gbm-scroll-sm .bm-card-stack {
+        height: auto;
+        display: flex;
+        flex-direction: column;
+    }
+    .gbm-scroll .bm-card-stack .card-body,
+    .gbm-scroll-sm .bm-card-stack .card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .gbm-scroll .bm-card-stack .card-body .wp-block-button,
+    .gbm-scroll-sm .bm-card-stack .card-body .wp-block-button {
+        margin-top: auto;
+    }
+}
+
+/* Растянуть скролл на всю ширину на мобильном */
+@media (max-width: 781px) {
+    .gbm-scroll,
+    .gbm-scroll-sm {
+        width: 100vw !important;
+        margin-left: calc(-50vw + 50%) !important;
+        margin-right: calc(-50vw + 50%) !important;
+        max-width: none !important;
+        border-radius: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        gap: 0.75rem;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+    .gbm-scroll::-webkit-scrollbar,
+    .gbm-scroll-sm::-webkit-scrollbar {
+        display: block !important;
+        height: 4px;
+    }
+    .gbm-scroll::-webkit-scrollbar-thumb,
+    .gbm-scroll-sm::-webkit-scrollbar-thumb {
+        background: var(--wp--preset--color--accent, #0d9488);
+        border-radius: 2px;
+    }
+    .gbm-scroll, .gbm-scroll-sm {
+        scrollbar-width: thin !important;
+        scrollbar-color: var(--wp--preset--color--accent, #0d9488) transparent !important;
+    }
+}
+
+/* ---------- GRID: 2 в ряд — ТОЛЬКО НА МОБИЛЬНЫХ ---------- */
+@media (max-width: 781px) {
+    body .gbm-grid-2-mob {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: var(--wp--style--block-gap, 1rem);
+    }
+}
+
+/* ---------- СКРЫТЬ НА МОБИЛЬНЫХ ---------- */
+@media (max-width: 781px) {
+    .gbm-hide-mob { display: none !important; }
+}
+
+/* ---------- PAGINATION BULLETS (Swiper) ---------- */
+.swiper .swiper-pagination-bullet {
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--wp--preset--color--accent, #0d9488);
+    opacity: 0.3;
+    transition: width 0.3s ease, opacity 0.3s ease;
+    border: none;
+}
+.gbm-slider.swiper .swiper-pagination-bullet-active,
+.gbm-slider-2.swiper .swiper-pagination-bullet-active,
+.gbm-slider-3.swiper .swiper-pagination-bullet-active,
+.gbm-slider-mob.swiper .swiper-pagination-bullet-active {
+    width: 40px;
+    opacity: 1;
+}
+
+/* ---------- MOBILE: partial reveal 75% ---------- */
+@media (max-width: 781px) {
+    .gbm-slider.swiper .swiper-slide,
+    .gbm-slider-2.swiper .swiper-slide,
+    .gbm-slider-3.swiper .swiper-slide,
+    .gbm-slider-mob.swiper .swiper-slide,
+    .gbm-slider-free.swiper .swiper-slide {
+        width: 75% !important;
+    }
+}
+
+/* ---------- DESKTOP: full-width для одиночного слайдера ---------- */
+@media (min-width: 782px) {
+    .gbm-slider.swiper .swiper-slide {
+        width: 100% !important;
+    }
+}
+
+/* ---------- СЛАЙДЕРЫ НА МОБИЛЬНОМ: на всю ширину экрана ---------- */
+@media (max-width: 781px) {
+    .gbm-slider.swiper,
+    .gbm-slider-2.swiper,
+    .gbm-slider-3.swiper,
+    .gbm-slider-mob.swiper,
+    .gbm-slider-free.swiper {
+        width: 100vw !important;
+        margin-left: calc(-50vw + 50%) !important;
+        margin-right: calc(-50vw + 50%) !important;
+        max-width: none !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+    }
+    .wp-block-cover .gbm-slider.swiper,
+    .wp-block-cover .gbm-slider-2.swiper,
+    .wp-block-cover .gbm-slider-3.swiper,
+    .wp-block-cover .gbm-slider-mob.swiper {
+        margin-left: calc(-50vw + 50%) !important;
+        margin-right: calc(-50vw + 50%) !important;
+        width: 100vw !important;
+    }
+}
+
+/* =========================================
+   ГАЛЕРЕЯ — 2 колонки на мобильном
+   ========================================= */
+@media (max-width: 781px) {
+    .wp-block-gallery.has-nested-images {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}

@@ -106,7 +106,10 @@ conn.close()
 ```
 SQLite session store not available: database disk image is malformed
 UNIQUE constraint failed: sessions.title
+Session DB compression split failed — new session will NOT be indexed: database disk image is malformed
 ```
+
+**Влияние compression split failure:** Даже если state.db частично работает (старые сессии доступны), сломанный `compression split` означает, что **новые сессии не индексируются** → session_search не находит новые разговоры. Также не работает сжатие контекста — сессии остаются ~1M токенов без ротации, что ведёт к OOM при продолжении диалога.
 
 ### Step 3: Check gateway restart frequency
 
@@ -213,7 +216,7 @@ python3 -c \"
 import sqlite3
 conn = sqlite3.connect('/opt/data/state.db')
 sid = 'CURRENT_SESSION_ID'
-rows = conn.execute('SELECT id, role, substr(content,1,200), timestamp FROM messages WHERE session_id=? AND content LIKE \\\"%контекст%\\\" ORDER BY id', (sid,)).fetchall()
+rows = conn.execute('SELECT id, role, substr(content,1,200), timestamp FROM messages WHERE session_id=? AND content LIKE \\\\\\\"%контекст%\\\\\\\" ORDER BY id', (sid,)).fetchall()
 for r in rows:
     print(f'  msg {r[0]} ({r[1]}): {r[2]}')
 conn.close()
@@ -227,40 +230,76 @@ conn.close()
 **Mitigations:**
 - Switch to a model with larger context window (Gemini 1M, Claude 200K)
 - Reduce `threshold` in compression config (default: 0.50 → 0.30 compresses less aggressively)
-- Increase `protect_last_n` (default: 20 → keep more recent messages intact)
+- Increase `protect_last_n` (default: 20 ---> keep more recent messages intact)
 
-## Pitfalls & gotchas
+### Step 7: Check for provider authentication failure causing session reset
 
-### Config changes don't affect running agent sessions
+Sometimes the problem isn't the model *itself* but the **API provider rejecting the request**, which forces the gateway to kill the session and start fresh on a fallback model.
 
-Changing `config.yaml` or `.env` does NOT take effect in an already-running Telegram/Discord agent session — even after gateway restart. The agent process that handles a specific chat was spawned with the old config and caches it.
+**Symptom:** User sees `"The model provider failed after retries"` followed by a new clean session with no context.
 
-**The fix:** The user (or you after explaining) needs to send `/reset` in the chat OR wait for the session to naturally expire (idle TTL). A gateway restart only affects NEW sessions, not existing ones.
+#### Investigation — SSH into host and check Docker logs
 
-**Affected settings:**
-- `auxiliary.vision.*` — model, provider, base_url changes
-- Env vars like `AUXILIARY_VISION_MODEL` — read from `os.getenv()` once at session/tool start
-- `compression.*` settings
-
-**Workaround:** For vision/provider config, also set env vars in `.env` AND restart the gateway, THEN ask user to send `/reset` or send a new message from a fresh session.
-
-### Env vars vs config.yaml confusion
-
-Some auxiliary tools read settings from **both** `config.yaml` AND env vars:
-- `vision_analyze` reads `AUXILIARY_VISION_MODEL` from env (line 1110 of vision_tools.py)
-- `browser_vision` reads from `auxiliary.vision` in config AND `AUXILIARY_VISION_MODEL` env var
-
-**Rule of thumb:** Always set BOTH the config AND the env var when configuring auxiliary features. The env var takes precedence at the tool level, the config takes precedence at the LLM routing level.
+When Hermes runs in Docker and the error appears in a gateway session (Telegram/Discord), `docker` CLI may not be available from inside the container. SSH to the Docker host:
 
 ```bash
-# Set both for reliable vision configuration:
-echo 'AUXILIARY_VISION_PROVIDER=google' >> .env
-echo 'AUXILIARY_VISION_MODEL=gemini-2.0-flash' >> .env
-hermes config set auxiliary.vision.provider google
-hermes config set auxiliary.vision.model gemini-2.0-flash
+# If key-based auth is set up:
+ssh root@<host-ip> "docker logs hermes --tail 80"
+
+# Or with SSH_ASKPASS for password auth:
+export SSH_ASKPASS=/tmp/askpass.sh
+export SSH_ASKPASS_REQUIRE=force
+export DISPLAY=dummy:0
+setsid ssh -o StrictHostKeyChecking=no -o PreferredAuthentications=password \
+  root@<host-ip> "docker logs hermes --tail 80"
 ```
 
-### "models/deepseek-v4-pro is not found for API version v1beta"
+If in a terminal/CLI session with Docker access, check directly:
+
+```bash
+docker logs hermes --tail 80 2>&1
+```
+
+#### Reading the logs
+
+Look for this pattern:
+
+```
+WARNING agent.conversation_loop: API call failed (attempt 1/3)
+  error_type=AuthenticationError
+  provider=deepseek base_url=https://api.deepseek.com model=deepseek-v4-flash
+  summary=HTTP 401: Authentication Fails, Your api key: ****01b1 is invalid
+ERROR agent.conversation_loop: Non-retryable client error:
+  Error code: 401 - {'error': {'message': 'Authentication Fails, ...'}}
+```
+
+**Error type cheat sheet:**
+
+| Log `error_type` | HTTP code | Meaning | Action |
+|---|---|---|---|
+| `AuthenticationError` | 401/403 | API key invalid/expired | Replace key — non-retryable |
+| `RateLimitError` | 429 | Rate limited | Wait or add keys to pool |
+| `TimeoutError` | — | Network timeout | Transient — retry |
+| `InternalServerError` | 500 | Provider-side issue | Transient — retry |
+| `BadRequestError` | 400 | Model/param wrong | Check model name |
+
+**Key distinction:** `Non-retryable client error` (401, 403, 402) means the key is dead — gateway tries 3 times, same response each time. Only transient errors (500, timeout, rate_limit) benefit from retries.
+
+**Effect:** Gateway exhausts 3 retries, then kills the agent session and spawns a new one on the fallback model chain. The user sees the error message and a fresh session with no context.
+
+**Fix:** Get a valid API key. The error message includes the key prefix (`****01b1`) to identify which key needs replacing. Update in `.env` or `config.yaml`.
+
+#### Side issue: Session DB corruption co-occurs
+
+The `docker logs` output often reveals a separate problem alongside provider failure:
+
+```
+database disk image is malformed
+```
+
+This breaks context compression and session search indexing. Step 2 covers repair. The two issues often co-occur because an uncompressed large session (~1M tokens) keeps growing until OOM or provider timeout kills the agent.
+
+### Step 8 (bonus): "models/deepseek-v4-pro is not found for API version v1beta"
 
 This specific error means: **the running agent session has stale config cache.** The `vision_analyze` tool loaded the provider (e.g. "gemini") from the NEW config, but the model name (e.g. "deepseek-v4-pro") from the OLD cached config. 
 
@@ -276,44 +315,6 @@ print(cfg.get('auxiliary', {}).get('vision'))
 # Verify this matches what's in config.yaml
 ```
 
-### Gateway restart ≠ session restart
-
-`hermes gateway restart` restarts the HTTP/websocket listener, but **existing agent sessions that were processing a user message may continue with cached state**. Even after restart, a Telegram user's ongoing conversation may still use old settings.
-
-**Full restart sequence for config changes:**
-1. Update config.yaml + .env
-2. `hermes gateway restart`
-3. User sends `/reset` in the conversation, OR starts a new conversation after idle-TTL expires
-
-
-Sometimes the problem is the model itself, not the session infrastructure. Symptoms:
-- Model says "контекст предыдущего шага потерялся" in its response
-- Response doesn't reference earlier parts of the conversation
-- Tool call chains get confused about which task they're working on
-
-**Check in state.db:**
-```bash
-python3 -c "
-import sqlite3
-conn = sqlite3.connect('/opt/data/state.db')
-sid = 'CURRENT_SESSION_ID'
-rows = conn.execute('SELECT id, role, substr(content,1,200), timestamp FROM messages WHERE session_id=? AND content LIKE \"%контекст%\" ORDER BY id', (sid,)).fetchall()
-for r in rows:
-    print(f'  msg {r[0]} ({r[1]}): {r[2]}')
-conn.close()
-"
-```
-
-**Possible causes:**
-- Model has small context window (e.g. DeepSeek v4 series: ~128K tokens)
-- Context compression is too aggressive: check `compression` section in config.yaml
-- Model doesn't handle long tool-call chains well
-
-**Mitigations:**
-- Switch to a model with larger context window (Gemini 1M, Claude 200K)
-- Reduce `threshold` in compression config (default: 0.50 → 0.30 compresses less aggressively)
-- Increase `protect_last_n` (default: 20 → keep more recent messages intact)
-
 ## Complete fix checklist
 
 When a user reports "Hermes не помнит контекст":
@@ -324,8 +325,9 @@ When a user reports "Hermes не помнит контекст":
 4. ✅ Check session reset policy (Step 4)
 5. ✅ Check session count in DB (Step 5)
 6. ✅ Check for model-level context loss (Step 6)
-7. ✅ Check for unlinked user sessions (Step 5.5)
-8. ✅ Restart gateway after all fixes: `hermes gateway restart`
+7. ✅ Check for provider authentication failure → session reset (Step 7)
+8. ✅ Check for unlinked user sessions (Step 5.5)
+9. ✅ Restart gateway after all fixes: `hermes gateway restart`
 
 ## Related skills
 
@@ -339,3 +341,5 @@ When a user reports "Hermes не помнит контекст":
 ## References
 
 - `references/state-db-recovery.md` — full recovery procedure for corrupted state.db including backup/rollback
+- `references/gateway-cache-eviction.md` — agent cache TTL and idle session eviction
+- `references/rules-disappearing.md` — диагностика: почему установленные правила пропадают после сбоя модели

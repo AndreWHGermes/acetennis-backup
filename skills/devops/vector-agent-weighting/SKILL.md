@@ -467,6 +467,13 @@ python3 /opt/data/tools/vector-vote.py "тестовый запрос для э�
 
 ## Pitfalls
 
+- **numpy ModuleNotFoundError** — `vector-vote.py` импортирует numpy. Если он не установлен: создай временное venv, установи numpy, запускай через него:
+  ```bash
+  rm -rf /tmp/myvenv && uv venv --python 3.13 /tmp/myvenv && uv pip install --python /tmp/myvenv/bin/python numpy
+  /tmp/myvenv/bin/python /opt/data/tools/vector-vote.py "запрос"
+  ```
+  Также можно использовать для pipeline-builder.py.
+
 - **Все агенты < 40** → возможно тема вне компетенции. Проверить, не нужен ли новый агент.
 - **Stage Lead = Critic/Synthesizer** — они сквозные, Lead назначается следующему по весу (>70).
 - **agent-vectors.json зашумлён** → удалить кэш, проверить экспертизы.

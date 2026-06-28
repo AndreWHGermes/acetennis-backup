@@ -37,6 +37,8 @@ test -x /opt/data/scripts/cleanup.sh && echo "OK" || echo "MISSING"
 ```
 
 > **Cron setup check:** If your cron job fails with "Script not found: /opt/data/scripts/cleanup.sh", the one-time `cp` step above was never run. Run it now, then schedule via `crontab -e`.
+>
+> **Cron fallback (no user present):** When the script is missing and you're running unattended (cron job, no user to ask), fall back to running the cleanup steps below directly via terminal(). The steps are ordered highest-gain-first and container-aware — each step gracefully handles missing subsystems (no journalctl, no apt, etc.). Inline execution is slower but fully equivalent to the script.
 
 ## Cleanup Steps (in order, highest-gain first)
 
@@ -189,9 +191,21 @@ journalctl --disk-usage 2>/dev/null && journalctl --vacuum-time=3d 2>/dev/null
 ```
 
 ### 9. Hermes image caches and data caches
+
+Cache and image_cache dirs may live at the Hermes data root level (e.g. `/opt/data/`) rather than under `$HOME` (e.g. `/opt/data/home/`). Check BOTH locations:
+
 ```bash
+# Check under $HOME
 find "$HOME/image_cache" "$HOME/cache" -type f -mtime +7 -delete 2>/dev/null
 find "$HOME/image_cache" "$HOME/cache" -type d -empty -delete 2>/dev/null
+
+# Also check at Hermes data root (parent of $HOME) — common in container setups
+hermes_root=$(dirname "$HOME")
+if [ "$hermes_root" != "/" ] && [ -d "$hermes_root/image_cache" ] || [ -d "$hermes_root/cache" ]; then
+  find "$hermes_root/image_cache" "$hermes_root/cache" -type f -mtime +7 -delete 2>/dev/null
+  find "$hermes_root/image_cache" "$hermes_root/cache" -type d -empty -delete 2>/dev/null
+fi
+
 # Also check other profiles
 find "$HOME/profiles" -maxdepth 3 \( -name image_cache -o -name cache \) -type d \
   -exec sh -c 'find "$1" -type f -mtime +7 -delete; find "$1" -type d -empty -delete' _ {} \; 2>/dev/null
@@ -262,6 +276,7 @@ rm -rf /opt/data/lsp/ 2>/dev/null || true
 - **State.db: NEVER remove the active state.db** — only remove `.new`, `.backup*`, and pre-restart directories. The active file is `state.db` (no suffix).
 - **Old kernels: never remove the currently running kernel** — check with `uname -r` first. Leave at least one older kernel as fallback in case the new one fails to boot.
 - **SSH remote cleanup: verify SSH access before running destructive commands** — a broken SSH session mid-cleanup is worse than not cleaning at all.
+- **Cache dirs may live outside $HOME** — Hermes data directories (`image_cache`, `cache`) often sit at the environment root (e.g. `/opt/data/`) while `$HOME` is a subdirectory (e.g. `/opt/data/home/`). Step 9 now checks both locations via `dirname "$HOME"`, but always verify with `find /opt/data -maxdepth 2 -type d \( -name image_cache -o -name cache \)` before assuming they're under `$HOME`.
 
 ## Remote Host Cleanup (via SSH)
 

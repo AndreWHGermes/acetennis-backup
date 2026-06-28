@@ -1,149 +1,162 @@
 ---
 name: ssh-from-container
-description: >-
-  Set up SSH access from inside a restricted container (no sudo, no apt) to
-  the Docker host or any remote server. Covers key authorization, compiling
-  sshpass from source, and configuring persistent SSH aliases.
+description: "SSH-доступ к хосту acetennis.ru из Docker-контейнера Hermes через SSH_ASKPASS + setsid. Root-пароль @ceTenn1s, процедура подключения, типовые команды."
 ---
 
-# SSH From Container
+# SSH из контейнера на хост (91.132.57.16)
 
-Set up SSH access from a restricted container (no `sudo`, no `apt`) to the Docker host or another server.
+## Учётные данные
 
-## When to Use
+| Параметр | Значение |
+|----------|----------|
+| Хост | `91.132.57.16` (acetennis.ru) |
+| Docker host gateway | `172.17.0.1` |
+| Пользователь | `root` |
+| Пароль | `@ceTenn1s` |
+| Основной метод | SSH_ASKPASS + setsid (пароль) |
+| Альтернативный метод | key-based через `~/.ssh/config` (Host acetennis-host) |
+| Хранилище | vault: `regru_account.server_root_access` |
 
-- You're inside a Docker container (Debian/Ubuntu/alpine)
-- Need to SSH to the Docker host (`172.17.0.1`) or another server
-- No `sudo`, no `apt-get`, no `sshpass`, no `paramiko`/`pexpect`
-- You DO have `gcc`, `curl`/`wget`, and SSH client
+## Процедура подключения
 
-## Step 1: Discover the Gateway IP
+Внутри Docker-контейнера нет `sudo`, `apt-get`, `sshpass`. Работает через `SSH_ASKPASS` + `setsid`.
 
-```bash
-ip route | grep default
-# or
-cat /etc/hosts | grep host.docker.internal
-```
-
-Typical Docker bridge gateway: `172.17.0.1`
-
-## Step 2: Compile sshpass from Source
-
-When `apt` and `sudo` are unavailable, compile `sshpass` from a minimal C program:
+### Шаг 1 — создать скрипт с паролем
 
 ```bash
-cd /tmp
-cat > sshpass.c << 'EOF'
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <string.h>
-#include <pty.h>
-#include <sys/select.h>
-#include <sys/wait.h>
-
-int main(int argc, char *argv[]) {
-    if (argc < 3) { fprintf(stderr, "Usage: sshpass <password> <ssh command...>\n"); return 1; }
-    char *password = argv[1];
-    int master;
-    pid_t pid = forkpty(&master, NULL, NULL, NULL);
-    if (pid == 0) {
-        execvp(argv[2], &argv[2]);
-        return 1;
-    }
-    char buf[4096];
-    int sent = 0;
-    while (1) {
-        fd_set fds; FD_ZERO(&fds); FD_SET(master, &fds);
-        struct timeval tv = {0, 500000};
-        if (select(master+1, &fds, NULL, NULL, &tv) > 0) {
-            int n = read(master, buf, sizeof(buf)-1);
-            if (n <= 0) break;
-            buf[n] = 0;
-            write(1, buf, n);
-            if (!sent && (strstr(buf, "password") || strstr(buf, "Password"))) {
-                write(master, password, strlen(password));
-                write(master, "\n", 1);
-                sent = 1;
-            }
-        } else if (sent) break;
-    }
-    waitpid(pid, NULL, 0);
-    return 0;
-}
-EOF
-gcc -o /tmp/sshpass /tmp/sshpass.c -lutil
+cat > /tmp/askpass.sh << 'SCRIPT'
+#!/bin/sh
+echo "@ceTenn1s"
+SCRIPT
+chmod +x /tmp/askpass.sh
 ```
 
-## Step 3: Test SSH Connection
+### Шаг 2 — установить переменные
 
 ```bash
-/tmp/sshpass 'your_password' ssh -o StrictHostKeyChecking=accept-new \
-  root@172.17.0.1 "hostname && uptime"
+export SSH_ASKPASS=/tmp/askpass.sh
+export SSH_ASKPASS_REQUIRE=force
+export DISPLAY=dummy:0
 ```
 
-## Step 4: Copy Public Key to Host
+### Шаг 3 — выполнить команду
+
+**ВАЖНО:** `setsid` не работает в foreground-режиме terminal(). Команды выполняются в **background** с `notify_on_complete=true`, результат читается через `process(action='wait')`.
+
+```python
+terminal(background=True, notify_on_complete=True, command="""cat > /tmp/askpass.sh << 'SCRIPT'
+#!/bin/sh
+echo "@ceTenn1s"
+SCRIPT
+chmod +x /tmp/askpass.sh
+
+export SSH_ASKPASS=/tmp/askpass.sh
+export SSH_ASKPASS_REQUIRE=force
+export DISPLAY=dummy:0
+
+setsid ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 \\
+  -o PreferredAuthentications=password \\
+  root@91.132.57.16 '<команда>'
+""")
+# Затем: process(action='wait', session_id='...')
+```
+
+### Залить файл через base64 (безопасно для JS/PHP с кавычками)
+
+Когда нужно записать JS/PHP файл в Docker-контейнер на хосте, и SSH heredoc + cat обрезает кавычки:
 
 ```bash
-PUBKEY=$(cat ~/.ssh/id_ed25519.pub)
-/tmp/sshpass 'your_password' ssh -o StrictHostKeyChecking=accept-new \
-  root@172.17.0.1 "echo '$PUBKEY' >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys && echo 'KEY ADDED OK'"
+# Локально: закодировать файл в base64
+base64 -w0 /path/to/local/file.js > /tmp/file.b64
+
+# Через SSH: скопировать base64 на хост
+export SSH_ASKPASS=/tmp/askpass.sh
+export SSH_ASKPASS_REQUIRE=force
+export DISPLAY=dummy:0
+setsid ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 \
+  -o PreferredAuthentications=password \
+  root@91.132.57.16 'cat > /tmp/file.b64' < /tmp/file.b64
+
+# Декодировать напрямую в контейнер
+setsid ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 \
+  -o PreferredAuthentications=password \
+  root@91.132.57.16 \
+  'base64 -d /tmp/file.b64 | docker exec -i wp-demo sh -c "cat > /path/in/container/file.js"'
 ```
 
-## Step 5: Verify Key Auth
+**Условия:** файл должен помещаться в RAM (не гигабайты). Альтернатива — `docker cp` через хост (скопировать на хост, потом скопировать в контейнер).
+
+### Быстрый inline — base64 через echo (для небольших файлов, <5KB)
+
+Для коротких PHP скриптов (1-2KB) можно передавать base64 прямо в команде SSH:
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 root@172.17.0.1 "hostname"
+export SSH_ASKPASS=/tmp/askpass.sh; export SSH_ASKPASS_REQUIRE=force; export DISPLAY=dummy:0
+B64=$(cat script.php | base64 -w0)
+setsid ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 \
+  -o PreferredAuthentications=password root@91.132.57.16 \
+  "echo '${B64}' | base64 -d | docker exec -i wp-demo php"
 ```
 
-Always use `-i` to specify the key path explicitly — `~/.ssh/config` may not be read automatically in container environments where `$HOME` differs from SSH's expectations.
+**ВАЖНО:** этот метод НАДЁЖЕН только для файлов <5KB base64. Для больших файлов (>5KB) `echo '${B64}'` вызывает "Connection closed by remote host" — SSH обрывает соединение при передаче слишком длинной строки.
 
-## Step 6: Create SSH Config (optional)
-
-If `~/.ssh/config` IS read (check with `ssh -G <host>`), create an alias:
-
-```
-Host myhost
-    HostName 172.17.0.1
-    User root
-    Port 22
-    IdentityFile /absolute/path/to/.ssh/id_ed25519
-    StrictHostKeyChecking accept-new
-```
-
-## Step 7: Shell Alias (fallback)
-
-If SSH config isn't picked up, create a bash alias:
-
+**Для файлов >5KB используйте двухшаговый метод:**
 ```bash
-echo 'alias host="ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1"' >> ~/.bashrc
+# Шаг 1: скопировать base64 на хост
+setsid ssh ... root@91.132.57.16 'cat > /tmp/file.b64' < /tmp/file.b64
+
+# Шаг 2: декодировать и выполнить
+setsid ssh ... root@91.132.57.16 'base64 -d /tmp/file.b64 | docker exec -i wp-demo php'
 ```
 
-## Pitfalls
+**Признак переполнения SSH:** команда возвращает "Connection closed by ... port 22" сразу после отправки, без вывода PHP. Решение — перейти на двухшаговый метод.
 
-- **`$HOME` mismatch**: Inside containers, `$HOME` may point somewhere unexpected (e.g. `/opt/data/home` instead of `/home/user`). Always use absolute paths for `IdentityFile` in SSH config and `-i` in commands.
-- **No sudo/apt**: Don't try `apt-get install sshpass` — it will fail. Compile from source (step 2) or use Python with `pexpect`/`paramiko` from a virtualenv.
-- **SSH config not loaded**: Some container SSH builds only read `/etc/ssh/ssh_config`, not `~/.ssh/config`. Verify with `ssh -v <host> 2>&1 | grep -i config`. Fall back to shell aliases or explicit `-i`.
-- **Port 22 blocked**: The host may expose SSH on a non-standard port. Check with `timeout 3 bash -c 'echo >/dev/tcp/172.17.0.1/2222'`.
-- Key already authorized but fails: Try `ssh -i /path/to/key` explicitly — the default key search may not find your keys if `$HOME` is unusual.
-- **Vault operations via SSH**: When the host has a secure vault (`/opt/data/vault/vault.py` on host) that's owned by root and inaccessible from the container, run vault.py via SSH to the host with explicit `-i` key:
-  ```bash
-  ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1 \\\\
-    "python3 /opt/data/vault/vault.py save <name> <value> [--description ...]"
-  ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1 \\\\
-    "python3 /opt/data/vault/vault.py list"
-  ```
-  This works even when the vault file on the container side has `root:root` ownership and `chmod 700`.
-- **Heredocs timeout in pexpect**: `cat >> file << EOF` with multi-line heredocs causes pexpect timeouts. Use line-by-line `echo` approach or printf.
-- **Echo with special chars fails over SSH**: Characters like `{`, `}`, `$`, backtick in `echo "text {...}"` get eaten or cause shell errors. For multi-line blocks with curly braces, the most reliable approach is:
-  ```python
-  # Write a Python script TO the host, then execute it
-  child.sendline("cat > /tmp/write_it.py << 'PYEOF'")
-  child.expect('> ', timeout=3)
-  child.sendline("open('/etc/caddy/Caddyfile','a').write('\\\\n\\\\n# My block\\\\nsite.nip.io {\\\\n    reverse_proxy 127.0.0.1:8080\\\\n}' + chr(10))")
-  child.expect('> ', timeout=3)
-  child.sendline('PYEOF')
-  child.expect('[#$] ', timeout=5)
-  child.sendline('python3 /tmp/write_it.py')
-  ```
-  This avoids all shell escaping issues because the Python code handles the special characters as string literals.
+## Типовые команды с хоста
+
+### Выполнить команду внутри контейнера от root
+```bash
+docker exec -u root hermes bash -c "<команда>"
+```
+
+### Заменить текст в файле внутри контейнера
+```bash
+docker exec -u root hermes bash -c "sed -i 's/old text/new text/g' /opt/hermes/gateway/run.py"
+```
+
+### Перезагрузить gateway
+```bash
+docker restart hermes
+```
+
+### Проверить что Docker работает и найти контейнеры
+```bash
+docker ps --format '{{.Names}}'
+```
+
+### Поднять Docker на хосте (если не запущен)
+```bash
+systemctl start docker
+```
+
+### Просмотр логов контейнера
+```bash
+docker logs hermes --tail 50
+```
+
+## Известные ошибки и решения
+
+| Ошибка | Причина | Решение |
+|--------|---------|---------|
+| Permission denied (key-based) | `Host acetennis-host` в `~/.ssh/config` (172.17.0.1) — ключ `id_ed25519` не синхронизирован с хостом | Переключиться на парольный метод через `91.132.57.16` с `PreferredAuthentications=password` |
+| Permission denied (password) | Неверный пароль или не тот метод аутентификации | Убедиться что `PreferredAuthentications=password` и пароль `@ceTenn1s` |
+| Timeout | Хост недоступен | Проверить IP, таймаут ConnectTimeout |
+| sed: unterminated `s' command | Сломанное экранирование кавычек | Использовать одинарные кавычки снаружи, двойные внутри |
+| JS/PHP файл залит с SyntaxError (кавычки обрезаны) | SSH heredoc + ssh setsid + docker exec — кавычки `'` и `"` обрезаются, JS становится невалидным | Использовать **base64-кодирование**: закодировать файл локально, скопировать base64 на хост, декодировать внутри контейнера |
+
+### Порядок действий при отказе key-based auth
+
+Если key-based SSH через `172.17.0.1` упал с `Permission denied (publickey,password)`:
+
+1. Переключиться на парольный метод через `91.132.57.16`
+2. Использовать SSH_ASKPASS + setsid (см. процедуру выше)
+3. Убедиться что `PreferredAuthentications=password` — иначе SSH не предложит ввод пароля

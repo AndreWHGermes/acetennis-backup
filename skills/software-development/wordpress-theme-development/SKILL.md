@@ -798,7 +798,175 @@ Writing JavaScript/CSS via SSH heredoc (`cat > file << 'EOF'`) inside double-esc
 cat local-file.js | ssh host "cat > /remote/path/file.js"
 ```
 
-### 🚨 PITFALL 4: Swiper `loop: true` causes infinite scroll (user rejection)
+### 🚨 PITFALL 4: Swiper v11 CDN — must use `swiper-bundle.min.js`, not `swiper.min.js`
+
+**🚨 CRITICAL:** Swiper v11 CDN has TWO build variants:
+- `swiper.min.js` — **core only** (no Pagination, Navigation, or other modules)
+- `swiper-bundle.min.js` — **full bundle** (includes all modules)
+
+If the page loads `swiper.min.js`, the Pagination and Navigation JavaScript modules are NOT available — `Swiper.Pagination === undefined`. The DOM elements (`.swiper-pagination`, `.swiper-button-next`) exist in the DOM, but Swiper cannot initialize them. The `swiper.pagination` property is `undefined`, and pagination bullets never render.
+
+**Symptom in browser console:**
+```javascript
+// Pagination is not initialized
+var sw = document.querySelector('.swiper')?.swiper;
+console.log(sw.params.pagination?.type);  // "none" even when type:'bullets' is set
+console.log(sw.pagination?.el);            // undefined — no pagination module
+console.log(typeof Swiper.Pagination);      // undefined — module not loaded
+```
+
+**Fix — enqueue `swiper-bundle.min.js` instead of `swiper.min.js`:**
+```php
+// ❌ WRONG — core-only, no pagination/navigation
+wp_enqueue_script('swiper', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper.min.js', [], '11', true);
+
+// ✅ CORRECT — full bundle with all modules
+wp_enqueue_script('swiper', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js', [], '11', true);
+```
+
+**IMPORTANT:** If both the theme AND a plugin enqueue Swiper, the LAST one to load wins. Check both files — the later one may reload a core-only version over the bundle.
+
+```bash
+# Find ALL swiper CDN references in your WordPress
+grep -rn 'swiper.*cdn\|swiper\.min\.js\|swiper-bundle' /var/www/html/wp-content/plugins/ /var/www/html/wp-content/themes/
+```
+
+### 🚨 PITFALL 5: Swiper v11 — pagination needs explicit `type: 'bullets'`
+
+In Swiper v11, passing `pagination: { el: pag, clickable: true }` without an explicit `type` can result in `type: 'none'`. The default type "bullets" is not always assumed.
+
+**Fix in frontend.js:**
+```javascript
+// ❌ WRONG — type defaults to 'none' in some v11 builds
+config.pagination = { el: pag, clickable: true };
+
+// ✅ CORRECT — explicitly set type
+config.pagination = { el: pag, clickable: true, type: 'bullets' };
+```
+
+**Also fix after Swiper is initialized — verify pagination is working:**
+```javascript
+// In browser console, check rendered bullets
+document.querySelectorAll('.swiper-pagination-bullet').length;
+```
+
+### 🚨 PITFALL 6: Navigation buttons white circles — misdiagnosed as pagination
+
+When a user reports "two white circles with a border at the bottom-left of the slider", the most likely culprit is **Swiper navigation buttons** (`.swiper-button-prev` / `.swiper-button-next`), not pagination bullets. Key differences:
+
+| Feature | Navigation buttons | Pagination bullets |
+|---------|-------------------|-------------------|
+| Quantity | Always **exactly 2** (prev + next) | Variable (3 for 3 slides) |
+| Arrangement | **Stacked vertically** on mobile (bottom-left) | **Horizontal row** at the bottom |
+| Size | 40×40px circles | 8×8px small dots |
+| Style | White bg + shadow | Dark/barely visible |
+| CSS class | `.swiper-button-prev`, `.swiper-button-next` | `.swiper-pagination-bullet` |
+
+**Diagnosis:**
+```javascript
+// Is it navigation buttons? (two white circles)
+var navBtns = document.querySelectorAll('.swiper-button-prev, .swiper-button-next');
+console.log('Navigation buttons:', navBtns.length, '(expected 2 per slider)');
+if (navBtns[0]) {
+  var s = getComputedStyle(navBtns[0]);
+  console.log('Style:', 'bg=' + s.backgroundColor, 'radius=' + s.borderRadius, 'shadow=' + s.boxShadow);
+}
+
+// Is it pagination bullets?
+console.log('Pagination bullets:', document.querySelectorAll('.swiper-pagination-bullet').length);
+```
+
+**Fix — hide navigation buttons (if not needed):**
+```css
+.gbm-slider.swiper .swiper-button-next,
+.gbm-slider.swiper .swiper-button-prev {
+    display: none !important;
+}
+```
+
+**Fix — keep navigation buttons but restyle (teal circles):**
+```css
+.gbm-slider.swiper .swiper-button-next,
+.gbm-slider.swiper .swiper-button-prev {
+    width: 32px;
+    height: 32px;
+    background: var(--c-primary, #0d9488) !important;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    color: #fff !important;
+}
+```
+
+### 🚨 PITFALL 7: Swiper pagination — default circles → Dzen-style bars
+
+**User preference (Фёдор):** Пагинация как в Яндекс.Дзене — тонкие горизонтальные полоски, не круги.
+
+**Dzen-style pagination CSS (thin bars with width transition):**
+
+```css
+/* Пагинация — полоски (стиль Яндекс.Дзен) */
+.gbm-slider.swiper .swiper-pagination,
+.gbm-slider-2.swiper .swiper-pagination,
+.gbm-slider-3.swiper .swiper-pagination,
+.gbm-slider-mob.swiper .swiper-pagination {
+    position: relative;
+    margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+.gbm-slider.swiper .swiper-pagination-bullet,
+.gbm-slider-2.swiper .swiper-pagination-bullet,
+.gbm-slider-3.swiper .swiper-pagination-bullet,
+.gbm-slider-mob.swiper .swiper-pagination-bullet {
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--wp--preset--color--accent, #0d9488);
+    opacity: 0.3;
+    transition: width 0.3s ease, opacity 0.3s ease;
+    border: none;
+}
+
+.gbm-slider.swiper .swiper-pagination-bullet-active,
+.gbm-slider-2.swiper .swiper-pagination-bullet-active,
+.gbm-slider-3.swiper .swiper-pagination-bullet-active,
+.gbm-slider-mob.swiper .swiper-pagination-bullet-active {
+    width: 40px;
+    opacity: 1;
+}
+```
+
+**Where to apply this CSS:**
+1. ✅ **Additional CSS (customizer)** — `Внешний вид → Настроить → Дополнительные стили`. Работает всегда, даже при `DISALLOW_FILE_EDIT`. Сохраняется в БД (theme_mods).
+2. ❌ **Plugin file editor** — не работает при `DISALLOW_FILE_EDIT` в wp-config.php. Для правки `frontend.css` плагина нужен `docker cp` или SSH.
+
+**🚨 Если Additional CSS не перебивает frontend.css — добавь `!important`:**
+Additional CSS и `frontend.css` плагина имеют одинаковую специфичность селекторов (`.gbm-slider.swiper .swiper-pagination-bullet`). Additional CSS подгружается ПОСЛЕ frontend.css, но WordPress может изменить порядок. Если на мобильном телефоне пагинация всё ещё круги, а не полоски — добавь `!important`:
+```css
+.gbm-slider.swiper .swiper-pagination-bullet {
+    width: 24px !important;
+    height: 3px !important;
+    border-radius: 2px !important;
+    background: var(--wp--preset--color--accent, #0d9488) !important;
+    opacity: 0.3 !important;
+    border: none !important;
+}
+```
+
+**Опубликовать через кастомайзер:**
+1. Открыть `Внешний вид → Настроить → Дополнительные стили`
+2. Вставить CSS (лучше через `browser_type`, а не через JS — текстовое поле CodeMirror не отслеживает JS-изменения)
+3. Нажать `Опубликовать` (кнопка активируется только при реальном вводе текста с клавиатуры)
+
+**Why pagination may not appear in desktop browser testing:**
+- Slider JS (`frontend.js` `getSwiperConfig`) sets `slidesPerView: 'auto'` on desktop (>781px)
+- All slides may fit side-by-side → Swiper shows no pagination (nothing to paginate)
+- Pagination only renders in mobile viewport (<781px) where `slidesPerView: 1`
+- To test: switch browser to mobile viewport emulation (<781px width)
+
+### 🚨 PITFALL 5: Swiper `loop: true` causes infinite scroll (user rejection)
 
 **User preference (Фёдор):** Sliders must NOT loop. When reaching the last slide, the user hits the end — no wrap-around.
 
@@ -813,7 +981,7 @@ var base = {
 };
 ```
 
-### 🚨 PITFALL 5: Mobile slider needs first/last slide spacing (`slidesOffsetBefore/After`)
+### 🚨 PITFALL 6: Mobile slider needs first/last slide spacing (`slidesOffsetBefore/After`)
 
 On mobile, sliders span `100vw` (full viewport width). Without an offset, the first slide starts at the pixel edge — Фёдор: "слайд начинается у самого края экрана и смотрится некрасиво".
 
@@ -847,6 +1015,29 @@ Gutenberg Group blocks with `is-layout-grid` class force CSS Grid on the contain
     grid-template-columns: none !important;
 }
 ```
+
+### Free‑слайдер (freeMode) — Swiper как Scroll
+
+Альтернатива CSS scroll-блокам: Swiper с `freeMode: true` ведёт себя как плавный горизонтальный скролл, но с возможностью тонкой кастомизации (отступы, breakpoints):
+
+```javascript
+// frontend.js config
+base.slidesPerView = 'auto';
+base.spaceBetween = 12;
+base.slidesOffsetBefore = 16;
+base.freeMode = true;
+base.freeModeMomentum = true;
+```
+
+**Когда использовать:**
+- Нужен отступ первого слайда (`slidesOffsetBefore`)
+- Нужны breakpoints (мобила 75%, десктоп другая ширина)
+- Нужна инерция/физика листания (momentum)
+- Не нужна пагинация/навигация
+
+**Когда НЕ использовать:**
+- Нужен принудительный snap к слайдам (тогда обычный Swiper без freeMode)
+- Нужна пагинация (freeMode не сочетается с точной позицией слайда)
 
 ## Mobile Partial Reveal Pattern
 
@@ -892,7 +1083,7 @@ base.spaceBetween = 12;        // gap between slides
 
 ## Related Skills
 
-### 🚨 PITFALL 5: Card content in sliders needs equal-height layout
+### 🚨 PITFALL 7: Card content in sliders needs equal-height layout
 
 When stack cards (`bm-card-stack`) are used inside sliders (`gbm-slider`, `gbm-slider-2`, etc.), cards may differ in height because content varies. Fix by forcing flex column with button at bottom:
 
@@ -1096,8 +1287,167 @@ CONTENT_B64=$(base64 -w0 /tmp/content.html)
 ssh root@HOST "echo '$CONTENT_B64' | base64 -d | docker exec -i wp-demo wp post update <POST_ID> --allow-root"
 ```
 
-## Related Skills
+### 🚨 PITFALL 9: is-style-outline--1 button inherits body text color instead of accent/primary
 
-- `gutenberg-block-development` — GBM block modes (slider, scroll, grid modes) including the `loop: false` requirement, `__inner-container` handling, and mobile partial-reveal patterns
+**Symptom:** An `is-style-outline--1` button appears with gray/dark outline instead of teal/accent color. The button text and border are `#1e293b` (body text) instead of `#0d9488` (primary).
+
+**Root cause:** WordPress' built-in CSS for `is-style-outline--1` uses `color: currentColor`, which inherits from the nearest ancestor with an explicit `color`. If no ancestor sets `color`, it falls through to `body` → `var(--c-text, #1e293b)`, not the primary/accent color.
+
+### 🚨 PITFALL 10: `--wp--preset--color--accent` not defined in theme
+
+**Symptom:** Gutenberg blocks and plugins that reference `var(--wp--preset--color--accent)` render with a fallback color instead of the expected teal (#0d9488). The SWiper pagination bullets may show the wrong color.
+
+**Root cause:** WordPress FSE themes define `--wp--preset--color--accent` as part of `theme.json`. Custom themes (like BM Theme) define colors in `variables.css` but may forget to also set the `--wp--preset--` prefixed variables.
+
+**Fix — add to `variables.css`:**  
+```css
+:root {
+  /* ... existing variables ... */
+  --wp--preset--color--accent: #0d9488;  /* ← add this */
+}
+```
+
+### 🚨 PITFALL 11: Double padding — slider inherits section padding + Swiper offset
+
+**Symptom:** First slide in a slider has ~40-48px of left padding instead of the expected 24px. User says \"отступ слишком большой\" despite `slidesOffsetBefore` being set to 24 or 16.
+
+**Root cause:** Slider blocks are rendered as Gutenberg Group blocks (`<div class=\"wp-block-group gbm-slider swiper\">`). The theme's `sections.css` applies:  
+```css
+.entry-content > .wp-block-group {
+    padding: 4rem 2rem;        /* desktop */
+}
+@media (max-width: 768px) {
+    .entry-content > .wp-block-group {
+        padding: 2rem 1.5rem;  /* mobile — 24px */
+    }
+}
+```
+
+The slider is a `.wp-block-group`, so it inherits this `padding-left: 1.5rem` (24px). Then `slidesOffsetBefore: 24` from Swiper adds ANOTHER 24px. **Total = 48px.** The user sees a huge left gap.
+
+**Fix — reset padding on slider groups:**  
+```css
+.gbm-slider.swiper,
+.gbm-slider-2.swiper,
+.gbm-slider-3.swiper,
+.gbm-slider-mob.swiper {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+```
+
+After resetting CSS padding, the only left offset is `slidesOffsetBefore` from Swiper config. Set it to match the text padding of the surrounding sections (typically 24px = 1.5rem).
+
+**Always check BOTH sources of offset when debugging first-slide padding issues:**
+1. CSS `padding-left` on the slider container (from `.entry-content > .wp-block-group`)
+2. Swiper `slidesOffsetBefore` in frontend.js
+
+### 🚨 PITFALL 12: Additional CSS in customizer — JS-assigned values not saved
+
+**Problem:** You paste CSS into the customizer's textarea via `browser_console` JS (e.g. `document.querySelector('textarea').value = '...'`), but the changes don't appear on the site. The customizer's CodeMirror editor doesn't detect programmatic value changes.
+
+**Symptom:**  
+1. You set `textarea.value` via JS  
+2. The Publish button stays disabled (\"Опубликовано\" instead of \"Опубликовать\")  
+3. You click \"Закрыть\" instead — changes are lost  
+4. Even if you manually trigger `new Event('input', {bubbles: true})`, the customizer may not respond  
+
+**Fix — always type via `browser_type`:**  
+```javascript
+// ❌ WON'T WORK — CodeMirror ignores JS value changes
+var ta = document.querySelector('textarea');
+ta.value = 'my css';
+ta.dispatchEvent(new Event('input', {bubbles: true}));
+
+// ✅ WORKS — browser_type triggers CodeMirror properly
+// First clear the field: click the textarea ref
+// Then type:
+browser_type(ref='@e11', text='/* комментарий */\\n.my-class { color: red; }');
+// Or type a space at the end to trigger the change event:
+browser_type(ref='@e11', text=' ');
+```
+
+**Verification workflow after editing via JS:**  
+1. Set `textarea.value` via JS  
+2. Type ONE character via `browser_type` (a space is enough)  
+3. Check if Publish button is now active (\"Опубликовать\")  
+4. Click Publish  
+5. Verify on the frontend: `document.querySelector('#wp-custom-css')?.textContent`
+
+### 🚨 PITFALL 11: Editing plugin CSS through the admin is blocked — use Docker SSH
+
+**Problem:** `DISALLOW_FILE_EDIT` in `wp-config.php` blocks both the Plugin Editor and Theme Editor in the WordPress admin. You cannot edit `frontend.css` through the web interface.
+
+**Option A — Direct Docker edit via SSH (preferred):**  
+```bash
+# 1. Read current file
+ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 root@HOST_IP "docker exec wp-demo cat /var/www/html/wp-content/plugins/gblocks-block-modes/assets/frontend.css"
+
+# 2. Write fix locally (execute_code with replace), upload via SCP
+scp -i ~/.ssh/id_ed25519 /tmp/fixed-file.css root@HOST_IP:/tmp/fixed-file.css
+
+# 3. Copy into container and fix permissions
+ssh root@HOST_IP "docker cp /tmp/fixed-file.css wp-demo:/tmp/fixed-file.css && docker exec wp-demo sh -c 'cp /var/www/html/wp-content/plugins/gblocks-block-modes/assets/frontend.css /var/www/html/wp-content/plugins/gblocks-block-modes/assets/frontend.css.bak && cp /tmp/fixed-file.css /var/www/html/wp-content/plugins/gblocks-block-modes/assets/frontend.css && chown www-data:www-data /var/www/html/wp-content/plugins/gblocks-block-modes/assets/frontend.css && chmod 644 /var/www/html/wp-content/plugins/gblocks-block-modes/assets/frontend.css'"
+```
+
+**Option B — WordPress Customizer Additional CSS (for quick fixes):**  
+1. Navigate to `http://SITE/wp-admin/customize.php`  
+2. Click `Дополнительные стили`  
+3. Enter CSS  
+4. **Important:** Type CSS via `browser_type` (not JS) to trigger the CodeMirror change event. JS-assigned textarea.value changes are NOT detected by the customizer  
+5. Click `Опубликовать`
+
+**Why Additional CSS may not override plugin frontend.css:**  
+Both have IDENTICAL selector specificity (e.g. `.gbm-slider.swiper .swiper-pagination-bullet`). The plugin's CSS is loaded before `wp-custom-css`, so in theory the later one wins. But if WordPress changes the enqueue order or the plugin uses `!important`, Additional CSS loses. **Fix:** use `!important` in Additional CSS, or edit the plugin file directly via Docker.
+
+### 🚨 PITFALL 13: Scroll blocks — images not full width on mobile
+
+**Symptom:** In horizontal scroll blocks (`gbm-scroll`, `gbm-scroll-sm`) on mobile, images inside cards appear cropped or not filling the card width. The image may be smaller than the card container.
+
+**Root cause:** The scroll CSS sets width on the card containers (75% or 40%), but images inside inherits their natural width or a fixed width from theme CSS. Without explicit `width: 100%`, images overflow or underflow.
+
+**Fix — add to `frontend.css`:**
+```css
+@media (max-width: 781px) {
+    .gbm-scroll img,
+    .gbm-scroll-sm img {
+        width: 100% !important;
+        height: 220px !important;
+        object-fit: cover !important;
+        display: block;
+    }
+}
+```
+
+### 🚨 PITFALL 14: slidesOffsetBefore/After causes inconsistent spacing
+
+**Symptom:** First slide in a slider has extra padding/offset on the left side compared to other slides. User reports "первый слайд имеет отступ слева лишний".
+
+**Root cause:** `getSwiperConfig()` in `frontend.js` sets `slidesOffsetBefore: 24` and `slidesOffsetAfter: 24` for all sliders. While this provides a nice 1.5rem inset on mobile, if breakpoints don't properly reset them, desktop views inherit the offset.
+
+**Fix — reset offsets in desktop breakpoints:**
+```javascript
+base.breakpoints[MOBILE_BREAKPOINT] = {
+    slidesPerView: 1,
+    spaceBetween: 0,
+    slidesOffsetBefore: 0,   // ← critical: reset!
+    slidesOffsetAfter: 0     // ← critical: reset!
+};
+```
+
+**If the offset is unwanted on ALL viewports:** set to 0 entirely:
+```javascript
+base.slidesOffsetBefore = 0;  // ← was 24
+base.slidesOffsetAfter = 0;   // ← was 24
+```
+
+**Diagnosis:**
+```javascript
+var sw = document.querySelector('.gbm-slider.swiper')?.swiper;
+console.log('Offsets:', 'before=' + sw.params.slidesOffsetBefore, 'after=' + sw.params.slidesOffsetAfter);
+```
+
+## Related Skills
 - `wordpress-gutenberg-blocks` — Custom block development (block.json, render.php, JS)
+- `gutenberg-block-development` — GBM block modes, Swiper integration
 - `design-quality-system` — Design standards, Golden Library reference

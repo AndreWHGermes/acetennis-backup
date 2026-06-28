@@ -1,0 +1,73 @@
+}
+/* ============================================
+   is-style-outline--2, --3 (future variants)
+   ============================================ */
+
+html body .wp-block-button.is-style-outline--2 .wp-block-button__link,
+html body .wp-block-button.is-style-outline--3 .wp-block-button__link {
+	color: var(--c-primary, #0d9488) !important;
+	border-color: var(--c-primary, #0d9488) !important;
+	border-width: 2px !important;
+	border-style: solid !important;
+	background: transparent !important;
+}
+html body .wp-block-button.is-style-outline--2 .wp-block-button__link:hover,
+html body .wp-block-button.is-style-outline--3 .wp-block-button__link:hover {
+	color: #fff !important;
+	background: var(--c-primary, #0d9488) !important;
+	border-color: var(--c-primary, #0d9488) !important;
+}
+
+/* ============================================
+   ULTRA-SPECIFIC: is-style-outline.is-style-outline--1
+   WordPress 7.0 auto-adds --1 to is-style-outline.
+   WP core :where() sets color:currentColor (gray).
+   Dual-class selector (0-3-0) + !important beats everything.
+   ============================================ */
+html body .wp-block-button.is-style-outline.is-style-outline--1 .wp-block-button__link:not(.has-text-color),
+html body .wp-block-button.is-style-outline.is-style-outline--1 > .wp-block-button__link:not(.has-text-color) {
+	color: var(--c-primary, #0d9488) !important;
+	border-color: var(--c-primary, #0d9488) !important;
+	border-width: 2px !important;
+	border-style: solid !important;
+	background: transparent !important;
+}
+html body .wp-block-button.is-style-outline.is-style-outline--1 .wp-block-button__link:not(.has-text-color):hover,
+html body .wp-block-button.is-style-outline.is-style-outline--1 > .wp-block-button__link:not(.has-text-color):hover {
+	color: #fff !important;
+	background: var(--c-primary, #0d9488) !important;
+	border-color: var(--c-primary, #0d9488) !important;
+}
+
+/* ============================================
+   404 page
+   ============================================ */
+
+.error-404 {
+	text-align: center;
+	padding: 6rem 2rem;
+}
+.error-404__title {
+	font-size: 6rem;
+	font-weight: 800;
+	color: var(--c-primary);
+	line-height: 1;
+	margin-bottom: 1rem;
+}
+.error-404__text {
+	font-size: 1.25rem;
+	color: var(--c-text-light);
+	margin-bottom: 2rem;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+	.error-404__title {
+		font-size: 4rem;
+	}
+	.btn,
+	.wp-block-button__link {
+		padding: 0.6rem 1.5rem;
+		font-size: 0.9rem;
+	}
+}
