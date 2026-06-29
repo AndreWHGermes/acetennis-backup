@@ -1,0 +1,560 @@
+<!-- wp:cover {"style":{"color":{"gradient":"linear-gradient(135deg,#0d9488 0%,#0891b2 100%)"}},"dimRatio":0,"minHeight":300,"align":"full","tagName":"div"} -->
+<div class="wp-block-cover alignfull" style="min-height:300px;background:linear-gradient(135deg,#0d9488 0%,#0891b2 100%)"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-0 has-background-dim"></span><div class="wp-block-cover__inner-container">
+
+<!-- wp:heading {"textAlign":"center","level":3,"style":{"color":{"text":"#ffffff"}}} -->
+<h3 class="wp-block-heading has-text-align-center" style="color:#ffffff">🎯 Cover + Слайдер — тест</h3>
+<!-- /wp:heading -->
+
+<!-- wp:group {"className":"gbm-slider swiper","layout":{"type":"flex","flexWrap":"nowrap"}} -->
+<div class="wp-block-group gbm-slider swiper">
+
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+<div class="card-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Слайд 1</h3><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Первый слайд с текстом</p><!-- /wp:paragraph --></div></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+<div class="card-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Слайд 2</h3><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Второй слайд с текстом</p><!-- /wp:paragraph --></div></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+<div class="card-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Слайд 3</h3><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Третий слайд с текстом</p><!-- /wp:paragraph --></div></div>
+<!-- /wp:group -->
+
+</div>
+<!-- /wp:group -->
+
+</div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"style":{"color":{"gradient":"linear-gradient(135deg,#fce7f3 0%,#fbcfe8 100%)"}},"dimRatio":0,"minHeight":300,"align":"full","tagName":"div"} -->
+<div class="wp-block-cover alignfull" style="min-height:300px;background:linear-gradient(135deg,#fce7f3 0%,#fbcfe8 100%)"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-0 has-background-dim"></span><div class="wp-block-cover__inner-container">
+
+<!-- wp:heading {"textAlign":"center","level":2,"style":{"color":{"text":"#831843"}}} -->
+<h2 class="wp-block-heading has-text-align-center" style="color:#831843">🌸 Второй Cover — розовый</h2>
+<!-- /wp:heading -->
+
+<!-- wp:group {"className":"gbm-slider-2 swiper","layout":{"type":"flex","flexWrap":"nowrap"}} -->
+<div class="wp-block-group gbm-slider-2 swiper">
+
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+<div class="card-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Услуга 1</h3><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Описание первой услуги в карточке слайдера</p><!-- /wp:paragraph --></div></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+<div class="card-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Услуга 2</h3><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Описание второй услуги с деталями</p><!-- /wp:paragraph --></div></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+<div class="card-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Услуга 3</h3><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Третья услуга с подробным описанием</p><!-- /wp:paragraph --></div></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+<div class="card-body"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Услуга 4</h3><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Четвёртая услуга в слайдере</p><!-- /wp:paragraph --></div></div>
+<!-- /wp:group -->
+
+</div>
+<!-- /wp:group -->
+
+</div></div>
+<!-- /wp:cover -->
+
+
+
+
+
+<!-- wp:spacer {"height":"40px"} -->
+<div style="height:40px" aria-hidden="true" class="wp-block-spacer"></div>
+<!-- /wp:spacer -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">3. gbm-slider — без Cover</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>Swiper, 1 слайд на десктопе, пагинация + стрелки. Частичный показ 75% на мобильном.</p>
+<!-- /wp:paragraph -->
+<!-- wp:group {"className":"gbm-slider swiper","layout":{"type":"flex","flexWrap":"nowrap"}} -->
+<div class="wp-block-group gbm-slider swiper">
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <!-- wp:image {"sizeSlug":"medium_large","linkDestination":"none"} -->
+  <figure class="wp-block-image size-medium_large">
+    <img src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" alt="" class="wp-image-90" />
+  </figure>
+  <!-- /wp:image -->
+  <div class="card-body">
+    <!-- wp:heading {"level":3} -->
+    <h3 class="wp-block-heading">Умный дизайн</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Современные решения с искусственным интеллектом для вашего бизнеса.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:cover {"url":"http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg","dimRatio":40,"minHeight":250,"align":"","style":{"color":{"duotone":["#0d9488","#ffffff"]}},"tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-background-dim-40 has-background-dim"></span>
+  <img class="wp-block-cover__image-background" alt="" src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" data-object-fit="cover" />
+  <div class="wp-block-cover__inner-container">
+    <!-- wp:paragraph {"align":"center","style":{"color":{"text":"#ffffff"}},"fontSize":"large"} -->
+    <p class="has-text-align-center has-large-font-size" style="color:#ffffff">Инновации</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <div class="card-body">
+    <!-- wp:heading {"level":3} -->
+    <h3 class="wp-block-heading">Эффективность</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Повышайте эффективность на 40% с нашими проверенными методами.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:cover {"overlayColor":"accent","style":{"color":{"gradient":"linear-gradient(135deg,#0d9488 0%,transparent 70%)"}},"dimRatio":0,"minHeight":250,"align":"","tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-accent-background-color has-background-dim-0 has-background-dim"></span>
+  <div class="wp-block-cover__inner-container" style="max-width:70%">
+    <!-- wp:heading {"level":3,"style":{"color":{"text":"#ffffff"}}} -->
+    <h3 class="wp-block-heading" style="color:#ffffff">Градиент слева</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph {"style":{"color":{"text":"#ffffff"}}} -->
+    <p style="color:#ffffff">Текст слева на 70% ширины карточки. Справа градиент прозрачный.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+<!-- wp:cover {"overlayColor":"accent","style":{"color":{"gradient":"linear-gradient(0deg,#0d9488 0%,transparent 30%)"}},"dimRatio":0,"minHeight":250,"align":"","tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-accent-background-color has-background-dim-0 has-background-dim"></span>
+  <div class="wp-block-cover__inner-container" style="display:flex;flex-direction:column;justify-content:flex-end;height:100%;padding-top:30%">
+    <!-- wp:heading {"level":3,"style":{"color":{"text":"#ffffff"}}} -->
+    <h3 class="wp-block-heading" style="color:#ffffff">Градиент снизу</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph {"style":{"color":{"text":"#ffffff"}}} -->
+    <p style="color:#ffffff">Текст прикреплён к низу карточки. Сверху отступ 30%.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:spacer {"height":"40px"} -->
+<div style="height:40px" aria-hidden="true" class="wp-block-spacer"></div>
+<!-- /wp:spacer -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">4. gbm-slider-2 — без Cover</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>Swiper, 2 слайда на десктопе, 1 на мобильном. Пагинация + стрелки.</p>
+<!-- /wp:paragraph -->
+<!-- wp:group {"className":"gbm-slider-2 swiper","layout":{"type":"flex","flexWrap":"nowrap"}} -->
+<div class="wp-block-group gbm-slider-2 swiper">
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <!-- wp:image {"sizeSlug":"medium_large","linkDestination":"none"} -->
+  <figure class="wp-block-image size-medium_large">
+    <img src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" alt="" class="wp-image-90" />
+  </figure>
+  <!-- /wp:image -->
+  <div class="card-body">
+    <!-- wp:heading {"level":3} -->
+    <h3 class="wp-block-heading">Визуальный контент</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Яркие изображения и графика для привлечения внимания клиентов.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:cover {"url":"http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg","dimRatio":40,"minHeight":250,"align":"","style":{"color":{"duotone":["#0d9488","#ffffff"]}},"tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-background-dim-40 has-background-dim"></span>
+  <img class="wp-block-cover__image-background" alt="" src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" data-object-fit="cover" />
+  <div class="wp-block-cover__inner-container">
+    <!-- wp:paragraph {"align":"center","style":{"color":{"text":"#ffffff"}},"fontSize":"large"} -->
+    <p class="has-text-align-center has-large-font-size" style="color:#ffffff">Технологии будущего</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <div class="card-body">
+    <!-- wp:heading {"level":3} -->
+    <h3 class="wp-block-heading">Надёжность</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>99.9% аптайм и гарантированная стабильность работы всех систем.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:cover {"overlayColor":"accent","style":{"color":{"gradient":"linear-gradient(135deg,#0d9488 0%,transparent 70%)"}},"dimRatio":0,"minHeight":250,"align":"","tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-accent-background-color has-background-dim-0 has-background-dim"></span>
+  <div class="wp-block-cover__inner-container" style="max-width:70%">
+    <!-- wp:heading {"level":3,"style":{"color":{"text":"#ffffff"}}} -->
+    <h3 class="wp-block-heading" style="color:#ffffff">Градиент слева</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph {"style":{"color":{"text":"#ffffff"}}} -->
+    <p style="color:#ffffff">Текст слева на 70% ширины карточки. Справа градиент прозрачный.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+<!-- wp:cover {"overlayColor":"accent","style":{"color":{"gradient":"linear-gradient(0deg,#0d9488 0%,transparent 30%)"}},"dimRatio":0,"minHeight":250,"align":"","tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-accent-background-color has-background-dim-0 has-background-dim"></span>
+  <div class="wp-block-cover__inner-container" style="display:flex;flex-direction:column;justify-content:flex-end;height:100%;padding-top:30%">
+    <!-- wp:heading {"level":3,"style":{"color":{"text":"#ffffff"}}} -->
+    <h3 class="wp-block-heading" style="color:#ffffff">Градиент снизу</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph {"style":{"color":{"text":"#ffffff"}}} -->
+    <p style="color:#ffffff">Текст прикреплён к низу карточки. Сверху отступ 30%.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:spacer {"height":"40px"} -->
+<div style="height:40px" aria-hidden="true" class="wp-block-spacer"></div>
+<!-- /wp:spacer -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">5. gbm-slider-3 — без Cover</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>Swiper, 3 слайда на десктопе, 1 на мобильном. Пагинация + стрелки.</p>
+<!-- /wp:paragraph -->
+<!-- wp:group {"className":"gbm-slider-3 swiper","layout":{"type":"flex","flexWrap":"nowrap"}} -->
+<div class="wp-block-group gbm-slider-3 swiper">
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <!-- wp:image {"sizeSlug":"medium_large","linkDestination":"none"} -->
+  <figure class="wp-block-image size-medium_large">
+    <img src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" alt="" class="wp-image-90" />
+  </figure>
+  <!-- /wp:image -->
+  <div class="card-body">
+    <!-- wp:heading {"level":3} -->
+    <h3 class="wp-block-heading">Креативность</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Творческий подход к решению любых задач и вызовов.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:cover {"url":"http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg","dimRatio":40,"minHeight":250,"align":"","style":{"color":{"duotone":["#0d9488","#ffffff"]}},"tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-background-dim-40 has-background-dim"></span>
+  <img class="wp-block-cover__image-background" alt="" src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" data-object-fit="cover" />
+  <div class="wp-block-cover__inner-container">
+    <!-- wp:paragraph {"align":"center","style":{"color":{"text":"#ffffff"}},"fontSize":"large"} -->
+    <p class="has-text-align-center has-large-font-size" style="color:#ffffff">Скорость</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <div class="card-body">
+    <!-- wp:heading {"level":3} -->
+    <h3 class="wp-block-heading">Качество</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Высочайшее качество продуктов, подтверждённое сертификатами ISO.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:cover {"overlayColor":"accent","style":{"color":{"gradient":"linear-gradient(135deg,#0d9488 0%,transparent 70%)"}},"dimRatio":0,"minHeight":250,"align":"","tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-accent-background-color has-background-dim-0 has-background-dim"></span>
+  <div class="wp-block-cover__inner-container" style="max-width:70%">
+    <!-- wp:heading {"level":3,"style":{"color":{"text":"#ffffff"}}} -->
+    <h3 class="wp-block-heading" style="color:#ffffff">Градиент слева</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph {"style":{"color":{"text":"#ffffff"}}} -->
+    <p style="color:#ffffff">Текст слева на 70% ширины карточки. Справа градиент прозрачный.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+<!-- wp:cover {"overlayColor":"accent","style":{"color":{"gradient":"linear-gradient(0deg,#0d9488 0%,transparent 30%)"}},"dimRatio":0,"minHeight":250,"align":"","tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-accent-background-color has-background-dim-0 has-background-dim"></span>
+  <div class="wp-block-cover__inner-container" style="display:flex;flex-direction:column;justify-content:flex-end;height:100%;padding-top:30%">
+    <!-- wp:heading {"level":3,"style":{"color":{"text":"#ffffff"}}} -->
+    <h3 class="wp-block-heading" style="color:#ffffff">Градиент снизу</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph {"style":{"color":{"text":"#ffffff"}}} -->
+    <p style="color:#ffffff">Текст прикреплён к низу карточки. Сверху отступ 30%.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <!-- wp:image {"sizeSlug":"medium_large","linkDestination":"none"} -->
+  <figure class="wp-block-image size-medium_large">
+    <img src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" alt="" class="wp-image-90" />
+  </figure>
+  <!-- /wp:image -->
+  <div class="card-body">
+    <!-- wp:heading {"level":3} -->
+    <h3 class="wp-block-heading">Команда</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Профессионалы с опытом работы более 10 лет в своей сфере.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:spacer {"height":"40px"} -->
+<div style="height:40px" aria-hidden="true" class="wp-block-spacer"></div>
+<!-- /wp:spacer -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">6. gbm-slider-mob — только на мобильном</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>На десктопе — обычный flex ряд. На мобильном — Swiper слайдер.</p>
+<!-- /wp:paragraph -->
+<!-- wp:group {"className":"gbm-slider-mob swiper","layout":{"type":"flex","flexWrap":"nowrap"}} -->
+<div class="wp-block-group gbm-slider-mob swiper">
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <!-- wp:image {"sizeSlug":"medium_large","linkDestination":"none"} -->
+  <figure class="wp-block-image size-medium_large">
+    <img src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" alt="" class="wp-image-90" />
+  </figure>
+  <!-- /wp:image -->
+  <div class="card-body">
+    <!-- wp:heading {"level":3} -->
+    <h3 class="wp-block-heading">Мобильность</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Работайте из любой точки мира с любого устройства.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:cover {"url":"http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg","dimRatio":40,"minHeight":250,"align":"","style":{"color":{"duotone":["#0d9488","#ffffff"]}},"tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-background-dim-40 has-background-dim"></span>
+  <img class="wp-block-cover__image-background" alt="" src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" data-object-fit="cover" />
+  <div class="wp-block-cover__inner-container">
+    <!-- wp:paragraph {"align":"center","style":{"color":{"text":"#ffffff"}},"fontSize":"large"} -->
+    <p class="has-text-align-center has-large-font-size" style="color:#ffffff">Доступность</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <div class="card-body">
+    <!-- wp:heading {"level":3} -->
+    <h3 class="wp-block-heading">Простота</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Интуитивно понятный интерфейс без сложного обучения.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:spacer {"height":"40px"} -->
+<div style="height:40px" aria-hidden="true" class="wp-block-spacer"></div>
+<!-- /wp:spacer -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">7. gbm-scroll — CSS скролл 75%</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>Горизонтальный CSS scroll, карточки 75% ширины. Только на мобильном.</p>
+<!-- /wp:paragraph -->
+<!-- wp:group {"className":"gbm-scroll swiper","layout":{"type":"flex","flexWrap":"nowrap"}} -->
+<div class="wp-block-group gbm-scroll swiper">
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <!-- wp:image {"sizeSlug":"medium_large","linkDestination":"none"} -->
+  <figure class="wp-block-image size-medium_large">
+    <img src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" alt="" class="wp-image-90" />
+  </figure>
+  <!-- /wp:image -->
+  <div class="card-body">
+    <!-- wp:heading {"level":3} -->
+    <h3 class="wp-block-heading">Дизайн интерьера</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Современные стили и решения для вашего пространства.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:cover {"url":"http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg","dimRatio":40,"minHeight":250,"align":"","style":{"color":{"duotone":["#0d9488","#ffffff"]}},"tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-background-dim-40 has-background-dim"></span>
+  <img class="wp-block-cover__image-background" alt="" src="http://91.132.57.16:8095/wp-content/uploads/2026/06/stairs-bg.jpg" data-object-fit="cover" />
+  <div class="wp-block-cover__inner-container">
+    <!-- wp:paragraph {"align":"center","style":{"color":{"text":"#ffffff"}},"fontSize":"large"} -->
+    <p class="has-text-align-center has-large-font-size" style="color:#ffffff">Экосистема</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <div class="card-body">
+    <!-- wp:heading {"level":3} -->
+    <h3 class="wp-block-heading">Поддержка</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Круглосуточная поддержка клиентов 24/7/365.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:cover {"overlayColor":"accent","style":{"color":{"gradient":"linear-gradient(135deg,#0d9488 0%,transparent 70%)"}},"dimRatio":0,"minHeight":250,"align":"","tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-accent-background-color has-background-dim-0 has-background-dim"></span>
+  <div class="wp-block-cover__inner-container" style="max-width:70%">
+    <!-- wp:heading {"level":3,"style":{"color":{"text":"#ffffff"}}} -->
+    <h3 class="wp-block-heading" style="color:#ffffff">Градиент слева</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph {"style":{"color":{"text":"#ffffff"}}} -->
+    <p style="color:#ffffff">Текст слева на 70% ширины карточки. Справа градиент прозрачный.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+<!-- wp:cover {"overlayColor":"accent","style":{"color":{"gradient":"linear-gradient(0deg,#0d9488 0%,transparent 30%)"}},"dimRatio":0,"minHeight":250,"align":"","tagName":"div"} -->
+<div class="wp-block-cover" style="min-height:250px">
+  <span aria-hidden="true" class="wp-block-cover__background has-accent-background-color has-background-dim-0 has-background-dim"></span>
+  <div class="wp-block-cover__inner-container" style="display:flex;flex-direction:column;justify-content:flex-end;height:100%;padding-top:30%">
+    <!-- wp:heading {"level":3,"style":{"color":{"text":"#ffffff"}}} -->
+    <h3 class="wp-block-heading" style="color:#ffffff">Градиент снизу</h3>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph {"style":{"color":{"text":"#ffffff"}}} -->
+    <p style="color:#ffffff">Текст прикреплён к низу карточки. Сверху отступ 30%.</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:cover -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:spacer {"height":"40px"} -->
+<div style="height:40px" aria-hidden="true" class="wp-block-spacer"></div>
+<!-- /wp:spacer -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">8. gbm-scroll-sm — мини-скролл 40%</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>CSS scroll с карточками 40% ширины. Только на мобильном.</p>
+<!-- /wp:paragraph -->
+<!-- wp:group {"className":"gbm-scroll-sm swiper","layout":{"type":"flex","flexWrap":"nowrap"}} -->
+<div class="wp-block-group gbm-scroll-sm swiper">
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <div class="card-body">
+    <!-- wp:heading {"level":4} -->
+    <h4 class="wp-block-heading">🏆 Партнёр №1</h4>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Лидер рынка с 2010 года</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <div class="card-body">
+    <!-- wp:heading {"level":4} -->
+    <h4 class="wp-block-heading">🚀 Партнёр №2</h4>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Инновации и развитие</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <div class="card-body">
+    <!-- wp:heading {"level":4} -->
+    <h4 class="wp-block-heading">💎 Партнёр №3</h4>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Премиум качество услуг</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <div class="card-body">
+    <!-- wp:heading {"level":4} -->
+    <h4 class="wp-block-heading">🌍 Партнёр №4</h4>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Глобальное присутствие</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <div class="card-body">
+    <!-- wp:heading {"level":4} -->
+    <h4 class="wp-block-heading">⚡ Партнёр №5</h4>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Быстрые решения</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"bm-card-stack","layout":{"type":"constrained"}} -->
+<div class="wp-block-group bm-card-stack">
+  <div class="card-body">
+    <!-- wp:heading {"level":4} -->
+    <h4 class="wp-block-heading">🎯 Партнёр №6</h4>
+    <!-- /wp:heading -->
+    <!-- wp:paragraph -->
+    <p>Целевые результаты</p>
+    <!-- /wp:paragraph -->
+  </div>
+</div>
+<!-- /wp:group -->
+</div>
+<!-- /wp:group -->

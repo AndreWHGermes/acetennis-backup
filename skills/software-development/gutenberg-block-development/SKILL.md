@@ -399,6 +399,7 @@ var base = {
 | `padding-left: 24px` на `.swiper-slide:first-child` | Только первый слайд имеет отступ, остальные прижаты к краю |
 | `padding-left: 24px` на `.swiper-wrapper` + `overflow: visible` | `overflow: visible` ломает скрытие слайдов — все слайды видны одновременно |
 | `width: auto !important` на десктопе для мульти-слайдеров | `!important` перебивает inline-расчёт ширины Swiper → слайды шире контейнера |
+| CSS `::after` на `.swiper-wrapper` для отступа последнего слайда | Псевдоэлемент ВНУТРИ wrapper'а — Swiper сдвигает его translateX вместе со слайдами. Последний слайд всё равно упирается в край. Использовать `slidesOffsetAfter` в JS-конфиге |
 
 **Проверка в браузере:**
 ```javascript
@@ -462,9 +463,12 @@ document.querySelectorAll('.swiper').forEach(function(el) {
 | "На десктопе показывает 1 слайд вместо 3" | breakpoints перевёрнуты (mobile override на десктопе) | См. «Swiper breakpoints direction» ниже |
 | "Слайдер не работает на мобильном" | `gbm-slider-mob` init не проверяет ширину экрана | init только при `innerWidth < 781` |
 | "Контейнер дёргается при переключении" | `autoHeight: true` | `autoHeight: false` |
-| "Первый слайд с отступом, остальные — прижаты к краю" | CSS `padding-left` на `:first-child` вместо Swiper-параметров | Использовать `slidesOffsetBefore: 24` + `slidesOffsetAfter: 24` в Swiper config |
-| "Все слайды видны сразу, слайдер не листается" | `overflow: visible` на контейнере (из-за CSS-подхода к padding) | Вернуть `overflow: hidden`, использовать `slidesOffsetBefore/After` |
+| "Первый слайд с отступом, остальные — прижаты к краю" | CSS padding-left на :first-child вместо Swiper-параметров | Использовать slidesOffsetBefore: 24 + slidesOffsetAfter: 24 в Swiper config |
+| "Все слайды видны сразу, слайдер не листается" | overflow: visible на контейнере (из-за CSS-подхода к padding) | Вернуть overflow: hidden, использовать slidesOffsetBefore/After |
+| "Последний слайд в упор к правому краю" | На мобильном нет slidesOffsetAfter или CSS ::after на wrapper (не работает — translateX сдвигает) | Установить slidesOffsetAfter: 24 в base-конфиге (mobile), сбросить в 0 в breakpoints. CSS ::after не использовать |
 | "Слайдер съехал влево / слайды смещены" | Group block имеет `layout: {"type":"constrained"}` — добавляет padding и max-width, конфликтует с full-width CSS слайдера (100vw + negative margin) | В редакторе: выбрать блок → Block → Layout → сменить с Constrained на Flex / Flex Wrap: nowrap. Или через wp-cli: заменить `"type":"constrained"` на `"type":"flex","flexWrap":"nowrap"` в post_content через php: `str_replace('"type":"constrained"', '"type":"flex","flexWrap":"nowrap"', $post->post_content)` |
+| "gbm-slider-mob сетка не работает на десктопе" | CSS `.gbm-slider-mob` (1 класс) пытается переопределить `.gbm-slider-mob.swiper` (2 класса) с `display: block !important`. Одинаковый уровень `!important`, но разная специфичность — 2 класса побеждают 1 | Использовать `.gbm-slider-mob.swiper` (2 класса) в media query для десктопа. Либо вставлять `swiper` класс сразу в post_content (`className":"gbm-slider-mob swiper"`), чтобы элемент имел оба класса при загрузке страницы |
+| "Карточки разной высоты в скроллах" | Смешанные типы карточек (Cover, bm-card-stack, текст) имеют разную естественную высоту | Добавить `.swiper-slide > * { height: 100% !important; display: flex; flex-direction: column; }` в CSS, чтобы все дочерние элементы слайдов растягивались на всю высоту |
 
 ### 🚨 Layout `constrained` — главная причина смещения слайдеров
 
@@ -594,6 +598,99 @@ base.breakpoints[781] = { slidesPerView: 1, spaceBetween: 0 };   // tries to ove
 ```
 
 **Why the wrong pattern breaks:** When base has `slidesPerView: 3` and the breakpoint tries to override at 781px, the override fires on EVERY screen >= 781px (desktop too). On desktop you get 1 slide. Always base=mobile, breakpoint=desktop.
+
+#### gbm-slider-mob: desktop grid fallback
+
+Когда gbm-slider-mob должен на десктопе отображаться как CSS grid, а на мобильном как Swiper:
+
+```css
+/* Desktop: CSS grid 3 columns */
+@media (min-width: 782px) {
+    .gbm-slider-mob.swiper {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: var(--wp--style--block-gap, 1rem) !important;
+    }
+    .gbm-slider-mob.swiper .swiper-wrapper {
+        display: contents !important;
+    }
+    .gbm-slider-mob.swiper .swiper-slide {
+        width: auto !important;
+    }
+}
+```
+
+**Важно:** Использовать `.gbm-slider-mob.swiper` (два класса), потому что JS добавляет `.swiper` класс на элемент. Без второго класса существующее CSS-правило `.gbm-slider-mob.swiper { display: block !important }` (из mobile full-width) побеждает grid-селектор с той же специфичностью.
+
+### 🚨 CSS specificity trap: same-selector `!important` conflict
+
+**Проблема:** Когда два CSS-правила используют ОДИНАКОВЫЙ селектор с `!important`, побеждает то, что расположено ПОЗЖЕ в файле (каскад). Это не зависит от медиа-запросов.
+
+**Реальный пример (28.06.2026):**
+```css
+/* Правило 1 — в начале frontend.css */
+.gbm-slider-mob.swiper {
+    display: block !important;  /* mobile full-width */
+}
+
+/* Правило 2 — позже в том же файле, @media (min-width: 782px) */
+@media (min-width: 782px) {
+    .gbm-slider-mob.swiper {
+        display: grid !important;  /* desktop grid — НО это ТОТ ЖЕ селектор */
+    }
+}
+```
+
+Оба правила имеют одинаковую специфичность (2 класса + `!important`). Каскад: Правило 2 идёт позже → побеждает на десктопе. НО: медиа-запрос может быть расположен ДО мобильных правил из-за порядка в файле.
+
+**Решение:** 
+1. Располагать `@media (min-width: N)` ПОСЛЕ всех базовых правил в файле, чтобы каскад работал в пользу десктопа
+2. Если не помогает — увеличить специфичность: `body .gbm-slider-mob.swiper` (3 класса)
+3. Вставлять `swiper` класс прямо в post_content: `className":"gbm-slider-mob swiper"` — чтобы элемент имел оба класса сразу при загрузке
+
+## Equal-height cards in sliders
+
+Когда в одном слайдере смешаны карточки разных типов (Cover с картинкой, bm-card-stack с img, текстовая), они имеют разную естественную высоту. Выглядит как «прыгающие» карточки при скролле.
+
+**Решение — CSS через frontend.css:**
+
+```css
+/* Все дочерние элементы слайда растягиваются на всю высоту */
+.gbm-slider .swiper-slide > *,
+.gbm-slider-2 .swiper-slide > *,
+.gbm-slider-3 .swiper-slide > *,
+.gbm-slider-mob .swiper-slide > *,
+.gbm-scroll .swiper-slide > *,
+.gbm-scroll-sm .swiper-slide > * {
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    display: flex;
+    flex-direction: column;
+}
+```
+
+**Для gbm-slider-mob на десктопе (CSS Grid) — дочерние блоки напрямую:**
+```css
+@media (min-width: 782px) {
+    .gbm-slider-mob.swiper .bm-card-stack,
+    .gbm-slider-mob.swiper .wp-block-cover {
+        height: 100% !important;
+    }
+}
+```
+
+**Проверка в браузере:**
+```javascript
+// Вывести высоты всех слайдов
+['gbm-slider','gbm-slider-2','gbm-slider-3','gbm-slider-mob','gbm-scroll','gbm-scroll-sm'].forEach(function(cls) {
+    var slides = document.querySelectorAll('.' + cls + ' .swiper-slide');
+    var heights = Array.from(slides).map(function(el) {
+        return Math.round(el.getBoundingClientRect().height);
+    });
+    var allEqual = new Set(heights).size <= 1;
+    console.log(cls + ':', heights, allEqual ? '✅ EQUAL' : '❌ NOT EQUAL');
+});
+```
 
 ### gbm-slider-mob: init/destroy on resize lifecycle
 
@@ -756,7 +853,7 @@ wp-content/plugins/bm-blocks/
 ## 📖 References
 
 - `references/headless-browser-limitations.md` — Gutenberg editor does NOT load in headless Chromium; safe fallbacks
-- See `wordpress-safe-editing` skill for backup/restore protocol when editing WordPress content
+- See `references/slider-card-types.md` for reusable card type templates (A-E).
 
 ### 📦 Content patterns (hero, typography, lists, tables) + Programmatic content editing
 

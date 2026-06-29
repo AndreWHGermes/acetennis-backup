@@ -13,8 +13,13 @@ description: Как правильно создавать контент из б
 ### НИКОГДА:
 1. **Не использовать `parse_blocks()` + `serialize_blocks()`** для редактирования контента — малейшая ошибка в innerBlocks/innerHTML/innerContent уничтожает страницу без возможности восстановления.
 2. **Не удалять `-->` или `<!--` глобально** из post_content — это разрушает сериализацию ВСЕХ блоков.
-3. **Не заменять строки в post_content** без проверки, что строка уникальна и не повредит другие блоки.
-4. **Не редактировать контент через PHP скрипты** — только через Gutenberg или wp-cli с бэкапом.
+3. **Не заменять строки в post_content** без предварительной проверки через `docker exec wp-demo php -r "echo get_post(ID)->post_content;"` — Gutenberg может отформатировать блок иначе, чем вы ожидаете (одна строка вместо многострочного, без атрибута `{"level":2}` и т.д.).
+4. **Не использовать `str_replace` без бэкапа** — даже простая замена может не найти цель из-за несовпадения форматирования. Всегда сохраняй бэкап ДО попытки замены.
+
+### Разрешено (с бэкапом):
+- **PHP `str_replace` для точечных замен** — заменять точную строку, предварительно прочитав post_content и скопировав точный фрагмент для замены
+- **Миграция Columns→Group** через str_replace (см. раздел МИГРАЦИЯ Columns → Group Grid)
+- **Добавление градиента в Cover** через str_replace (см. раздел COVER + BACKGROUND GRADIENT)
 
 ## ✅ Протокол создания контента
 
@@ -355,7 +360,9 @@ docker exec wp-demo sh -c "wc -c /tmp/page111_bak.txt"
 | HTML-комментарии видны как текст | `-->` удалён из post_content | Восстановить из ревизии |
 | Scroll-блоки без scroll-snap | CSS файл перезаписан, потеряны стили | Восстановить из .bak CSS |
 | bm-card-gradient не отображается | Класс `bm-card-gradient` на core/group, а ищется как core/cover | Проверить blockName блока |
-| После правки контента страница пустая | serialize_blocks() сломал структуру | Восстановить из ревизии: `wp post get REV_ID --field=post_content \| wp post update 111 --post_content=/dev/stdin` |
+| После правки контента страница пустая | serialize_blocks() сломал структуру | Восстановить из ревизии: `wp post get REV_ID --field=post_content | wp post update 111 --post_content=/dev/stdin` |
+| PHP str_replace не нашёл блок | Gutenberg отформатировал блок иначе — одной строкой вместо многострочной, без атрибута `{"level":2}` или с другим порядком атрибутов | Прочитать post_content через `docker exec wp-demo php -r "echo get_post(ID)->post_content;"`, скопировать точный фрагмент. Не додумывать формат |
+| Пользователь говорит «это старая страница, мы работаем с другой» | Создана новая страница, старый URL неактуален | Запросить список всех страниц: `docker exec wp-demo php -r "require_once '/var/www/html/wp-load.php'; \$pages = get_posts(['post_type'=>'page','post_status'=>'publish','numberposts'=>-1]); foreach(\$pages as \$p) echo \$p->ID.'|'.\$p->post_title.'|'.\$p->post_name.\"\\n\";"` — показать пользователю для выбора. Не угадывать. |
 | Пропали кнопки Next/Prev | CSS скрыл `.swiper-button-next/prev` или в JS не создались | Проверить addSliderUI и CSS |
 
 ## 🚨 Аварийное восстановление

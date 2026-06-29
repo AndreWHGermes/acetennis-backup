@@ -9,6 +9,136 @@ platforms: [linux]
 
 # WordPress Ops — Content Editing, Deployment & Block Management
 
+## ⚡ Оптимальный протокол для программиста (subagent)
+
+### Что доступно на wp-demo (проверено 28.06.2026):
+
+| Инструмент | Статус | Способ вызова |
+|---|---|---|
+| **WP-CLI** | ✅ Работает | `docker exec wp-demo wp --allow-root <command>` |
+| **PHP** | ✅ Работает | `docker exec wp-demo php -r "..."` или `docker exec -i wp-demo php < script.php` |
+| **MySQL CLI** | ❌ Нет | Использовать PHP + `$wpdb` |
+| **Админка (браузер)** | ❌ Нестабильно | Headless Chromium виснет на Gutenberg. НЕ ИСПОЛЬЗОВАТЬ |
+| **REST API** | ❌ Медленно | Требует авторизацию + cookies — лишние шаги |
+
+### 📊 Проверенные лимиты (тест 28.06.2026):
+
+| Метод | Лимит | Статус |
+|---|---|---|
+| **WP-CLI** (`wp --allow-root`) | без лимита | ✅ Работает |
+| **PHP inline base64** | **~130KB base64** (~97KB скрипт) | ✅ Проверено (100KB работает, 135KB падает) |
+| **PHP двухшаговый** (base64→хост→контейнер) | без лимита | ✅ Проверено |
+| **Бэкап → Modify → Restore** | полный цикл | ✅ Проверено (MD5 сошёлся) |
+
+### 🏆 Оптимальный путь (3 шага, ~4 tool calls):
+
+**Шаг 1 — SSH на хост (root@91.132.57.16 пароль @ceTenn1s):**
+```bash
+cat > /tmp/askpass.sh << 'SCRIPT'
+#!/bin/sh
+echo "@ceTenn1s"
+SCRIPT
+chmod +x /tmp/askpass.sh
+export SSH_ASKPASS=/tmp/askpass.sh
+export SSH_ASKPASS_REQUIRE=force
+export DISPLAY=dummy:0
+```
+
+**Шаг 2 — Получить данные через WP-CLI (самый быстрый):**
+```bash
+# Чтение контента страницы
+setsid ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -o PreferredAuthentications=password root@91.132.57.16 \
+  'docker exec wp-demo wp --allow-root post get 159 --field=post_content'
+```
+
+**Шаг 3 — Редактирование через PHP (надёжнее чем WP-CLI для сложных замен):**
+
+**Метод A (рекомендуемый — pipe напрямую):**
+```bash
+# Простейший pipe — PHP-файл через SSH в Docker
+cat /path/to/script.php | setsid ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -o PreferredAuthentications=password root@91.132.57.16 'docker exec -i wp-demo php'
+```
+
+**Метод B — inline base64 (для скриптов <130KB):**
+```bash
+B64=$(cat script.php | base64 -w0)
+setsid ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -o PreferredAuthentications=password root@91.132.57.16 \
+  "echo '${B64}' | base64 -d | docker exec -i wp-demo php"
+```
+
+**Метод C — двухшаговый (скрипты >130KB):**
+```bash
+base64 -w0 script.php > /tmp/script.b64
+setsid ssh ... root@91.132.57.16 'cat > /tmp/script.php.b64' < /tmp/script.b64
+setsid ssh ... root@91.132.57.16 \
+  'base64 -d /tmp/script.php.b64 | docker exec -i wp-demo php'
+```
+
+### Что НЕ ДЕЛАТЬ — типичные ошибки программиста (занявшие 50 tool calls):
+
+| ❌ Ошибка | ✅ Правильно |
+|---|---|
+| Логиниться в админку через браузер | Использовать WP-CLI или PHP |
+| Получать токены/куки для REST API | `docker exec wp-demo php -r "require_once 'wp-load.php'; ..."` |
+| Искать данные БД вручную через SSH | `docker exec wp-demo wp --allow-root db query "..."` |
+| Проходить по страницам админки | Работать напрямую с post_content через WP-CLI |
+
+### Шпаргалка WP-CLI для wp-demo:
+
+```bash
+# Получить контент
+docker exec wp-demo wp --allow-root post get {ID} --field=post_content
+
+# Обновить контент
+docker exec wp-demo wp --allow-root post update {ID} --post_content="$(cat /tmp/content.txt)"
+
+# Список страниц
+docker exec wp-demo wp --allow-root post list --post_type=page --field=ID,post_title --format=csv
+
+# Список revisions
+docker exec wp-demo wp --allow-root post list --post_type=revision --post_parent={ID}
+
+# SQL запрос
+docker exec wp-demo wp --allow-root db query "SELECT ..."
+
+# Список плагинов
+docker exec wp-demo wp --allow-root plugin list
+```
+
+### Лимиты:
+- **tool calls per task**: 50 (дефолт). Большие скрипты укладываются в **3-5 вызовов**.
+- **PHP inline base64**: **~130KB** (~97KB исходного PHP-файла). Больше — двухшаговый метод.
+- **PHP двухшаговый** (>130KB): скопировать base64 на хост (`setsid ssh ... 'cat > /tmp/f.php.b64' < /tmp/f.b64`), потом декодировать в контейнер (`base64 -d /tmp/f.php.b64 | docker exec -i wp-demo php`).
+
+### ⚠️ Как не упереться в лимит 50 tool calls — главная ошибка программистов
+
+Типичная ситуация: программист тратит 40+ вызовов на:
+- Подключение к SSH (нормально, 1 вызов)
+- Получение данных БД вручную (вместо WP-CLI)
+- Навигацию по админке WordPress (вместо PHP str_replace)
+- REST API запросы (вместо прямого PHP)
+- Попытки залогиниться в браузер (бесполезно, Gutenberg не работает в headless)
+
+**Как уложиться в 3-5 вызовов:**
+
+| Шаг | Действие | tool calls | Пример |
+|---|---|---|---|
+| 1 | SSH setup + read content | 1 | `setsid ssh ... 'docker exec wp-demo wp --allow-root post get ID --field=post_content'` |
+| 2 | Написать PHP скрипт-патч + выполнить pipe | 1 | `cat /path/to/fix.php \| setsid ssh ... 'docker exec -i wp-demo php'` |
+| 3 | Проверить (wp-cli read + browser_console) | 1-2 | `setsid ssh ... 'docker exec wp-demo wp --allow-root post get ID --field=post_content \| wc -c'` |
+
+**Если не хватает tool calls — значит подход неоптимальный.** Смени стратегию: не делай шаги через админку/REST API/браузер, делай всё через WP-CLI + PHP pipe.
+
+## ⚠️ Subagent management — всегда проверять результат
+
+При делегировании задач программистам через `delegate_task`:
+
+1. **Subagent может ошибиться.** Отчёт subagent — это self-report, не факт. Он может сказать "всё работает" когда страница пустая.
+2. **Обязательно проверять визуально** после subagent-правок: `browser_navigate` + `browser_vision` скриншот.
+3. **Subagent может добавить !important** даже если ты сказал не добавлять. Всегда проверяй результат через `browser_console`.
+4. **Двойной бэкап:** перед делегированием убедись что есть бэкап и CSS, и post_content.
+5. **Восстановление:** если subagent сломал — `cp frontend.css.bak.* frontend.css` + `wp post update ID --post_content="$(cat backup.html)"`.
+
 ## Trigger
 
 Use this skill when editing WordPress page/post content, deploying CSS/JS changes to a WordPress site, or troubleshooting Gutenberg block rendering issues.
@@ -417,6 +547,32 @@ breakpoints[BP]: {
 }
 ```
 
+## 🚨 Pitfall: `.swiper-wrapper::after` создаёт лишний слайд в Swiper на мобильном
+
+**Проблема (обнаружено 28.06.2026):** Псевдоэлемент `::after` на `.swiper-wrapper` используется для отступа последнего слайда (24px). Но frontend.js на мобильном может воспринять этот псевдоэлемент как дополнительный слайд. Например, gbm-slider-mob с 3 реальными карточками показывает 4 слайда.
+
+```css
+/* ❌ Проблемный код — создаёт 4-й слайд */
+.gbm-slider-mob.swiper .swiper-wrapper::after {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+}
+```
+
+**Фикс:** убрать `gbm-slider-mob` из селектора псевдоэлемента, если мобильный Swiper не должен иметь отступа у последнего слайда:
+
+```css
+/* ✅ Только для слайдеров, которым нужен отступ */
+.gbm-slider.swiper .swiper-wrapper::after,
+.gbm-slider-2.swiper .swiper-wrapper::after,
+.gbm-slider-3.swiper .swiper-wrapper::after {
+    ...
+}
+/* gbm-slider-mob — без ::after, чтобы не создавать лишний слайд */
+```
+
 ## 🚨 Rule 8: Browser sessions don't persist
 
 Headless browser may lose login cookies across `browser_navigate`. Gutenberg editor often times out. **Use wp-cli for admin ops, browser only for visual check.**
@@ -430,7 +586,149 @@ ssh host "echo '${B64}' | base64 -d | docker exec -i container php"
 ```
 stdin piping (`< file` after setsid SSH) fails with "Connection closed."
 
-## 🚨 Rule 10: Технические CSS-значения — только через код файлов
+## Giving Claude Code Access to WordPress
+
+When a Claude Code Telegram bot (telegram-claude-agent) needs WordPress access:
+
+1. **Add Docker access:** `usermod -aG docker cloud` + restart bot
+2. **Set up SSH askpass:** Create `.ssh_pass` + `askpass.sh` in the work dir (see telegram-claude-agent skill)
+3. **Add WP section to CLAUDE.md** on the host with:
+   - Site URL, admin URL
+   - Docker container name + WP-CLI commands
+   - File permission rules (chown www-data after docker cp)
+   - Custom plugin paths
+4. **Fix file ownership:** `chown cloud:cloud CLAUDE.md; chmod 644`
+
+## 🚨 Rule 10a: Проверка CSS-изменений — всегда через browser_vision
+
+**User preference (Фёдор, закреплено 28.06.2026):** После любых CSS-изменений (деплой, пагинация, карточки, слайдеры) — обязательно делать скриншот страницы через `browser_vision` и анализировать его. Не полагаться только на `browser_console` измерения высот/ширин.
+
+**Протокол проверки после CSS-деплоя:**
+```javascript
+// Шаг 1 — Измерить через консоль (технические значения)
+var el = document.querySelector('.gbm-scroll');
+console.log('display:', getComputedStyle(el).display, 'height:', Math.round(el.getBoundingClientRect().height));
+
+// Шаг 2 — Сделать скриншот (визуальная проверка)
+// browser_vision(question="Опиши все секции. Карточки одной высоты?")
+// Проверить: нет пустых страниц, нет битых секций, карточки ровные
+```
+
+**Причина:** CSS может выглядеть правильно в консоли (все высоты совпадают), но визуально страница сломана — пустая, перекрытые элементы, битая сетка. `browser_vision` ловит то, что консоль не показывает.
+
+## 🚨 Rule 11: Технические CSS-значения — только через код файлов
+
+## 🚨 Rule 12: Gutenberg Grid layout — предпочитать layout в post_content, а не CSS display:grid
+
+**User preference (Фёдор):** Для секций gbm-scroll/scroll-sm на десктопе — менять layout в post_content, а не добавлять CSS display: grid.
+
+**Исходный flex layout:**
+```
+<!-- wp:group {"className":"gbm-scroll swiper","layout":{"type":"flex","flexWrap":"nowrap"}} -->
+```
+
+**Правильный grid layout (4 колонки):**
+```
+<!-- wp:group {"className":"gbm-scroll swiper","layout":{"type":"grid","columnCount":4}} -->
+```
+
+WordPress добавит класс is-layout-grid + grid-template-columns: repeat(4, 1fr). На мобильном (< 782px) frontend.js плагина сам преобразует DOM в Swiper.
+
+**Почему так, а не через CSS:**
+- Не нужно добавлять CSS-правила в плагин/тему
+- Gutenberg сам генерирует правильные классы и grid-template
+- Не нужно бороться с is-layout-flex, перебивающим display: grid
+
+## 🚨 Rule 13: !important — минимизировать, предпочитать специфичность
+
+**User preference (Фёдор, закреплено 28.06.2026):** !important крайне нежелательны. Вместо них:
+1. **Более специфичные селекторы**: `.gbm-scroll.swiper` (2 класса > 1 класс `.is-layout-flex`)
+2. **Порядок загрузки CSS**: плагин после темы или наоборот
+3. **Gutenberg настройки layout** (см. Rule 12)
+4. **CSS Grid**: stretch по умолчанию, не требует height: 100%
+
+!important допустим только для перебивки inline-стилей (например, min-height на Cover блоках), которые иначе не перебить.
+
+## 🚨 Rule 14: Равная высота карточек в слайдерах — CSS Grid, не flex-row
+
+📎 **Полный протокол с диагностикой:** `references/gbm-slider-equal-height-protocol.md`
+
+**Проблема:** Карточки разного типа (bm-card-stack с картинкой, bm-card-stack без картинки, wp-block-cover) имеют разную высоту в одном ряду.
+
+**❌ Неправильно — flex-row с height: 100%:**
+```css
+.gbm-scroll {
+    display: flex;
+    align-items: stretch;
+}
+.gbm-scroll > * {
+    height: 100%;
+}
+```
+`height: 100%` в flex-row не работает — высота контейнера определяется контентом (циклическая зависимость).
+
+**✅ Правильно — CSS Grid (`grid-auto-flow: column`):**
+```css
+.gbm-scroll.swiper {   /* 2 класса для перебивки is-layout-flex */
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 1rem;
+    align-items: stretch;
+}
+```
+Grid всегда делает все ячейки в строке одной высоты.
+
+### Cover блоки в CSS Grid
+
+Cover блоки с inline `style="min-height:250px"` нормально работают в grid — grid устанавливает `height` элемента = row height. `min-height` только не даёт сжаться ниже, но не мешает растянуться выше. **!important не нужен** для растяжения Cover в grid.
+
+Если Cover не растягивается — проверь `align-items` на контейнере (не должен быть `center` или `start`). WordPress `is-layout-flex` добавляет `align-items: center` — при display:grid это ломает stretch.
+
+### Питфолл: WordPress is-layout-flex перебивает display: grid
+
+WordPress Group блоки с `layout="flex"` получают класс `.is-layout-flex` с `display: flex; align-items: center`. Если WP CSS грузится после плагина — перебивает `display: grid`.
+
+**Фикс:** селектор `.gbm-scroll.swiper` (2 класса > 1 класс `.is-layout-flex`).
+
+### Питфолл: Cover блоки с inline min-height
+
+Cover блоки имеют `style="min-height:250px"`. Inline стиль не перебить без `!important`.
+
+**Реально:** Grid stretch устанавливает `height` = row height. Cover получает `height` от grid, `min-height:250px` только не даёт сжаться ниже.
+
+### Минимизация !important
+
+**User preference (Фёдор):** `!important` крайне нежелателен. Вместо:
+1. Более специфичные селекторы (`.gbm-scroll.swiper` вместо `.gbm-scroll`)
+2. Порядок загрузки (плагин после темы)
+3. Grid вместо flex (stretch по умолчанию)
+
+`!important` допустим только для перебивки inline-стилей WordPress.
+
+### Протокол проверки после CSS-деплоя
+
+```javascript
+// Консоль: точные высоты
+function verify() {
+  var r = '';
+  ['.gbm-slider','.gbm-slider-2','.gbm-slider-3',
+   '.gbm-slider-mob','.gbm-scroll','.gbm-scroll-sm'].forEach(function(s) {
+    var el = document.querySelector(s + '.swiper');
+    if (!el) return;
+    var ch = el.querySelectorAll(':scope > *');
+    var h = [];
+    for (var i=0;i<ch.length;i++) h.push(Math.round(ch[i].getBoundingClientRect().height));
+    var ok = h.every(function(v) { return v === h[0]; });
+    r += s + ' ' + JSON.stringify(h) + (ok ? ' OK' : ' DIFF') + '\n';
+  });
+  return r;
+}
+verify();
+
+// После: browser_vision скриншот для визуальной проверки
+// Если страница пустая — восстановить из бэкапа
+```
 
 **User preference (Фёдор, закреплено 27.06.2026):** Для проверки технических CSS-значений (padding, margin, отступы слайдера, slidesOffsetBefore, border-radius и т.п.) — НЕ использовать браузер/скриншоты/визуальную проверку. Только чтение исходных CSS-файлов темы или плагина через `cat`, `grep` и т.д.
 

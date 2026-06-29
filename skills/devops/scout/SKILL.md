@@ -44,12 +44,19 @@ When the user asks to "исследуй готовые решения" / "изу
    curl -s "https://api.github.com/search/repositories?q=hermes+agent+AI&sort=stars&order=desc&per_page=10"
    # AI-агенты и автоматизация (широкий поиск)
    curl -s "https://api.github.com/search/repositories?q=AI+agent+tool+OR+agent+framework+python+automation&sort=stars&order=desc&per_page=10"
+   # DeepSeek ecosystem — MCP servers, инструменты, утилиты
+   curl -s "https://api.github.com/search/repositories?q=deepseek+agent+OR+deepseek+tool+OR+mcp+server&sort=stars&order=desc&per_page=10"
+   # Hermes UI/Desktop — веб-дашборды, десктоп-компаньоны
+   curl -s "https://api.github.com/search/repositories?q=hermes+dashboard+OR+hermes+web+OR+hermes+desktop&sort=stars&order=desc&per_page=10"
    ```
    For each result ≥50⭐, get detailed metadata with a second API call to `/repos/{full_name}` (created_at, pushed_at, topics, language).
 
 3. **Fallback source: News (HN)**:
    ```bash
+   # Scrape front page (fragile HTML parsing)
    curl -s "https://news.ycombinator.com/"
+   # Alternative: HN Algolia API (more reliable, search by keywords)
+   curl -s "https://hn.algolia.com/api/v1/search?query=deepseek+OR+claude+OR+hermes+OR+mcp&tags=story&hitsPerPage=10"
    ```
    Extract titles, filter by keywords: `deepseek`, `claude`, `anthropic`, `hermes`, `ai agent`, `llm`, `language model`, `gpt`, `model routing`, `mcp`, `whatsapp`, `telegram`.
 
@@ -60,21 +67,27 @@ When the user asks to "исследуй готовые решения" / "изу
 
 5. **Hermes version check**:
    ```bash
-   # Установленная версия
-   pip show hermes-agent | grep Version
+   # Установленная версия (через pip или git)
+   pip show hermes-agent 2>/dev/null | grep Version || git log -1 --format="%H %ai" 2>/dev/null
    # Последний релиз
    curl -s "https://api.github.com/repos/NousResearch/hermes-agent/releases/latest"
    ```
    Сообщить, если установленная версия отстаёт от последнего релиза.
 
-6. **Сверка со Шкафом** — проверка, нет ли уже такого в скиллах:
+6. **Claude Code version check**:
+   ```bash
+   curl -s "https://api.github.com/repos/anthropics/claude-code/releases/latest"
+   ```
+   Сообщить актуальную версию в отчёте.
+
+7. **Сверка со Шкафом
    - Вызови `skills_list()` чтобы получить текущий список всех скиллов
    - Для каждого найденного инструмента проверь, нет ли уже скилла с таким именем или темой
    - Если есть действующий скилл — отметь это в отчёте («уже есть: <skill_name>»)
    - ⚠️ «Шкаф» = skills_list(), а не SQL-таблица. Таблицы `skills_registry` в БД не существует.
    - Не вызывай sqlite3 / не ищи skills_registry в .db файлах — это приводит к пустому результату.
 
-7. **Build the report**: structured format:
+8. **Build the report**: structured format:
    ```
    🔍 Скаут · Ежедневный мониторинг
    📅 YYYY-MM-DD
@@ -90,11 +103,22 @@ When the user asks to "исследуй готовые решения" / "изу
    ...
 
    ### Hermes: ✅ актуальная / 🔄 есть обновление до <version>
-
+   ### Claude Code: ✅ актуальная / 🔄 есть обновление до <version>
    ### Вывод: <самое приоритетное действие>
    ```
 
-8. **If genuinely nothing new across ALL sources** → `[SILENT]`
+9. **Verify the watch log**: After writing to `innovation-watch.md`, verify the file was written correctly:
+   ```bash
+   python3 -c "
+   with open('/opt/data/innovation-watch.md') as f:
+       content = f.read()
+   checks = ['2026' in content, 'github.com' in content, '##' in content, 'Применимость' in content]
+   print('PASS' if all(checks) else 'FAIL')
+   "
+   ```
+   Clean up any temporary verification scripts afterwards.
+
+10. **If genuinely nothing new across ALL sources** → `[SILENT]`
    (Rare — usually there's at least a Hermes version check result.)
 
 ### Sources for Mode A
@@ -247,3 +271,4 @@ When the user asks to research ready-made tools/solutions for a specific problem
 - **«Шкаф» — не SQL-таблица.** В БМ нет таблицы `skills_registry`. Под «сверкой со Шкафом» понимается проверка по `skills_list()` — текущему списку установленных скиллов. Не трать время на поиск skills_registry в .db файлах или запуск sqlite3.
 - **db_config.sh — не часть скаута.** Этот файл с permission denied не является источником данных для мониторинга. Не пытайся его source/читать — он относится к другой подсистеме.
 - **Fallback при пустой ленте (Mode A):** Если `innovation-feed.md` пуст/отсутствует — не уходи в `[SILENT]` сразу. Выполни полный обход GitHub + HN + HuggingFace + Hermes version check. Только после этого решай, есть ли что сообщить.
+- **Verify after logging (Mode A):** После записи в `innovation-watch.md` всегда проверяй содержимое файла (не полагайся на exit code write_file). Используй ad-hoc python скрипт с префиксом `hermes-verify-` во временной директории, и удали его после проверки.

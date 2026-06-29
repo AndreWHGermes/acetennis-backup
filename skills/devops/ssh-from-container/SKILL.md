@@ -86,9 +86,9 @@ setsid ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 \
 
 **Условия:** файл должен помещаться в RAM (не гигабайты). Альтернатива — `docker cp` через хост (скопировать на хост, потом скопировать в контейнер).
 
-### Быстрый inline — base64 через echo (для небольших файлов, <5KB)
+### Быстрый inline — base64 через echo (до ~130KB base64)
 
-Для коротких PHP скриптов (1-2KB) можно передавать base64 прямо в команде SSH:
+PHP скрипты можно передавать inline через base64 прямо в команде SSH:
 
 ```bash
 export SSH_ASKPASS=/tmp/askpass.sh; export SSH_ASKPASS_REQUIRE=force; export DISPLAY=dummy:0
@@ -98,9 +98,9 @@ setsid ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 \
   "echo '${B64}' | base64 -d | docker exec -i wp-demo php"
 ```
 
-**ВАЖНО:** этот метод НАДЁЖЕН только для файлов <5KB base64. Для больших файлов (>5KB) `echo '${B64}'` вызывает "Connection closed by remote host" — SSH обрывает соединение при передаче слишком длинной строки.
+**Проверенный лимит (тест 28.06.2026):** inline base64 работает **до ~130KB** (~97KB исходный PHP-файл). При 135KB+ SSH падает с "Argument list too long".
 
-**Для файлов >5KB используйте двухшаговый метод:**
+**Для файлов >130KB используйте двухшаговый метод:**
 ```bash
 # Шаг 1: скопировать base64 на хост
 setsid ssh ... root@91.132.57.16 'cat > /tmp/file.b64' < /tmp/file.b64

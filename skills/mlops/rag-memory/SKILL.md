@@ -300,6 +300,9 @@ curl -X POST http://localhost:8769/add -d '{"file":"/opt/data/golden-library/sit
 | **No systemd in container** | Use s6-rc service (if root) or no_agent cron watchdog (if non-root). |
 | **sentence-transformers vs fastembed** | `sentence-transformers` requires PyTorch (2GB+). `fastembed` uses ONNX (~500MB model). Prefer fastembed in containers. |
 | **fastembed pooling change warning** | `paraphrase-multilingual-MiniLM-L12-v2` now uses mean pooling instead of CLS. The warning is harmless — ignore it. |
+| **Recreating an existing .venv** | `uv venv /opt/data/rag/.venv` fails if .venv already exists. Use `uv venv --clear .venv` (from inside /opt/data/rag) to replace it. |
+| **uv resolves to system venv, not local .venv** | When `uv pip install` says "Using Python environment at: /opt/hermes/.venv" instead of the local one, use `--python` flag: `uv pip install --python /opt/data/rag/.venv/bin/python chromadb fastembed`. This happens if a parent pyproject.toml or UV_PROJECT_ENVIRONMENT pins a different environment. |
+| **Old RAG venv contains GPU bloat (nvidia/triton, up to 3.4 GB)** | If `torch.cuda.is_available() = False` and the old venv has `nvidia/` (2.7 GB) + `triton/` (689 MB) + `cuda/` (27 MB), recreate the venv from scratch with `uv venv --clear .venv && uv pip install --python .venv/bin/python chromadb fastembed`. The fresh install will NOT pull GPU deps. Don't just `rm -rf` site-packages — recreate fully for clean dep tree. |
 | **Russian text in GET URLs** | URL-encode the query with `urllib.parse.quote()` for GET requests, or use POST with JSON body. |
 | **High memory usage** | Model takes ~460MB RAM + ChromaDB overhead (~200MB). Total ~600-700MB — plan container memory accordingly. |
 | **Namespace confusion in delegate_task** | When invoking an agent via delegate_task, pass the correct namespace in context so the subagent queries the right collection. Don't default to the shared one. |

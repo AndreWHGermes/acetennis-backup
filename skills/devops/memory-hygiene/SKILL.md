@@ -31,9 +31,21 @@ version: 3.1.0
 
 USER.md и MEMORY.md — не корневые файлы проекта, а файлы внутри директории `memories/` профиля Hermes. Местоположение динамическое:
 
-1. **Найти `hermes_home`**: `python3 -c "from hermes_constants import get_hermes_home; print(get_hermes_home())"` (обычно `/opt/data` или `~/.hermes`)
+1. **Найти `hermes_home`** (внутри gateway):
+   ```
+   python3 -c "from hermes_constants import get_hermes_home; print(get_hermes_home())"
+   ```
+   Обычно `/opt/data` или `~/.hermes`.
+
 2. **Файлы**: `<hermes_home>/memories/USER.md` и `<hermes_home>/memories/MEMORY.md`
 3. **Подтвердить**: `ls -la <hermes_home>/memories/` — если пусто, память ещё не инициализирована (первая запись создаст файлы)
+
+**Fallback (cron / outside gateway):** `hermes_constants` не импортируется вне процесса Hermes gateway (например, в cron-задачах, в дочерних subagent-терминалах). В таком случае ищи напрямую в стандартных путях:
+```
+ls -la /opt/data/memories/
+ls -la ~/.hermes/memories/
+```
+Если файлы есть, используй прямой путь `read_file('/opt/data/memories/USER.md')`. Если файлов нет ни в одном из стандартных путей, память ещё не инициализирована — первая запись через `memory()` tool создаст их.
 
 **Не путай с `state.db`** — в нём хранятся сессии и сообщения, а USER.md/MEMORY.md — это отдельные файлы в `/memories/`.
 
@@ -225,6 +237,7 @@ Headers: Authorization: Bearer <TOKEN>, Content-Type: application/json
 - `references/prompt-stack-overview.md` — обзор 9-компонентного стека.
 - `references/skills-optimizer.md` — рейтинг и отключение неиспользуемых скиллов.
 - `references/audit-case-study-2026-06-28.md` — реальный аудит: USER.md 4.8KB→1.7KB (−65%), MEMORY.md 20.8KB→3.6KB (−83%). Конкретные примеры дублирования (TokenDance 4×, Vision 5×), методика grep-детекции дублей, уроки для будущих аудитов.
+- `references/audit-case-study-2026-06-29.md` — аудит из cron-контекста (вне gateway): USER.md 8.1KB→1.9KB (−77%), MEMORY.md 8.8KB→3.9KB (−56%). Падение `hermes_constants`, 10× дублей Фёдора в USER.md, 6× дублей Cloud Agent в MEMORY.md. Уроки по блоковой структуре как защите от ре-дублирования.
 
 ## Target sizes
 

@@ -1,0 +1,7 @@
+#!/usr/bin/expect -f
+set timeout 30
+spawn ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 root@91.132.57.16 {*}$argv
+expect "password:"
+send "@ceTenn1s\r"
+expect eof
+puts [string trim $expect_out(buffer)]

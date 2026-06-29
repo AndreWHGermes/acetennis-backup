@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Check all CSS rules for is-style-outline--1 and currentColor in a WordPress page."""
-import sys, re, html
+import subprocess, re, sys
 
-content = sys.stdin.read()
+# Fetch the test page
+cmd = 'curl -sL "http://localhost:8095/test-outline-only/"'
+result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=15)
+html = result.stdout
 
-# Print all style blocks that mention button/outline
-styles = re.findall(r'<style[^>]*>(.*?)</style>', content, re.DOTALL)
-for s in styles:
-    decoded = html.unescape(s)
-    if 'outline' in decoded.lower():
-        # Get the style id
-        sid_match = re.search(r'id=(["\'])(.*?)\1', 
-            content[content.index(s)-200:content.index(s)] if s in content else '')
-        sid = sid_match.group(2) if sid_match else 'unknown'
-        print(f"\n=== STYLE: {sid} ===")
-        print(decoded[:300])
+# Find all is-style-outline references
+classes = re.findall(r'is-style-outline[^" >]*', html)
+print("Classes found:", classes)
+
+# Find button blocks
+button_blocks = re.findall(r'<div class="wp-block-button[^>]*">', html)
+for bb in button_blocks:
+    print("Button block:", bb[:150])
+
+# Find button links
+buttons = re.findall(r'<a[^>]*class="[^"]*wp-block-button__link[^"]*"[^>]*>', html)
+for b in buttons:
+    print("Button link:", b[:200])

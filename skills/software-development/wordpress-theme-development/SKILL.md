@@ -1112,6 +1112,112 @@ When stack cards (`bm-card-stack`) are used inside sliders (`gbm-slider`, `gbm-s
 }
 ```
 
+### 🚨 PITFALL 15: `height: 100%` in flex-row has cyclic dependency — use CSS Grid
+
+**Problem:** In `display: flex; flex-direction: row`, setting `height: 100%` on children creates a cyclic dependency — child's height references container's height, but container's height is determined by tallest child. Browser resolves `100%` to `auto`. `align-items: stretch` also fails without explicit container height.
+
+**Fix — use CSS Grid instead of flex for desktop:**
+```css
+@media (min-width: 782px) {
+    .gbm-scroll, .gbm-scroll-sm {
+        display: grid !important;
+        grid-auto-flow: column !important;
+        grid-auto-columns: 1fr !important;
+        gap: var(--wp--style--block-gap, 1rem) !important;
+    }
+    .gbm-scroll > *, .gbm-scroll-sm > * {
+        height: 100% !important;
+    }
+}
+```
+
+CSS Grid always makes all cells in same row same height — no cyclic dependency.
+
+### 🚨 PITFALL 16: Cover blocks in sliders — need `min-height: 100%`
+
+`wp-block-cover` with inline `min-height: 250px` won't stretch in taller grid/flex row:
+```css
+.gbm-slider .wp-block-cover,
+.gbm-slider-2 .wp-block-cover,
+.gbm-slider-3 .wp-block-cover,
+.gbm-slider-mob .wp-block-cover,
+.gbm-scroll .wp-block-cover,
+.gbm-scroll-sm .wp-block-cover {
+    min-height: 100% !important;
+    height: 100% !important;
+}
+```
+
+### 🚨 PITFALL 17: gbm-scroll/scroll-sm needs `display` on desktop
+
+Mobile-only media query sets `display: flex`, but desktop reverts to Gutenberg default. `align-items: stretch` alone does nothing:
+```css
+/* ❌ DOES NOTHING — no display property */
+@media (min-width: 782px) {
+    .gbm-scroll, .gbm-scroll-sm { align-items: stretch !important; }
+}
+```
+Fix — always pair with explicit `display: grid; grid-auto-flow: column`.
+
+### 🚨 PITFALL 18: Mobile Swiper needs separate equal-height CSS
+
+On mobile (< 782px), frontend.js transforms DOM into Swiper structure. Desktop grid rules don't apply. Add separate mobile rules:
+
+```css
+@media (max-width: 781px) {
+    /* swiper-slides are flex containers */
+    .gbm-slider .swiper-slide,
+    .gbm-slider-2 .swiper-slide,
+    .gbm-slider-3 .swiper-slide,
+    .gbm-slider-mob .swiper-slide {
+        display: flex !important;
+        flex-direction: column !important;
+        height: auto !important;
+    }
+    /* children fill slide height */
+    .gbm-slider .swiper-slide > *,
+    .gbm-slider-2 .swiper-slide > *,
+    .gbm-slider-3 .swiper-slide > *,
+    .gbm-slider-mob .swiper-slide > * {
+        flex: 1 1 auto !important;
+        height: 100% !important;
+        min-height: 100% !important;
+    }
+    /* Cover blocks stretch in mobile swiper */
+    .gbm-slider .wp-block-cover,
+    .gbm-slider-2 .wp-block-cover,
+    .gbm-slider-3 .wp-block-cover,
+    .gbm-slider-mob .wp-block-cover {
+        min-height: 100% !important;
+        height: 100% !important;
+    }
+    /* bm-card-stack stretch in mobile swiper */
+    .gbm-slider .bm-card-stack,
+    .gbm-slider-2 .bm-card-stack,
+    .gbm-slider-3 .bm-card-stack,
+    .gbm-slider-mob .bm-card-stack {
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+}
+```
+
+**Diagnosis — check swiper instance heights:**
+```javascript
+var sw = document.querySelector('.gbm-slider-mob.swiper')?.swiper;
+if (sw) sw.slides.forEach(function(s,i){console.log(i,Math.round(s.getBoundingClientRect().height))});
+```
+
+### Verification protocol for equal-height fixes
+
+Фёдор requires **visual + console verification** — NEVER rely on console alone:
+
+1. **Console check** — `browser_console` to measure all slider child heights
+2. **Visual check** — `browser_vision` screenshot at both desktop (≥782px) and mobile (<782px)
+3. **Both modes** — grid/flex desktop mode AND Swiper mobile mode need separate CSS
+4. **Verify delegation results** — if delegating to a subagent, manually re-verify with browser tools
+
 ### 🚨 PITFALL 6: wp-cli content update with complex HTML
 
 WordPress post content (Gutenberg block markup) contains nested quotes, HTML, and special characters. Direct `wp post update --post_content="..."` via SSH shell will break.

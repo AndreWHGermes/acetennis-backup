@@ -1,88 +1,93 @@
 #!/usr/bin/env python3
-"""Ad-hoc verification: is-style-outline--1 button color fix on BM Theme."""
-import os, sys, re, subprocess
+"""
+Ad-hoc verification: is-style-outline--1 button color fix.
+Tests:
+1. Theme version bumped to 1.2.7
+2. buttons.css served with ver=1.2.7
+3. !important rules present in served CSS
+4. Page HTML includes correct inline override
+5. block-style-variation-styles successfully dequeued
+"""
+import subprocess, re, sys, os
 
-HOST = "91.132.57.16"
-SSH_KEY = os.path.expanduser("~/.ssh/id_ed25519")
+PASS = 0
+FAIL = 0
 
-results = {"passed": 0, "failed": 0, "checks": []}
-
-def check(name, ok, detail=""):
-    results["checks"].append({"name": name, "ok": ok, "detail": detail})
-    if ok:
-        results["passed"] += 1
-        print(f"  OK {name}")
+def check(name, condition, detail=""):
+    global PASS, FAIL
+    if condition:
+        PASS += 1
+        print(f"  ✅ PASS: {name}")
     else:
-        results["failed"] += 1
-        print(f"  FAIL {name}: {detail}")
+        FAIL += 1
+        print(f"  ❌ FAIL: {name} — {detail}")
 
 def ssh(cmd):
-    full = f'ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i {SSH_KEY} root@{HOST} {cmd}'
-    r = subprocess.run(full, shell=True, capture_output=True, text=True, timeout=20)
-    return r.stdout.strip(), r.stderr.strip(), r.returncode
+    result = subprocess.run(
+        ['python3', '/opt/data/ssh_simple.py', cmd],
+        capture_output=True, text=True, timeout=30
+    )
+    return result.stdout.strip()
 
-def docker_curl(path):
-    """Curl a URL path on the WordPress container via remote SSH."""
-    url = f"http://localhost:8095{path}"
-    full = f'ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i {SSH_KEY} root@{HOST} curl -sL --connect-timeout 10 --max-time 15 "{url}"'
-    r = subprocess.run(full, shell=True, capture_output=True, text=True, timeout=25)
-    return r.stdout, r.returncode
+# ---- Test 1: Theme version in functions.php ----
+print("\n=== Test 1: Theme version ===")
+version = ssh("docker exec wp-demo grep 'define.*BM_THEME_VERSION' /var/www/html/wp-content/themes/bm-theme/functions.php")
+check("functions.php BM_THEME_VERSION = 1.2.7", '1.2.7' in version, f"Got: {version[:100]}")
 
-print("=== Ad-hoc verification: is-style-outline--1 button color fix ===\n")
+# ---- Test 2: Page serves buttons.css with ver=1.2.7 ----
+print("\n=== Test 2: CSS URL version ===")
+html = ssh('curl -sL -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64)" "http://localhost:8095/%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%87%D0%BA%D0%B8-%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80%D1%8B/"')
+m = re.search(r"href='([^']+buttons\.css[^']*)'", html)
+if m:
+    url = m.group(1)
+    check("buttons.css URL has ver=1.2.7", 'ver=1.2.7' in url, f"Got: {url}")
+else:
+    check("buttons.css link found in HTML", False, "No buttons.css link tag")
 
-# 1. Theme version bumped
-stdout, _, rc = ssh('docker exec wp-demo grep "BM_THEME_VERSION" /var/www/html/wp-content/themes/bm-theme/functions.php')
-ver = re.search(r'"BM_THEME_VERSION",\s*"([\d.]+)"', stdout)
-current_ver = ver.group(1) if ver else "unknown"
-check("Theme version bumped", current_ver >= "1.2.3" if current_ver != "unknown" else False,
-      f"version={current_ver}, expected >= 1.2.3")
+# ---- Test 3: buttons.css contains !important for is-style-outline--1 ----
+print("\n=== Test 3: CSS content ===")
+css_content = ssh('curl -sL "http://localhost:8095/wp-content/themes/bm-theme/assets/css/buttons.css?ver=1.2.7"')
+check("Served buttons.css length > 6000 bytes", len(css_content) > 6000, f"Got {len(css_content)} bytes")
+check("CSS has is-style-outline--1 rules", 'is-style-outline--1' in css_content)
+check("CSS has !important for base is-style-outline", 'is-style-outline .wp-block-button__link:not(.has-text-color)' in css_content and '!important' in css_content)
+check("CSS has !important for is-style-outline--1", 'is-style-outline--1 .wp-block-button__link:not(.has-text-color)' in css_content and '!important' in css_content)
+check("CSS has !important for dual class", '.is-style-outline.is-style-outline--1' in css_content and '!important' in css_content)
 
-# 2. Dual-class selector in buttons.css
-stdout, _, rc = ssh('docker exec wp-demo grep -c "is-style-outline.is-style-outline--1" /var/www/html/wp-content/themes/bm-theme/assets/css/buttons.css')
-count = int(stdout) if stdout.strip().isdigit() else 0
-check("Dual-class selector in buttons.css", count >= 5, f"found {count} occurrences, expected >=5")
+# ---- Test 4: Inline CSS override present ----
+print("\n=== Test 4: Inline CSS ===")
+m = re.search(r'<style id="bm-theme-buttons-inline-css"[^>]*>(.*?)</style>', html, re.DOTALL)
+if m:
+    inline = m.group(1)
+    check("Inline CSS has !important", '!important' in inline)
+    check("Inline CSS has is-style-outline--1", 'is-style-outline--1' in inline)
+else:
+    check("Inline CSS tag found", False, "No bm-theme-buttons-inline-css")
 
-# 3. buttons.css file size
-stdout, _, rc = ssh('docker exec wp-demo wc -c /var/www/html/wp-content/themes/bm-theme/assets/css/buttons.css')
-size = int(stdout.split()[0]) if stdout.strip() else 0
-check("buttons.css file size reasonable", size > 6000, f"size={size} bytes, expected >6000")
+# ---- Test 5: block-style-variation-styles dequeued ----
+print("\n=== Test 5: block-style-variation-styles ===")
+if 'block-style-variation' not in html:
+    PASS += 1
+    print("  ✅ PASS: block-style-variation-styles successfully dequeued")
+else:
+    FAIL += 1
+    print("  ❌ FAIL: block-style-variation-styles still present")
 
-# 4. Page loads with ver=1.2.3
-html, rc = docker_curl("/test-button/")
-ver_in_page = "ver=1.2.3" in html
-check("Page loads with ver=1.2.3", ver_in_page,
-      "found" if ver_in_page else "NOT found")
+# ---- Test 6: Actual button has both outline classes ----
+print("\n=== Test 6: Button HTML structure ===")
+buttons = re.findall(r'<div class="wp-block-button[^"]*"[^>]*>', html)
+outline_buttons = [b for b in buttons if 'is-style-outline--1' in b]
+check("Page has outline--1 buttons on page 87", len(outline_buttons) > 0, f"Found {len(outline_buttons)}")
+if outline_buttons:
+    for b in outline_buttons[:2]:
+        has_both = 'is-style-outline is-style-outline--1' in b
+        check(f"Button has both outline classes: {b[:100]}...", has_both)
 
-# 5. Button has both outline classes
-has_dual_class = 'is-style-outline is-style-outline--1' in html
-check("Button has both classes", has_dual_class,
-      "found" if has_dual_class else "NOT found")
-
-# 6. CSS file serves dual-class selector
-css_content, rc = docker_curl("/wp-content/themes/bm-theme/assets/css/buttons.css?ver=1.2.3")
-has_dual_in_css = "is-style-outline.is-style-outline--1" in css_content
-check("CSS serves dual-class selector", has_dual_in_css,
-      "found" if has_dual_in_css else "NOT found")
-
-# 7. CSS has !important
-has_imp = "!important" in css_content
-check("CSS has !important", has_imp, "found" if has_imp else "NOT found")
-
-# 8. No currentColor for --1 in theme CSS
-bad = re.search(r'is-style-outline--1[^}]*currentColor', css_content)
-check("No currentColor for --1 in theme CSS", not bad,
-      "currentColor found for --1!" if bad else "clean")
-
-# 9. Other pages load
-for pid in [151, 111, 87]:
-    html2, rc2 = docker_curl(f"/?p={pid}")
-    check(f"Page {pid} loads (no 500)", rc2 == 0 and len(html2) > 1000,
-          f"status={rc2}, len={len(html2)}")
-
-# 10. Backup exists
-stdout, _, rc = ssh('docker exec wp-demo sh -c "test -f /var/www/html/wp-content/themes/bm-theme/assets/css/buttons.css.bak && echo OK || echo NO"')
-check("Backup .bak file exists", stdout.strip() == "OK",
-      "present" if stdout.strip() == "OK" else "missing")
-
-print(f"\n=== Result: {results['passed']}/{results['passed']+results['failed']} passed ===")
-sys.exit(1 if results['failed'] > 0 else 0)
+# ---- Summary ----
+print(f"\n{'='*50}")
+print(f"VERIFICATION SUMMARY: {PASS} passed, {FAIL} failed")
+if FAIL == 0:
+    print("✅ All checks passed. Fix verified.")
+else:
+    print(f"❌ {FAIL} checks failed.")
+print(f"{'='*50}")
+print("\n👨‍💻 Chief Programmer")

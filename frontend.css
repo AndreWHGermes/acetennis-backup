@@ -1,0 +1,308 @@
+/* =========================================
+   GBlocks Block Modes — Frontend Styles
+   All gbm-* visual modes
+   ========================================= */
+
+/* ---------- СКРОЛЛ: горизонтальный, только мобильные ---------- */
+@media (max-width: 781px) {
+    .gbm-scroll,
+    .gbm-scroll-sm {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x mandatory;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        grid-template-columns: none !important;
+    }
+
+    .gbm-scroll > .wp-block-group__inner-container,
+    .gbm-scroll-sm > .wp-block-group__inner-container {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 1rem;
+        width: 100%;
+    }
+
+    .gbm-scroll > * > *,
+    .gbm-scroll-sm > * > *,
+    .gbm-scroll > *,
+    .gbm-scroll-sm > * {
+        flex: 0 0 auto;
+        scroll-snap-align: start;
+    }
+
+    .gbm-scroll > * > *,
+    .gbm-scroll > * { width: 75%; }
+
+    .gbm-scroll-sm > * > *,
+    .gbm-scroll-sm > * { width: 40%; }
+
+    .gbm-scroll::-webkit-scrollbar,
+    .gbm-scroll-sm::-webkit-scrollbar { display: none; }
+    .gbm-scroll, .gbm-scroll-sm { scrollbar-width: none; }
+}
+
+/* ---------- GRID: 2 в ряд — ТОЛЬКО НА МОБИЛЬНЫХ ---------- */
+@media (max-width: 781px) {
+    body .gbm-grid-2-mob {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: var(--wp--style--block-gap, 1rem);
+    }
+}
+
+/* ---------- СКРЫТЬ НА МОБИЛЬНЫХ ---------- */
+@media (max-width: 781px) {
+    .gbm-hide-mob { display: none !important; }
+}
+
+/* ---------- ЦИТАТА С АКЦЕНТОМ ---------- */
+.wp-block-quote.gbm-quote-accent {
+    border-left: 4px solid var(--wp--preset--color--accent, #007cba);
+    background: var(--wp--preset--color--accent-subtle, #f0f6fc);
+    padding: 1.5rem 2rem;
+    border-radius: 8px;
+    position: relative;
+}
+.wp-block-quote.gbm-quote-accent p {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    font-style: italic;
+}
+.wp-block-quote.gbm-quote-accent cite {
+    font-size: 0.875rem;
+    opacity: 0.8;
+}
+
+/* =========================================
+   СЛАЙДЕРЫ — Swiper
+   ========================================= */
+
+/* Базовые стили слайдеров */
+.gbm-slider.swiper,
+.gbm-slider-mob.swiper,
+.gbm-slider-2.swiper,
+.gbm-slider-3.swiper {
+    display: block !important;
+    overflow: hidden;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-bottom: 2.5rem;
+    grid-template-columns: none !important;
+}
+
+/* Free-слайдер — без паддинга снизу (нет пагинации) */
+.gbm-slider-free.swiper {
+    display: block !important;
+    overflow: hidden;
+    grid-template-columns: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* Swiper wrapper — flex */
+.gbm-slider.swiper .swiper-wrapper,
+.gbm-slider-2.swiper .swiper-wrapper,
+.gbm-slider-3.swiper .swiper-wrapper,
+.gbm-slider-mob.swiper .swiper-wrapper,
+.gbm-slider-free.swiper .swiper-wrapper {
+    display: flex !important;
+    width: 100% !important;
+}
+
+/* Слайды: не сжимать */
+.gbm-slider.swiper .swiper-slide,
+.gbm-slider-2.swiper .swiper-slide,
+.gbm-slider-3.swiper .swiper-slide,
+.gbm-slider-mob.swiper .swiper-slide,
+.gbm-slider-free.swiper .swiper-slide {
+    flex-shrink: 0 !important;
+    height: auto !important;
+}
+
+/* Равная высота карточек внутри слайдов/скроллов */
+.gbm-scroll .swiper-slide,
+.gbm-scroll-sm .swiper-slide,
+.gbm-slider .swiper-slide,
+.gbm-slider-2 .swiper-slide,
+.gbm-slider-3 .swiper-slide {
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.gbm-scroll .swiper-slide > *,
+.gbm-scroll-sm .swiper-slide > *,
+.gbm-slider .swiper-slide > *,
+.gbm-slider-2 .swiper-slide > *,
+.gbm-slider-3 .swiper-slide > * {
+    height: 100% !important;
+}
+
+/* Одиночный слайдер: вся ширина на десктопе (перебивается mobile: 75%) */
+.gbm-slider.swiper .swiper-slide,
+.gbm-slider-mob.swiper .swiper-slide {
+    width: 100% !important;
+}
+
+/* Free-слайдер: на десктопе ширина по содержимому (auto) */
+.gbm-slider-free.swiper .swiper-slide {
+    width: auto !important;
+}
+
+/* Навигация — стрелки */
+.gbm-slider.swiper .swiper-button-next,
+.gbm-slider.swiper .swiper-button-prev,
+.gbm-slider-2.swiper .swiper-button-next,
+.gbm-slider-2.swiper .swiper-button-prev,
+.gbm-slider-3.swiper .swiper-button-next,
+.gbm-slider-3.swiper .swiper-button-prev,
+.gbm-slider-mob.swiper .swiper-button-next,
+.gbm-slider-mob.swiper .swiper-button-prev {
+    width: 40px;
+    height: 40px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    display: none !important;
+}
+.gbm-slider.swiper .swiper-button-next::after,
+.gbm-slider.swiper .swiper-button-prev::after,
+.gbm-slider-2.swiper .swiper-button-next::after,
+.gbm-slider-2.swiper .swiper-button-prev::after,
+.gbm-slider-3.swiper .swiper-button-next::after,
+.gbm-slider-3.swiper .swiper-button-prev::after,
+.gbm-slider-mob.swiper .swiper-button-next::after,
+.gbm-slider-mob.swiper .swiper-button-prev::after {
+    font-size: 16px;
+    font-weight: 700;
+    color: #333;
+}
+
+/* Пагинация */
+.gbm-slider.swiper .swiper-pagination,
+.gbm-slider-2.swiper .swiper-pagination,
+.gbm-slider-3.swiper .swiper-pagination,
+.gbm-slider-mob.swiper .swiper-pagination {
+    position: relative;
+    margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+.gbm-slider.swiper .swiper-pagination-bullet,
+.gbm-slider-2.swiper .swiper-pagination-bullet,
+.gbm-slider-3.swiper .swiper-pagination-bullet,
+.gbm-slider-mob.swiper .swiper-pagination-bullet {
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--wp--preset--color--accent, #0d9488);
+    opacity: 0.3;
+    transition: width 0.3s ease, opacity 0.3s ease;
+    border: none;
+}
+.gbm-slider.swiper .swiper-pagination-bullet-active,
+.gbm-slider-2.swiper .swiper-pagination-bullet-active,
+.gbm-slider-3.swiper .swiper-pagination-bullet-active,
+.gbm-slider-mob.swiper .swiper-pagination-bullet-active {
+    width: 40px;
+    opacity: 1;
+}
+
+/* ---------- MOBILE: partial reveal 75% ---------- */
+@media (max-width: 781px) {
+    .gbm-slider.swiper .swiper-slide,
+    .gbm-slider-2.swiper .swiper-slide,
+    .gbm-slider-3.swiper .swiper-slide,
+    .gbm-slider-mob.swiper .swiper-slide,
+    .gbm-slider-free.swiper .swiper-slide {
+        width: 75% !important;
+    }
+}
+
+/* ---------- DESKTOP: full-width для одиночного слайдера ---------- */
+@media (min-width: 782px) {
+    .gbm-slider.swiper .swiper-slide {
+        width: 100% !important;
+    }
+}
+
+/* ---------- Отступ последнего слайда справа на мобильном ---------- */
+@media (max-width: 781px) {
+    .gbm-slider.swiper .swiper-wrapper::after,
+    .gbm-slider-2.swiper .swiper-wrapper::after,
+    .gbm-slider-3.swiper .swiper-wrapper::after,
+    .gbm-slider-mob.swiper .swiper-wrapper::after {
+        content: '';
+        display: block;
+        flex-shrink: 0;
+        width: 24px;
+        height: 1px;
+    }
+}
+
+/* ---------- СЛАЙДЕРЫ НА МОБИЛЬНОМ: на всю ширину экрана ---------- */
+@media (max-width: 781px) {
+    .gbm-slider.swiper,
+    .gbm-slider-2.swiper,
+    .gbm-slider-3.swiper,
+    .gbm-slider-mob.swiper {
+        width: 100vw !important;
+        margin-left: calc(-50vw + 50%) !important;
+        margin-right: calc(-50vw + 50%) !important;
+        max-width: none !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+    }
+    .wp-block-cover .gbm-slider.swiper,
+    .wp-block-cover .gbm-slider-2.swiper,
+    .wp-block-cover .gbm-slider-3.swiper,
+    .wp-block-cover .gbm-slider-mob.swiper {
+        margin-left: calc(-50vw + 50%) !important;
+        margin-right: calc(-50vw + 50%) !important;
+        width: 100vw !important;
+    }
+
+    /* Free-слайдер на мобильном: на всю ширину экрана */
+    .gbm-slider-free.swiper {
+        width: 100vw !important;
+        margin-left: calc(-50vw + 50%) !important;
+        margin-right: calc(-50vw + 50%) !important;
+        max-width: none !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+    }
+    .wp-block-cover .gbm-slider-free.swiper {
+        margin-left: calc(-50vw + 50%) !important;
+        margin-right: calc(-50vw + 50%) !important;
+        width: 100vw !important;
+    }
+}
+
+/* =========================================
+   ГАЛЕРЕЯ — 2 колонки на мобильном
+   ========================================= */
+@media (max-width: 781px) {
+    .wp-block-gallery.has-nested-images {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+/* ---------- GBM-SLIDER-MOB: Desktop grid (3 колонки) ---------- */
+@media (min-width: 782px) {
+    .gbm-slider-mob {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: var(--wp--style--block-gap, 1rem) !important;
+    }
+    /* Remove swiper classes on desktop so they don't interfere */
+    .gbm-slider-mob .swiper-wrapper {
+        display: contents !important;
+    }
+    .gbm-slider-mob .swiper-slide {
+        width: auto !important;
+    }
+}

@@ -855,6 +855,36 @@ See `references/agent-rating-system.md` for full schema, EMA formulas, and thres
 - **`references/agent-profile-training-methodology.md`** — How to design and train agent profiles with deep learning content: embedded frameworks, scoring rubrics, checklists, tool boundaries, and the narrow-specialist methodology. Read before creating or upgrading any agent SOUL.md.
 - **`references/agent-rating-system.md`** — Full documentation of the rating/feedback/self-referral system: schema, EMA formulas, thresholds, self-improvement protocol.
 - **`references/marketplace-infrastructure-research-2026-06.md`** — Complete marketplace system architecture research: Sentry WMS base, OzonAPI + wb-api connectors, multi-account setup, label printing. Used when building marketplace automation systems.
+- **`references/role-based-prompting.md`** — Role-based prompting technique: 10 senior-engineer roles mapped to our agents, with the "Tech Lead" protocol (Role 08) as the most valuable addition. Add role prefix to `delegate_task` context for dramatically better agent responses. Source: theivansergeev.ru article analysis (28.06.2026).
+
+## Role-Based Prompting — добавляем роль, а не команду
+
+При делегировании задачи агенту — **добавляй role-префикс в начало `context`**, а не просто инструкции. Роль вытаскивает из LLM поведение и стандарт качества, которые обычные инструкции не дают.
+
+### Краткий маппинг
+
+| Агент | Role-префикс |
+|-------|-------------|
+| 👨‍💻 Chief | «Действуй как старший фулстек-инженер, собирающий готовый к продакшену код» |
+| 🏗️ Architect | «Действуй как старший технический лид / системный архитектор» |
+| 🎯 Critic | «Действуй как старший инженер, который только что пришёл в незнакомый проект» |
+| 🔑 Master Keys | «Действуй как старший инженер по безопасности, проверяющий приложение на проде» |
+| 🎨 Designer | «Действуй как старший продакт-дизайнер, строящий конверсионные интерфейсы» |
+| 🔍 Scout | «Действуй как старший исследователь рынка, ищущий лучшие решения» |
+
+### Самое важное: Роль 08 — Технический лид для Architect
+
+**Architect Agent должен играть роль Technical Lead ПЕРЕД тем, как Chief начнёт код:**
+
+1. Задать уточняющие вопросы
+2. Оспорить сомнительные решения
+3. Найти риски при росте
+4. Предложить решения получше
+5. Поставить простоту на первое место
+
+**Без этого шага Chief сразу кодит — и получает архитектурные проблемы, которые Architect мог предотвратить.**
+
+Полный протокол и все 10 ролей: `references/role-based-prompting.md`
 
 ## Workflow Principle: Compose from Existing Components, Don't Build from Scratch
 
@@ -1028,6 +1058,59 @@ cronjob:
 - User asks "выдели агента в этот топик" / "я хочу общаться с X напрямую"
 - Ongoing maintenance/bugfix tasks where the agent needs context of the conversation
 - User wants to interact without going through the orchestrator each time
+
+## Claude Code vs Hermes — Архитектурное сравнение
+
+**Ключевое отличие:** Hermes использует **явное делегирование** (orchestrator → delegate_task → агент), а Claude Code — **автоматическое порождение субагентов** (CLI сам решает кого, когда и зачем создавать).
+
+| Аспект | Hermes | Claude Code |
+|--------|--------|-------------|
+| **Создание агентов** | Явное через `delegate_task` | Автоматическое — CLI spawns subagents сам |
+| **Pipeline** | Вы определяете: кто, когда, что делает | CLI решает динамически на основе задачи |
+| **Роли** | Предопределены (Chief, Designer, Critic, Scout…) | Создаются per-subtask, без фиксированных ролей |
+| **Контекст** | SOUL.md на каждого агента | Один `CLAUDE.md` в корне + system prompt |
+| **Скиллы** | SKILL.md (Hermes skills) | MCP-инструменты, CLAUDE.md |
+| **Управление** | Полный контроль, прозрачность | Меньше контроля, больше автономности |
+| **Провайдер** | DeepSeek (основной), OpenRouter (fallback) | Любой с Anthropic-совместимым endpoint |
+| **Vision** | Через auxiliary vision (Claude Haiku) | Через основную модель (нужна vision-capable) |
+
+### Когда что использовать
+
+| Ситуация | Что лучше |
+|----------|-----------|
+| Нужен полный контроль над каждым шагом | **Hermes** |
+| Задача требует гибкого подхода без заранее известных шагов | **Claude Code** |
+| Чётко определённый pipeline (сайт → дизайн → код → критика) | **Hermes** |
+| Исследовательская задача (напиши что-то, я не знаю что) | **Claude Code** |
+| Нужна прозрачность кто что делает | **Hermes** |
+| Хочется скорости и автономности | **Claude Code** |
+
+### Важные ограничения Claude Code на сторонних провайдерах
+
+1. **System prompt говорит «Claude»** даже на DeepSeek — косметика, на работу не влияет
+2. **Субагенты могут падать 400** — ошибка с `thinking` полем (GitHub issue #69379). Фикс: явно задавать `CLAUDE_CODE_SUBAGENT_MODEL`
+3. **Context window** — по умолчанию 200K для сторонних провайдеров, надо явно задавать (DeepSeek — 128K)
+4. **OpenRouter НЕ работает** — нет Anthropic-совместимого endpoint
+5. **DeepSeek не имеет vision** — нужно либо MiniMax (есть vision + Anthropic endpoint), либо MCP-инструмент, либо отложить
+
+### Подготовка CLAUDE.md для Claude Code
+
+```markdown
+# Project: [name]
+
+## Principles
+- Mobile-first approach
+- Self-contained HTML (inline CSS, no CDN except fonts)
+- Light theme, clean typography
+
+## Tools
+- LLM: DeepSeek V4 (via ANTHROPIC_BASE_URL)
+- Filesystem access: /work directory
+
+## Quality
+- After each release: curl 200 check + console error check
+- Mobile viewport test required
+```
 
 ## Pitfalls
 

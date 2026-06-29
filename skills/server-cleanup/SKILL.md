@@ -76,18 +76,39 @@ docker builder prune -f 2>/dev/null || true
 
 See `references/host-cleanup-example.md` for a real transcript showing ~9 GB from Docker alone.
 
-### 2. State.db backup copies — old .new, .backup, pre-restart backups
+### 2. State.db repair garbage + backup copies
 
-Hermes migrations and restarts leave behind multiple 300MB+ copies of state.db.
+Hermes state.db repair process leaves behind ~1.7 GB of garbage files.
+Also, migrations and restarts leave backup copies.
+
+**Common garbage files (can appear after repair/vacuum corruption recovery):**
+
+| Файл | Размер | Когда появляется |
+|------|--------|-----------------|
+| `state.db.corrupt.*` | ~560 MB | После обнаружения коррупции БД |
+| `state.db.repair_bak` | ~560 MB | Бэкап перед repair (root-owner) |
+| `state.db.vac_bak-wal` | ~560 MB | WAL-лог vacuum backup |
+| `state.db.vac_bak-shm` | ~1 MB | Shared memory vacuum backup |
+| `state.db.recovered` | ~0 bytes | Флаг-маркер восстановления |
+| `state.db.new` | varies | После миграции (если миграция не удалила) |
+| `state.db.backup.*` | varies | Ручные бэкапы |
+
+**Все эти файлы БЕЗОПАСНО удалять — активный `state.db` всегда без суффикса.**
 
 ```bash
-# Safety: NEVER delete the active state.db
-ls -lh "$HOME/.hermes/state.db"  # confirm this is the current one
+# Safety: NEVER delete the active state.db ("/opt/data/state.db" без суффикса)
+ls -lh /opt/data/state.db  # confirm this is the active one
 
-# Delete safe copies (all safe to remove if state.db is current):
-rm -f "$HOME/.hermes/state.db.new" 2>/dev/null || true
-rm -f "$HOME/.hermes/state.db.backup"* 2>/dev/null || true
-rm -rf "$HOME/hermes-pre-restart-backup/" 2>/dev/null || true
+# Delete repair garbage:
+rm -f /opt/data/state.db.corrupt.* 2>/dev/null || true
+rm -f /opt/data/state.db.repair_bak 2>/dev/null || true
+rm -f /opt/data/state.db.vac_bak-* 2>/dev/null || true
+rm -f /opt/data/state.db.recovered* 2>/dev/null || true
+
+# Delete safe copies:
+rm -f /opt/data/state.db.new 2>/dev/null || true
+rm -f /opt/data/state.db.backup* 2>/dev/null || true
+rm -rf /opt/data/hermes-pre-restart-backup/ 2>/dev/null || true
 ```
 
 ### 3. Pre-migration backup directories
@@ -170,7 +191,68 @@ rm -rf ~/.cache/ms-playwright/* 2>/dev/null || true
 # Only remove if models aren't needed: rm -rf ~/.cache/huggingface/* 2>/dev/null || true
 ```
 
-### 7b. Old development artifacts (host-only)
+### 7b. RAG/ChromaDB venv — CUDA libraries on CPU-only servers (up to 3.4 GB)
+
+**This is the single biggest hidden waste in Hermes deployments on CPU-only servers.** The RAG virtual environment installs `nvidia/` (2.7 GB) + `triton/` (689 MB) + `cuda/` (27 MB) GPU libraries that are completely unused when there is no GPU (`torch.cuda.is_available() = False`). ChromaDB works fine on CPU without them.
+
+**Detection:**
+```bash
+# Check if we have GPU
+python3 -c "import torch; print('CUDA:', torch.cuda.is_available())" 2>/dev/null || echo "torch not available"
+# Check how much GPU garbage is installed
+test -d /opt/data/rag/.venv && du -sh /opt/data/rag/.venv/lib/python3.13/site-packages/nvidia /opt/data/rag/.venv/lib/python3.13/site-packages/triton 2>/dev/null
+```
+
+**Cleanup (CPU-only servers, ~3.4 GB freed):**
+
+**Method A — quick patch (rm -rf site-packages):**
+```bash
+cd /opt/data/rag
+# Backup current working venv
+cp -r .venv .venv-gpu-backup
+# Remove GPU packages from site-packages
+rm -rf .venv/lib/python3.13/site-packages/nvidia
+rm -rf .venv/lib/python3.13/site-packages/triton
+rm -rf .venv/lib/python3.13/site-packages/cuda*
+# Verify RAG still works
+python3 -c "import chromadb; print('OK')" 2>/dev/null || { echo "FAILED - restoring backup"; rm -rf .venv; mv .venv-gpu-backup .venv; }
+echo "GPU packages removed, RAG working"
+```
+
+**Method B — full recreate (cleaner, recommended):**
+```bash
+cd /opt/data/rag
+# Save the DB and server code (they're outside .venv, safe)
+# Recreate venv from scratch — uv won't pull GPU deps
+uv venv --clear .venv
+uv pip install --python .venv/bin/python chromadb fastembed
+# Verify
+.venv/bin/python -c "import chromadb; print('OK')"
+# Also warm up the embedding model
+.venv/bin/python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')"
+```
+
+Method B is better because it produces a clean dependency tree — no stale packages, no version conflicts. The old venv had GPU deps because the original install pulled them transitively; a fresh `uv pip install chromadb fastembed` correctly skips them.
+
+**Pitfall:** `nvidia` package names vary across RAG setup scripts. Check also for: `nvidia-*`, `cuda-*`, `triton-*`. Only do this if confirmed `torch.cuda.is_available() = False`.
+
+### 7c. `node_modules` sprawl — multiple copies across project dirs (up to 1 GB)
+
+Hermes and related tooling install multiple independent `node_modules` trees. Each is ~100-500 MB.
+
+**Common locations and typical sizes:**
+| Location | Typical size | Notes |
+|----------|-------------|-------|
+| `/opt/hermes/node_modules` | 503 MB | Hermes core, do NOT remove |
+| `/opt/data/admin/node_modules` | 326 MB | GrapesJS admin panel, not always in use |
+| `/opt/data/lsp/node_modules` | 243 MB | Language servers (intelephense, pyright, typescript) |
+| `/opt/data/yonote-dist/node_modules` | 100 MB | Yonote client |
+
+**How to find:** `find /opt/data /opt/hermes -maxdepth 4 -name node_modules -type d 2>/dev/null | while read d; do du -sh "$d" 2>/dev/null; done | sort -rh`
+
+**Before removing any non-core node_modules, confirm with user.**
+
+### 7d. Old development artifacts (host-only)
 ```bash
 # .hermes.bak — leftover from migration (500MB+)
 rm -rf ~/.hermes.bak 2>/dev/null || true
@@ -273,10 +355,42 @@ rm -rf /opt/data/lsp/ 2>/dev/null || true
   df -h / | tail -1
   ```
 - **Docker: never prune with `-a` if you're mid-deploy** — it removes images not referenced by running containers, which may include the previous version of your app image that a rollback would need. Prefer `docker image prune -f` (dangling only) unless you've verified.
-- **State.db: NEVER remove the active state.db** — only remove `.new`, `.backup*`, and pre-restart directories. The active file is `state.db` (no suffix).
+- **State.db: NEVER remove the active state.db** — only remove `.corrupt.*`, `.repair_bak`, `.vac_bak-*`, `.new`, `.backup*`, and pre-restart directories. The active file is `state.db` (no suffix). The repair process can leave up to 1.7 GB of garbage in ONE corruption event (corrupt + repair_bak + vac_bak-wal + vac_bak-shm). Check ALL `.corrupt.*`, `.repair_bak`, `.vac_bak-*` files — they're safe to delete but easy to miss.
 - **Old kernels: never remove the currently running kernel** — check with `uname -r` first. Leave at least one older kernel as fallback in case the new one fails to boot.
 - **SSH remote cleanup: verify SSH access before running destructive commands** — a broken SSH session mid-cleanup is worse than not cleaning at all.
 - **Cache dirs may live outside $HOME** — Hermes data directories (`image_cache`, `cache`) often sit at the environment root (e.g. `/opt/data/`) while `$HOME` is a subdirectory (e.g. `/opt/data/home/`). Step 9 now checks both locations via `dirname "$HOME"`, but always verify with `find /opt/data -maxdepth 2 -type d \( -name image_cache -o -name cache \)` before assuming they're under `$HOME`.
+
+## Finding & Cleaning Project-Specific Containers on Docker Host
+
+**Key insight:** In a containerized Hermes setup, project Docker containers often live on the **HOST** (accessed via `docker exec` from within the Hermes container), not inside the Hermes container itself. These containers consume disk space on the host even when the project is no longer active.
+
+**How to find them:**
+```bash
+# SSH to host
+ssh -i ~/.ssh/id_ed25519 root@172.17.0.1 \
+  "docker ps -a --format '{{.Names}}  {{.Size}}  {{.Status}}' | grep PROJECT"
+# Or list all and filter manually
+ssh -i ~/.ssh/id_ed25519 root@172.17.0.1 "docker ps -a --format 'table {{.Names}}\t{{.Size}}\t{{.Status}}'"
+```
+
+**Cleanup sequence for a dead project:**
+```bash
+# Stop and remove containers
+docker stop $(docker ps -aq --filter name=PROJECT)
+docker rm $(docker ps -aq --filter name=PROJECT)
+# Remove images
+docker rmi $(docker images --format "{{.Repository}}:{{.Tag}}" | grep PROJECT)
+# Remove host data dirs
+rm -rf /root/PROJECT*
+# Prune dangling layers
+docker image prune -f
+docker builder prune -f
+# Clean Caddy config if applicable
+sed -i "/PROJECT/d" /etc/caddy/Caddyfile
+caddy reload --config /etc/caddy/Caddyfile
+```
+
+**Pitfall:** Even stopped containers consume disk (virtual sizes). `docker ps -a` shows ALL containers including stopped ones. Always use `-a` when checking—`docker ps` (without `-a`) only shows running containers and hides the disk hogs.
 
 ## Remote Host Cleanup (via SSH)
 
@@ -306,6 +420,29 @@ ssh -i ~/.ssh/id_ed25519 root@HOST_IP "bash /tmp/cleanup.sh"
 # Clean up the script
 ssh -i ~/.ssh/id_ed25519 root@HOST_IP "rm /tmp/cleanup.sh"
 ```
+
+## Auto-cleanup via cron + Python script (Hermes-ecosystem only)
+
+After a manual cleanup, set up automatic daily cleanup to prevent gradual re-filling. Only works within Hermes (uses Hermes cron, state.db logic, etc.).
+
+**Python script:** `/opt/data/tools/cleanup.py` — covers state.db garbage, old backups, caches, screenshots, /tmp agent-browser dirs, and host Docker prune.
+
+**Cron setup:**
+```bash
+ln -sf /opt/data/tools/cleanup.py /opt/data/home/.hermes/scripts/cleanup.py
+cronjob action=create name=auto-cleanup schedule="0 4 * * *" script=cleanup.py no_agent=true deliver=local
+```
+
+**What the script cleans daily at 4:00 AM:**
+1. State.db garbage (`.corrupt.*`, `.repair_bak`, `.vac_bak-*`)
+2. Old backups (older than 3 days, keeps last 3)
+3. Browser screenshots cache (`/opt/data/cache/screenshots/`)
+4. pip cache, uv cache, huggingface cache (`~/.cache/`)
+5. `/tmp/fastembed_cache`
+6. Stale `/tmp/agent-browser-*` leftover directories
+7. Docker image prune + builder prune on host (via SSH, best-effort)
+
+**Pitfall:** The script's cron symlink points to `/opt/data/home/.hermes/scripts/cleanup.py`. If the Hermes home directory is recreated, the symlink breaks — re-run the `ln -sf` command.
 
 ## Verification
 

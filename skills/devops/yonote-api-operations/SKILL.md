@@ -13,6 +13,10 @@ triggers:
 
 Interact with Yonote via its REST API (`https://expobaza.yonote.ru/api/`). Use this when you need to manage wiki documents programmatically — especially relevant for cron-driven knowledge base maintenance.
 
+## Tool Preference: curl over MCP
+
+Always use **curl directly via terminal or subprocess** for Yonote API calls. Do NOT use the MCP Yonote tools (mcp_yonote_*) — the REST API via curl is more reliable for bulk operations, provides full control over headers and payloads, and avoids MCP process overhead. Token authentication with `Authorization: Bearer <token>` is the standard approach.
+
 ## Authentication
 
 The Yonote API token is stored in Hermes config.yaml under `mcp_servers.yonote.args`. Extract it programmatically to avoid shell quoting issues:
@@ -47,9 +51,11 @@ data = json.loads(result.stdout)
 doc = data['data'][0]['document']
 ```
 
-### Get Document Info (Limited)
+### Get Document Info (method-dependent)
 
-`GET /api/documents.info?id=<uuid>` returns minimal metadata (title, revision, timestamps) but **NOT** the full document `text` field. For full text, use `documents.search` instead.
+- `GET /api/documents.info?id=<uuid>` returns minimal metadata (title, revision, timestamps) but **NOT** the full document `text` field.
+- `POST /api/documents.info` with `{"id": "<uuid>"}` in the body **DOES** return the full document including the `text` field — the response is nested under `data` key, not `document`.
+- For full text, `documents.search` (POST) is the most reliable option for both GET and POST contexts.
 
 ### Update Document
 
@@ -80,7 +86,8 @@ payload = json.dumps({"title": "Doc Title", "text": "content", "collectionId": "
 ## Common Pitfalls
 
 - **Token quoting**: Never pass the token via shell env vars or inline bash strings — the character mix causes silent truncation. Always extract from config.yaml via Python regex.
-- **documents.info vs search**: `documents.info` returns NO text content. Use `documents.search` with a query to get full document text.
+- **documents.info vs search**: `documents.info` returns NO text content on GET. Use POST with body to get text back — the response nests content under a `data` key, not `document`.
+- **Response key varies by endpoint**: `documents.info` (POST) returns data under `data`, while `documents.update` and `documents.search` return under `document`. Always check the actual response structure.
 - **Emoji in headings**: Yonote server-side parser chokes on emoji like `# 📖 Title` — use plain text headings instead.
 - **Collection ID required**: Always filter searches by `collectionId` to avoid cross-collection noise.
 - **Revision tracking**: Each successful update increments the document's `revision` counter — visible in both info and search responses.

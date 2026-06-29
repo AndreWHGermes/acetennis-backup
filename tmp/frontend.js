@@ -50,7 +50,7 @@
             base.slidesPerView = 'auto';
             base.spaceBetween = 12;
             base.slidesOffsetBefore = 16;
-            base.slidesOffsetAfter = 16;
+            base.slidesOffsetAfter = 24;
             base.breakpoints = {};
             base.breakpoints[MOBILE_BREAKPOINT] = {
                 slidesPerView: 1,
@@ -62,7 +62,7 @@
             base.slidesPerView = 'auto';
             base.spaceBetween = 12;
             base.slidesOffsetBefore = 16;
-            base.slidesOffsetAfter = 16;
+            base.slidesOffsetAfter = 24;
             base.breakpoints = {};
             base.breakpoints[MOBILE_BREAKPOINT] = {
                 slidesPerView: 2,
@@ -74,7 +74,7 @@
             base.slidesPerView = 'auto';
             base.spaceBetween = 12;
             base.slidesOffsetBefore = 16;
-            base.slidesOffsetAfter = 16;
+            base.slidesOffsetAfter = 24;
             base.breakpoints = {};
             base.breakpoints[MOBILE_BREAKPOINT] = {
                 slidesPerView: 3,
@@ -87,7 +87,7 @@
             base.slidesPerView = 'auto';
             base.spaceBetween = 12;
             base.slidesOffsetBefore = 16;
-            base.slidesOffsetAfter = 0;
+            base.slidesOffsetAfter = 24;
         } else if (el.classList.contains('gbm-slider-free')) {
             base.slidesPerView = 'auto';
             base.spaceBetween = 12;

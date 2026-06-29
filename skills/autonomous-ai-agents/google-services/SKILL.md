@@ -133,6 +133,8 @@ Google-доступ прописан в SOUL.md следующих агенто�
 - **Sheets --range для чтения:** по умолчанию `A1` (только 1 ячейка). Всегда указывай `--range "A1:C10"` для всех данных
 - **Docs/Sheets создание:** файл создаётся на диске всегда, но для записи содержимого нужны отдельно включённые Docs API и Sheets API
 - **Photos:** не работает для Desktop app OAuth — не пытаться
+- **Требуется google-auth модуль**: `google-tools.py` импортирует `from google.oauth2.credentials import Credentials`. Если модуль не установлен — `ModuleNotFoundError: No module named 'google'`. Установка: `pip install google-auth google-auth-oauthlib google-api-python-client`. Без модуля инструмент неработоспособен.
+- **OAuth токен протухает**: Проверено 29.06.2026 — токен просрочен с 25.06.2026 (4 дня). Refresh token есть, но автообновление не срабатывает если модуль не установлен. Проверяй `expiry` в `/opt/data/state/google_token.json` перед использованием.
 
 ## ⚠️ Ограничения
 

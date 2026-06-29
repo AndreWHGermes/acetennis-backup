@@ -40,6 +40,38 @@ Hermes Agent v0.15+ has all the building blocks for complex architectures **with
 | **Scripts** | Bash/Python at `/opt/data/scripts/` |
 | **Events** | JSON event log for full audit trail |
 
+## ⚠️ Critical Constraint: Read-Only Core Filesystem
+
+**All files under `/opt/hermes/` are root-owned and read-only.** This is a fundamental deployment constraint in the Docker image:
+
+```
+/opt/hermes/.venv/               → root:root 555
+/opt/hermes/gateway/run.py       → root:root 444
+/opt/hermes/plugins/             → root:root 555
+/opt/hermes/tools/               → root:root 555
+```
+
+**What this means for extension:**
+
+| Attempt | Result |
+|---------|--------|
+| Modify `adapter.py`, `run.py`, or any Hermes source | ❌ Read-only, root-owned |
+| Add `.pth` file to venv site-packages | ❌ Directory read-only (555) |
+| `usercustomize.py` in user site-packages | ❌ `ENABLE_USER_SITE=False` in venv |
+| `PYTHONSTARTUP` via env | ❌ s6 container_environment read-only |
+| Symlink into site-packages | ❌ Permission denied |
+| `write_file` to `/opt/hermes/` | ❌ Protected by Hermes tool guard |
+
+**What DOES work:**
+
+| Approach | How |
+|----------|-----|
+| Files under `/opt/data/` | Fully writable — tools, configs, state, scripts |
+| Direct Telegram Bot API calls | Works from any context (subprocess, agent turn) using `/opt/data/.env` token |
+| `write_file` to `/opt/data/` | Unrestricted |
+| Cron jobs (no_agent scripts) | Scripts run as subprocess under gateway PID |
+| Hermes config.yaml | Mutable, loaded at startup |
+
 ## Architecture: Hermes Native
 
 ```
