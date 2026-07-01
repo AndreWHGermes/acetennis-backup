@@ -70,6 +70,76 @@ Always wrap in `@media (max-width: 781px)`. On desktop the class does nothing.
 
 **CRITICAL — WP container specificity:** WordPress generates high-specificity inline styles like `.wp-container-core-group-is-layout-xxx { grid-template-columns: repeat(4, minmax(0px, 1fr)); }`. To override, use `body .classname` (2 class selectors vs WP's 1) inside the `@media` block. Plain `.classname` with `!important` may not work because both selectors have 1 class — WP's comes later in the DOM.
 
+### CSS class rename patterns (pg- → gbm-, legacy classes → gbm-*)
+
+When renaming class prefixes across a full WordPress stack (CSS + JS + DB + plugin defaults), all FOUR layers must be updated in sync. See `references/css-class-rename-patterns.md` for the complete protocol including the systematic `str_replace()` table and the `gbm_migrate_legacy_mode_names()` migration function.
+
+**Critical order:** JS slider class checks (`slider-all` → `gbm-slider`, etc.) must be updated SIMULTANEOUSLY with DB content — if JS looks for `slider-all` but content has `gbm-slider`, the slider silently never initializes. No error, no console warning — just a block that doesn't slide.
+
+### GBM Architecture: CSS classes vs data-attributes
+
+**TL;DR — CSS classes via `registerBlockStyle()` is the correct approach. Data-attributes add overhead with no real benefit.**
+
+#### Current approach: CSS classes (recommended, keep it)
+
+GBM uses `registerBlockStyle()` — WordPress's native block style API. The mode class (`bm-card-hero`) is written into the block's `className` attribute and stored in `post_content`. On the frontend, WordPress adds it to the HTML automatically.
+
+**Pros:**
+- Zero PHP filters on frontend — no `render_block` overhead, no parsing
+- Works with block editor previews out of the box
+- Content survives plugin deactivation (CSS just stops applying)
+- Smallest possible post_content size
+
+**Cons:**
+- `className` is shared space — user-added classes mix with GBM classes
+- CSS selector `.bm-card-hero` can conflict with theme CSS at the same specificity level
+- The HTML element carries a class that has meaning only inside the plugin context
+
+#### Proposed alternative: data-attributes (not recommended)
+
+Instead of CSS classes, the frontend HTML would carry `data-gbm-mode="bm-card-hero"`. The mechanism would be:
+
+1. Store mode in `className` as before (required for editor preview)
+2. Add a `render_block` PHP filter that reads the class and writes `data-gbm-mode`
+3. CSS targets `[data-gbm-mode="bm-card-hero"]` instead of `.bm-card-hero`
+
+**Problems:**
+- **Extra PHP work on every page load** — `render_block` fires for every block, even cached pages
+- **Data loss risk** — if the PHP filter is broken, deactivated, or conflicts with another plugin, the data-attribute disappears and ALL CSS targeting it breaks silently
+- **No editor integration** — Gutenberg cannot render `data-gbm-mode` previews; classes are still needed for the editor
+- **Larger HTML output** — both class (for editor) and data-attribute (for CSS) on every block
+- **Same CSS specificity** — `[data-gbm-mode="X"]` has the same specificity (0,1,0) as `.bm-card-hero`. No CSS advantage.
+
+#### When data-attributes actually make sense
+
+Only ONE legitimate case: **JS reads the mode at runtime**. For example, if frontend.js needs to know which mode a block is in to configure Swiper differently (`data-gbm-mode="gbm-slider-3"` → 3 slides) — then adding a data-attribute via `render_block` makes sense because JS parsing `className` is fragile. The CSS itself should still target class selectors for performance.
+
+#### Recommendation
+
+- **Keep CSS classes** for styling (`[class*="bm-card-"]` or `.bm-card-hero`)
+- **Clean up the CSS** — remove `!important`, use specific selectors (`html .bm-card-hero`)
+- **If JS needs the mode** — add `data-gbm-mode` via a minimal `render_block` filter, but do NOT move CSS to data-attribute selectors
+- **Absolutely DO NOT** replace `registerBlockStyle()` with a custom attribute system — it breaks editor preview, adds PHP overhead, and gains nothing
+
+### editor.js: SelectControl вместо RadioControl
+
+С 29.06.2026 UI переведён с `RadioControl` (радиокнопки, занимают много места) на `SelectControl` (компактный выпадающий список). Изменения в `editor.js`:
+
+```javascript
+// Было:
+var RadioControl = wp.components.RadioControl;
+el( RadioControl, { label, selected, options, onChange } )
+
+// Стало:
+var SelectControl = wp.components.SelectControl;
+el( SelectControl, { label, value, options, onChange } )
+```
+
+**RadioControl → SelectControl differences:**
+- `selected` → `value` (prop name change)
+- RadioControl options: `{ label, value }` — same format for SelectControl
+- SelectControl takes less vertical space, especially with 7+ options
+
 ### Editor integration (editor.js)
 
 - Filters `blocks.registerBlockType` to add legacy attributes
@@ -865,7 +935,34 @@ See `references/php-block-content-editing.md` for programmatically modifying Gut
 - **Styled lists**: checkmark list (✓) and numbered circles with CSS counter
 - **Responsive table**: horizontal scroll on mobile via `.bm-table-wrap` wrapper
 
+## 🚚 Moving blocks between locations (theme → plugin, dir rename)
+
+When moving a custom Gutenberg block from a theme's `/blocks/` directory to a plugin, or when renaming a block's parent directory:
+
+1. **Copy the block directory** to the new location
+2. **Update block.json** — the `style`, `editorStyle`, and `render` paths are **relative to block.json itself** (e.g. `"file:./style.css"`), so they work from any location without changes
+3. **Remove `editorScript` from block.json** — instead pass it via the second parameter of `register_block_type()`:
+   ```php
+   wp_register_script("my-editor", plugins_url("index.js", __FILE__), [...], null, true);
+   register_block_type(__DIR__ . "/blocks/my-block", array(
+       "editor_script" => "my-editor",
+   ));
+   ```
+   ⚠️ Set `editor_script` during `init` (in the register call), NOT in `enqueue_block_editor_assets` — that's too late and WordPress will have already ignored it.
+4. **Remove block directory** from the old location
+5. **Remove old manual enqueue** code from the theme's `functions.php`/`register-blocks.php`
+6. **Deactivate/reactivate** the plugin to pick up the block
+7. **Keep the block name unchanged** (e.g. `gbm-template/card`) — existing pages using this block will keep working
+
+**Block name matters:** If you change `"name": "gbm-template/card"` to `"name": "bm/card"`, ALL existing pages using the old block will show "Block has been deleted or is unavailable" errors. Only rename when you also migrate post content.
+
+See `references/docker-deployment-patterns.md` for detailed SSH deployment patterns including base64 encoding for complex file writes.
+
 ## Pitfalls
+
+- **Theme/plugin rename breaks JS property syntax**: When renaming a prefix like `gblocks` → `gbm-template`, any JavaScript property name with a hyphen like `el.gbm-templateNavContainer` is a **SyntaxError** (`el.gbm - templateNavContainer` = subtraction). This silently kills the entire function. Properties on DOM elements must use camelCase: `el.gbmTemplateNavContainer`. Also affects dataset: `el.dataset.gbmTemplateSwiperPrepared` (not `el.dataset.gbm-templateSwiperPrepared`). **Always lint the JS after rename**: `node --check path/to/file.js`.
+
+- **CSS specificity trap for mobile grid modes**: Rules inside `#primary .entry-content` (specificity 0,1,1) beat class-only selectors like `.is-layout-grid.gbm-grid-2-mob` (specificity 0,2,0) because an ID selector beats two class selectors. Mobile grid overrides MUST use the same `#primary .entry-content` prefix. Also handle the `landing-grid-scroll` variant that JS adds to grids with >3 children.
 
 - **Splide → Swiper migration**: DOM structure changes, JSON options format differs
 - **`--post_content-file` WP-CLI bug**: use `CONTENT=$(cat file) && wp post update N --post_content="$CONTENT"` instead
@@ -883,6 +980,8 @@ See `references/php-block-content-editing.md` for programmatically modifying Gut
 - **DB updates without mysql CLI**: use `php -r 'global $wpdb; require "/var/www/html/wp-load.php"; $wpdb->update(...)'` inside the container — works even when `wp db query` fails due to missing mysql binary
 - **WP-CLI content update**: `--post_content-file` may produce empty content — use `CONTENT=$(cat file) && wp post update N --post_content="$CONTENT"` instead
 - **GBM rename pitfall**: when renaming a mode class, update BOTH the `newClasses` map in editor.js AND the `$migrations` map in PHP — otherwise existing posts lose their mode
+- **Duplicate rows in wp_gblocks_block_modes**: `gbm_seed_default_modes()` with `$wpdb->replace()` creates duplicates when old entries aren't cleared. Check with `SELECT COUNT(*) FROM wp_gblocks_block_modes GROUP BY block_name, option_class HAVING COUNT(*) > 1`. Clean with `DELETE FROM wp_gblocks_block_modes WHERE option_class IN ('slider-mobile','slider-all','mobile-hide','scroll-row','scroll-row-mini','slider-pc-2','slider-pc-3','quote-accent','mobile-stack-2')`. Fix: check existence before insert.
+- **Slider JS class check mismatch**: After renaming `slider-all` → `gbm-slider`, `slider-pc-3` → `gbm-slider-3` etc., the JS in `gutenberg-scripts.js` still checks `el.classList.contains('slider-all')`. The slider silently never initializes — no console error. Fix: update ALL `.contains()` checks in JS simultaneously with DB content changes. Symptom: block has `swiper` class but no `swiper-initialized`.
 - **Conflicting theme slider.js**: если в теме WordPress есть свой `slider.js`, который ищет `.swiper` через `document.querySelectorAll('.swiper')` и создаёт Swiper поверх существующего — он перебивает конфигурацию gblocks. Симптомы: `loop: true` (вместо `false`), autoplay включается, breakpoints ломаются. Фикс: закомментировать enqueue theme slider.js в functions.php темы, оставить только gblocks frontend.js
 - **Смотреть технические отступы (padding, margin, gap) в CSS-коде, не в браузере.** Фёдор явно запретил визуальную проверку через скриншоты/браузер для технических CSS-значений. Для этого есть grep/read_file по CSS файлам темы и плагинов. Исключение — визуальные проверки вёрстки (Critic) по команде. Если Фёдор спрашивает "какой padding у блока" — ответ из CSS кода, а не через браузер.
 - **gbm-scroll (CSS scroll) vs gbm-slider (Swiper) — разная природа.** `slidesOffsetBefore/After` работает только в Swiper. Для `gbm-scroll`/`gbm-scroll-sm` отступ задаётся через CSS `padding-left/padding-right` на контейнере. Не путать. Диагностика: если "первый слайд от края" — для Swiper смотреть `slidesOffsetBefore`, для scroll — CSS `padding`.

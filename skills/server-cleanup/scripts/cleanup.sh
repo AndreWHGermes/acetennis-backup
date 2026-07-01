@@ -5,8 +5,14 @@ set -euo pipefail
 # Usage: ./cleanup.sh
 # Designed for cron: runs all steps, skips unavailable subsystems gracefully.
 # Extended: Docker, state.db backups, old kernels, SSH remote support.
+# NOTE: After patching this skill's script, re-copy to the installed location:
+#   cp "$(skill_view server-cleanup file_path=scripts/cleanup.sh)/scripts/cleanup.sh" /opt/data/scripts/cleanup.sh
 
-HOME_DIR="${HOME:-/opt/data}"
+HOME_DIR="${HOME:-/opt/data/home}"
+# ROOT_DIR — parent of HOME, where data-level caches and state.db live
+# in container setups (e.g. HOME=/opt/data/home, ROOT=/opt/data)
+ROOT_DIR="$(dirname "$HOME_DIR")"
+[ "$ROOT_DIR" = "/" ] && ROOT_DIR="$HOME_DIR"  # bare-metal: HOME is the root
 REPORT=""
 
 cleanup_tmp() {
@@ -36,6 +42,10 @@ cleanup_lang_caches() {
   local pip_before="" pip_after=""
   pip cache purge 2>/dev/null || pip3 cache purge 2>/dev/null || true
   uv cache clean 2>/dev/null || true
+  # Also clean root-level uv cache if ROOT != HOME (container setups)
+  if [ "$ROOT_DIR" != "$HOME_DIR" ] && [ -d "$ROOT_DIR/.cache/uv" ]; then
+    rm -rf "$ROOT_DIR/.cache/uv"/* 2>/dev/null || true
+  fi
   npm cache clean --force 2>/dev/null || true
   pnpm store prune 2>/dev/null || true
   yarn cache clean 2>/dev/null || true
@@ -55,7 +65,13 @@ cleanup_journal() {
 }
 
 cleanup_hermes_caches() {
-  for dir in "$HOME_DIR/image_cache" "$HOME_DIR/cache"; do
+  # Check at BOTH HOME level and ROOT level — caches often live at
+  # the data root (parent of HOME) in container setups
+  local cache_targets=("$HOME_DIR/image_cache" "$HOME_DIR/cache")
+  if [ "$ROOT_DIR" != "$HOME_DIR" ]; then
+    cache_targets+=("$ROOT_DIR/image_cache" "$ROOT_DIR/cache")
+  fi
+  for dir in "${cache_targets[@]}"; do
     [ -d "$dir" ] || continue
     local before
     before=$(du -sh "$dir" 2>/dev/null | cut -f1)
@@ -63,7 +79,7 @@ cleanup_hermes_caches() {
     find "$dir" -type d -empty -delete 2>/dev/null || true
     local after
     after=$(du -sh "$dir" 2>/dev/null | cut -f1)
-    REPORT="${REPORT}• $dir: ${before} → ${after}\n"
+    REPORT="${REPORT}• $dir: ${before} → ${after}\\n"
   done
   # other profiles
   while IFS= read -r dir; do
@@ -73,14 +89,33 @@ cleanup_hermes_caches() {
     find "$dir" -type f -mtime +7 -delete 2>/dev/null || true
     find "$dir" -type d -empty -delete 2>/dev/null || true
     after=$(du -sh "$dir" 2>/dev/null | cut -f1)
-    REPORT="${REPORT}• $dir: ${before} → ${after}\n"
+    REPORT="${REPORT}• $dir: ${before} → ${after}\\n"
   done < <(find "$HOME_DIR/profiles" -maxdepth 3 \( -name image_cache -o -name cache \) -type d 2>/dev/null || true)
+  # also check profiles under ROOT_DIR if different
+  if [ "$ROOT_DIR" != "$HOME_DIR" ]; then
+    while IFS= read -r dir; do
+      [ -d "$dir" ] || continue
+      local before after
+      before=$(du -sh "$dir" 2>/dev/null | cut -f1)
+      find "$dir" -type f -mtime +7 -delete 2>/dev/null || true
+      find "$dir" -type d -empty -delete 2>/dev/null || true
+      after=$(du -sh "$dir" 2>/dev/null | cut -f1)
+      REPORT="${REPORT}• $dir: ${before} → ${after}\\n"
+    done < <(find "$ROOT_DIR/profiles" -maxdepth 3 \( -name image_cache -o -name cache \) -type d 2>/dev/null || true)
+  fi
 }
 
 cleanup_old_logs() {
   local count
   count=$(find "$HOME_DIR" -maxdepth 3 -name "*.log" -mtime +14 -delete -print 2>/dev/null | wc -l)
-  REPORT="${REPORT}• Old log files (*.log >14d): ${count} deleted\n"
+  # Also clean root-level logs (e.g. /opt/data/logs/ in container setups)
+  if [ "$ROOT_DIR" != "$HOME_DIR" ] && [ -d "$ROOT_DIR/logs" ]; then
+    local root_count
+    root_count=$(find "$ROOT_DIR/logs" -maxdepth 2 -name "*.log.*" -mtime +7 -delete -print 2>/dev/null | wc -l)
+    root_count=$((root_count + $(find "$ROOT_DIR/logs" -maxdepth 2 -name "*.log" -mtime +14 -delete -print 2>/dev/null | wc -l)))
+    count=$((count + root_count))
+  fi
+  REPORT="${REPORT}• Old log files (*.log >14d): ${count} deleted\\n"
 }
 
 cleanup_docker() {
@@ -102,7 +137,7 @@ cleanup_docker() {
 
 cleanup_state_db_copies() {
   local count=0 size=0
-  # Remove .new and .backup copies — never touch state.db itself
+  # Check HOME-level .hermes dir first
   for f in "$HOME_DIR/.hermes/state.db.new" "$HOME_DIR/.hermes/state.db.backup"*; do
     [ -f "$f" ] || continue
     s=$(stat -c%s "$f" 2>/dev/null || echo 0)
@@ -110,14 +145,29 @@ cleanup_state_db_copies() {
     rm -f "$f" 2>/dev/null || true
     count=$((count + 1))
   done
-  # Remove pre-restart backup directory
-  if [ -d "$HOME_DIR/hermes-pre-restart-backup" ]; then
-    local dir_size
-    dir_size=$(du -sh "$HOME_DIR/hermes-pre-restart-backup" 2>/dev/null | cut -f1)
-    rm -rf "$HOME_DIR/hermes-pre-restart-backup" 2>/dev/null || true
-    REPORT="${REPORT}• state.db copies: ${count} files + pre-restart-backup (${dir_size}) removed\n"
+  # Also check root-level state.db backups (container setups: state.db lives at /opt/data/)
+  if [ "$ROOT_DIR" != "$HOME_DIR" ]; then
+    for f in "$ROOT_DIR/state.db.new" "$ROOT_DIR/state.db.backup"* "$ROOT_DIR/state.db.corrupt."* "$ROOT_DIR/state.db.repair_bak" "$ROOT_DIR/state.db.vac_bak-"* "$ROOT_DIR/state.db.recovered"*; do
+      [ -f "$f" ] || continue
+      s=$(stat -c%s "$f" 2>/dev/null || echo 0)
+      size=$((size + s))
+      rm -f "$f" 2>/dev/null || true
+      count=$((count + 1))
+    done
+  fi
+  # Remove pre-restart backup directory (at either level)
+  for d in "$HOME_DIR/hermes-pre-restart-backup" "$ROOT_DIR/hermes-pre-restart-backup"; do
+    if [ -d "$d" ]; then
+      local dir_size
+      dir_size=$(du -sh "$d" 2>/dev/null | cut -f1)
+      rm -rf "$d" 2>/dev/null || true
+      REPORT="${REPORT}• state.db copies: pre-restart-backup (${dir_size}) removed from $d\\n"
+    fi
+  done
+  if [ "$count" -gt 0 ]; then
+    REPORT="${REPORT}• state.db copies: ${count} files cleaned\\n"
   else
-    REPORT="${REPORT}• state.db copies: ${count} files (none or cleaned)\n"
+    REPORT="${REPORT}• state.db copies: 0 files (none or cleaned)\\n"
   fi
 }
 

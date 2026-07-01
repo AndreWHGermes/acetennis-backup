@@ -1,0 +1,152 @@
+/* Card block — frontend styles, loads on both editor and frontend */
+
+.wp-block-gbm-template-card {
+	background: var(--bg-surface);
+	border-radius: var(--content-card-radius);
+	padding: var(--content-card-padding);
+	box-shadow: var(--content-card-shadow);
+	overflow: hidden;
+	position: relative;
+	color: var(--text-primary);
+	background-size: cover;
+	background-repeat: no-repeat;
+	background-position: center;
+	min-height: 0;
+}
+
+.wp-block-gbm-template-card.is-layout-flow {
+	display: block;
+}
+
+/* Inner container (for content) */
+.wp-block-gbm-template-card__inner {
+	display: flex;
+	flex-direction: column;
+	min-height: 100%;
+	gap: var(--space-md);
+	position: relative;
+	z-index: 2;
+}
+
+.wp-block-gbm-template-card__inner > * {
+	margin: 0;
+	min-width: 0;
+}
+
+/* Overlay for background images */
+.wp-block-gbm-template-card__overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+}
+
+/* Outline modifiers */
+.wp-block-gbm-template-card.outline {
+	border: var(--line-thin) solid color-mix(in srgb, var(--surface-lighter) 35%, transparent);
+	background: transparent;
+	box-shadow: none;
+}
+
+.wp-block-gbm-template-card.outline-muted {
+	border: var(--line-thin) solid color-mix(in srgb, var(--surface-darker) 35%, transparent);
+	background: transparent;
+	box-shadow: none;
+}
+
+.wp-block-gbm-template-card.outline-accent {
+	border: var(--line-thin) solid color-mix(in srgb, var(--accent) var(--card-outline-accent-opacity), transparent);
+	background: transparent;
+	box-shadow: none;
+}
+
+.wp-block-gbm-template-card.outline-ghost {
+	border: var(--line-thin) solid transparent;
+	background: transparent;
+	box-shadow: none;
+}
+
+/* Ghost modifier */
+.wp-block-gbm-template-card.ghost {
+	background: transparent;
+	box-shadow: none;
+}
+
+/* No shadow modifier */
+.wp-block-gbm-template-card.noshadow {
+	box-shadow: none;
+}
+
+/* Gradient variants — overlay gradient via ::before */
+.wp-block-gbm-template-card.gradient-brand::before,
+.wp-block-gbm-template-card.gradient-accent::before,
+.wp-block-gbm-template-card.gradient-neutral::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+}
+
+.wp-block-gbm-template-card.gradient-brand::before {
+	background: linear-gradient(90deg,
+		color-mix(in srgb, var(--brand-darker) 90%, transparent) 0%,
+		color-mix(in srgb, var(--brand-darker) 90%, transparent) 30%,
+		transparent 100%
+	);
+}
+
+.wp-block-gbm-template-card.gradient-accent::before {
+	background: linear-gradient(90deg,
+		color-mix(in srgb, var(--accent-darker) 90%, transparent) 0%,
+		color-mix(in srgb, var(--accent-darker) 90%, transparent) 30%,
+		transparent 100%
+	);
+}
+
+.wp-block-gbm-template-card.gradient-neutral::before {
+	background: linear-gradient(90deg,
+		color-mix(in srgb, var(--neutral-darker) 90%, transparent) 0%,
+		color-mix(in srgb, var(--neutral-darker) 90%, transparent) 30%,
+		transparent 100%
+	);
+}
+
+/* Heading/text inside cards */
+.wp-block-gbm-template-card .wp-block-heading,
+.wp-block-gbm-template-card h1,
+.wp-block-gbm-template-card h2,
+.wp-block-gbm-template-card h3,
+.wp-block-gbm-template-card h4,
+.wp-block-gbm-template-card h5,
+.wp-block-gbm-template-card h6 {
+	margin: 0;
+	max-width: 100%;
+	overflow-wrap: normal;
+	word-break: normal;
+	hyphens: none;
+}
+
+.wp-block-gbm-template-card p,
+.wp-block-gbm-template-card li,
+.wp-block-gbm-template-card a {
+	max-width: 100%;
+	overflow-wrap: normal;
+	word-break: normal;
+	hyphens: none;
+}
+
+.wp-block-gbm-template-card .section-header {
+	color: var(--accent);
+}
+
+/* Responsive padding */
+@media (max-width: 768px) {
+	.wp-block-gbm-template-card {
+		padding: var(--content-card-padding-mobile);
+	}
+
+	.wp-block-gbm-template-card__inner {
+		gap: var(--space-sm);
+	}
+}

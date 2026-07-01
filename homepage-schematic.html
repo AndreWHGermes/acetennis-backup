@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Теннисная школа Ace — схема главной</title>
+<style>
+/* === RESET === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #000;
+  background: #fff;
+  line-height: 1.5;
+}
+
+/* === GRID SYSTEM === */
+.page-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 20px;
+}
+
+/* Grid helpers */
+.col-full { grid-column: 1 / -1; }
+.col-6    { grid-column: span 6; }
+.col-4    { grid-column: span 4; }
+.col-3    { grid-column: span 3; }
+
+/* === BLOCK STYLES (schematic, black & white) === */
+.block {
+  border: 2px solid #000;
+  padding: 20px;
+  position: relative;
+}
+
+.block-label {
+  position: absolute;
+  top: -11px;
+  left: 12px;
+  background: #fff;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Cover / Hero */
+.block-hero {
+  border-width: 3px;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 60px 40px;
+}
+
+.block-hero h1 {
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.block-hero p {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+/* Placeholder image */
+.placeholder-img {
+  border: 1px dashed #888;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #888;
+  min-height: 160px;
+  width: 100%;
+}
+
+.placeholder-img.small {
+  min-height: 100px;
+}
+
+.placeholder-img.tall {
+  min-height: 220px;
+}
+
+/* Content inside blocks */
+.block h2 {
+  font-size: 22px;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.block h3 {
+  font-size: 17px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.block p {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.block ul, .block ol {
+  font-size: 14px;
+  padding-left: 18px;
+  margin-bottom: 6px;
+}
+
+.block li {
+  margin-bottom: 3px;
+}
+
+.block table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 8px 0;
+}
+
+.block th, .block td {
+  border: 1px solid #888;
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.block th {
+  background: #e8e8e8;
+  font-weight: 600;
+}
+
+.block blockquote {
+  border-left: 3px solid #000;
+  padding: 8px 14px;
+  margin: 10px 0;
+  font-size: 14px;
+  font-style: italic;
+  background: #f6f6f6;
+}
+
+.block blockquote::before {
+  content: '"';
+  font-size: 24px;
+  line-height: 0;
+  vertical-align: -6px;
+}
+
+/* Labels */
+.value-tag {
+  display: inline-block;
+  border: 1px solid #000;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: 4px;
+  margin-bottom: 4px;
+}
+
+/* Buttons */
+.btn-schematic {
+  display: inline-block;
+  border: 2px solid #000;
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  cursor: default;
+  margin: 4px 4px 4px 0;
+}
+
+.btn-schematic.small {
+  padding: 4px 12px;
+  font-size: 11px;
+}
+
+/* Card inside grid */
+.card-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid #888;
+  padding: 14px;
+}
+
+.card h3 {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.card p, .card li {
+  font-size: 13px;
+}
+
+/* FAQ */
+.faq-item {
+  border-bottom: 1px solid #ccc;
+  padding: 10px 0;
+}
+
+.faq-q {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.faq-a {
+  font-size: 13px;
+  color: #444;
+}
+
+/* Footer */
+.footer {
+  border-top: 2px solid #000;
+  padding: 20px 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .page-grid { gap: 14px; }
+  .col-6, .col-4, .col-3 { grid-column: span 12; }
+  .card-grid-3, .card-grid-2 { grid-template-columns: 1fr; }
+  .block-hero h1 { font-size: 26px; }
+  .block-hero p { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-grid">
+
+  <!-- ===== 1. HERO / COVER ===== -->
+  <div class="col-full block block-hero">
+    <span class="block-label">Hero (Cover)</span>
+    <div class="placeholder-img" style="max-width:80px; min-height:80px; border-radius:50%; margin-bottom:16px;">
+      Logo placeholder
+    </div>
+    <h1>Большой теннис в СПб<br>для взрослых и детей</h1>
+    <p><strong>Клуб Ace.</strong> Хасанская ул., 19</p>
+    <p style="font-size:14px; max-width:500px; margin-top:8px;">
+      Теннис — это не магия. Это система, алгоритмы и проверенные методики.
+    </p>
+    <p style="font-size:14px; margin-top:4px;">
+      Два направления: <strong>взрослые</strong> и <strong>дети (4–18 лет)</strong>.<br>
+      Группы · Мини-группы · Индивидуально · Сплит
+    </p>
+    <div style="margin-top:16px;">
+      <span class="btn-schematic">Записаться на пробную</span>
+      <span class="btn-schematic">Консультация</span>
+    </div>
+    <p style="margin-top:12px; font-size:13px;">📞 +7 (812) 960-29-90 &nbsp;|&nbsp; 📱 WhatsApp</p>
+  </div>
+
+  <!-- ===== 2. О ШКОЛЕ + ЦЕННОСТИ ===== -->
+  <div class="col-6 block">
+    <span class="block-label">Media &amp; Text</span>
+    <div class="placeholder-img small" style="margin-bottom:10px;">Photo: клуб / корт</div>
+    <h2>О школе</h2>
+    <p>Санкт-Петербург, Хасанская ул., 19. Единственная в своём роде школа большого тенниса в городе.</p>
+    <p>Штат из нескольких тренеров, работающих по единой методике. Серьёзное обучение любителей — с реальным результатом и учётом индивидуальных особенностей каждого.</p>
+    <p style="margin-top:6px;"><strong>Форматы:</strong> группы, мини-группа (NTRP 2.5–4.0), индивидуально, сплит — и для взрослых, и для детей.</p>
+  </div>
+
+  <div class="col-6 block">
+    <span class="block-label">Ценности школы</span>
+    <div style="margin-bottom:8px;">
+      <span class="value-tag">Уникальный проект</span>
+      <span class="value-tag">Несколько тренеров</span>
+      <span class="value-tag">Единая методика</span>
+      <span class="value-tag">Индивидуальный подход</span>
+    </div>
+    <ul>
+      <li><strong>Уникальность:</strong> второй такой организации в Санкт-Петербурге не существует</li>
+      <li><strong>Аудитория:</strong> целеустремлённые, платёжеспособные, лояльные люди</li>
+      <li><strong>Атмосфера:</strong> комфортная и дружелюбная, без «пафоса»</li>
+      <li><strong>Автоматизация:</strong> вся система записи и проведения полностью автоматизирована — никаких личных звонков</li>
+      <li><strong>Отбор:</strong> не пускаем тех, кто не хочет учиться, но поддерживаем тех, кто хочет играть в удовольствие после базы</li>
+    </ul>
+  </div>
+
+  <!-- ===== 3. ДВА НАПРАВЛЕНИЯ: ВЗРОСЛЫЕ И ДЕТИ ===== -->
+  <div class="col-full block">
+    <span class="block-label">2 колонки</span>
+    <h2>Два направления — один подход к качеству</h2>
+
+    <div class="card-grid-2">
+      <div class="card" style="border:2px solid #000;">
+        <h3>🎾 Взрослые</h3>
+        <p style="font-size:13px; font-weight:600;">Обучение взрослых любительскому теннису с нуля.</p>
+        <p style="font-size:13px;">Отдельное направление, которое мы профессионально развиваем уже много лет.</p>
+        <ul>
+          <li>Можно прийти <strong>с нуля</strong> — научим по нашей системе максимально быстро и правильно</li>
+          <li>Можно прийти <strong>с опытом</strong> — сразу в более сильную группу по уровню</li>
+          <li>Система: алгоритмы, а не «набивай руку»</li>
+        </ul>
+        <p style="margin-top:8px; font-size:14px; font-weight:600;">⬇ Идёт набор взрослой группы</p>
+        <span class="btn-schematic small">Записаться взрослым</span>
+      </div>
+
+      <div class="card" style="border:2px solid #000;">
+        <h3>🎾 Дети (4–18 лет)</h3>
+        <p style="font-size:13px;">Группы разных возрастов — от малышей до подростков.</p>
+        <ul>
+          <li><strong>4–7 лет:</strong> адаптация, координация, игровой формат</li>
+          <li><strong>8–12 лет:</strong> базовая техника, первые удары</li>
+          <li><strong>13–18 лет:</strong> углублённая техника, тактика, соревнования</li>
+          <li>До 8 человек, 2+ тренера на группу</li>
+        </ul>
+        <p style="margin-top:8px; font-size:14px; font-weight:600;">⬇ Набираем детей на новый сезон — любого возраста</p>
+        <span class="btn-schematic small">Записать ребёнка</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 4. ПРОЦЕСС ОБУЧЕНИЯ ===== -->
+  <div class="col-full block">
+    <span class="block-label">3 колонки</span>
+    <h2>Как построено обучение</h2>
+
+    <div class="card-grid-3">
+      <div class="card">
+        <p style="font-weight:600;">📋 Диагностика</p>
+        <p style="font-size:12px;">Определяем ваш реальный уровень. Не по словам, а по делу. Тренер оценивает и подбирает группу строго по критериям.</p>
+      </div>
+      <div class="card">
+        <p style="font-weight:600;">📈 Системный рост</p>
+        <p style="font-size:12px;">Единая методика для всех тренеров. Переход между уровнями — только через сдачу нормативов и решение тренера. Без «самозапись куда хочу».</p>
+      </div>
+      <div class="card">
+        <p style="font-weight:600;">🎥 Видеоподдержка</p>
+        <p style="font-size:12px;">Видеоанализ техники + регулярные видеоуроки. Прогресс не останавливается между тренировками.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 5. СИСТЕМА ПЕРЕХОДА МЕЖДУ УРОВНЯМИ ===== -->
+  <div class="col-6 block">
+    <span class="block-label">Критерии перехода</span>
+    <h2>Как перейти на следующий уровень</h2>
+    <p>У нас строгие критерии — нельзя просто «попроситься» в более сильную группу.</p>
+    <ul>
+      <li>Переход только по решению тренера</li>
+      <li>Ученик должен сдать нормативы и доказать свой уровень</li>
+      <li>Нельзя попасть в группу не своего уровня</li>
+      <li>Если техника критически неверная — предложим базу с новичками/средними или индивидуальные занятия для коррекции</li>
+    </ul>
+    <p style="margin-top:6px;"><span class="value-tag">Строгий отбор</span><span class="value-tag">Только по решению тренера</span><span class="value-tag">Нормативы</span></p>
+  </div>
+
+  <!-- ===== 6. ТРИ ФОРМАТА ===== -->
+  <div class="col-full block">
+    <span class="block-label">3 колонки</span>
+    <h2>Три формата тренировок</h2>
+
+    <div class="card-grid-3">
+      <div class="card">
+        <h3>🟢 Групповые</h3>
+        <p><strong>Цена:</strong> доступная</p>
+        <p><strong>Состав:</strong> до 6/4 чел.</p>
+        <ul>
+          <li>Игровая практика, движение</li>
+          <li>Работа над техникой</li>
+          <li>Теннисная физподготовка</li>
+          <li>Командный дух</li>
+        </ul>
+        <p style="margin-top:6px; font-size:12px;">Для активного отдыха и регулярной игры</p>
+        <span class="btn-schematic small">Подробнее →</span>
+      </div>
+
+      <div class="card">
+        <h3>🔵 Мини-группа</h3>
+        <p><strong>NTRP 2.5–4.0</strong> · до 3 чел.</p>
+        <p><strong>Цена:</strong> средняя</p>
+        <ul>
+          <li>Иерархическое развитие техники</li>
+          <li>Коррекция ошибок кратчайшим путём</li>
+          <li>Подводящие упражнения</li>
+          <li>Игровые серии</li>
+        </ul>
+        <p style="margin-top:6px; font-size:12px;">Для системного прогресса после базы</p>
+        <span class="btn-schematic small">Подробнее →</span>
+      </div>
+
+      <div class="card">
+        <h3>🟣 Индивидуально / Сплит</h3>
+        <p><strong>Цена:</strong> премиум</p>
+        <p><strong>Состав:</strong> 1–2 + тренер</p>
+        <ul>
+          <li>Любая ваша цель</li>
+          <li>Подготовка к турнирам</li>
+          <li>Спарринг с тренером</li>
+          <li>Видеоанализ + ДЗ</li>
+        </ul>
+        <p style="margin-top:6px; font-size:12px;">Максимум внимания, никакой воды</p>
+        <span class="btn-schematic small">Подробнее →</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 7. УРОВНИ NTRP ===== -->
+  <div class="col-full block">
+    <span class="block-label">Таблица</span>
+    <h2>Система уровней (NTRP)</h2>
+    <p style="font-size:13px; margin-bottom:8px;">5 игровых групп. Вы с теми, кто играет примерно как вы. Никому не скучно, никому не слишком сложно.</p>
+
+    <table>
+      <thead>
+        <tr><th>Уровень</th><th>NTRP</th><th>Описание</th><th>Что делать</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>0/1</strong></td><td>0–1.0</td><td>С нуля или пару раз на корте</td><td>Группа новичков</td></tr>
+        <tr><td><strong>1.5</strong></td><td>1.5–2.0</td><td>Стоят на корте, держат мяч, техника «сырая»</td><td>Группа</td></tr>
+        <tr><td><strong>2</strong></td><td>2.5–3.0</td><td>Удары стабильны, не хватает глубины и тактики</td><td>Группа / Мини-группа</td></tr>
+        <tr><td><strong>3</strong></td><td>3.0–4.0</td><td>Контролируют игру, варьируют удары</td><td>Группа / Мини-группа</td></tr>
+        <tr><td><strong>4</strong></td><td>4.0+</td><td>Мастерс. Сильные игроки, соревнования</td><td>Группа / Индивидуально</td></tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:10px; border:1px dashed #888; padding:10px;">
+      <p style="font-size:13px;"><strong>🔵 Мини-группа:</strong> NTRP 2.5–4.0, до 3 человек. Система от ключевых элементов к деталям.</p>
+    </div>
+  </div>
+
+  <!-- ===== 8. КОГДА КАКОЙ ФОРМАТ ВЫБРАТЬ + БАЗА ===== -->
+  <div class="col-6 block">
+    <span class="block-label">Логика выбора</span>
+    <h2>После базы: как выбрать формат</h2>
+    <p>После получения базовых навыков мы предлагаем выбор:</p>
+    <ul>
+      <li><strong>1 раз в неделю →</strong> группа. Играть, закреплять базу, получать удовольствие</li>
+      <li><strong>2–3 раза в неделю →</strong> добавляйте мини-группу или индивидуально для техники. Иначе прогресс не будет ярко выраженным</li>
+    </ul>
+    <p style="margin-top:6px; font-size:13px;">Так спроектировано, чтобы каждый рос в своём темпе — без перегрузок и без топтания на месте.</p>
+  </div>
+
+  <div class="col-6 block">
+    <span class="block-label">Чек-лист</span>
+    <h2>Кому какой формат</h2>
+    <table>
+      <tr><th>Формат</th><th>Если вы...</th></tr>
+      <tr><td>🟢 Группа</td><td>Начинаете, нужна практика, командный дух, баланс цены</td></tr>
+      <tr><td>🔵 Мини-группа</td><td>NTRP 2.5–4.0, есть ошибки, хотите системного прогресса</td></tr>
+      <tr><td>🟣 Инд./Сплит</td><td>Конкретная цель, гибкое расписание, готовы инвестировать</td></tr>
+    </table>
+  </div>
+
+  <!-- ===== 9. ПОВЕДЕНЧЕСКИЕ КРИТЕРИИ ===== -->
+  <div class="col-full block">
+    <span class="block-label">Правила клуба</span>
+    <h2>Поведенческие критерии</h2>
+    <p>Мы можем попрощаться с учеником, если он нарушает внутренние правила клуба:</p>
+    <div class="card-grid-3" style="margin-top:8px;">
+      <div class="card">
+        <p style="font-weight:600;">❌ Неуважение к окружающим</p>
+        <p style="font-size:12px;">Грубость, токсичность, неуважение к другим ученикам</p>
+      </div>
+      <div class="card">
+        <p style="font-weight:600;">❌ Неподчинение тренеру</p>
+        <p style="font-size:12px;">Игнорирование установок, нарушение субординации</p>
+      </div>
+      <div class="card">
+        <p style="font-weight:600;">❌ Нарушение правил клуба</p>
+        <p style="font-size:12px;">Систематическое нарушение внутреннего распорядка</p>
+      </div>
+    </div>
+    <p style="margin-top:8px; font-size:13px;">Мы не пускаем людей, которые не хотят учиться. Но поддерживаем тех, кто хочет играть в своё удовольствие после достижения базы — для них формируем комфортные составы.</p>
+  </div>
+
+  <!-- ===== 10. ВИДЕОУРОКИ ===== -->
+  <div class="col-6 block">
+    <span class="block-label">Media &amp; Text</span>
+    <div class="placeholder-img small" style="margin-bottom:10px;">YouTube / Instagram preview</div>
+    <h2>🎥 Регулярные видеоуроки</h2>
+    <ul>
+      <li>Разбор элементов техники</li>
+      <li>Упражнения для самостоятельной работы</li>
+      <li>Типичные ошибки и исправление</li>
+      <li>Тактические схемы</li>
+    </ul>
+    <p style="font-size:13px;">📺 YouTube: [ссылка] &nbsp; 📸 Instagram: [ссылка]</p>
+    <p style="font-size:12px; margin-top:4px;">Смотрите между тренировками — не теряете форму.</p>
+  </div>
+
+  <!-- ===== 11. ВИДЕОАНАЛИЗ ===== -->
+  <div class="col-6 block">
+    <span class="block-label">Как это работает</span>
+    <h2>📹 Видеоанализ техники</h2>
+    <ol>
+      <li>Записываем технику до начала</li>
+      <li>Разбираем с замедлением и комментариями</li>
+      <li>Даём упражнения под ваши ошибки</li>
+      <li>Снимаем прогресс «до и после»</li>
+    </ol>
+    <p style="margin-top:6px; font-size:13px;"><strong>Входит во все форматы</strong> — от группы до индивидуальных.</p>
+    <blockquote>Пришлите видео своего удара — скажем, что исправлять. Бесплатно.</blockquote>
+  </div>
+
+  <!-- ===== 12. АВТОМАТИЗАЦИЯ ===== -->
+  <div class="col-full block">
+    <span class="block-label">Удобство</span>
+    <h2>Полностью автоматизированный процесс</h2>
+    <div class="card-grid-3">
+      <div class="card">
+        <p style="font-weight:600;">📱 Запись</p>
+        <p style="font-size:12px;">Вся запись онлайн. Никаких личных звонков.</p>
+      </div>
+      <div class="card">
+        <p style="font-weight:600;">🔔 Напоминания</p>
+        <p style="font-size:12px;">Автоматические уведомления о тренировках.</p>
+      </div>
+      <div class="card">
+        <p style="font-weight:600;">📊 Учёт</p>
+        <p style="font-size:12px;">Статистика посещений и прогресса в личном кабинете.</p>
+      </div>
+    </div>
+    <p style="margin-top:8px; font-size:13px;">Процесс организован максимально удобно — от записи до оплаты. Всё через один канал, без бюрократии.</p>
+  </div>
+
+  <!-- ===== 13. ОТЗЫВЫ ===== -->
+  <div class="col-full block">
+    <span class="block-label">Цитаты / 2 колонки</span>
+    <h2>Реальные отзывы учеников</h2>
+    <p style="font-size:13px;">Яндекс.Карты, клуб «Эйс» (Хасанская ул., 19)</p>
+
+    <div class="card-grid-2" style="margin-top:8px;">
+      <div class="card">
+        <blockquote style="margin:0;">Пришёл в группу новичков, думал — буду стоять и бить. А тут система. Тренер объяснил, почему машу ракеткой не так. Через три месяца обыгрываю друзей.</blockquote>
+      </div>
+      <div class="card">
+        <blockquote style="margin:0;">Ходил в обычную группу полгода. Прогресс встал. Перешёл в мини-группу — за месяц убрал косяки, которые годами не мог исправить.</blockquote>
+      </div>
+      <div class="card">
+        <blockquote style="margin:0;">Занимаемся в мини-группе втроём. Идеально: не дорого, внимания — вагон.</blockquote>
+      </div>
+      <div class="card">
+        <blockquote style="margin:0;">Сплит с мужем — лучшее решение. Тренируемся вместе, дешевле, чем двоим по отдельности.</blockquote>
+      </div>
+    </div>
+
+    <p style="margin-top:8px;"><span class="btn-schematic small">Читать все отзывы на Яндекс.Картах →</span></p>
+  </div>
+
+  <!-- ===== 14. FAQ ===== -->
+  <div class="col-full block">
+    <span class="block-label">FAQ</span>
+    <h2>Часто задаваемые вопросы</h2>
+
+    <div class="faq-item">
+      <p class="faq-q">🎾 Никогда не держал ракетку. С чего начать?</p>
+      <p class="faq-a">Группа новичков (уровень 0/1). Через пару месяцев будете держать мяч в игре.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">🎾 Сколько нужно занятий до результата?</p>
+      <p class="faq-a">Первые изменения — через 3–4 тренировки. Уверенная игра — 2–3 месяца.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">🎾 Чувствую, что топчусь на месте. Что делать?</p>
+      <p class="faq-a">Добавьте мини-группу раз в неделю. Тренер разберёт технику «на винтики».</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">🎾 Могу ли я перейти в более сильную группу, если считаю, что дорос?</p>
+      <p class="faq-a">Решение принимает только тренер. Нужно сдать нормативы и доказать уровень. Самозапись в группу не своего уровня невозможна.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">🎾 Что если я научился играть, но техника критически неверная?</p>
+      <p class="faq-a">Предложим начать базу с новичками/средними или взять индивидуальные занятия для коррекции техники до необходимого минимума.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">🎾 Ребёнок 6 лет, не занимался спортом. Не рано?</p>
+      <p class="faq-a">Самое время. Группы 4–7 лет — адаптация, координация, игровой формат.</p>
+    </div>
+  </div>
+
+  <!-- ===== 15. CTA + КОНТАКТЫ ===== -->
+  <div class="col-full block block-hero" style="min-height:200px;">
+    <span class="block-label">CTA (Cover)</span>
+    <h2>🎾 Хватит читать. Выходите на корт.</h2>
+    <p>Пробная тренировка — с видеоанализом техники.</p>
+    <div style="margin-top:12px;">
+      <span class="btn-schematic">Записаться на пробную</span>
+      <span class="btn-schematic">Консультация</span>
+    </div>
+    <p style="margin-top:14px; font-size:13px;">
+      📍 Хасанская ул., 19 &nbsp;·&nbsp; 📞 +7 (812) 960-29-90 &nbsp;·&nbsp; 📱 WhatsApp<br>
+      📺 YouTube &nbsp;·&nbsp; 📸 Instagram
+    </p>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="page-grid">
+  <div class="col-full footer">
+    <p>Теннисная школа Ace. Система, а не магия.</p>
+    <p style="margin-top:4px; color:#666; font-size:12px;">Санкт-Петербург, Хасанская ул., 19 · Клуб «Эйс»</p>
+  </div>
+</div>
+
+</body>
+</html>

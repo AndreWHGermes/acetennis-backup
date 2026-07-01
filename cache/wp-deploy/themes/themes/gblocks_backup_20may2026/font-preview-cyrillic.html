@@ -1,0 +1,191 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hero-превью кириллических шрифтов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Montserrat:wght@800;900&family=Oswald:wght@600;700&family=Podkova:wght@700;800&family=PT+Sans:wght@400;700&family=Rubik+Mono+One&family=Rubik:wght@700;800&family=Russo+One&family=Teko:wght@600;700&family=Tenor+Sans&family=Ubuntu:wght@700&display=swap&subset=cyrillic" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c1118;
+      --card: #121a24;
+      --line: #2c3948;
+      --text: #f3f7fb;
+      --muted: #a9b8c7;
+      --accent: #6ee7b7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "PT Sans", sans-serif;
+      background:
+        radial-gradient(circle at 10% -20%, #1f3b5d 0%, transparent 35%),
+        radial-gradient(circle at 100% 0%, #1f4d44 0%, transparent 30%),
+        var(--bg);
+      color: var(--text);
+      padding: 28px 18px 40px;
+    }
+
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .title { margin: 0 0 8px; font-size: clamp(28px, 5vw, 46px); }
+    .note { margin: 0 0 24px; color: var(--muted); font-size: 17px; }
+
+    .stack { display: grid; gap: 18px; }
+
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: clamp(20px, 4vw, 40px);
+      background: linear-gradient(140deg, rgba(110,231,183,.08), rgba(99,102,241,.06)), var(--card);
+      overflow: hidden;
+      position: relative;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 180px;
+      height: 180px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 30px;
+      transform: rotate(18deg);
+    }
+
+    .tag {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+
+    .hero-title,
+    .hero-sub,
+    .hero-meta { margin: 0; position: relative; z-index: 1; }
+
+    .hero-title {
+      font-size: clamp(38px, 6vw, 68px);
+      line-height: .96;
+      text-transform: uppercase;
+    }
+
+    .hero-sub {
+      margin-top: 12px;
+      font-size: clamp(17px, 2.1vw, 24px);
+      line-height: 1.15;
+      color: #dbe6f1;
+    }
+
+    .hero-meta {
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .font-russo .hero-title, .font-russo .hero-sub { font-family: "Russo One", sans-serif; }
+    .font-montserrat .hero-title, .font-montserrat .hero-sub { font-family: "Montserrat", sans-serif; font-weight: 900; }
+    .font-teko .hero-title, .font-teko .hero-sub { font-family: "Teko", sans-serif; letter-spacing: .01em; }
+    .font-oswald .hero-title, .font-oswald .hero-sub { font-family: "Oswald", sans-serif; }
+    .font-podkova .hero-title, .font-podkova .hero-sub { font-family: "Podkova", serif; font-weight: 800; }
+    .font-rubik-one .hero-title, .font-rubik-one .hero-sub { font-family: "Rubik Mono One", sans-serif; font-size: clamp(30px, 5vw, 52px); line-height: 1.02; }
+
+    .font-manrope .hero-title, .font-manrope .hero-sub { font-family: "Manrope", sans-serif; font-weight: 800; }
+    .font-rubik .hero-title, .font-rubik .hero-sub { font-family: "Rubik", sans-serif; font-weight: 800; }
+    .font-ubuntu .hero-title, .font-ubuntu .hero-sub { font-family: "Ubuntu", sans-serif; font-weight: 700; }
+    .font-tenor .hero-title, .font-tenor .hero-sub { font-family: "Tenor Sans", sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 class="title">Hero-блоки: кириллические заголовки</h1>
+    <p class="note">Только формат первого экрана. Включил новые спортивные варианты и предыдущие тоже.</p>
+
+    <div class="stack">
+      <section class="hero font-russo">
+        <p class="tag">Russo One</p>
+        <h2 class="hero-title">Кубок города</h2>
+        <p class="hero-sub">Финальный матч сезона 2026</p>
+        <p class="hero-meta">Блочный и стадионный характер</p>
+      </section>
+
+      <section class="hero font-montserrat">
+        <p class="tag">Montserrat Black / Extra Bold</p>
+        <h2 class="hero-title">Играй до победы</h2>
+        <p class="hero-sub">Сила, скорость, командный характер</p>
+        <p class="hero-meta">Современная клубная айдентика</p>
+      </section>
+
+      <section class="hero font-teko">
+        <p class="tag">Teko</p>
+        <h2 class="hero-title">Турнир выходного дня</h2>
+        <p class="hero-sub">32 участника • 4 корта • 1 чемпион</p>
+        <p class="hero-meta">Сверхсуженный condensed-стиль</p>
+      </section>
+
+      <section class="hero font-oswald">
+        <p class="tag">Oswald</p>
+        <h2 class="hero-title">Таблица результатов</h2>
+        <p class="hero-sub">Обновление после каждого матча</p>
+        <p class="hero-meta">Вытянутый инфографичный гротеск</p>
+      </section>
+
+      <section class="hero font-podkova">
+        <p class="tag">Podkova</p>
+        <h2 class="hero-title">Лига колледжей</h2>
+        <p class="hero-sub">Классика университетского спорта</p>
+        <p class="hero-meta">Slab serif с мощными засечками</p>
+      </section>
+
+      <section class="hero font-rubik-one">
+        <p class="tag">Rubik One</p>
+        <h2 class="hero-title">Ночной<br>стрит-турнир</h2>
+        <p class="hero-sub">Яркий стиль для мерча и киберсцены</p>
+        <p class="hero-meta">Акцидентный молодежный вайб</p>
+      </section>
+
+      <section class="hero font-manrope">
+        <p class="tag">Manrope</p>
+        <h2 class="hero-title">Летний чемпионат</h2>
+        <p class="hero-sub">Чистый, современный спортивный ритм</p>
+        <p class="hero-meta">Из предыдущего набора</p>
+      </section>
+
+      <section class="hero font-rubik">
+        <p class="tag">Rubik</p>
+        <h2 class="hero-title">Серия плей-офф</h2>
+        <p class="hero-sub">Жесткий, уверенный тон заголовка</p>
+        <p class="hero-meta">Из предыдущего набора</p>
+      </section>
+
+      <section class="hero font-ubuntu">
+        <p class="tag">Ubuntu</p>
+        <h2 class="hero-title">Школа чемпионов</h2>
+        <p class="hero-sub">Тренировки для детей и взрослых</p>
+        <p class="hero-meta">Из предыдущего набора</p>
+      </section>
+
+      <section class="hero font-tenor">
+        <p class="tag">Tenor Sans</p>
+        <h2 class="hero-title">Календарь игр</h2>
+        <p class="hero-sub">Все старты и финалы в одном месте</p>
+        <p class="hero-meta">Из предыдущего набора</p>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

@@ -145,4 +145,20 @@ backups/
 - **GitHub SSH key not added to account** — the ed25519 key exists but may not be registered at github.com. Test with `ssh -T git@github.com`.
 - **No GitHub token** — check `~/.hermes/.env`, `~/.git-credentials`, and `GITHUB_TOKEN` env var. None may be set.
 - **PostgreSQL remote dump** — `business_machine` runs on a remote PostgreSQL container (91.132.57.16), accessible via SSH tunnel. The db_config.sh (often root-owned symlink) can be read via `ssh root@172.17.0.1 'cat /root/.hermes/profiles.restored/shared/db_config.sh'`. Dump is done via `ssh root@<host> 'docker exec <pg_container> pg_dump -U postgres -d business_machine'`.
+- **PostgreSQL Docker Swarm outage** — the PostgreSQL container may be down with `0/1 replicas` and `Rejected` status. This is a **SERVICE outage, not a connectivity issue**. Diagnose BEFORE attempting dump:
+  ```bash
+  # 1. Check if any postgres container is running at all
+  ssh root@$DB_HOST 'docker ps --format "{{.Names}}" | grep postgres'
+  # If empty → service is down
+  
+  # 2. Find the failing service
+  ssh root@$DB_HOST 'docker service ps acetennis-hasura_acetennis-postgres --format "{{.Name}} {{.CurrentState}} {{.Error}}" | head -5'
+  
+  # 3. Get the bind-mount source path
+  ssh root@$DB_HOST "docker service inspect acetennis-hasura_acetennis-postgres 2>/dev/null | python3 -c \"import sys,json; d=json.load(sys.stdin)[0]; mounts=d.get('Spec',{}).get('TaskTemplate',{}).get('ContainerSpec',{}).get('Mounts',[]); [print(m) for m in mounts]\""
+  
+  # 4. Check if the bind-mount directory exists
+  ssh root@$DB_HOST 'ls -la /root/acetennis-postgres/'
+  ```
+  **Common root cause:** bind-mount source directory (`/root/acetennis-postgres/`) is missing on the host → "invalid mount config for type…" → service can't start → Hasura (which depends on it) goes into crash-loop. The **host's local PostgreSQL on 127.0.0.1:5432 is NOT the business_machine database** — don't confuse it with the Docker Swarm service. To fix: restore the data directory and force-update the service: `docker service update --force acetennis-hasura_acetennis-postgres`.
 - **`bormostats/` is an embedded git repo** — the `bormostats/` directory contains its own `.git`, causing `git add -A` to emit `warning: adding embedded git repository: bormostats`. Fix: add `bormostats/` to `.gitignore` and `git rm --cached bormostats` if already staged.

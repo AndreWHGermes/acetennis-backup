@@ -1,1 +1,1 @@
-{"pid": 258, "kind": "hermes-gateway", "argv": ["/opt/hermes/.venv/bin/hermes", "gateway", "run", "--replace"], "start_time": 11855162, "scope": "telegram-bot-token", "identity_hash": "41af66d2271685e6", "metadata": {"platform": "telegram"}, "updated_at": "2026-06-28T11:48:46.953587+00:00"}
+{"pid": 255, "kind": "hermes-gateway", "argv": ["/opt/hermes/.venv/bin/hermes", "gateway", "run", "--replace"], "start_time": 1437, "scope": "telegram-bot-token", "identity_hash": "41af66d2271685e6", "metadata": {"platform": "telegram"}, "updated_at": "2026-07-01T13:10:27.686552+00:00"}

@@ -1,0 +1,152 @@
+/*--------------------------------------------------------------
+# Comments
+---------------------------------------------------------------*/
+
+.comments-area {
+	margin: var(--space-xl) 0 0;
+	padding: var(--comments-padding, var(--space-lg) 0);
+}
+
+.comments-title {
+	margin: 0 0 var(--space-lg);
+	font-size: 1.25rem;
+}
+
+.comment-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.comment-list .children {
+	list-style: none;
+	margin: 0;
+	padding: 0 0 0 var(--space-lg);
+}
+
+.comment-body {
+	padding: var(--space-md) 0;
+	border-bottom: var(--line-thin) solid var(--border-muted);
+}
+
+.comment-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--space-sm);
+	margin-bottom: var(--space-sm);
+	font-size: 0.875rem;
+	color: var(--text-secondary);
+}
+
+.comment-author .avatar {
+	float: left;
+	margin-right: var(--space-sm);
+	border-radius: 50%;
+}
+
+.comment-author .says {
+	display: none;
+}
+
+.comment-author .fn {
+	font-weight: 600;
+	font-style: normal;
+	color: var(--text-primary);
+}
+
+.comment-metadata a {
+	color: var(--text-secondary);
+	text-decoration: none;
+}
+
+.comment-metadata a:hover {
+	color: var(--text-primary);
+	text-decoration: underline;
+}
+
+.comment-content {
+	margin: var(--space-sm) 0;
+}
+
+.comment-content p {
+	margin: 0 0 var(--space-sm);
+	color: var(--text-primary);
+}
+
+.reply {
+	margin-top: var(--space-sm);
+}
+
+.reply a {
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--brand);
+	text-decoration: none;
+}
+
+.reply a:hover {
+	text-decoration: underline;
+}
+
+/* Comment form */
+.comment-respond {
+	margin-top: var(--space-lg);
+	padding-top: var(--space-lg);
+}
+
+.comment-reply-title {
+	margin: 0 0 var(--space-md);
+	font-size: 1.125rem;
+}
+
+.comment-form {
+	display: grid;
+	gap: var(--space-md);
+}
+
+.comment-form label {
+	display: block;
+	margin-bottom: var(--space-xs);
+}
+
+.comment-form textarea {
+	min-height: 120px;
+}
+
+.form-submit {
+	margin: 0;
+}
+
+.comment-notes {
+	font-size: 0.875rem;
+	color: var(--text-secondary);
+}
+
+.no-comments {
+	margin-top: var(--space-md);
+	padding: var(--space-md);
+	background: var(--bg-base);
+	border-radius: var(--radius);
+	color: var(--text-secondary);
+	text-align: center;
+}
+
+/* By post author */
+.bypostauthor .comment-author .fn::after {
+	content: " (автор)";
+	font-size: 0.8em;
+	font-weight: 400;
+	color: var(--brand);
+}
+
+/* Pingbacks / Trackbacks */
+.pingback .comment-body,
+.trackback .comment-body {
+	padding: var(--space-sm) 0;
+}
+
+.pingback .edit-link,
+.trackback .edit-link {
+	font-size: 0.875rem;
+}

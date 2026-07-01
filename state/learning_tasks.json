@@ -1,0 +1,35 @@
+{
+  "tasks": [
+    {
+      "id": "LT-0001",
+      "agent": "business-assistant",
+      "reason": "Качество снизилось до 4.6 по результатам аудита",
+      "action": "Запустить обучение: сбор примеров, дообучение, тестирование",
+      "source": "weekly-audit",
+      "status": "open",
+      "created": "2026-06-29T10:03:15.240706",
+      "resolved": null
+    },
+    {
+      "id": "LT-0002",
+      "agent": "designer",
+      "reason": "Качество 4.8 — требуется доработка визуальных решений",
+      "action": "Запустить обучение: пополнить библиотеку референсов",
+      "source": "weekly-audit",
+      "status": "open",
+      "created": "2026-06-29T10:03:15.241116",
+      "resolved": null
+    },
+    {
+      "id": "LT-0003",
+      "agent": "scout",
+      "reason": "Качество 4.8 — требуется улучшение анализа трендов",
+      "action": "Запустить обучение: обновить критерии поиска",
+      "source": "weekly-audit",
+      "status": "open",
+      "created": "2026-06-29T10:03:15.241530",
+      "resolved": null
+    }
+  ],
+  "counter": 3
+}

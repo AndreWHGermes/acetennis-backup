@@ -26,6 +26,89 @@ related_skills: [image-sourcing, multi-agent-system, web-dashboard-development, 
 
 ## Modes
 
+### Content-First Pipeline (before any design)
+Когда клиент даёт **сырой материал** (статьи, заметки, ценности) — не начинать с дизайна. Сначала сделать **контент-структуру страницы**:
+
+1. **Анализ исходников** — прочитать все материалы, выделить ключевые тезисы, ценности, УТП
+2. **Структурирование по блокам** — разбить на 12-16 блоков с типом контента (таблица, цитата, 2/3 колонки, список)
+3. **Утверждение ценностей** — выписать все ценности из сообщений клиента. Проверить что каждая отражена на странице (скриптом grep). Если какая-то не найдена — добавить
+4. **Схематичный прото-лейаут (ч/б, grid)** — создать HTML-страницу с:
+   - CSS Grid (12 колонок), без цветов, только рамки и оттенки серого
+   - Placeholder-изображения с подписями (не реальные фото)
+   - Все блоки на своих местах, с контентом-каркасом
+   - Адаптивная вёрстка (на мобильном всё в 1 колонку)
+   - Хеш-метки на каждом блоке: тип Gutenberg-блока и ширина сетки
+5. **Делегирование копирайтеру** — передать subagent-у: все исходные статьи, список ценностей, структуру блоков, стиль клиента. Требовать живой, честный текст без воды, без маркетинговых штампов
+6. **Итерации по контенту** — пока клиент не утвердит текст, дизайн не начинать
+
+**Когда использовать:** клиент дал тексты/заметки/ценности в свободной форме. Не начинать дизайн, пока структура контента не утверждена.
+
+**🚨 Питфолл — перекос аудитории:** если материалы клиента про взрослых, не забыть про детей (и наоборот). Главная страница школы = все направления равноправно. Проверять: «оба направления видны в хиро, оба имеют отдельные карточки/блоки одинакового визуального веса.»
+
+### 🚨 Client-oriented tone (CRITICAL)
+
+После того как текст написан — проверить на резкие формулировки. Клиенты (особенно спортивные школы, клубы, сервисы) НЕ ПРИНИМАЮТ:
+
+| ❌ Плохо (грубо/угрожающе) | ✅ Хорошо (клиентски) |
+|---------------------------|----------------------|
+| «Не пускаем тех, кто...» | «У нас комфортно тем, кто настроен на результат» |
+| «Мы расстаёмся / попрощаемся» | «Такое не приживается в нашей атмосфере» |
+| «Не слушаете — не растёте» | «Тренер главный не ради власти — чтобы вы прогрессировали» |
+| «Докажите, что достойны» | «Мы проверяем уровень, чтобы вам было комфортно» |
+| «Не пустим в группу» | «Посоветуем подтянуть базу, чтобы вы чувствовали уверенность» |
+| «Без блата и понтов» | «Мы за честность — никто не попадёт в группу, где будет некомфортно» |
+| «Хотите играть с сильными — докажите» | «Переход по решению тренера и нормативам — честно для всех» |
+
+**Правило:** любую формулировку про «правила», «запреты», «отбор» переписать через ЗАБОТУ о клиенте, а не через ОГРАНИЧЕНИЯ. Смысл остаётся, тон становится мягче.
+
+**Проверка после текста:**
+```bash
+grep -inE '(не пускаем|попрощаемся|не принимаем|докажите|расстаёмся|тормозить|не хочет)' homepage.html
+```
+Если есть совпадения — переписать.
+
+### 🚨 Don't show code/raw content in chat — only deploy link
+
+Пользователи (Фёдор, Михаил) НЕ хотят видеть код, JSON, команды, или тексты в чате. После каждого этапа — ТОЛЬКО ссылка на результат.
+
+**Что нельзя отправлять в чат:**
+- Куски HTML/CSS/кода
+- Сырые данные, логи, вывод команд
+- Полные тексты статей/блоков
+
+**Что можно:**
+- Прямая ссылка на файл (`http://server/file.html`)
+- Краткое описание что сделано (2-3 строки, суть изменений)
+- Вопросы по существу (не технические детали)
+
+**Исключение:** если пользователь ЯВНО просит показать код.
+
+### Audience analysis before writing (mandatory for Content-First)
+
+Before delegating to a copywriter or writing text yourself:
+
+1. **Identify 2 key audiences** — ask who will read this page. For a school: adult amateur (30-50) + parent (30-45)
+2. **Map pains** — what each audience fears/struggles with (e.g. adult: "стыдно начинать","сложно","скучно")
+3. **Map desires** — what each audience REALLY wants (e.g. "удовольствие","компания","прогресс без стресса")
+4. **Check current text against audience** — if it talks about "система","алгоритмы","нормативы" instead of "научим","подберём","будет комфортно" — rewrite
+
+See `references/audience-analysis-template.md` for the full template.
+
+### Content verification protocol
+
+After writing all blocks, verify:
+1. **All values extracted from client materials are reflected** — grep each keyword/theme
+2. **No harsh/negative formulations** — grep for banned phrases (see выше)
+3. **SEO structure is correct** — H1 → H2 → H3 hierarchy, meta description + keywords, Open Graph
+4. **Both audiences visible** — if school, both adults and children sections exist with equal visual weight
+
+**🚨 Питфолл — verify permissions после scp:**
+```bash
+scp file.html root@host:/var/www/site/
+ssh root@host 'chmod 644 /var/www/site/file.html'
+# Иначе nginx/Caddy вернёт 403 (файл root:root 600)
+```
+
 ### Full Mode (multi-agent pipeline)
 Полный цикл: Scout (референсы) → BA (ЦА/контент) → Designer (палитра/DNA) → Image Pipeline → Chief Programmer → Caddy → Critic → итерации. Использовать для сложных/коммерческих проектов, когда пользователь явно ожидает командную работу.
 
@@ -91,27 +174,32 @@ grep -oP '[🍽️💇🏥💪🏨🏢✈❤★▶♪◻🎾📦💼🔍✅🎯�
 
 ### Phase 0: Scout — Design Research
 
-Запустить Scout на исследование топовых дизайнов:
+Запустить Scout на исследование топовых дизайнов. Цель: найти 3-5 лучших сайтов для вдохновения и проанализировать цвета, типографику, бордеры, лейауты, анимации.
 
-```bash
-# Цель: найти 3-5 лучших сайтов для вдохновения
-# Источники: Awwwards SOTD, Lazarev, Linear, Lusion, Unseen Studio
-# Анализировать: цвета, типографику, бордеры, лейауты, анимации
-```
+**Источники для Scout (в порядке приоритета):**
+1. **Awwwards SOTD** (`awwwards.com/websites/sites_of_the_day/`) — только раздел Sites of the Day (курируемые победители). НЕ бродить по общим галереям Awwwards.
+2. **Recent / Godly** (`recent.design` → вкладка Websites) — бывший godly.website, фильтры: SaaS, Agency, Ecommerce
+3. **Cruip** (`cruip.com`) — премиум HTML-шаблоны, демо доступны без блокировок
+4. **Lapa Ninja** (`lapa.ninja`) — галерея лендингов
+5. **Прямые визиты** на известные студии: Lazarev, Linear, Lusion, Monogrid, Versett
+
+**⚠️ НЕДОСТУПНЫЕ источники (Cloudflare/DNS):**
+- `land-book.com` — Cloudflare, полностью заблокирован
+- `themeforest.net` — Cloudflare, полностью заблокирован
+- Часть Awwwards SOTD-сайтов могут быть недоступны (DNS not resolved, сайт закрыт)
+
+**Методика извлечения данных:**
+- **Тяжёлые WebGL/JS сайты:** `browser_navigate` → `browser_vision` (визуальный анализ цветов, композиции, типографики). CSS-in-JS/JS-бандлы делают `grep` по hex-цветам бесполезным.
+- **Статические/лёгкие сайты:** `curl -sL | grep -oP '#[0-9a-fA-F]{6}'` для извлечения палитры, плюс `browser_vision` для визуальной оценки.
+- **Шаблоны (Cruip):** доступны через `browser_navigate` на preview-URL без блокировок.
 
 Ключевые вопросы к Scout:
 - Какие цвета доминируют в нише ЦА?
-- Какие дизайн-приёмы (bento, marquee, grain, video-bg) актуальны в 2026?
+- Какие дизайн-приёмы (bento, marquee, grain, video-bg, WebGL, grid overlay) актуальны в 2026?
 - Как обработаны карточки и бордеры (тени vs рамки vs flat)?
 - Какие шрифтовые пары используются?
 
-**Референсы для проверки (2026):**
-- `https://www.awwwards.com/websites/sites_of_the_day/`
-- `https://www.lazarev.agency/`
-- `https://linear.app/`
-- `https://lusion.co/`
-- `https://monogrid.com/`
-- `https://versett.com/`
+**⚠️ Важно:** не повторять прошлые находки. Если разведка ведётся в рамках recurring cron-job в коллекцию Yonote «🔍 Landing Scout» — сначала проверить `documents_list(collectionId=...)` и исключить ранее найденные сайты. Полный автономный workflow — `references/design-scout-cron-workflow.md`.
 
 ### Phase 1: Define Color Palette
 
@@ -358,7 +446,9 @@ JavaScript-калькулятор с JS-логикой:
 - Описание, преимущества, для каких бизнесов, рекомендации
 - Плавное раскрытие через max-height transition
 
-## Quality Steps (Mandatory Before Delivery)\n\n### 🚨 CRITICAL CHECK: Every CSS class must have a rule\n\nBefore any site is shown to the user, verify that **every CSS class used in the HTML has a corresponding CSS rule**. Without this check, the site can have invisible sections, broken layouts, and elements that don't render at all.\n\nDesigner frequently adds class names in HTML (especially for decorative elements like `.hero-bg`, `.hero__berries`, `.hero__overlay`, `.hero__berry--main`) but forgets to write the CSS rules for them. The browser just ignores those classes, and the elements render as unstyled blocks.\n\n**Mandatory check:**\n```bash\n# Extract all unique class names from HTML\nhtml_classes=$(grep -oP 'class="[^"]*"' index.html | grep -oP '(?<=class=")[^"]*' | tr ' ' '\\n' | sed 's/[[:space:]]*//g' | grep -v '^$' | sort -u)\n\n# Extract all unique class selectors from CSS\ncss_classes=$(sed -n '/<style>/,/<\\/style>/p' index.html | grep -oP '\\.\\w[\\w-]*' | sed 's/^\\.//' | sort -u)\n\n# Find missing ones\nfor cls in $html_classes; do\n  if ! echo "$css_classes" | grep -qx "$cls"; then\n    echo "MISSING CSS: .$cls"\n  fi\ndone\n```\n\n**Common offender classes (check these specifically):**\n- `.hero-bg`, `.hero-bg__img`, `.hero-bg__overlay` — background image containers that should be `position:absolute;inset:0;z-index:0`\n- `.hero__berries`, `.hero__berry`, `.hero__berry--main`, `.hero__berry--side` — decorative product images that need proper sizing\n- Any `*--*` BEM modifier pattern — most likely to be forgotten\n- Any overlay/gradient layer — needs `position:absolute` + `inset:0` + `z-index`\n\n**Fix pattern for hero background (the most common missing CSS):**\n```css\n.hero{position:relative;overflow:hidden}\n.hero-bg{position:absolute;inset:0;z-index:0}\n.hero-bg__img{width:100%;height:100%;object-fit:cover;border-radius:0}\n.hero-bg__overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,245,240,0.92) 0%,rgba(255,245,240,0.5) 60%,rgba(255,245,240,0.1) 100%);border-radius:0}\n.hero__inner{position:relative;z-index:1}\n.hero__berries{flex:1;display:flex;justify-content:center;align-items:flex-end}\n.hero__berry--main{width:clamp(180px,60vw,500px);height:auto;object-fit:contain;border-radius:0}\n@media(min-width:768px){.hero__berry--main{width:clamp(280px,35vw,500px)}}\n.hero__berry--side{display:none}\n@media(min-width:768px){.hero__berry--side{display:block;position:absolute;bottom:40px;width:clamp(80px,12vw,160px);border-radius:0}}\n```\n\n### Golden Rule for Designer\n**Запрещено придумывать дизайн. Разрешено комбинировать лучшее из референсов.**\nПеред каждым экраном: «Почему этот экран хуже, чем на Stripe или Linear?»\nЕсли не можете ответить — дизайн недостаточно хорош.\n\n### 3-Level Reference System\nScout must find **30 references** organized in 3 levels, not just random sites:\n- **Level 1 — Product Design Elite:** Stripe, Linear, Vercel, Notion, Raycast, Resend, Clerk\n- **Level 2 — AI Companies:** OpenAI, Anthropic, Perplexity, Lovable, Cursor\n- **Level 3 — Premium Visual:** Apple, Tesla, Nike\n\nSearch real galleries (SiteInspire, Godly, Land-book, Lapa Ninja, One Page Love).\n**Forbidden:** Awwwards, Dribbble, Behance (beautiful but low conversion).\nTake screenshots of 5-7 best refs via browser_vision for Designer to study.\n\n### QA Testing Protocol\nBefore any result is shown to the user:\n1. **curl all links** — each must return 200\n2. **browser_vision screenshot** — verify layout (mobile + desktop)\n3. **Test forms** — POST to /api/lead doesn't throw 500\n4. **browser_console check** — no JS errors, no 404s\n5. **Verify external access** — not just local curl, but from outside\n\nIf any FAIL → result is blocked. Send "🔴 QA не пройден: [причина]" → fix → re-test.\n\n### Post-fix verification (mandatory)
+## Quality Steps (Mandatory Before Delivery)\n\n### 🚨 CRITICAL CHECK: Every CSS class must have a rule\n\nBefore any site is shown to the user, verify that **every CSS class used in the HTML has a corresponding CSS rule**. Without this check, the site can have invisible sections, broken layouts, and elements that don't render at all.\n\nDesigner frequently adds class names in HTML (especially for decorative elements like `.hero-bg`, `.hero__berries`, `.hero__overlay`, `.hero__berry--main`) but forgets to write the CSS rules for them. The browser just ignores those classes, and the elements render as unstyled blocks.\n\n**Mandatory check:**\n```bash\n# Extract all unique class names from HTML\nhtml_classes=$(grep -oP 'class="[^"]*"' index.html | grep -oP '(?<=class=")[^"]*' | tr ' ' '\\n' | sed 's/[[:space:]]*//g' | grep -v '^$' | sort -u)\n\n# Extract all unique class selectors from CSS\ncss_classes=$(sed -n '/<style>/,/<\\/style>/p' index.html | grep -oP '\\.\\w[\\w-]*' | sed 's/^\\.//' | sort -u)\n\n# Find missing ones\nfor cls in $html_classes; do\n  if ! echo "$css_classes" | grep -qx "$cls"; then\n    echo "MISSING CSS: .$cls"\n  fi\ndone\n```\n\n**Common offender classes (check these specifically):**\n- `.hero-bg`, `.hero-bg__img`, `.hero-bg__overlay` — background image containers that should be `position:absolute;inset:0;z-index:0`\n- `.hero__berries`, `.hero__berry`, `.hero__berry--main`, `.hero__berry--side` — decorative product images that need proper sizing\n- Any `*--*` BEM modifier pattern — most likely to be forgotten\n- Any overlay/gradient layer — needs `position:absolute` + `inset:0` + `z-index`\n\n**Fix pattern for hero background (the most common missing CSS):**\n```css\n.hero{position:relative;overflow:hidden}\n.hero-bg{position:absolute;inset:0;z-index:0}\n.hero-bg__img{width:100%;height:100%;object-fit:cover;border-radius:0}\n.hero-bg__overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,245,240,0.92) 0%,rgba(255,245,240,0.5) 60%,rgba(255,245,240,0.1) 100%);border-radius:0}\n.hero__inner{position:relative;z-index:1}\n.hero__berries{flex:1;display:flex;justify-content:center;align-items:flex-end}\n.hero__berry--main{width:clamp(180px,60vw,500px);height:auto;object-fit:contain;border-radius:0}\n@media(min-width:768px){.hero__berry--main{width:clamp(280px,35vw,500px)}}\n.hero__berry--side{display:none}\n@media(min-width:768px){.hero__berry--side{display:block;position:absolute;bottom:40px;width:clamp(80px,12vw,160px);border-radius:0}}\n```\n\n### Golden Rule for Designer\n**Запрещено придумывать дизайн. Разрешено комбинировать лучшее из референсов.**\nПеред каждым экраном: «Почему этот экран хуже, чем на Stripe или Linear?»\nЕсли не можете ответить — дизайн недостаточно хорош.\n\n### 3-Level Reference System\nScout must find **30 references** organized in 3 levels, not just random sites:\n- **Level 1 — Product Design Elite:** Stripe, Linear, Vercel, Notion, Raycast, Resend, Clerk\n- **Level 2 — AI Companies:** OpenAI, Anthropic, Perplexity, Lovable, Cursor\n- **Level 3 — Premium Visual:** Apple, Tesla, Nike\n\nSearch real galleries (SiteInspire, Godly, Land-book, Lapa Ninja, One Page Love).\nSearch real galleries (SiteInspire, Recent/Godly, Land-book, Lapa Ninja, One Page Love).
+**Forbidden for Scout (general browsing):** Dribbble, Behance (beautiful but low conversion). Awwwards разрешён ТОЛЬКО в разделе Sites of the Day, НЕ в общих галереях.
+Take screenshots of 5-7 best refs via browser_vision for Designer to study.\nTake screenshots of 5-7 best refs via browser_vision for Designer to study.\n\n### QA Testing Protocol\nBefore any result is shown to the user:\n1. **curl all links** — each must return 200\n2. **browser_vision screenshot** — verify layout (mobile + desktop)\n3. **Test forms** — POST to /api/lead doesn't throw 500\n4. **browser_console check** — no JS errors, no 404s\n5. **Verify external access** — not just local curl, but from outside\n\nIf any FAIL → result is blocked. Send "🔴 QA не пройден: [причина]" → fix → re-test.\n\n### Post-fix verification (mandatory)
 
 After fixing any bug reported by user or Critic:
 
@@ -511,6 +601,8 @@ http://:8087 {
 
 ## WordPress Gutenberg pitfalls
 
+See `references/content-from-client-materials.md` for the content-first pipeline workflow when client provides raw articles/notes as source material.
+
 See `references/wordpress-gutenberg-pitfalls.md` for:
 - `.alignfull` handling — blocks should NOT stretch to 100vw unless user asks
 - Content editing protocol — never overwrite entire post via `wp post update`
@@ -536,4 +628,6 @@ See `references/wordpress-gutenberg-pitfalls.md` for:
 - **Маркер на карте — точный адрес, не улица целиком** — нельзя ставить точку в середину улицы. Нужен конкретный номер дома. Если адрес неизвестен — спросить у пользователя, иначе карта выглядит неправдоподобно.
 - **Все CSS-переменные должны быть задействованы** — после написания стилей проверить: каждый `--color` из `:root` используется хотя бы в одном правиле. Иначе дизайн воспринимается как незавершённый.
 - **Cover block: не ставить белый фон (#ffffff) + has-base-color (белый текст)** — текст становится невидимым. Если Cover белый — текст должен быть тёмным. Если текст белый — фон должен быть тёмным/градиентом/с картинкой. Иначе Hero секция выглядит как пустой белый квадрат.
+- **Cloudflare блокирует источники дизайн-референсов** — land-book.com и themeforest.net полностью недоступны через browser/terminal (Cloudflare challenge). Не тратить время на повторные попытки. Использовать альтернативы: Recent/Godly, прямые визиты на сайты студий.
+- **CSS-in-JS мешает извлечению палитры через grep** — современные WebGL/JS-сайты не хранят hex-цвета в статическом CSS. Использовать browser_vision для визуального анализа цветов, композиции, типографики вместо grep по HTML.
 - **WordPress: обновлять страницу с Gutenberg-контентом через файл** — `wp post update 87 --allow-root --post_content="$(cat /tmp/content.html)"`. Не через REST API (401 на application passwords на localhost) и не через --post_content с длинной строкой (shell ломает Gutenberg-разметку). Скопировать файл в контейнер: `docker exec -i wp-demo sh -c "cat > /tmp/content.html" < local_file.html`.

@@ -1,0 +1,2385 @@
+<!-- wp:cover {"url":"https://tour.acetennis.ru/wp-content/uploads/main-bg.webp","id":4255,"hasParallax":true,"dimRatio":0,"overlayColor":"brand-darker","isUserOverlayColor":true,"sizeSlug":"full","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover has-parallax"><div class="wp-block-cover__image-background wp-image-4255 size-full has-parallax" style="background-position:50% 50%;background-image:url(https://tour.acetennis.ru/wp-content/uploads/main-bg.webp)"></div><span aria-hidden="true" class="wp-block-cover__background has-brand-darker-background-color has-background-dim-0 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:columns {"verticalAlignment":"center"} -->
+<div class="wp-block-columns are-vertically-aligned-center"><!-- wp:column {"verticalAlignment":"center","width":"50%"} -->
+<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:50%"><!-- wp:spacer -->
+<div style="height:100px" aria-hidden="true" class="wp-block-spacer"></div>
+<!-- /wp:spacer -->
+
+<!-- wp:heading {"level":1,"fontSize":"x-large"} -->
+<h1 class="wp-block-heading has-x-large-font-size">ТЕННИС <mark style="background-color:rgba(0, 0, 0, 0)" class="has-inline-color has-accent-light-color">в&nbsp;Петербуре</mark></h1>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Для <mark style="background-color:rgba(0, 0, 0, 0)" class="has-inline-color has-accent-light-color">новичков, детей и турнирных игроков</mark> </p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":5} -->
+<h5 class="wp-block-heading">Учимся играть <mark style="background-color:rgba(0, 0, 0, 0)" class="has-inline-color has-accent-light-color">правильно</mark>, занимаемся с <mark style="background-color:rgba(0, 0, 0, 0)" class="has-inline-color has-accent-light-color">удовольствием</mark>, растём <mark style="background-color:rgba(0, 0, 0, 0)" class="has-inline-color has-accent-light-color">уверенно</mark></h5>
+<!-- /wp:heading -->
+
+<!-- wp:spacer {"height":"33px"} -->
+<div style="height:33px" aria-hidden="true" class="wp-block-spacer"></div>
+<!-- /wp:spacer -->
+
+<!-- wp:buttons -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-outline-base is-style-outline-accent"} -->
+<div class="wp-block-button is-style-outline-base is-style-outline-accent"><a class="wp-block-button__link wp-element-button">Получить консультацию</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"bottom"} -->
+<div class="wp-block-column is-vertically-aligned-bottom"><!-- wp:image {"id":4548,"scale":"cover","sizeSlug":"full","linkDestination":"none","align":"center","className":"image-shift-down"} -->
+<figure class="wp-block-image aligncenter size-full image-shift-down"><img src="https://tour.acetennis.ru/wp-content/uploads/9019417f-a60d-4667-ac3c-1a8bc5e4787a-no-bg-preview-carve.photos-.png" alt="" class="wp-image-4548" style="object-fit:cover"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"brand-darker","isUserOverlayColor":true,"style":{"spacing":{"padding":{"top":"var:preset|spacing|xs","bottom":"var:preset|spacing|xs"}}},"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover" style="padding-top:var(--wp--preset--spacing--xs);padding-bottom:var(--wp--preset--spacing--xs)"><span aria-hidden="true" class="wp-block-cover__background has-brand-darker-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"pg-trust mobile-stack-2","layout":{"type":"grid","columnCount":4,"minimumColumnWidth":null}} -->
+<div class="wp-block-group pg-trust mobile-stack-2"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"className":"title","style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light","fontSize":"medium"} -->
+<h2 class="wp-block-heading title has-accent-light-color has-text-color has-link-color has-medium-font-size">12</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"small"} -->
+<p class="small">лет обучаем</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"className":"title","style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light","fontSize":"medium"} -->
+<h2 class="wp-block-heading title has-accent-light-color has-text-color has-link-color has-medium-font-size">8</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"small"} -->
+<p class="small">занятий, чтобы освоить "базу"</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"style":{"layout":{"columnSpan":1,"rowSpan":1}},"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"className":"title","style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}},"typography":{"textAlign":"left"}},"textColor":"accent-light","fontSize":"medium"} -->
+<h2 class="wp-block-heading has-text-align-left title has-accent-light-color has-text-color has-link-color has-medium-font-size">2000<sup>+</sup></h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"small","style":{"typography":{"textAlign":"center"}}} -->
+<p class="has-text-align-center small">людей научили играть</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"className":"title","style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light","fontSize":"medium"} -->
+<h2 class="wp-block-heading title has-accent-light-color has-text-color has-link-color has-medium-font-size">4.9<strong><sup>★</sup></strong></h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"small"} -->
+<p class="small">рейтинг<br>на <a href="https://yandex.ru/maps/org/eys/68102779660/?ll=30.500203%2C59.934605&amp;z=17" type="link" id="https://yandex.ru/maps/org/eys/68102779660/?ll=30.500203%2C59.934605&amp;z=17" target="_blank" rel="noreferrer noopener">Яндекс</a></p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"white","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-white-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Подойдет для всех</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title","style":{"elements":{"link":{"color":{"text":"var:preset|color|brand"}}}},"textColor":"brand"} -->
+<h2 class="wp-block-heading section-title has-brand-color has-text-color has-link-color">Теннис для взрослых и детей всех возрастов и уровня игры</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description","style":{"elements":{"link":{"color":{"text":"var:preset|color|base-300"}}}},"textColor":"base-300"} -->
+<p class="section-description has-base-300-color has-text-color has-link-color">5 уровней подготовки для всех возрастов</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"slider-mobile","layout":{"type":"grid","columnCount":4,"minimumColumnWidth":null}} -->
+<div class="wp-block-group slider-mobile"><!-- wp:gblocks/card {"variant":"gradient-brand","bgImageId":4463,"bgImageUrl":"https://tour.acetennis.ru/wp-content/uploads/98c03c55-1187-43a4-a36a-b46c08507d9c.webp","bgImageOverlay":true,"bgImageOverlayColor":"#000000"} -->
+<!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light"} -->
+<h4 class="wp-block-heading has-accent-light-color has-text-color has-link-color">Удобное приложение</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|white"}}}},"textColor":"white"} -->
+<p class="has-white-color has-text-color has-link-color">Для тех, кто ценит свое время и комфорт.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"left"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-text-link is-style-text-accent","style":{"typography":{"textAlign":"left"}}} -->
+<div class="wp-block-button is-style-text-link is-style-text-accent"><a class="wp-block-button__link has-text-align-left wp-element-button">Записаться на занятие</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons -->
+<!-- /wp:gblocks/card -->
+
+<!-- wp:group {"className":"card media-background-side","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card media-background-side"><!-- wp:image {"id":4289,"sizeSlug":"full","linkDestination":"none","className":"media-background"} -->
+<figure class="wp-block-image size-full media-background"><img src="https://tour.acetennis.ru/wp-content/uploads/bc224e4f-34a9-4ad8-a7c3-395ff2794cd6.webp" alt="" class="wp-image-4289"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light"} -->
+<h4 class="wp-block-heading has-accent-light-color has-text-color has-link-color">Теннис<br>для детей и подростков с&nbsp;3&nbsp;до&nbsp;18&nbsp;лет</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|neutral-lighter"}}}},"textColor":"neutral-lighter"} -->
+<p class="has-neutral-lighter-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-text-link is-style-text-accent"} -->
+<div class="wp-block-button is-style-text-link is-style-text-accent"><a class="wp-block-button__link wp-element-button">Подробнее</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card media-background-side","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card media-background-side"><!-- wp:image {"id":4291,"sizeSlug":"full","linkDestination":"none","className":"media-background"} -->
+<figure class="wp-block-image size-full media-background"><img src="https://tour.acetennis.ru/wp-content/uploads/c3f1d9ad-6e3a-470c-8499-35bc59aef910.webp" alt="" class="wp-image-4291"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light"} -->
+<h4 class="wp-block-heading has-accent-light-color has-text-color has-link-color">Теннис<br>для взрослых с "нуля" и до уверенно играющих игроков</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|neutral-lighter"}}}},"textColor":"neutral-lighter"} -->
+<p class="has-neutral-lighter-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-text-link is-style-text-accent"} -->
+<div class="wp-block-button is-style-text-link is-style-text-accent"><a class="wp-block-button__link wp-element-button">Подробнее</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card media-background-side","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card media-background-side"><!-- wp:image {"id":4293,"aspectRatio":"4/3","scale":"cover","sizeSlug":"full","linkDestination":"none","className":"media-background"} -->
+<figure class="wp-block-image size-full media-background"><img src="https://tour.acetennis.ru/wp-content/uploads/f44e44c5-6e20-4ca8-989f-39921190b4b8.webp" alt="" class="wp-image-4293" style="aspect-ratio:4/3;object-fit:cover"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light"} -->
+<h4 class="wp-block-heading has-accent-light-color has-text-color has-link-color">Теннис<br>для взрослых  турнирных игроков</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|neutral-lighter"}}}},"textColor":"neutral-lighter"} -->
+<p class="has-neutral-lighter-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-text-link is-style-text-accent"} -->
+<div class="wp-block-button is-style-text-link is-style-text-accent"><a class="wp-block-button__link wp-element-button">Подробнее</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"accent-light","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-accent-light-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:heading {"style":{"elements":{"link":{"color":{"text":"var:preset|color|brand-darker"}}},"typography":{"textAlign":"center"}},"textColor":"brand-darker","fontSize":"medium"} -->
+<h2 class="wp-block-heading has-text-align-center has-brand-darker-color has-text-color has-link-color has-medium-font-size">«Мы создали комфортную и эффективную среду для обучения теннису в Санкт-Петербурге»</h2>
+<!-- /wp:heading --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"url":"https://tour.acetennis.ru/wp-content/uploads/main-bg-1024x725.webp","id":4255,"hasParallax":true,"dimRatio":50,"overlayColor":"brand-dark","isUserOverlayColor":true,"sizeSlug":"large","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover has-parallax"><div class="wp-block-cover__image-background wp-image-4255 size-large has-parallax" style="background-position:50% 50%;background-image:url(https://tour.acetennis.ru/wp-content/uploads/main-bg-1024x725.webp)"></div><span aria-hidden="true" class="wp-block-cover__background has-brand-dark-background-color has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Теннис на своем уровне</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title"><mark style="background-color:rgba(0, 0, 0, 0)" class="has-inline-color has-accent-light-color">5 уровней</mark> подготовки <mark style="background-color:rgba(0, 0, 0, 0)" class="has-inline-color has-accent-light-color">от новичков </mark>до <mark style="background-color:rgba(0, 0, 0, 0)" class="has-inline-color has-accent-light-color">турнирных</mark> игроков</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description","style":{"elements":{"link":{"color":{"text":"var:preset|color|brand-lighter"}}}},"textColor":"brand-lighter"} -->
+<p class="section-description has-brand-lighter-color has-text-color has-link-color">Мы уделяем большое внимание разделению игроков на уровни подговки. Не пускаем слабых игроков в сильные группы и контролируем сильных игроков, при игре с более слабыми аппонентами.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:columns -->
+<div class="wp-block-columns"><!-- wp:column {"verticalAlignment":"center","width":"50%"} -->
+<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:50%"><!-- wp:group {"className":"mobile-stack-2","layout":{"type":"grid","columnCount":2,"minimumColumnWidth":null},"acetMobileMode":"stack-2"} -->
+<div class="wp-block-group mobile-stack-2"><!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline has-secondary-dark-background-color has-background"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:html -->
+<svg width="638" height="905" viewBox="0 0 638 905" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_22004_324)">
+<path d="M413.5 476.72C422.32 487.42 427.89 499.31 428.1 513.53C428.3 526.86 424.78 538.87 416.92 549.56C415.41 551.61 415.23 552.95 416.53 555.22C427.51 574.25 438.34 593.36 449.19 612.47C454.84 622.43 456.66 632.71 451.35 643.41C450.45 645.22 450.8 646.49 451.9 647.94C466.88 667.62 473.43 690.72 479.48 714.21C491.16 759.58 503.58 804.77 515.5 850.09C517.69 858.41 520.41 866.66 520.18 875.51C519.8 889.96 508.97 902.27 494.51 903.2C475.71 904.42 456.86 904.16 438.04 903.56C422.67 903.06 412.76 894.73 407.87 880.22C392.99 836.05 378.03 791.91 363.18 747.74C358.91 735.04 351.24 724.43 343.15 714.02C341.92 712.44 340.45 712.37 338.75 712.41C327.91 712.64 319.18 708.23 311.77 700.51C299.42 687.65 286.88 674.98 274.46 662.19C266.76 654.27 253.49 654.41 245.83 662.37C232.89 675.82 219.93 689.25 206.8 702.51C200.33 709.04 192.24 712.46 183 712.34C179.8 712.3 177.96 713.4 175.9 715.7C162.44 730.65 156.51 749.2 150.34 767.73C137.8 805.44 125.03 843.08 112.31 880.74C107.45 895.12 97.1901 903.13 82.2201 903.6C64.0801 904.17 45.8801 904.18 27.7601 903.29C8.53006 902.34 -3.05994 887 0.71006 868.11C5.60006 843.62 12.9001 819.71 19.2401 795.57C28.3901 760.69 37.7701 725.87 47.1401 691.05C51.2501 675.77 58.5801 662.01 67.7401 649.21C69.4901 646.77 69.6901 644.99 68.3601 642.14C63.9601 632.67 65.3001 623.19 70.1801 614.35C88.2401 581.58 106.46 548.9 124.79 516.27C126.25 513.66 125.49 512.55 123.69 510.98C116.01 504.33 108.47 497.51 100.73 490.92C81.7801 474.78 72.8901 453.96 72.7101 429.44C72.4201 389.28 73.1101 349.11 72.3801 308.96C71.5801 265.03 100.62 227.55 143.26 219.63C153.54 217.72 163.64 214.77 173.94 213.01C188.4 210.54 200.67 215.22 209.94 226.6C226.15 246.48 242.17 266.52 258.08 286.64C260.55 289.76 261.64 289.77 264.1 286.68C279.52 267.24 295.29 248.07 310.63 228.57C321.63 214.59 335.6 209.92 352.67 213.78C363.38 216.2 374.06 218.73 384.72 221.36C396.35 224.22 402.77 234.28 400.3 245.46C398.06 255.6 387.64 261.83 376.26 259.43C367 257.47 357.82 255.13 348.67 252.74C344.21 251.57 341.03 252.19 337.88 256.14C318.66 280.22 299.08 304.02 279.78 328.04C268.43 342.16 254.07 342.29 242.58 328.12C222.85 303.8 203.05 279.54 183.38 255.16C181.49 252.81 179.54 251.48 176.62 252.2C163.9 255.35 150.69 256.84 138.65 262.29C120.43 270.54 111.29 285.28 111.11 304.98C110.73 346.3 110.87 387.63 110.91 428.96C110.92 441.86 115.33 452.57 125.4 461.48C159.84 491.94 194.07 522.65 228.87 552.7C233.66 556.84 238.89 560 245.32 560.31C253.7 560.71 260.22 557.42 264.15 549.74C267.82 542.58 266.93 534.69 261.19 528.47C257.47 524.45 253.23 520.9 249.06 517.32C219.11 491.59 190.37 464.48 160.13 439.07C153.72 433.68 150.76 426.91 150.86 418.46C151.07 399.96 150.87 381.46 151.03 362.97C151.11 353.73 157.44 346.67 166.67 344.93C175.54 343.26 183.94 347.65 187.6 355.79C188.87 358.61 189.08 361.56 189.08 364.58C189.08 379.24 189.16 393.91 189.04 408.57C189.02 411.45 189.73 413.45 191.98 415.44C219.4 439.76 246.75 464.16 274.01 488.66C277.24 491.57 279.24 492.49 283.28 489.16C294.37 480.03 307.8 477.88 321.79 478.36C324.51 480.06 327 479.53 329.58 477.86C335.12 474.28 340.7 470.75 346.37 467.38C359.32 459.68 373.1 457.41 387.74 461.49C397.68 464.27 405.95 469.9 413.5 476.72ZM155.69 539.6C155.26 540.01 154.95 540.2 154.79 540.48C139.57 567.81 124.39 595.16 109.09 622.45C107.55 625.19 108.27 626.34 110.7 627.84C133.65 641.98 156.58 656.16 179.39 670.52C182.13 672.25 183.48 671.77 185.51 669.65C196.56 658.09 207.76 646.67 218.9 635.19C241.14 612.25 279.07 612.04 301.43 634.85C312.51 646.15 323.51 657.53 334.36 669.04C336.91 671.75 338.73 672.69 342.08 670.11C346.28 666.87 350.98 664.28 355.5 661.47C373.72 650.12 391.95 638.78 410.21 627.5C412.28 626.22 412.84 625.28 411.45 622.87C402.8 607.87 394.31 592.78 385.89 577.65C384.46 575.07 383.39 574.46 380.67 576.25C374.69 580.18 368.63 584.05 362.27 587.31C337.74 599.86 313.47 598.11 289.56 585.38C287.76 584.42 286.39 582.71 283.94 584.86C261.8 604.34 227.2 603.29 203.33 581.36C187.77 567.05 171.56 553.47 155.69 539.6ZM460.89 864.6C460.89 864.56 460.89 864.52 460.89 864.48C464.55 864.48 468.22 864.51 471.88 864.47C479.59 864.39 479.63 864.36 477.72 857.16C465.43 810.79 452.95 764.47 440.89 718.03C436.52 701.2 431.89 684.63 421.47 670.32C420.2 668.57 419.69 666.57 416.67 668.51C404.07 676.58 391.34 684.46 378.54 692.21C376 693.75 376.51 694.75 377.86 696.71C382.48 703.42 387.34 709.95 391.24 717.17C400.09 733.56 404.6 751.57 410.7 768.96C421.36 799.4 431.58 829.99 441.82 860.57C442.84 863.62 444.21 864.83 447.41 864.66C451.89 864.42 456.39 864.6 460.89 864.6ZM59.1501 864.61C59.1501 864.56 59.1501 864.51 59.1501 864.46C63.8101 864.46 68.4901 864.23 73.1301 864.54C76.3801 864.76 77.7801 863.53 78.7801 860.54C88.0701 832.85 97.4201 805.18 106.9 777.55C116.58 749.34 123.35 719.83 143.06 696.08C144.79 693.99 143.39 693.32 141.88 692.39C129.17 684.5 116.45 676.62 103.81 668.61C101.94 667.42 100.97 667.62 99.8401 669.38C93.2701 679.6 86.9501 689.86 83.8801 701.88C77.4701 726.98 70.6801 751.99 64.0701 777.05C56.7801 804.68 49.5801 832.33 42.2001 859.93C41.2701 863.41 41.3101 865.07 45.6601 864.7C50.1401 864.31 54.6601 864.61 59.1501 864.61ZM328.24 557.17C334.54 556.72 341.03 556.15 346.74 552.62C358.61 545.28 370.47 537.92 382.21 530.37C390.64 524.95 393.06 513.93 387.89 505.86C382.66 497.69 372.01 495.55 363.32 500.97C356.84 505.01 350.17 508.82 343.99 513.27C336.39 518.75 328.85 521.08 319.38 517.92C311.37 515.25 302.87 520.07 299.56 527.43C295.88 535.61 297.85 543.95 304.79 549.33C311.62 554.62 319.56 556.68 328.24 557.17Z" fill="white"/>
+<path d="M413.5 476.72C405.95 469.9 397.68 464.27 387.75 461.51C373.12 457.43 359.33 459.7 346.38 467.4C340.71 470.77 335.13 474.3 329.59 477.88C327.01 479.55 324.52 480.08 321.8 478.38C329.01 468.78 337.5 460.31 345.57 451.46C348.4 448.35 350.69 445.01 352.55 441.21C364.36 416.97 376.26 392.77 388.3 368.63C390.24 364.73 390.83 361.09 390.11 356.73C385.51 328.65 390.93 302 402.62 276.48C421.92 234.33 452.01 202.74 495.35 185.24C526.46 172.68 558.06 171.69 587.91 188.85C623.79 209.47 639.35 242.05 637.02 282.61C634.38 328.78 612.75 366.1 579.16 396.84C556.94 417.18 531.18 430.85 501.13 435.64C497.35 436.24 493.45 437.15 489.72 436.77C480.84 435.87 473.84 439.44 466.65 444.03C449.12 455.23 431.24 465.86 413.5 476.72ZM423.57 334.32C423.69 354.54 428.02 369.93 439.57 382.37C455.69 399.72 476.17 403.86 498.64 399.64C525 394.7 546.56 380.9 564.57 361.54C585.3 339.26 599.42 313.57 601.61 282.59C604.87 236.35 571.34 206.19 525.82 214.3C497.51 219.35 474.92 234.35 456.7 256.04C436.9 279.65 424.75 306.54 423.57 334.32ZM433.66 422.88C424.74 416.85 417.12 409.84 410.32 401.32C401.88 418.55 393.74 435.16 385.59 451.77C385.93 451.99 386.27 452.21 386.6 452.42C402.2 442.63 417.8 432.83 433.66 422.88Z" fill="#91B840"/>
+<path d="M157.4 107.2C157.22 48.86 206.67 -0.919983 265.07 0.0100169C323.72 0.950017 370.38 48.83 370.09 109.08C369.81 167.8 321.65 214.61 261.86 214.29C204.74 214 157.08 165.13 157.4 107.2ZM263.31 175.63C300.49 175.93 331.49 145.21 331.73 107.83C331.97 70.5 301.74 39.48 264.86 39.21C227.44 38.93 196.46 69.39 196.18 106.72C195.91 144.57 225.87 175.33 263.31 175.63Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_22004_324">
+<rect width="637.24" height="904.07" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+<!-- /wp:html -->
+
+<!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light"} -->
+<h4 class="wp-block-heading has-accent-light-color has-text-color has-link-color">Категория 6</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|white"}}}},"textColor":"white"} -->
+<p class="has-white-color has-text-color has-link-color">Мягкий вход в спорт. Интересное погружение в технику</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline has-secondary-dark-background-color has-background"><!-- wp:html -->
+<svg width="929" height="1008" viewBox="0 0 929 1008" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_22004_318)">
+<path d="M662.79 399.74C668.34 422.9 659.43 441.5 644.05 457.81C633.64 468.85 622.51 479.16 609 486.48C607.39 487.35 606.81 488.75 606.07 490.28C595.69 511.69 579.44 525.28 555.18 527.85C545.71 528.85 536.6 526.99 528.01 522.99C494.7 507.51 461.79 491.21 428.87 474.92C425.91 473.45 422.93 472.03 419.23 470.24C418.58 481.46 417.97 492.17 417.31 502.88C417.19 504.86 418.66 505.84 419.76 507.02C450.53 540.06 481.31 573.1 512.12 606.1C516.81 611.12 520.2 616.69 520.36 623.74C520.4 625.67 521.58 626.74 522.7 627.95C528.66 634.46 534.36 641.24 540.63 647.44C558.05 664.7 566.35 685.85 568.54 709.91C573.57 765.17 576.97 820.55 580.38 875.93C580.58 879.23 581.75 880.89 584.47 882.48C600.26 891.72 616.07 900.96 631.63 910.59C645.68 919.28 657.32 930.28 662.02 946.85C668.64 970.22 661.7 991.71 632.3 996.59C606.56 1000.86 580.54 1001.02 554.54 1000.7C535.02 1000.46 515.59 999.13 496.71 993.61C474.05 986.98 462.81 971.74 462.38 948.04C462.04 929.64 464.67 911.52 466.78 893.34C467.58 886.4 465.26 879.9 464.06 873.27C457.36 836.33 450.45 799.43 443.62 762.52C443.41 761.38 443.39 760.2 443.35 759.03C443.03 750.1 440.81 742.49 432.67 736.92C425.99 732.35 420.38 726.21 414.29 720.77C412.97 719.59 411.98 718.42 409.62 719.27C400.94 722.39 393.44 719.79 386.48 714.16C369.39 700.33 352.06 686.8 335.04 672.88C331.37 669.88 330.32 670.76 328.84 674.64C322.02 692.5 314.97 710.27 308.03 728.08C304.08 738.21 297.86 742.77 287.19 742.4C283.61 742.28 282.23 743.53 281.25 746.62C280.14 750.09 278.33 753.34 277.24 756.82C269.34 781.96 251.12 799.65 233.68 818.03C204.43 848.84 175.51 879.98 146.37 910.9C144.53 912.85 144.48 914.46 145.41 916.67C147.33 921.24 150.71 924.72 153.9 928.32C160.58 935.85 166.47 943.83 169.82 953.48C172.67 961.68 173.81 970.08 172.02 978.57C168.46 995.46 157.43 1004.44 137.58 1006.36C99.55 1010.05 62.85 1003.95 27.45 990.03C10.81 983.5 0.140016 971.88 1.59807e-05 952.84C-0.069984 943.37 2.25002 934.37 5.63002 925.62C12.52 907.78 22.36 891.6 33.81 876.39C58.84 843.14 83.92 809.92 109.14 776.8C121.85 760.11 134.56 743.41 148.09 727.34C152.56 722.03 153.73 714.99 156.56 708.81C157.18 707.45 156.17 706.68 155.41 705.8C150.2 699.77 149.17 692.79 150.63 685.19C157.3 650.52 163.9 615.82 170.63 581.16C175.91 554.01 181.94 526.99 186.5 499.72C189.38 482.5 189.54 464.89 190.3 447.42C192.14 404.64 194.35 361.88 197.08 319.15C198.37 298.88 198.92 278.52 202.25 258.46C210.14 210.95 235.19 177.5 282.2 162.44C283.14 162.14 284.07 161.79 285.34 161.35C278.74 149.21 273.64 136.78 271.33 123.23C267.16 98.73 271.28 75.62 283.98 54.56C307.18 16.1 341.3 -3.23998 386.6 0.430019C434.71 4.33002 475.66 45.34 480.55 93.38C484.46 131.75 470.28 163.02 442.24 188.55C439.51 191.03 438.86 192.06 442.21 194.6C468.75 214.65 484.07 241.16 488.62 274.24C490.97 291.35 494.78 308.25 497.86 325.26C498.31 327.72 499.49 329.32 501.62 330.71C524.9 345.9 548.13 361.17 571.34 376.48C573.31 377.78 574.73 378.39 577 376.69C587.11 369.13 598.54 364.92 611.14 363.96C615.09 364.3 619.12 364.23 622.98 365.04C642.68 369.15 656.34 380.35 662.79 399.74ZM379.63 473.99C379.6 473.99 379.57 473.99 379.55 473.99C379.91 467.5 380.07 460.99 380.72 454.53C381.04 451.33 379.97 449.79 377.2 448.45C368.27 444.16 360.03 438.72 353.57 431.16C333.91 408.19 314.08 385.4 293.22 363.49C280.03 349.63 268.01 334.65 255.5 320.14C251.63 315.66 249.39 310.59 250.85 304.53C252.55 297.47 256.79 292.62 263.97 290.96C271.29 289.28 277.4 291.84 282.34 297.29C292.74 308.78 303.09 320.3 313.42 331.84C315.24 333.88 316.45 335.04 319.32 332.59C331.1 322.53 343.11 312.74 355.24 303.11C358.3 300.68 358.37 299.18 355.92 296.3C344.48 282.85 333.3 269.18 321.93 255.68C314.8 247.2 316.24 234.95 325.22 229.1C333.39 223.77 343.02 225.8 350.42 234.59C359.65 245.55 368.8 256.58 377.93 267.61C395.12 288.38 412.29 309.17 429.41 330C431.2 332.18 432.56 333.67 435.9 332.34C442.53 329.7 449.38 327.57 456.22 325.5C458.84 324.71 459.52 323.67 458.99 320.91C456.25 306.73 453.23 292.58 451.27 278.28C447.87 253.55 436.02 234.72 414.42 222.07C410.83 219.97 408.17 216.75 407.56 212.65C407.04 209.19 405.9 209.38 403.04 210.12C377.21 216.78 351.68 215.57 328.51 202.07C317.41 195.6 307.74 195.35 296.72 199.33C295.47 199.78 294.15 200.03 292.89 200.45C265.62 209.36 248.72 227.85 243.59 256.03C239.23 279.98 239.08 304.41 237.48 328.65C235.9 352.58 234.66 376.53 233.16 400.46C231.36 429.05 229.45 457.63 227.53 486.21C227.37 488.57 227.94 489.71 230.38 490.5C258.57 499.71 287.05 507.61 316.93 508.66C336.71 509.36 356.11 507.3 374.69 499.74C377.75 498.5 378.58 496.95 378.65 493.93C378.78 487.3 379.28 480.64 379.63 473.99ZM336.54 598.5C343.63 598.36 350.55 602.63 353.04 608.7C356.11 616.17 355.22 623.28 349.36 628.99C346.17 632.1 346.73 633.59 349.93 636.07C366.5 648.95 382.95 661.99 399.33 675.11C401.94 677.2 403.6 677.59 406.47 675.27C427.44 658.28 448.5 641.42 469.74 624.77C473.17 622.08 473 620.82 470.18 617.86C445.34 591.81 420.6 565.67 396.03 539.36C392.85 535.95 390.31 535.12 385.81 536.75C352.43 548.82 318.26 550.17 283.51 543.94C263.84 540.42 244.61 535.3 225.63 529.2C221.88 527.99 221.01 529.14 220.48 532.36C219.77 536.63 218.82 540.85 217.96 545.09C209.13 588.65 200.32 632.22 191.37 675.76C190.74 678.82 191.08 680.08 194.33 680.95C220.48 687.96 246.59 695.12 272.67 702.39C276.08 703.34 277.41 702.65 278.67 699.25C283.44 686.32 288.8 673.61 293.6 660.69C300.68 641.64 307.94 622.77 321.47 607.02C325.77 602 330.56 598.89 336.54 598.5ZM309.25 105.39C309.15 141.28 340.28 173.79 373.92 174.9C406.45 175.97 441.97 143.16 442.19 104.84C442.39 69.7 411.32 38.61 376.11 38.62C339.53 38.63 309.35 68.77 309.25 105.39ZM551.42 491.45C560.21 491.36 569.78 483.76 573.22 474.14C575.84 466.81 573.29 460.78 565.26 453.9C555.46 445.51 543.6 441.83 531.56 438.45C524.06 436.34 516.62 434.38 509.82 430.09C480.97 411.89 451.92 394.01 422.91 376.07C418.73 373.49 415.28 370.27 412.2 366.47C402.77 354.83 393.14 343.35 383.77 331.66C381.45 328.77 379.9 328.27 376.83 330.87C366.04 340.02 355.07 348.96 343.96 357.72C341.06 360.01 341.38 361.3 343.59 363.81C355.37 377.17 366.99 390.68 378.61 404.18C382.91 409.17 387.89 413.14 393.85 416.04C404.92 421.43 415.88 427.04 426.85 432.62C464.03 451.53 501.46 469.96 539.08 487.98C542.97 489.85 546.92 491.67 551.42 491.45ZM522.17 872.36C522.17 872.33 522.17 872.31 522.17 872.28C526.83 872.28 531.52 872.01 536.15 872.36C540.21 872.66 541.03 871.34 540.75 867.38C537.2 815.9 534 764.39 530.34 712.91C529.35 699.06 525.09 686.28 514.68 676.11C508.14 669.72 502.1 662.79 496.09 655.89C494.08 653.58 493 654.12 490.99 655.75C475.98 667.9 460.95 680.01 445.73 691.9C442.73 694.24 443.47 695.4 445.76 697.38C453.69 704.25 461.29 711.5 469.43 718.1C476.1 723.5 479.48 730.22 480.4 738.56C481.03 744.34 481.82 750.11 482.85 755.82C489.69 793.57 496.65 831.3 503.44 869.06C503.88 871.52 504.61 872.5 507.17 872.41C512.18 872.24 517.18 872.36 522.17 872.36ZM244.53 734.64C243.75 733.01 241.85 733.07 240.45 732.7C226.34 728.91 212.16 725.39 198.09 721.45C194.29 720.39 192.71 720.92 191.38 724.86C188.46 733.51 185.64 742.29 179.8 749.61C171.7 759.77 163.59 769.92 155.52 780.11C133.39 808.06 111.97 836.54 90.49 864.99C86.92 869.72 86.95 869.76 92.75 871.68C101.43 874.55 110.16 877.26 118.77 880.33C121.95 881.46 123.72 880.68 125.94 878.26C156.33 845.32 186.42 812.08 217.54 779.84C229.74 767.21 237.62 752.78 243.6 736.79C243.83 736.16 244.12 735.56 244.53 734.64ZM570.13 962.34C587.72 961.51 604.2 961.18 620.62 959.53C624.86 959.11 625.44 957.66 623.28 954.38C620.95 950.84 617.9 948.05 614.38 945.74C595.46 933.34 575.25 923.1 556.1 911.1C554.74 910.25 553.31 910.18 551.8 910.2C537.31 910.34 522.82 910.6 508.33 910.48C504.93 910.45 504.01 911.88 503.75 914.67C502.75 925.27 501.23 935.82 501.47 946.52C501.63 953.78 502.46 955.11 509.27 957.26C510.85 957.76 512.47 958.14 514.1 958.47C532.98 962.31 552.1 962.68 570.13 962.34ZM117.27 969.55C121.58 969.22 125.89 968.59 130.19 968.63C134.64 968.67 133.84 966.55 132.49 964.07C129.93 959.36 126.31 955.43 122.84 951.4C114.49 941.7 107.78 931.12 105.64 918.24C105.28 916.08 104.11 915.64 102.47 915.1C90.18 911.08 77.89 907.07 65.66 902.9C63.45 902.14 62.34 902.8 61.12 904.51C52.98 915.91 45.31 927.6 41.39 941.19C37.77 953.76 37.35 952.83 49.35 957.28C71.18 965.36 94.03 968.59 117.27 969.55ZM612.96 400.41C612.8 400.42 612.13 400.43 611.47 400.52C598.46 402.26 589.87 410.83 581.61 419.9C579.98 421.69 582.02 422.15 582.85 422.79C590.97 429.03 598.17 436.09 603.06 445.23C603.76 446.54 604.27 447.64 605.91 446.13C614.46 438.23 623.54 430.67 627.33 419.1C630.77 408.57 624.45 400.28 612.96 400.41ZM466.73 361.58C480.75 370.44 494.43 379.21 508.23 387.76C520 395.05 530.92 404.19 545.6 405.36C547.04 405.47 548.67 406.5 549.49 404.59C550.43 402.42 548.11 402.36 547.1 401.7C528.02 389.28 508.63 377.32 489.92 364.37C482.55 359.26 475.86 357.02 467.62 360.89C467.5 360.96 467.38 361.08 466.73 361.58Z" fill="white"/>
+<path d="M662.79 399.74C656.34 380.35 642.68 369.15 622.97 365.04C619.12 364.24 615.08 364.3 611.13 363.96C621.3 344.68 632.06 325.7 641.37 305.96C644.85 298.59 648.47 291.28 652.03 283.94C652.75 282.45 653.41 281.05 653.11 279.21C648.84 252.85 654.58 228.07 666.41 204.75C691.52 155.23 730.64 121.97 784.39 107.27C822.41 96.87 858.44 109.29 880.48 139.29C896.3 160.83 900.88 185.37 896.9 211.39C890.64 252.28 869.22 285.13 840.52 313.68C819.5 334.59 795.25 350.34 765.82 356.83C754.69 359.29 743.42 360.2 732.07 358.67C728.96 358.25 726.39 358.85 723.58 360.37C702.28 371.9 682.82 386.26 662.79 399.74ZM657.06 358.99C667.24 352.51 677.42 346.02 688.05 339.25C682.26 334.41 677.64 329.13 673.13 323.38C667.37 335.35 661.84 346.82 656.32 358.29C655.96 358.76 655.25 359.6 655.3 359.65C656.25 360.58 656.49 359.34 657.06 358.99ZM858.87 194.21C857.86 176.87 851.08 159.58 831.88 149.41C819.44 142.82 806.19 142.8 792.93 146.06C758.66 154.51 732.44 174.6 712.43 203.14C699.59 221.45 691.07 241.35 691.15 264.36C691.27 299.83 727.3 332.87 767.41 315.75C802.83 300.62 828.32 274.61 846.65 241.19C854.14 227.56 858.51 213.01 858.87 194.21Z" fill="#91B840"/>
+<path d="M928.84 540.16C929.06 578.53 897 610.58 858.18 610.79C819.45 611 787.82 579.4 787.53 540.21C787.25 501.91 819.59 468.9 857.62 468.67C897.05 468.43 928.61 500.1 928.84 540.16ZM821.66 519.81C832 517.87 841.23 518.79 850.26 522.45C856.69 525.05 862 529.24 867.51 533.24C876.62 539.84 886.17 541.42 896.4 535.59C898.79 534.23 899.54 533.06 898.86 530.15C893.83 508.6 872.69 494.55 850.96 498.59C838.19 500.95 828.36 507.42 821.66 519.81ZM892.54 563.98C874.91 566.68 861.28 560.4 848.58 551.12C846.97 549.95 845.25 548.9 843.49 547.97C836.64 544.35 829.64 543.82 822.32 546.72C818.97 548.05 817.67 549.58 818.9 553.38C824.03 569.25 835.13 578.49 851.12 581.22C867.49 584.03 881.22 578.62 892.54 563.98Z" fill="#91B840"/>
+</g>
+<defs>
+<clipPath id="clip0_22004_318">
+<rect width="928.84" height="1007.44" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+<!-- /wp:html -->
+
+<!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light"} -->
+<h4 class="wp-block-heading has-accent-light-color has-text-color has-link-color">Категория 5\4</h4>
+<!-- /wp:heading -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|white"}}}},"textColor":"white"} -->
+<p class="has-white-color has-text-color has-link-color">Играем, двигаемся, изучаем слайсы, подачу.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline has-secondary-dark-background-color has-background"><!-- wp:paragraph -->
+<p></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light"} -->
+<h4 class="wp-block-heading has-accent-light-color has-text-color has-link-color">Категория 3</h4>
+<!-- /wp:heading -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|white"}}}},"textColor":"white"} -->
+<p class="has-white-color has-text-color has-link-color">Учимся серьезно играть соревнования</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline has-secondary-dark-background-color has-background"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light"} -->
+<h4 class="wp-block-heading has-accent-light-color has-text-color has-link-color">Категория 2-1</h4>
+<!-- /wp:heading -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|white"}}}},"textColor":"white"} -->
+<p class="has-white-color has-text-color has-link-color">Играем уверенно и мощно. Уверенно играем в соревнованиях. Выполняем все виды ударов.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:gblocks/card {"variant":"outline-accent","backgroundColor":"accent"} -->
+<!-- wp:heading {"level":5,"style":{"elements":{"link":{"color":{"text":"var:preset|color|white"}}}},"textColor":"white"} -->
+<h5 class="wp-block-heading has-white-color has-text-color has-link-color">Удобное приложение</h5>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|white"}}}},"textColor":"white"} -->
+<p class="has-white-color has-text-color has-link-color">Для тех, кто ценит свое время и комфорт.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"left"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"width":100,"className":"is-style-text-link is-style-fill-accent","style":{"typography":{"textAlign":"left"}}} -->
+<div class="wp-block-button has-custom-width wp-block-button__width-100 is-style-text-link is-style-fill-accent"><a class="wp-block-button__link has-text-align-left wp-element-button">Записаться на занятие</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons -->
+<!-- /wp:gblocks/card --></div>
+<!-- /wp:group --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":4360,"aspectRatio":"0.8875067799674562","scale":"cover","sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://tour.acetennis.ru/wp-content/uploads/45f4a79b-18a2-401c-b377-a6c31e906277-no-bg-preview-carve.photos-1-.webp" alt="" class="wp-image-4360" style="aspect-ratio:0.8875067799674562;object-fit:cover"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"brand","isUserOverlayColor":true,"sizeSlug":"large","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover"><span aria-hidden="true" class="wp-block-cover__background has-brand-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical","justifyContent":"center","verticalAlignment":"center"}} -->
+<div class="wp-block-group"><!-- wp:columns -->
+<div class="wp-block-columns"><!-- wp:column {"verticalAlignment":"center"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"fontSize":"large"} -->
+<h2 class="wp-block-heading has-large-font-size">Ждем вас на пробной тренировке!</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"typography":{"textAlign":"center"}}} -->
+<p class="has-text-align-center">Записывайтесь и получите консультацию по уровням подготовки.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-fill"} -->
+<div class="wp-block-button is-style-fill"><a class="wp-block-button__link wp-element-button">Записаться самому</a></div>
+<!-- /wp:button -->
+
+<!-- wp:button {"className":"is-style-outline"} -->
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button">Запись ребенка</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"white","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-white-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Инфраструктура</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Занятия в теннисном клубе международного уровня</h2>
+<!-- /wp:heading --></div>
+<!-- /wp:group -->
+
+<!-- wp:columns -->
+<div class="wp-block-columns"><!-- wp:column -->
+<div class="wp-block-column"><!-- wp:gallery {"columns":3,"randomOrder":true,"linkTo":"none","sizeSlug":"full","aspectRatio":"4/3","className":"scroll-row"} -->
+<figure class="wp-block-gallery has-nested-images columns-3 is-cropped scroll-row"><!-- wp:image {"id":1267,"aspectRatio":"4/3","sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://tour.acetennis.ru/wp-content/uploads/wYT5KZqsBgs.jpg" alt="" class="wp-image-1267" style="aspect-ratio:4/3" title=""/><figcaption class="wp-element-caption">Продуманная инфраструктура</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:image {"id":1271,"aspectRatio":"4/3","sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://tour.acetennis.ru/wp-content/uploads/a9r6iYTMbfM.jpg" alt="" class="wp-image-1271" style="aspect-ratio:4/3"/><figcaption class="wp-element-caption">Тренировки на грунте</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:image {"id":1272,"aspectRatio":"4/3","sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://tour.acetennis.ru/wp-content/uploads/yB65O3wQLLM.jpg" alt="" class="wp-image-1272" style="aspect-ratio:4/3"/><figcaption class="wp-element-caption">Тренировки на харде</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:image {"id":1273,"aspectRatio":"4/3","sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://tour.acetennis.ru/wp-content/uploads/vCAs791h6Lo.jpg" alt="" class="wp-image-1273" style="aspect-ratio:4/3"/><figcaption class="wp-element-caption">Комфортные раздевалки</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:image {"id":601,"aspectRatio":"4/3","sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://tour.acetennis.ru/wp-content/uploads/iStock_000004426477Medium.jpg" alt="" class="wp-image-601" style="aspect-ratio:4/3"/><figcaption class="wp-element-caption">Качественный инвентарь</figcaption></figure>
+<!-- /wp:image --></figure>
+<!-- /wp:gallery --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"brand-darker","isUserOverlayColor":true,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover"><span aria-hidden="true" class="wp-block-cover__background has-brand-darker-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:heading {"style":{"typography":{"textAlign":"center"}},"fontSize":"medium"} -->
+<h2 class="wp-block-heading has-text-align-center has-medium-font-size"><em>«Удобный контроль»</em></h2>
+<!-- /wp:heading --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"white","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-white-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Мнения и оценка</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Отзывы о школе тенниса</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>рейтинг на <a href="https://yandex.ru/maps/org/eys/68102779660/?ll=30.500203%2C59.934605&amp;z=17" type="link" id="https://yandex.ru/maps/org/eys/68102779660/?ll=30.500203%2C59.934605&amp;z=17" target="_blank" rel="noreferrer noopener">Яндекс</a> 4.9*</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"pg-reviews slider-pc-3","layout":{"type":"grid","columnCount":3,"minimumColumnWidth":null},"acetMobileMode":"slider"} -->
+<div class="wp-block-group pg-reviews slider-pc-3"><!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">аренда</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">По общению приятный мужчина, но помещение я нашла сама. Он представлял интересы арендодателя. Ездила смотрела помещение сама, Петра не видела ни на одной встрече. Заключила договор. Очень странная система авансового платежа ему на карту, которая возвращается после заключения договора на аренду. Это смутило. Но хорошо, что через неделю я получила всю сумму обратно.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/woman.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Мамонова Арина</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 15.09.2025</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">покупка</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Благодарю за его проделанную работу, все было быстро, доступно и качественно. Ответил на все интересующие вопросы при съеме жилья. Остались положительные отзывы.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Бояджян Марк</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 09.07.2025</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">продажа</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Проводили совместную сделку. Петр представлял интересы продавца. Продавец был возрастной и очень осторожный. Благодаря профессионализму и доброжелательности Петра сделка прошла гладко и спокойно. Петр очень оперативно решал все возникающие вопросы. Все было четко и прозрачно. Клиенты остались довольны. Рекомендую Петра как грамотного, надежного специалиста.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:76513488</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 26.05.2025</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">сопровождене</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Петр Граф сопровождал сделку по покупке квартиры в г. Балашиха. Все было организовано просто отлично. Прилетели на 1 день: утром осмотр квартиры, во второй половине дня сделка. Петр интеллигентный, грамотный специалист, профессионал своего дела. Мы остались очень довольны.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:103950472</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 26.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">продажа</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">С Петром познакомились по рекомендации доброго знакомого. Обращались за помощью несколько раз. Петр отличный специалист, вел процесс сделки от начала и до конца, все прошло гладко. Помимо профессиональных достоинств, Петр очень интеллигентный и приятный в общении человек, но когда нужно, может проявить твердость характера. Очень внимательный и терпеливый, это было очень важно для меня в процессе работы. Если появится необходимость, буду обращаться только к нему.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/woman.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Литвинова Ирина</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 25.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">аренда</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Я был готов арендовать квартиру. После просмотра Петр позвонил мне и попросил перевести аванс, на мой отказ он ответил: тогда я завтра еще буду этот объект показывать, не знаю дождется ли она вас, мне нужно решать свои задачи. Это меня насторожило.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Кашапов Мансур</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 21.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">аренда</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Петра мне порекомендовала знакомая, которая была очень довольна взаимодействием с ним. Мне нужно было срочно снять квартиру в Питере и не было времени разбираться в договорах и условиях. Нужен был надежный человек, который все организует. Практически за день я заселился: Петр в тот же день нашел подходящий вариант, и уже на следующий день мы заключили договор с хозяином.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Капитонов Федор</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 16.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">покупка</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Хочу выразить огромную благодарность Петру за профессионализм и внимательное отношение. С самого начала он проявил себя как настоящий эксперт. Оперативно нашел несколько подходящих вариантов, учел все мои пожелания и помог сделать правильный выбор. Особенно отмечу терпение, честность и готовность объяснить все нюансы сделки. Благодаря его поддержке процесс покупки прошел легко и без стресса.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:15256508</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 16.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">покупка</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Хотим поблагодарить Петра за индивидуальный подход, доброжелательное отношение, эмоциональную устойчивость, профессиональные знания всех тонкостей сделок с недвижимостью, за терпение и поддержку. Рекомендуем.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:67745057</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 14.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">продажа</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Обратились к Петру по рекомендации из Москвы со своим клиентом. Продавали квартиру в Санкт-Петербурге. Продали быстро, выгодно и комфортно. Пётр настоящий профессионал своего дела. Все остались довольны, рекомендую.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/woman.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Кабушева Феруза</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 13.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">продажи и покупки</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">С Петром работаю более 10 лет. Профессионал с большой буквы, разбирается во всех деталях законодательства, грамотно сопровождает сделки любой сложности, всегда спокоен и выдержан. Я ему доверяю.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:88683128</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 13.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">покупка</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Сделка по покупке машиноместа прошла успешно. Петр профессионал. Все проверил, вел сделку до конца. Спасибо большое.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:71663916</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 13.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">продажи и покупки</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Петр Граф — профессионал с большой буквы. Сотрудничаем с ним с 2010 года как физическое лицо и как юридическое. Большое количество квартир было куплено и продано через него. Все сделки проходили идеально, даже очень сложные. Документы всегда в полном порядке. В работе с ним голова ни о чем не болит: приходишь только на сделку.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:46937656</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 13.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">продажа</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Провела совместную сделку с Петром и хочу отметить его высокий профессионализм. Это риэлтор, который разбирается во всех нюансах недвижимости и документах. Петр внимательный и въедливый, детально подходит к каждому вопросу. Всегда на стороне интересов своих клиентов и отстаивает их на все 100 процентов. Работать с таким грамотным человеком — одно удовольствие.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/woman.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Наталья Геннадьевна Паничева</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 12.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">продажи и покупки</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Граф Петр — это профессионал. Обращались к нему три раза: две продажи и одна покупка. Работает быстро, очень качественно, оказывает огромный спектр услуг, всегда мобилен и на связи, консультирует доступным языком, юридически очень силен, документы проверяет не один раз.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:46878244</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 12.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">покупки</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Пётр профессионал своего дела. Покупали студию с материнским капиталом. Пётр предусмотрел все нюансы: от вида из окна до ликвидности покупки. Очень довольны, следующую покупку только через него.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:54436269</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 12.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">продажа и покупка</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Петр классный специалист в своей сфере. Помог мне продать и купить квартиру. Присутствовал на всех деловых встречах, я могла выдохнуть и полностью довериться Петру. Все сделки прошли быстро. Спасибо огромное за качественную работу.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:83150905</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 12.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">покупка</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Пётр вызвал доверие с первого взгляда, профессионализм показал на деле. Имеет хороший опыт и чувствует запрос клиента. На протяжении всего пути ощущалась надежность, стабильность и уверенность, что дело доведет до конца.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:118495853</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 12.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">покупка</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Выражаем благодарность Петру за помощь в покупке квартиры и профессионализм. Агент высшего класса. Тщательная проверка всех документов. Всегда на связи с клиентом. Все чётко и грамотно. Специалист, которому можно полностью довериться.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:124306263</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 12.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">продажа и покупка</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Петр — профессионал с большой буквы, потому что любит свое дело. По-настоящему ответственный, внимательный ко всем деталям сделки, надёжный. Сотрудничаем давно, советую друзьям и партнёрам.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:12869562</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 12.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">покупка</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Большая благодарность Петру за ответственный подход и оперативность. Искали коммерческое помещение в крайне сжатые сроки и с определенными параметрами. Петр нашел решение, быстро вышли на сделку. Однозначно рекомендую.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:48230677</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 12.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">продажи и покупки</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Благодарю Петра за его непростую работу. Сотрудничаю с Петром уже более 7 лет. Провели совместно несколько сделок. Он профессионал своего дела, все четко и грамотно.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:71417673</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 12.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">сопровождение</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Петр прекрасный специалист. Все четко и по делу, оперативно провел сделку с минимальным моим участием, что мне и было необходимо. Полная проверка документов, юридически грамотно составленный договор.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/woman.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Мараева Юлия</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 12.12.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">продажа и покупка</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">От души благодарю Петра за профессионально и качественно выполненную работу. Это тот специалист, которому можно довериться и просто следовать его советам и указаниям. С его участием были осуществлены сделки как по продаже, так и по покупке квартир.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">ID:81456589</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 26.10.2024</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">покупка</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">Благодарю, как коллега, за совместную сделку, за приятных клиентов, за четкую и слаженную работу. Все очень профессионально, доброжелательно и быстро. Желаю успехов и надеюсь на дальнейшее сотрудничество.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/woman.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Васильева Катерина</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 25.09.2023</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:paragraph {"className":"pg-rev-tag"} -->
+<p class="pg-rev-tag">аренда</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"pg-rev-text"} -->
+<p class="pg-rev-text">К сожалению, специалист не выполнил условия оговоренной сделки и поставил меня в затруднительное положение. Не было попыток найти альтернативные варианты решения вопроса. Не рекомендовал бы как надежного партнера.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"pg-rev-footer","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group pg-rev-footer"><!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:columns {"verticalAlignment":"center","isStackedOnMobile":false} -->
+<div class="wp-block-columns are-vertically-aligned-center is-not-stacked-on-mobile"><!-- wp:column {"verticalAlignment":"center","width":"%"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://petr-graf.ru/wp-content/uploads/man.webp" alt=""/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center","width":""} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Лазебин Денис</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"pg-rev-meta"} -->
+<p class="pg-rev-meta">ЦИАН • 10.07.2022</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"dimRatio":50,"overlayColor":"neutral-lighter","isUserOverlayColor":true,"isDark":false,"sizeSlug":"large","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-neutral-lighter-background-color has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:media-text {"align":"wide","mediaPosition":"right","mediaId":4463,"mediaLink":"https://tour.acetennis.ru/98c03c55-1187-43a4-a36a-b46c08507d9c/","mediaType":"image","mediaSizeSlug":"full","verticalAlignment":"center","imageFill":true,"focalPoint":{"x":0.61,"y":0.57}} -->
+<div class="wp-block-media-text alignwide has-media-on-the-right is-stacked-on-mobile is-vertically-aligned-center is-image-fill-element"><div class="wp-block-media-text__content"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Удобно и современно</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Приложение для записи на тренировки </h2>
+<!-- /wp:heading --></div>
+<!-- /wp:group -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Составления удобного графика </li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li>Самостоятельный контроль своих записей</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li>Администратор всегда на связи</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"left"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-fill"} -->
+<div class="wp-block-button is-style-fill"><a class="wp-block-button__link wp-element-button">Узнать расписание</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div><figure class="wp-block-media-text__media"><img src="https://tour.acetennis.ru/wp-content/uploads/98c03c55-1187-43a4-a36a-b46c08507d9c.webp" alt="" class="wp-image-4463 size-full" style="object-position:61% 57%"/></figure></div>
+<!-- /wp:media-text -->
+
+<!-- wp:spacer {"height":"2em"} -->
+<div style="height:2em" aria-hidden="true" class="wp-block-spacer"></div>
+<!-- /wp:spacer -->
+
+<!-- wp:media-text {"align":"wide","mediaId":2440,"mediaLink":"https://tour.acetennis.ru/29089645_387370531728711_7996671820260442112_n/","mediaType":"image","mediaSizeSlug":"full","verticalAlignment":"center","imageFill":true} -->
+<div class="wp-block-media-text alignwide is-stacked-on-mobile is-vertically-aligned-center is-image-fill-element"><figure class="wp-block-media-text__media"><img src="https://tour.acetennis.ru/wp-content/uploads/29089645_387370531728711_7996671820260442112_n.jpg" alt="" class="wp-image-2440 size-full" style="object-position:50% 50%"/></figure><div class="wp-block-media-text__content"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Квалифицированно</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Опытный тренер по теннису всегда поможет</h2>
+<!-- /wp:heading --></div>
+<!-- /wp:group -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Даст полезный совет на каждой тренировке</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li>Стратегически поможет вам развиваться в теннисе</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li>Сопровождает вас на протяжении всего обучения</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"left"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-fill"} -->
+<div class="wp-block-button is-style-fill"><a class="wp-block-button__link wp-element-button">Записаться на занятие</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div></div>
+<!-- /wp:media-text --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"neutral-lighter","isUserOverlayColor":true,"isDark":false,"sizeSlug":"large","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-neutral-lighter-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Тренировки днем и вечером</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title","style":{"elements":{"link":{"color":{"text":"var:preset|color|brand-darker"}}}},"textColor":"brand-darker"} -->
+<h2 class="wp-block-heading section-title has-brand-darker-color has-text-color has-link-color">Занятия теннисом</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"fontSize":"small"} -->
+<p class="has-small-font-size">По удобному расписанию каждый день</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"section-description","style":{"elements":{"link":{"color":{"text":"var:preset|color|brand-lighter"}}}},"textColor":"brand-lighter"} -->
+<p class="section-description has-brand-lighter-color has-text-color has-link-color">Профессиональные риэлторские услуги — до 30% выгоднее, чем в агентствах.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:columns -->
+<div class="wp-block-columns"><!-- wp:column {"width":"60%"} -->
+<div class="wp-block-column" style="flex-basis:60%"><!-- wp:group {"className":"slider-mobile","layout":{"type":"grid","columnCount":2,"minimumColumnWidth":null}} -->
+<div class="wp-block-group slider-mobile"><!-- wp:group {"className":"card outline-muted","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline-muted has-secondary-dark-background-color has-background"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent"}}}},"textColor":"accent","fontSize":"x-large"} -->
+<h4 class="wp-block-heading has-accent-color has-text-color has-link-color has-x-large-font-size">0/1</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Мягкий вход в спорт. Интересное погружение в технику</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline-muted","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline-muted has-secondary-dark-background-color has-background"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent"}}}},"textColor":"accent","fontSize":"x-large"} -->
+<h4 class="wp-block-heading has-accent-color has-text-color has-link-color has-x-large-font-size">2</h4>
+<!-- /wp:heading -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:paragraph -->
+<p>Играем, двигаемся, изучаем слайсы, подачу.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline-muted","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline-muted has-secondary-dark-background-color has-background"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent"}}}},"textColor":"accent","fontSize":"x-large"} -->
+<h4 class="wp-block-heading has-accent-color has-text-color has-link-color has-x-large-font-size">3</h4>
+<!-- /wp:heading -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:paragraph -->
+<p>Учимся играть соревнования</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline-muted","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline-muted has-secondary-dark-background-color has-background"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent"}}}},"textColor":"accent","fontSize":"x-large"} -->
+<h4 class="wp-block-heading has-accent-color has-text-color has-link-color has-x-large-font-size">4</h4>
+<!-- /wp:heading -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:paragraph -->
+<p>Играем уверенно и мощно. Уверенно играем в соревнованиях</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:image {"id":4352,"aspectRatio":"0.8875067799674562","scale":"cover","sizeSlug":"full","linkDestination":"none","align":"center"} -->
+<figure class="wp-block-image aligncenter size-full"><img src="https://tour.acetennis.ru/wp-content/uploads/67c96736-3781-44a0-bea0-91519ce9ac5b.webp" alt="" class="wp-image-4352" style="aspect-ratio:0.8875067799674562;object-fit:cover"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"brand-darker","isUserOverlayColor":true,"align":"center","style":{"spacing":{"padding":{"top":"var:preset|spacing|m","bottom":"var:preset|spacing|m"}}},"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover aligncenter" style="padding-top:var(--wp--preset--spacing--m);padding-bottom:var(--wp--preset--spacing--m)"><span aria-hidden="true" class="wp-block-cover__background has-brand-darker-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:columns {"verticalAlignment":"center"} -->
+<div class="wp-block-columns are-vertically-aligned-center"><!-- wp:column {"verticalAlignment":"center"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:group {"className":"section-header-block mb-0","style":{"spacing":{"padding":{"top":"0","bottom":"0"}}},"layout":{"type":"flex","orientation":"vertical","justifyContent":"left","verticalAlignment":"center"}} -->
+<div class="wp-block-group section-header-block mb-0" style="padding-top:0;padding-bottom:0"><!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Узнайте расписание!</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">и запишитесь на занятие!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-outline"} -->
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button">Узнать расписание</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"customOverlayColor":"#f2f2f2","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim" style="background-color:#f2f2f2"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Блок с карточками с иконками (картинками) снизу</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description"} -->
+<p class="section-description">Профессиональные риэлторские услуги — до 30% выгоднее, чем в агентствах.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"slider-mobile","layout":{"type":"grid","columnCount":4,"minimumColumnWidth":null}} -->
+<div class="wp-block-group slider-mobile"><!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка с иконкой слева снизу</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Веду только профессиональную и законную деятельность<br>ОГРНИП&nbsp;315784700210222 | ОКВЭД 68.31</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":4681,"aspectRatio":"1","scale":"contain","sizeSlug":"medium","linkDestination":"none","className":"media-absolute-left-bottom"} -->
+<figure class="wp-block-image size-medium media-absolute-left-bottom"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-2fed227a-300x300.png" alt="Риэлтор в Петербурге" class="wp-image-4681" style="aspect-ratio:1;object-fit:contain"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка с иконкой слева снизу</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":4681,"aspectRatio":"1","scale":"contain","sizeSlug":"medium","linkDestination":"none","className":"media-absolute-left-bottom"} -->
+<figure class="wp-block-image size-medium media-absolute-left-bottom"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-2fed227a-300x300.png" alt="Риэлтор в Петербурге" class="wp-image-4681" style="aspect-ratio:1;object-fit:contain"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка с иконкой слева снизу</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Работаю с физическими<br>и юридическими лицами. Форма оплаты услуг — любая.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:image {"id":4681,"aspectRatio":"1","scale":"contain","sizeSlug":"medium","linkDestination":"none","className":"media-absolute-left-bottom"} -->
+<figure class="wp-block-image size-medium media-absolute-left-bottom"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-2fed227a-300x300.png" alt="Риэлтор в Петербурге" class="wp-image-4681" style="aspect-ratio:1;object-fit:contain"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка с иконкой слева снизу</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Мои клиенты платят мне после тогокак мной будут выполнены взятые на себя обязательства.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":4681,"aspectRatio":"1","scale":"contain","sizeSlug":"medium","linkDestination":"none","className":"media-absolute-left-bottom"} -->
+<figure class="wp-block-image size-medium media-absolute-left-bottom"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-2fed227a-300x300.png" alt="Риэлтор в Петербурге" class="wp-image-4681" style="aspect-ratio:1;object-fit:contain"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"neutral-lighter","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-neutral-lighter-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Подзаголовок</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Светлый блок с карточками с границей в фирменном цвете</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description"} -->
+<p class="section-description">Профессиональные риэлторские услуги — до 30% выгоднее, чем в агентствах.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"slider-mobile","layout":{"type":"grid","columnCount":4,"minimumColumnWidth":null}} -->
+<div class="wp-block-group slider-mobile"><!-- wp:group {"className":"card","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent"}}}},"textColor":"accent"} -->
+<h4 class="wp-block-heading has-accent-color has-text-color has-link-color">Карточка с границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка с границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка с границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка с границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"neutral-light","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-neutral-light-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Подзаголовок</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Светлый блок с карточками с границей в фирменном цвете</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description"} -->
+<p class="section-description">Профессиональные риэлторские услуги — до 30% выгоднее, чем в агентствах.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"slider-mobile","layout":{"type":"grid","columnCount":4,"minimumColumnWidth":null}} -->
+<div class="wp-block-group slider-mobile"><!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card outline"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка с границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card outline"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка с границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card outline"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка с границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card outline"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка с границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"neutral-darker","isUserOverlayColor":true,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover"><span aria-hidden="true" class="wp-block-cover__background has-neutral-darker-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Подзаголовок</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Grid сетка без gap</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description"} -->
+<p class="section-description">Профессиональные риэлторские услуги — до 30% выгоднее, чем в агентствах.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"mobile-stack-2 grid-no-gap","layout":{"type":"grid","columnCount":2,"minimumColumnWidth":null}} -->
+<div class="wp-block-group mobile-stack-2 grid-no-gap"><!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline has-secondary-dark-background-color has-background"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary-light"}}}},"textColor":"primary-light"} -->
+<h4 class="wp-block-heading has-primary-light-color has-text-color has-link-color">Карточка границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|surface"}}}},"textColor":"surface"} -->
+<p class="has-surface-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline has-secondary-dark-background-color has-background"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary-light"}}}},"textColor":"primary-light"} -->
+<h4 class="wp-block-heading has-primary-light-color has-text-color has-link-color">Карточка границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|surface"}}}},"textColor":"surface"} -->
+<p class="has-surface-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline has-secondary-dark-background-color has-background"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary-light"}}}},"textColor":"primary-light"} -->
+<h4 class="wp-block-heading has-primary-light-color has-text-color has-link-color">Карточка границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|surface"}}}},"textColor":"surface"} -->
+<p class="has-surface-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline has-secondary-dark-background-color has-background"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary-light"}}}},"textColor":"primary-light"} -->
+<h4 class="wp-block-heading has-primary-light-color has-text-color has-link-color">Карточка границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|surface"}}}},"textColor":"surface"} -->
+<p class="has-surface-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"neutral-lighter","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-neutral-lighter-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:columns {"verticalAlignment":"center"} -->
+<div class="wp-block-columns are-vertically-aligned-center"><!-- wp:column {"verticalAlignment":"center","width":"60%"} -->
+<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:60%"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Подзаголовок</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Светлый блок с фото справа и карточками с границей в сером (muted) цвете</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description"} -->
+<p class="section-description">Профессиональные риэлторские услуги — до 30% выгоднее, чем в агентствах.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"slider-mobile","layout":{"type":"grid","columnCount":2,"minimumColumnWidth":null}} -->
+<div class="wp-block-group slider-mobile"><!-- wp:group {"className":"card outline-muted","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card outline-muted"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|muted"}}}},"textColor":"muted"} -->
+<p class="has-muted-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline-muted","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card outline-muted"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|muted"}}}},"textColor":"muted"} -->
+<p class="has-muted-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline-muted","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card outline-muted"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|muted"}}}},"textColor":"muted"} -->
+<p class="has-muted-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline-muted","style":{"layout":{"columnSpan":1,"rowSpan":1}}} -->
+<div class="wp-block-group card outline-muted"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|primary"}}}},"textColor":"primary"} -->
+<h4 class="wp-block-heading has-primary-color has-text-color has-link-color">Карточка границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|muted"}}}},"textColor":"muted"} -->
+<p class="has-muted-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"bottom"} -->
+<div class="wp-block-column is-vertically-aligned-bottom"><!-- wp:image {"id":4419,"aspectRatio":"0.75","scale":"contain","sizeSlug":"full","linkDestination":"none","className":"image-shift-down"} -->
+<figure class="wp-block-image size-full image-shift-down"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-4d3215f7.webp" alt="Риэлтор в Петербурге" class="wp-image-4419" style="aspect-ratio:0.75;object-fit:contain"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"brand-darker","isUserOverlayColor":true,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover"><span aria-hidden="true" class="wp-block-cover__background has-brand-darker-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:columns {"verticalAlignment":"center"} -->
+<div class="wp-block-columns are-vertically-aligned-center"><!-- wp:column {"verticalAlignment":"center","width":"60%"} -->
+<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:60%"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Подзаголовок</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Темный блок с фото справа и карточками с границей в фирменном цвете</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description","style":{"elements":{"link":{"color":{"text":"var:preset|color|brand-lighter"}}}},"textColor":"brand-lighter"} -->
+<p class="section-description has-brand-lighter-color has-text-color has-link-color">Профессиональные риэлторские услуги — до 30% выгоднее, чем в агентствах.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"pg-steps slider-mobile","layout":{"type":"grid","columnCount":2,"minimumColumnWidth":null}} -->
+<div class="wp-block-group pg-steps slider-mobile"><!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline has-secondary-dark-background-color has-background"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"style":{"elements":{"link":{"color":{"text":"var:preset|color|base-300"}}}},"textColor":"base-300","fontSize":"medium"} -->
+<h2 class="wp-block-heading has-base-300-color has-text-color has-link-color has-medium-font-size">01</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light"} -->
+<h4 class="wp-block-heading has-accent-light-color has-text-color has-link-color">Карточка границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|surface"}}}},"textColor":"surface"} -->
+<p class="has-surface-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline has-secondary-dark-background-color has-background"><!-- wp:heading {"style":{"elements":{"link":{"color":{"text":"var:preset|color|base-300"}}}},"textColor":"base-300","fontSize":"medium"} -->
+<h2 class="wp-block-heading has-base-300-color has-text-color has-link-color has-medium-font-size">02</h2>
+<!-- /wp:heading -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light"} -->
+<h4 class="wp-block-heading has-accent-light-color has-text-color has-link-color">Карточка границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|surface"}}}},"textColor":"surface"} -->
+<p class="has-surface-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline has-secondary-dark-background-color has-background"><!-- wp:heading {"style":{"elements":{"link":{"color":{"text":"var:preset|color|base-300"}}}},"textColor":"base-300","fontSize":"medium"} -->
+<h2 class="wp-block-heading has-base-300-color has-text-color has-link-color has-medium-font-size">03</h2>
+<!-- /wp:heading -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light"} -->
+<h4 class="wp-block-heading has-accent-light-color has-text-color has-link-color">Карточка границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|surface"}}}},"textColor":"surface"} -->
+<p class="has-surface-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card outline","style":{"layout":{"columnSpan":1,"rowSpan":1}},"backgroundColor":"secondary-dark"} -->
+<div class="wp-block-group card outline has-secondary-dark-background-color has-background"><!-- wp:heading {"style":{"elements":{"link":{"color":{"text":"var:preset|color|base-300"}}}},"textColor":"base-300","fontSize":"medium"} -->
+<h2 class="wp-block-heading has-base-300-color has-text-color has-link-color has-medium-font-size">04</h2>
+<!-- /wp:heading -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":4,"style":{"elements":{"link":{"color":{"text":"var:preset|color|accent-light"}}}},"textColor":"accent-light"} -->
+<h4 class="wp-block-heading has-accent-light-color has-text-color has-link-color">Карточка границей в фирменном цвете accent</h4>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|surface"}}}},"textColor":"surface"} -->
+<p class="has-surface-color has-text-color has-link-color">С каждым клиентом подписываю договоры и соглашения.<br>Только так можно получить ожидаемый результат!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"bottom"} -->
+<div class="wp-block-column is-vertically-aligned-bottom"><!-- wp:image {"id":4419,"aspectRatio":"0.75","scale":"contain","sizeSlug":"full","linkDestination":"none","className":"image-shift-down"} -->
+<figure class="wp-block-image size-full image-shift-down"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-4d3215f7.webp" alt="Риэлтор в Петербурге" class="wp-image-4419" style="aspect-ratio:0.75;object-fit:contain"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"neutral-light","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-neutral-light-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:columns {"verticalAlignment":"center"} -->
+<div class="wp-block-columns are-vertically-aligned-center"><!-- wp:column {"verticalAlignment":"center","width":"60%"} -->
+<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:60%"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical","verticalAlignment":"top"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Подзаголовок</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Светлый блок с фотографией человека справа</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description"} -->
+<p class="section-description">Я всегда работаю на одну сторону сделки. Либо на покупателя, либо на продавца. Никогда на обе одновременно.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:paragraph -->
+<p>Покупатель хочет купить дешевле. Продавец хочет продать дороже. Это противоположные задачи. Когда один агент «ведёт сделку с двух сторон» — он физически не может защищать обоих. В лучшем случае занимает нейтральную позицию. В худшем — тихо лоббирует ту сторону, от которой комиссия интереснее.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"bottom"} -->
+<div class="wp-block-column is-vertically-aligned-bottom"><!-- wp:image {"id":4419,"aspectRatio":"0.75","scale":"contain","sizeSlug":"full","linkDestination":"none","className":"image-shift-down"} -->
+<figure class="wp-block-image size-full image-shift-down"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-4d3215f7.webp" alt="Риэлтор в Петербурге" class="wp-image-4419" style="aspect-ratio:0.75;object-fit:contain"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"secondary-dark","isUserOverlayColor":true,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover"><span aria-hidden="true" class="wp-block-cover__background has-secondary-dark-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:columns {"verticalAlignment":"center"} -->
+<div class="wp-block-columns are-vertically-aligned-center"><!-- wp:column {"verticalAlignment":"center","width":"60%"} -->
+<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:60%"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical","verticalAlignment":"top"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Подзаголовок</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Темный блок с фотографией человека справа</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description"} -->
+<p class="section-description">Я всегда работаю на одну сторону сделки. Либо на покупателя, либо на продавца. Никогда на обе одновременно.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|neutral-light"}}}},"textColor":"neutral-light"} -->
+<p class="has-neutral-light-color has-text-color has-link-color">Покупатель хочет купить дешевле. Продавец хочет продать дороже. Это противоположные задачи. Когда один агент «ведёт сделку с двух сторон» — он физически не может защищать обоих. В лучшем случае занимает нейтральную позицию. В худшем — тихо лоббирует ту сторону, от которой комиссия интереснее.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"bottom"} -->
+<div class="wp-block-column is-vertically-aligned-bottom"><!-- wp:image {"id":4419,"aspectRatio":"0.75","scale":"contain","sizeSlug":"full","linkDestination":"none","className":"image-shift-down"} -->
+<figure class="wp-block-image size-full image-shift-down"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-4d3215f7.webp" alt="Риэлтор в Петербурге" class="wp-image-4419" style="aspect-ratio:0.75;object-fit:contain"/></figure>
+<!-- /wp:image --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"secondary","isUserOverlayColor":true,"align":"center","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover aligncenter"><span aria-hidden="true" class="wp-block-cover__background has-secondary-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:heading {"className":"section-title","style":{"typography":{"textAlign":"center"}}} -->
+<h2 class="wp-block-heading has-text-align-center section-title">Заголовок CTA Формы (темный фон)</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description","style":{"typography":{"textAlign":"center"}}} -->
+<p class="has-text-align-center section-description">Описание CTA формы</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-fill"} -->
+<div class="wp-block-button is-style-fill"><a class="wp-block-button__link wp-element-button">Связаться со мной</a></div>
+<!-- /wp:button -->
+
+<!-- wp:button {"className":"is-style-outline"} -->
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button">Позвонить</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"secondary-dark","isUserOverlayColor":true,"align":"center","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover aligncenter"><span aria-hidden="true" class="wp-block-cover__background has-secondary-dark-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:heading {"className":"section-title","style":{"typography":{"textAlign":"center"}}} -->
+<h2 class="wp-block-heading has-text-align-center section-title">Заголовок CTA Формы (темный фон 2)</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description","style":{"typography":{"textAlign":"center"}}} -->
+<p class="has-text-align-center section-description">Описание CTA формы</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-fill"} -->
+<div class="wp-block-button is-style-fill"><a class="wp-block-button__link wp-element-button">Связаться со мной</a></div>
+<!-- /wp:button -->
+
+<!-- wp:button {"className":"is-style-outline"} -->
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button">Позвонить</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"neutral-light","isUserOverlayColor":true,"isDark":false,"align":"center","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover aligncenter is-light"><span aria-hidden="true" class="wp-block-cover__background has-neutral-light-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:heading {"className":"section-title","style":{"typography":{"textAlign":"center"}}} -->
+<h2 class="wp-block-heading has-text-align-center section-title">Заголовок CTA Формы (светлый фон)</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description","style":{"typography":{"textAlign":"center"}}} -->
+<p class="has-text-align-center section-description">Описание CTA формы</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-fill"} -->
+<div class="wp-block-button is-style-fill"><a class="wp-block-button__link wp-element-button">Связаться со мной</a></div>
+<!-- /wp:button -->
+
+<!-- wp:button {"className":"is-style-outline"} -->
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button">Позвонить</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"url":"https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-6-1024x717.png","id":4083,"alt":"Риэлтор в Петербурге","hasParallax":true,"dimRatio":50,"isUserOverlayColor":true,"sizeSlug":"large","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover has-parallax"><div role="img" aria-label="Риэлтор в Петербурге" class="wp-block-cover__image-background wp-image-4083 size-large has-parallax" style="background-position:50% 50%;background-image:url(https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-6-1024x717.png)"></div><span aria-hidden="true" class="wp-block-cover__background has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:columns -->
+<div class="wp-block-columns"><!-- wp:column {"verticalAlignment":"center"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"style":{"typography":{"textAlign":"center"}},"fontSize":"large"} -->
+<h2 class="wp-block-heading has-text-align-center has-large-font-size">Заголовок CTA Формы (темный фон с картинкой)</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3,"className":"subheader","style":{"typography":{"textAlign":"center"}}} -->
+<h3 class="wp-block-heading has-text-align-center subheader">Дополнительный заголовок CTA</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"style":{"typography":{"textAlign":"center"}}} -->
+<p class="has-text-align-center">Опиасние CTA</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-fill"} -->
+<div class="wp-block-button is-style-fill"><a class="wp-block-button__link wp-element-button">Получить консультацию</a></div>
+<!-- /wp:button -->
+
+<!-- wp:button {"className":"is-style-outline"} -->
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="tel:+79219055941">+7 (812) 905-59-41</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"brand-darker","isUserOverlayColor":true,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover"><span aria-hidden="true" class="wp-block-cover__background has-brand-darker-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:heading {"style":{"typography":{"textAlign":"center"}},"fontSize":"medium"} -->
+<h2 class="wp-block-heading has-text-align-center has-medium-font-size"><em>«Цитата на темном фоне <mark style="background-color:rgba(0, 0, 0, 0)" class="has-inline-color has-accent-light-color">с выделением важного фирменным цветом</mark></em>, а не важное просто без выделения, как обычно<em>»</em></h2>
+<!-- /wp:heading --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"neutral-light","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-neutral-light-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:heading {"style":{"typography":{"textAlign":"center"}},"fontSize":"medium"} -->
+<h2 class="wp-block-heading has-text-align-center has-medium-font-size"><em>«Цитата на светлом фоне <mark style="background-color:rgba(0, 0, 0, 0)" class="has-inline-color has-primary-color">с выделением важного фирменным цветом</mark></em>, а не важное просто без выделения, как обычно<em>»</em></h2>
+<!-- /wp:heading --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"brand-darker","isUserOverlayColor":true,"align":"center","style":{"spacing":{"padding":{"top":"var:preset|spacing|m","bottom":"var:preset|spacing|m"}}},"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover aligncenter" style="padding-top:var(--wp--preset--spacing--m);padding-bottom:var(--wp--preset--spacing--m)"><span aria-hidden="true" class="wp-block-cover__background has-brand-darker-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:columns {"verticalAlignment":"center"} -->
+<div class="wp-block-columns are-vertically-aligned-center"><!-- wp:column {"verticalAlignment":"center"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:group {"className":"section-header-block mb-0","style":{"spacing":{"padding":{"top":"0","bottom":"0"}}},"layout":{"type":"flex","orientation":"vertical","justifyContent":"left","verticalAlignment":"center"}} -->
+<div class="wp-block-group section-header-block mb-0" style="padding-top:0;padding-bottom:0"><!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">CTA блок "Узкая полоска" темный</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">получите консультацию!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-fill"} -->
+<div class="wp-block-button is-style-fill"><a class="wp-block-button__link wp-element-button">Описать свою ситуацию</a></div>
+<!-- /wp:button -->
+
+<!-- wp:button {"className":"is-style-outline"} -->
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button">Написать в WhatsApp</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"neutral-light","isUserOverlayColor":true,"isDark":false,"align":"center","style":{"spacing":{"padding":{"top":"var:preset|spacing|m","bottom":"var:preset|spacing|m"}}},"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover aligncenter is-light" style="padding-top:var(--wp--preset--spacing--m);padding-bottom:var(--wp--preset--spacing--m)"><span aria-hidden="true" class="wp-block-cover__background has-neutral-light-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:columns {"verticalAlignment":"center"} -->
+<div class="wp-block-columns are-vertically-aligned-center"><!-- wp:column {"verticalAlignment":"center"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:group {"className":"section-header-block mb-0","style":{"spacing":{"padding":{"top":"0","bottom":"0"}}},"layout":{"type":"flex","orientation":"vertical","justifyContent":"left","verticalAlignment":"center"}} -->
+<div class="wp-block-group section-header-block mb-0" style="padding-top:0;padding-bottom:0"><!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">CTA блок "Узкая полоска" светлый</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">получите консультацию!</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"verticalAlignment":"center"} -->
+<div class="wp-block-column is-vertically-aligned-center"><!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-fill"} -->
+<div class="wp-block-button is-style-fill"><a class="wp-block-button__link wp-element-button">Описать свою ситуацию</a></div>
+<!-- /wp:button -->
+
+<!-- wp:button {"className":"is-style-outline"} -->
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button">Написать в WhatsApp</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"white","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-white-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">FAQ</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">FAQ блок на светлом фоне</h2>
+<!-- /wp:heading --></div>
+<!-- /wp:group -->
+
+<!-- wp:accordion {"autoclose":true} -->
+<div role="group" class="wp-block-accordion"><!-- wp:accordion-item {"openByDefault":true} -->
+<div class="wp-block-accordion-item is-open"><!-- wp:accordion-heading -->
+<h3 class="wp-block-accordion-heading"><button type="button" class="wp-block-accordion-heading__toggle"><span class="wp-block-accordion-heading__toggle-title">Можно ли подключить вас, если объект мне показало другое агентство?</span><span class="wp-block-accordion-heading__toggle-icon" aria-hidden="true">+</span></button></h3>
+<!-- /wp:accordion-heading -->
+
+<!-- wp:accordion-panel -->
+<div role="region" class="wp-block-accordion-panel"><!-- wp:paragraph -->
+<p>Да. Я работаю только на покупателя — неважно, кто показал объект: агентство, частный риэлтор или сам собственник. Подключаюсь на уровне анализа, условий и юридики, защищая ваши интересы. Агентство продавца продолжает вести свою часть — конфликта нет.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:accordion-panel --></div>
+<!-- /wp:accordion-item -->
+
+<!-- wp:accordion-item -->
+<div class="wp-block-accordion-item"><!-- wp:accordion-heading -->
+<h3 class="wp-block-accordion-heading"><button type="button" class="wp-block-accordion-heading__toggle"><span class="wp-block-accordion-heading__toggle-title">Что если после анализа вы скажете, что объект покупать не стоит?</span><span class="wp-block-accordion-heading__toggle-icon" aria-hidden="true">+</span></button></h3>
+<!-- /wp:accordion-heading -->
+
+<!-- wp:accordion-panel -->
+<div role="region" class="wp-block-accordion-panel"><!-- wp:paragraph -->
+<p>Это нормальная и важная часть работы. Если объект несёт риски, которые нельзя убрать — я скажу об этом прямо, с объяснением. Лучше потерять время на один вариант, чем годами разбираться с последствиями неверной покупки. Первичный разбор ситуации бесплатно — вы ничем не рискуете.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:accordion-panel --></div>
+<!-- /wp:accordion-item -->
+
+<!-- wp:accordion-item -->
+<div class="wp-block-accordion-item"><!-- wp:accordion-heading -->
+<h3 class="wp-block-accordion-heading"><button type="button" class="wp-block-accordion-heading__toggle"><span class="wp-block-accordion-heading__toggle-title">Вы помогаете торговаться по цене и условиям или только «смотрите документы»?</span><span class="wp-block-accordion-heading__toggle-icon" aria-hidden="true">+</span></button></h3>
+<!-- /wp:accordion-heading -->
+
+<!-- wp:accordion-panel -->
+<div role="region" class="wp-block-accordion-panel"><!-- wp:paragraph -->
+<p>Работаю комплексно. Переговоры по цене и условиям — важная часть сопровождения. Помогаю понять, где реально можно настоять, а где рынок не даст. Параллельно анализирую документы и историю объекта. Это не два разных специалиста — один разговор, одна сделка.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:accordion-panel --></div>
+<!-- /wp:accordion-item -->
+
+<!-- wp:accordion-item -->
+<div class="wp-block-accordion-item"><!-- wp:accordion-heading -->
+<h3 class="wp-block-accordion-heading"><button type="button" class="wp-block-accordion-heading__toggle"><span class="wp-block-accordion-heading__toggle-title">Работаете ли вы с новостройками и старым фондом?</span><span class="wp-block-accordion-heading__toggle-icon" aria-hidden="true">+</span></button></h3>
+<!-- /wp:accordion-heading -->
+
+<!-- wp:accordion-panel -->
+<div role="region" class="wp-block-accordion-panel"><!-- wp:paragraph -->
+<p>Да. У каждого типа своя специфика: в новостройке важен застройщик, проект, условия ДДУ и эскроу-счёт; в старом фонде — история собственников, состояние дома, коммуникации, возможные обременения. Опыт работы с обоими форматами за 17 лет практики в Петербурге.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:accordion-panel --></div>
+<!-- /wp:accordion-item -->
+
+<!-- wp:accordion-item -->
+<div class="wp-block-accordion-item"><!-- wp:accordion-heading -->
+<h3 class="wp-block-accordion-heading"><button type="button" class="wp-block-accordion-heading__toggle"><span class="wp-block-accordion-heading__toggle-title">Сколько стоит сопровождение при покупке и как сформирована цена?</span><span class="wp-block-accordion-heading__toggle-icon" aria-hidden="true">+</span></button></h3>
+<!-- /wp:accordion-heading -->
+
+<!-- wp:accordion-panel -->
+<div role="region" class="wp-block-accordion-panel"><!-- wp:paragraph -->
+<p>Консультационный формат — от 1% от суммы сделки: проверка объекта, анализ рисков, подготовка к переговорам. Полное сопровождение обсуждается индивидуально — зависит от сложности задачи. Первичный разбор ситуации бесплатно: 15–20 минут по телефону или в WhatsApp. Оплата только после результата.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:accordion-panel --></div>
+<!-- /wp:accordion-item --></div>
+<!-- /wp:accordion --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"neutral-darker","isUserOverlayColor":true,"style":{"spacing":{"padding":{"top":"var:preset|spacing|xs","bottom":"var:preset|spacing|xs"}}},"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover" style="padding-top:var(--wp--preset--spacing--xs);padding-bottom:var(--wp--preset--spacing--xs)"><span aria-hidden="true" class="wp-block-cover__background has-neutral-darker-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"pg-trust mobile-stack-2","layout":{"type":"grid","columnCount":4,"minimumColumnWidth":null}} -->
+<div class="wp-block-group pg-trust mobile-stack-2"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"className":"title","fontSize":"x-large"} -->
+<h2 class="wp-block-heading title has-x-large-font-size">17</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"small"} -->
+<p class="small">лет в недвижимости Петербурга</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"style":{"layout":{"columnSpan":1,"rowSpan":1}},"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"className":"title","style":{"typography":{"textAlign":"left"}},"fontSize":"x-large"} -->
+<h2 class="wp-block-heading has-text-align-left title has-x-large-font-size">500+</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"small","style":{"typography":{"textAlign":"center"}}} -->
+<p class="has-text-align-center small">сделок<br>завершено</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"className":"title","fontSize":"x-large"} -->
+<h2 class="wp-block-heading title has-x-large-font-size">4.9<strong><sub><sup>★</sup></sub></strong></h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"small"} -->
+<p class="small">рейтинг<br>на ЦИАН</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:heading {"className":"title","fontSize":"x-large"} -->
+<h2 class="wp-block-heading title has-x-large-font-size">−30%</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"small"} -->
+<p class="small">от стоимости<br>агентства</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"white","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-white-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Специализация</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Блок с карточками с картинками сверху</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"section-description"} -->
+<p class="section-description">17 лет практики в рынке недвижимости — и в каждом сегменте есть свои тонкости.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"align":"wide","className":"mobile-stack-2","layout":{"type":"grid","columnCount":3,"minimumColumnWidth":null}} -->
+<div class="wp-block-group alignwide mobile-stack-2"><!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:image {"id":4253,"aspectRatio":"4/3","scale":"cover","sizeSlug":"full","linkDestination":"none","className":"bleed-media-t"} -->
+<figure class="wp-block-image size-full bleed-media-t"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-10.webp" alt="Риэлтор в Петербурге" class="wp-image-4253" style="aspect-ratio:4/3;object-fit:cover"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Заголовок карточки</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"mobile-hide"} -->
+<p class="mobile-hide">Квартиры, апартаменты. Вторичный рынок, новостройки, переуступки. Самый массовый и требовательный сегмент.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:image {"id":4252,"aspectRatio":"4/3","scale":"cover","sizeSlug":"full","linkDestination":"none","className":"bleed-media-t"} -->
+<figure class="wp-block-image size-full bleed-media-t"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-9.webp" alt="Риэлтор в Петербурге" class="wp-image-4252" style="aspect-ratio:4/3;object-fit:cover"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Заголовок карточки</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"mobile-hide"} -->
+<p class="mobile-hide">Офисы, торговые площади, стрит-ретейл. Как актив для сдачи или для собственного бизнеса.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:image {"id":4251,"aspectRatio":"4/3","scale":"cover","sizeSlug":"full","linkDestination":"none","className":"bleed-media-t"} -->
+<figure class="wp-block-image size-full bleed-media-t"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-8.webp" alt="Риэлтор в Петербурге" class="wp-image-4251" style="aspect-ratio:4/3;object-fit:cover"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Заголовок карточки</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"mobile-hide"} -->
+<p class="mobile-hide">Дома, таунхаусы, участки. Ленобласть, Карельский перешеек, Всеволожский район.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:image {"id":4250,"aspectRatio":"4/3","scale":"cover","sizeSlug":"full","linkDestination":"none","className":"bleed-media-t"} -->
+<figure class="wp-block-image size-full bleed-media-t"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-7.webp" alt="Риэлтор в Петербурге" class="wp-image-4250" style="aspect-ratio:4/3;object-fit:cover"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Заголовок карточки</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"mobile-hide"} -->
+<p class="mobile-hide">Исторический центр, видовые квартиры, дорогие апартаменты. Особый рынок — особая осторожность.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:image {"id":4249,"aspectRatio":"4/3","scale":"cover","sizeSlug":"full","linkDestination":"none","className":"bleed-media-t"} -->
+<figure class="wp-block-image size-full bleed-media-t"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-3.webp" alt="Риэлтор в Петербурге" class="wp-image-4249" style="aspect-ratio:4/3;object-fit:cover" title=""/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Заголовок карточки</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"mobile-hide"} -->
+<p class="mobile-hide">Склады, производственные помещения, редевелопмент. Есть опыт сложных сделок в этом сегменте.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"card"} -->
+<div class="wp-block-group card"><!-- wp:image {"id":4248,"aspectRatio":"4/3","scale":"cover","sizeSlug":"full","linkDestination":"none","className":"bleed-media-t"} -->
+<figure class="wp-block-image size-full bleed-media-t"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-1.webp" alt="Риэлтор в Петербурге" class="wp-image-4248" style="aspect-ratio:4/3;object-fit:cover"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Заголовок карточки</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"hid mobile-hide"} -->
+<p class="hid mobile-hide">Дубай, Бали, Пхукет, Майами. Проверенные партнёры, сопровождение от выбора до ключей.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"overlayColor":"white","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-white-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:media-text {"align":"wide","mediaId":4080,"mediaLink":"https://petr-graf.ru/glavnaja/rieltor-v-peterburge-3/","mediaType":"image","verticalAlignment":"center","imageFill":true} -->
+<div class="wp-block-media-text alignwide is-stacked-on-mobile is-vertically-aligned-center is-image-fill-element"><figure class="wp-block-media-text__media"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-4-1024x717.png" alt="Риэлтор в Петербурге" class="wp-image-4080 size-full" style="object-position:50% 50%"/></figure><div class="wp-block-media-text__content"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Обо мне</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Блок картинка слева и текст справа</h2>
+<!-- /wp:heading --></div>
+<!-- /wp:group -->
+
+<!-- wp:paragraph -->
+<p>За 17 лет провёл более 500 сделок с жилой, коммерческой и зарубежной недвижимостью. Каждая сделка — разная ситуация, разные люди, разные риски. Шаблонных решений не применяю.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th>Год</th><th>Событие / Достижение</th></tr></thead><tbody><tr><td><strong>2009</strong></td><td>Начало карьеры риэлтора в Санкт-Петербурге</td></tr><tr><td><strong>2011</strong></td><td>Диплом по специальности «Управление»</td></tr><tr><td><strong>2012</strong></td><td>Переход в частную практику</td></tr><tr><td><strong>2018</strong></td><td>Курсы арбитражных управляющих — знаю, как проверять продавца на банкротные риски</td></tr><tr><td><strong>2026</strong></td><td>500-я сделка, рейтинг 4.9 на ЦИАН</td></tr></tbody></table></figure>
+<!-- /wp:table --></div></div>
+<!-- /wp:media-text -->
+
+<!-- wp:media-text {"align":"wide","mediaPosition":"right","mediaId":4080,"mediaLink":"https://petr-graf.ru/glavnaja/rieltor-v-peterburge-3/","mediaType":"image","verticalAlignment":"center","imageFill":true} -->
+<div class="wp-block-media-text alignwide has-media-on-the-right is-stacked-on-mobile is-vertically-aligned-center is-image-fill-element"><div class="wp-block-media-text__content"><!-- wp:group {"className":"section-header-block","layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group section-header-block"><!-- wp:paragraph {"className":"section-header"} -->
+<p class="section-header">Обо мне</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"className":"section-title"} -->
+<h2 class="wp-block-heading section-title">Блок картинка справа и текст слева (с предыдущим блоком смотрится как шахматный порядок или может быть отдельно сделан)</h2>
+<!-- /wp:heading --></div>
+<!-- /wp:group -->
+
+<!-- wp:paragraph -->
+<p>За 17 лет провёл более 500 сделок с жилой, коммерческой и зарубежной недвижимостью. Каждая сделка — разная ситуация, разные люди, разные риски. Шаблонных решений не применяю.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th>Год</th><th>Событие / Достижение</th></tr></thead><tbody><tr><td><strong>2009</strong></td><td>Начало карьеры риэлтора в Санкт-Петербурге</td></tr><tr><td><strong>2011</strong></td><td>Диплом по специальности «Управление»</td></tr><tr><td><strong>2012</strong></td><td>Переход в частную практику</td></tr><tr><td><strong>2018</strong></td><td>Курсы арбитражных управляющих — знаю, как проверять продавца на банкротные риски</td></tr><tr><td><strong>2026</strong></td><td>500-я сделка, рейтинг 4.9 на ЦИАН</td></tr></tbody></table></figure>
+<!-- /wp:table --></div><figure class="wp-block-media-text__media"><img src="https://petr-graf.ru/wp-content/uploads/rieltor-v-peterburge-4-1024x717.png" alt="Риэлтор в Петербурге" class="wp-image-4080 size-full" style="object-position:50% 50%"/></figure></div>
+<!-- /wp:media-text --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:paragraph -->
+<p></p>
+<!-- /wp:paragraph -->

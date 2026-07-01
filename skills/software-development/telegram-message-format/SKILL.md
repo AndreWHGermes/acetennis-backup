@@ -150,9 +150,10 @@ When Hermes sends messages directly (not reporting on PC agent), use this format
 - `→` arrow for value separator
 - Emoji (✅⚠️🔴) for status
 
-#### Code / Commands
-- `` `обратные кавычки` `` for: commands, file paths, error codes, technical terms
-- Unlike the PC-agent diagnostic style (which uses plain text), Hermes bot messages SHOULD use backticks for technical items
+#### Code and Technical Details
+- `` `code` `` in backticks is fine for: commands, file paths, error codes, package names, technical terms (inline only)
+- ❌ **BLOCK: Do NOT send full code files, code blocks with >5 lines, raw logs, or file dumps as the message body.** User complaint (29.06.2026): «Не присылай сюда куски кода присылай текст с пояснением ситуации». Instead: explain what the code does in plain language — architecture, logic, changes made.
+- ❌ Screenshots of code are also wrong — user needs explanation, not visuals of code
 
 #### Таблицы (26.06.2026 — проверено на серверном Hermes)
 
@@ -460,6 +461,7 @@ The config file can end up with TWO `streaming` settings under `agent:` section 
 - ❌ Мета-комментарии: «Понял!», «Давай исправлю», «Сейчас сделаю»
 - ❌ MarkdownV2 без необходимости — экранирование ломает 90% сообщений
 - ❌ `final_response_markdown: auto` — невалидное значение, молча сбрасывается в `strip`
+- ❌ **Куски кода как ответ** — никогда не присылать raw-код, логи, файлы в тело сообщения. Пользователь сказал: «Не присылай сюда куски кода, присылай текст с пояснением ситуации». Вместо кода — объяснить словами: что делает этот код, какой у него принцип, какие изменения вносит.
 
 ### Верные элементы (не антипаттерны!)
 ✅ `## заголовок` — РАБОТАЕТ с parse_mode='Markdown'

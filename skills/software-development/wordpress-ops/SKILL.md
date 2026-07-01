@@ -28,9 +28,115 @@ platforms: [linux]
 | **WP-CLI** (`wp --allow-root`) | без лимита | ✅ Работает |
 | **PHP inline base64** | **~130KB base64** (~97KB скрипт) | ✅ Проверено (100KB работает, 135KB падает) |
 | **PHP двухшаговый** (base64→хост→контейнер) | без лимита | ✅ Проверено |
+| **PHP pipe с wp-load.php** (create_page) | без лимита | ✅ Проверено (170KB+ Gutenberg контент) |
+| **Шаблон PHP** (`templates/create-gutenberg-page.php`) | без лимита | ✅ Готовый скрипт для pipe |
 | **Бэкап → Modify → Restore** | полный цикл | ✅ Проверено (MD5 сошёлся) |
 
-### 🏆 Оптимальный путь (3 шага, ~4 tool calls):
+### 🚨 Питфолл: создание страниц с большим (>5KB) Gutenberg контентом
+
+`docker exec wp-demo wp post create --post_content="$(cat file)"` **ненадёжен** для Gutenberg-контента из-за специальных символов:
+- `<!--` / `-->` интерпретируются как shell-комментарии
+- `&quot;` и кавычки ломают экранирование
+- `$` интерпретируется как переменная
+
+**Лучший способ — PHP-скрипт, загружающий wp-load.php:**
+
+```php
+<?php
+require_once '/var/www/html/wp-load.php';
+$content = file_get_contents('/tmp/page_content.html');
+$post_id = wp_insert_post(array(
+    'post_title'   => 'Тестовая страница',
+    'post_content' => $content,
+    'post_status'  => 'publish',
+    'post_type'    => 'page',
+));
+echo "Page created: ID $post_id\n";
+```
+
+**Воркфлоу (3 шага):**
+```bash
+# 1. Скопировать файл контента в контейнер
+scp local.html host:/tmp/ && ssh host "docker cp /tmp/local.html wp-demo:/tmp/page_content.html"
+
+# 2. Написать PHP-скрипт и запустить pipe
+cat create_page.php | ssh host "docker exec -i wp-demo php"
+
+# 3. Проверить
+ssh host "docker exec wp-demo wp post get <ID> --field=post_content | wc -c"
+```
+
+**Подтверждено (29.06.2026):** 170KB контент с Cover, Columns, gblocks/card, SVG, Gallery, Accordion — создан успешно.
+
+### 🧹 Clean WordPress Reinstall (from scratch)
+
+When the user wants to nuke and pave the wp-demo site (drop all data, reinstall clean, deploy their theme + plugins):
+
+### Step 1 — Drop all tables via PHP (no mysql CLI needed)
+
+`wp db reset` fails when `mysql` binary is missing from the container. Use `wpdb` via PHP:
+
+```php
+<?php
+require_once '/var/www/html/wp-load.php';
+global $wpdb;
+$wpdb->query('SET FOREIGN_KEY_CHECKS = 0');
+$tables = $wpdb->get_col('SHOW TABLES');
+foreach ($tables as $t) {
+    $wpdb->query("DROP TABLE IF EXISTS `$t`");
+}
+$wpdb->query('SET FOREIGN_KEY_CHECKS = 1');
+```
+
+Pipe it into the container:
+```bash
+cat drop_tables.php | ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 root@172.17.0.1 'docker exec -i wp-demo php'
+```
+
+### Step 2 — Install WordPress fresh
+
+```bash
+docker exec wp-demo wp core install --url=http://91.132.57.16:8095 \
+  --title="..." --admin_user=admin --admin_password=admin \
+  --admin_email=admin@example.com --allow-root
+```
+
+### Step 3 — Deploy theme + plugins from user's archives
+
+Deliver tarballs to the container:
+```bash
+# Copy to the host Docker host
+scp -i ~/.ssh/id_ed25519 /tmp/theme.tar.gz root@172.17.0.1:/tmp/
+# Then docker cp into the container
+ssh host 'docker cp /tmp/theme.tar.gz wp-demo:/tmp/'
+# Extract inside container
+docker exec wp-demo tar xzf /tmp/theme.tar.gz -C /var/www/html/wp-content/themes/
+```
+
+Always fix permissions after `docker cp`:
+```bash
+docker exec wp-demo chown -R www-data:www-data /var/www/html/wp-content/themes/gblocks/
+docker exec wp-demo find /var/www/html/wp-content/themes/gblocks -type f -exec chmod 644 {} \;
+docker exec wp-demo find /var/www/html/wp-content/themes/gblocks -type d -exec chmod 755 {} \;
+```
+
+### Step 4 — Activate everything and clean defaults
+
+```bash
+wp theme activate gblocks --allow-root
+wp plugin activate gblocks-block-modes --allow-root
+wp plugin activate acetennis-internal-links --allow-root
+wp post delete 1 --force --allow-root  # Hello World
+wp post delete 2 --force --allow-root  # Sample Page
+wp rewrite structure '/%postname%/' --allow-root
+wp rewrite flush --allow-root
+```
+
+### 🚨 Pitfall: wp db reset fails without mysql binary
+
+If `wp db reset` returns `Error: Failed to get current SQL modes. Reason: /usr/bin/env: 'mysql': No such file or directory` — the mysql client is missing. Use the PHP+wpdb approach above.
+
+## 🏆 Оптимальный путь (3 шага, ~4 tool calls):
 
 **Шаг 1 — SSH на хост (root@91.132.57.16 пароль @ceTenn1s):**
 ```bash
@@ -141,7 +247,184 @@ docker exec wp-demo wp --allow-root plugin list
 
 ## Trigger
 
-Use this skill when editing WordPress page/post content, deploying CSS/JS changes to a WordPress site, or troubleshooting Gutenberg block rendering issues.
+Use this skill when editing WordPress page/post content, deploying CSS/JS changes to a WordPress site, troubleshooting Gutenberg block rendering issues, or **recovering from accidental edits that broke the site**.
+
+Also use when:
+- **Renaming a WP theme** (gblocks → gbm-template) — see `references/theme-rename-class-migration.md`
+- **Migrating GBM block mode classes** (mobile-stack-2 → gbm-grid-2-mob) — see `references/theme-rename-class-migration.md`
+- **Deploying themes/plugins via Docker** when container has no `unzip` — see `references/theme-rename-class-migration.md` §3
+
+## 🚨 Rule 15: Disaster Recovery — when a Hermes session broke the site
+
+**Problem:** A previous Hermes (or Claude Code) session edited plugin/theme files and the site no longer renders correctly. Pages return 404, blank, or broken layout.
+
+**Recovery protocol — check .bak files first:**
+
+### Step 1 — Check site status
+
+```bash
+# Check HTTP codes for key pages
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8095/
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8095/?page_id=<ID>
+
+# Check if site has content (vs empty body)
+curl -sL http://localhost:8095/ | sed -n '/<body/,/<\/body>/p'
+```
+
+### Step 2 — Find recently modified files
+
+```bash
+# Files modified in last 4 hours (exclude cache/uploads)
+find /var/www/html/wp-content -type f -mmin -240 -not -path "*/cache/*" -not -path "*/uploads/*"
+
+# Check for .bak files — Hermes often creates .bak before editing
+find /var/www/html/wp-content -name "*.bak*"
+```
+
+### Step 3 — Compare with .bak and restore
+
+```bash
+# Check which files actually changed
+for f in /var/www/html/wp-content/themes/bm-theme/functions.php \
+         /var/www/html/wp-content/plugins/gblocks-block-modes/gblocks-block-modes.php; do
+  [ -f "${f}.bak" ] && echo "=== $(basename $f): $(diff $f ${f}.bak | wc -l) lines differ ==="
+done
+
+# Restore from .bak
+cp /path/to/file.php.bak /path/to/file.php
+```
+
+### Step 4 — Fix permissions (docker cp may set root:root)
+
+```bash
+chown www-data:www-data /path/to/restored/file.php
+chmod 644 /path/to/restored/file.php
+```
+
+### Step 5 — Flush rewrite rules
+
+```bash
+docker exec wp-demo wp rewrite flush --allow-root
+```
+
+### Step 6 — Verify all pages
+
+```bash
+for slug in slug1 slug2 slug3; do
+  code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:8095/$slug/")
+  size=$(curl -s "http://localhost:8095/$slug/" | wc -c)
+  echo "$slug: HTTP $code, $size bytes"
+done
+```
+
+### Key finding (29 June 2026)
+
+- `curl -L` from INSIDE the Docker container can return HTTP 000 on some URLs due to internal routing. Use SSH to the host and curl from the host to check actual site health.
+- `.bak` files created by Hermes are sometimes root-owned. Always `chown www-data:www-data` after restoring.
+- If no .bak exists, check WordPress revisions: `wp post list --post_type=revision --post_parent=<ID>`.
+- The page `?p=<ID>` may 404 even though the page exists — use the proper slug URL after flushing rewrite rules.
+
+## 🚨 Rule 0: Disaster Recovery — Audit changes after accidental edits
+
+**Scenario:** User reports 'the site is broken after editing'. Need to discover what changed and restore systematically.
+
+### Audit protocol (6 steps, ~10 tool calls)
+
+**Step 1 — Check if site responds:**
+```bash
+# From host (from Hermes container: SSH via Docker gateway)
+ssh -i ~/.ssh/id_ed25519 root@172.17.0.1 'curl -s -o /dev/null -w "%{http_code} %{size_download}" http://localhost:8095/'
+# Inside container (if direct Docker access)
+docker exec wp-demo curl -s -o /dev/null -w "%{http_code}" http://localhost:8095/
+```
+
+**Step 2 — Find recently modified pages:**
+```bash
+# Pages sorted by modification time (latest first)
+ssh host 'docker exec wp-demo wp --allow-root post list --post_type=page --fields=ID,post_title,post_modified --orderby=post_modified --order=desc --format=table'
+# Posts too
+ssh host 'docker exec wp-demo wp --allow-root post list --post_type=post --fields=ID,post_title,post_modified --orderby=post_modified --order=desc --format=table'
+```
+
+**Step 3 — Find recently modified files:**
+```bash
+# Files changed in last N minutes
+ssh host 'docker exec wp-demo find /var/www/html/wp-content -type f -mmin -240 -not -path "*/cache/*" -not -path "*/uploads/*" -ls 2>/dev/null'
+```
+
+**Step 4 — Find .bak files (sign of backup-before-edit):**
+```bash
+# Backup copies = versions BEFORE edits
+ssh host 'docker exec wp-demo find /var/www/html/wp-content -name "*.bak*" -o -name "*backup*" 2>/dev/null'
+```
+`.bak` with `root:root` ownership = file was deployed via `docker cp`. `.bak` with `www-data:www-data` = inline edit inside container.
+
+**Step 5 — Diff current vs .bak:**
+```bash
+# Count changed lines
+docker exec wp-demo bash -c 'diff /path/to/file /path/to/file.bak | wc -l'
+# See actual changes
+docker exec wp-demo bash -c 'diff /path/to/file /path/to/file.bak | head -50'
+```
+Key files to check: `functions.php`, `gblocks-block-modes.php`, `frontend.css`, `frontend.js`, `editor.js` — these are what the agent typically modifies during CSS/JS deploys.
+
+**Step 6 — Check plugins and theme are still active:**
+```bash
+docker exec wp-demo wp --allow-root plugin list --format=table
+docker exec wp-demo wp --allow-root theme list --format=table
+```
+
+### Restoring from .bak files
+
+Once scope is clear:
+```bash
+# Rollback a single file:
+docker exec wp-demo bash -c 'cp /path/to/file.bak /path/to/file'
+# Bump mtime for CSS cache busting:
+docker exec wp-demo touch /path/to/file.css
+# Verify:
+docker exec wp-demo curl -s -o /dev/null -w "%{http_code} %{size_download}" http://localhost:8095/?p=<ID>
+```
+
+### If no .bak files exist
+
+1. **WordPress revisions** — restore post content from auto-revisions:
+   ```bash
+   wp post list --post_type=revision --post_parent=<POST_ID> --format=table --fields=ID,post_date
+   wp post get <REV_ID> --field=post_content > restored.html
+   wp post update <POST_ID> --post_content="$(cat restored.html)"
+   ```
+2. **SQLite backups** — check `/opt/data/backups/` (see `hermes-backup` skill).
+3. **Docker volume snapshots** — check on host: `ls -la /root/.hermes/backups/`.
+
+### What NOT to do during recovery audit
+
+- Dont use browser for visual check first — diagnose technically first
+- Dont restore blindly — diff first, then decide
+- Dont edit pages via REST API until CSS/JS files are restored (broken CSS makes any page look broken regardless of content)
+- Dont overwrite all files at once — only the ones that changed (verified by diff)
+
+## 🚨 Layout: Page content width doesn't match header/footer
+
+**Problem:** Page content (`entry-content`) stretches to 100% width while the header and footer are constrained to `--site-shell-max`. This happens when `.site-main` has `max-width: 100%` in theme CSS and `.entry-content` has no width constraint.
+
+**Fix — add CSS to theme's `page-layout.css` (or equivalent):**
+
+```css
+.page .entry-content {
+    max-width: var(--site-shell-max);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: var(--site-shell-pad);
+    padding-right: var(--site-shell-pad);
+    width: 100%;
+    box-sizing: border-box;
+}
+```
+
+On the gblocks theme (29 June 2026): `--site-shell-max` is defined in `tokens.css` (1280px) and overridden in `style.css` (1180px). The token value wins if loaded after.
+
+**What happens without this:** Cover blocks are constrained via `inner-container`, but Groups, Columns, Galleries, and plain text outside Cover blocks stretch full-width. The entry-content constraint fixes all of them in one rule.
 
 ## 🚨 Rule 1: Never Replace — Always Patch
 
@@ -315,6 +598,24 @@ Ensure the CSS mobile breakpoint (max-width in px) matches the JS breakpoint use
 var MOBILE_BREAKPOINT = 781;  // WordPress tablet breakpoint
 ```
 
+### 🚨 Pitfall: Swiper navigation arrows oversized
+
+**Symptom:** Swiper prev/next buttons are visibly too large — the arrow icon exceeds the button container.
+
+**Root cause:** Swiper renders arrow icons via `::after` pseudo-element with `font-size: var(--swiper-navigation-size)` (default **44px**). If the theme defines smaller buttons (e.g. 38×38px), the 44px icon still overflows outside them.
+
+**Fix — override `font-size` on `::after` to match button size:**
+
+```css
+.gblocks-swiper-nav .swiper-button-prev::after,
+.gblocks-swiper-nav .swiper-button-next::after {
+  font-size: 20px;
+  line-height: 1;
+}
+```
+
+Set font-size to roughly half the button dimension (20px for a 38px button).
+
 ### 8. Gutenberg comment blocks
 
 All Gutenberg blocks must be wrapped in proper comment tags:
@@ -445,11 +746,20 @@ wp post get <ID> --field=post_content | grep -oP '(bm-card-hero|bm-card-split|bm
 wp post get <ID> --field=post_content | grep -c 'wp:cover'
 ```
 
-## File Transfer to Docker Containers
+### File Transfer to Docker Containers
 
 **⚠️ Shell escaping with `$()` and `wp-cli` can corrupt Gutenberg markup.** The `>` symbol in `<!-- -->` may be interpreted as shell redirect in some contexts.
 
-### Reliable pattern — base64 transfer:
+===== Reliable patterns (choose one): =====
+
+**Pattern A — cat pipe (fastest for single files):**
+```bash
+cat file.css | ssh -i ~/.ssh/id_ed25519 root@91.132.57.16 \
+  'docker exec -i wp-demo bash -c "cat > /var/www/html/wp-content/themes/gbm-template/css/file.css"'
+```
+One SSH connection, no temp files, permissions stay as www-data.
+
+**Pattern B — base64 transfer (for PHP scripts):**
 ```bash
 # 1. Base64 encode the content on the host
 base64 -w0 content.html > content.b64
@@ -577,13 +887,23 @@ breakpoints[BP]: {
 
 Headless browser may lose login cookies across `browser_navigate`. Gutenberg editor often times out. **Use wp-cli for admin ops, browser only for visual check.**
 
-## 🚨 Rule 9: SSH file transfer — base64 inline works
+## 🚨 Rule 9: SSH file transfer — base64 inline works (NO setsid)
 
 Reliable pattern for deploying PHP to Docker:
 ```bash
 B64=$(cat script.php | base64 -w0)
 ssh host "echo '${B64}' | base64 -d | docker exec -i container php"
 ```
+
+**⚠️ Hermes blocks `setsid`.** Commands with `setsid ssh ...` trigger Hermes' background-process guard and fail. Use plain `ssh`:
+```bash
+# ✅ Works from Hermes
+cat script.php | ssh -i ~/.ssh/id_ed25519 root@172.17.0.1 'docker exec -i wp-demo php'
+
+# ❌ Blocked — triggers background-process guard
+cat script.php | setsid ssh ... 'docker exec -i wp-demo php'
+```
+
 stdin piping (`< file` after setsid SSH) fails with "Connection closed."
 
 ## Giving Claude Code Access to WordPress
@@ -648,6 +968,36 @@ WordPress добавит класс is-layout-grid + grid-template-columns: repe
 4. **CSS Grid**: stretch по умолчанию, не требует height: 100%
 
 !important допустим только для перебивки inline-стилей (например, min-height на Cover блоках), которые иначе не перебить.
+
+## 🚨 Pitfall: Disabling customizer sections without breaking the theme
+
+If a customizer file (`inc/customizer.php`) adds sections like "Theme colors", "Design tokens", "Button colors", "Main menu colors", or "Typography" that you want to remove while keeping the standard customizer (blogname, description, etc.):
+
+**Safe approach — add `return;` inside the callback AFTER standard setup:**
+
+```php
+function gblocks_customize_register( $wp_customize ) {
+    // Standard WP setup
+    $wp_customize->get_setting( 'blogname' )->transport = 'postMessage';
+    // ... selective_refresh ...
+
+    // DISABLED: custom sections moved to CSS files
+    return;
+
+    // Everything below is dead code
+    $wp_customize->add_section( 'gblocks_typography_headings', ... );
+    $wp_customize->add_section( 'gblocks_colors_full', ... );
+    // ...
+}
+```
+
+**⚠️ Do NOT comment out the `require` line in `functions.php`** if the customizer file also defines shared utility functions/classes used elsewhere (e.g. `gblocks_get_zen_color_choices()`, sanitization callbacks, color helpers). Grep for usage first:
+
+```bash
+grep -rn 'gblocks_get_zen_color_choices\|gblocks_sanitize_font' /var/www/html/wp-content/themes/gblocks/
+```
+
+If the file only contains the sections and no shared code, removing the `require` line is cleaner.
 
 ## 🚨 Rule 14: Равная высота карточек в слайдерах — CSS Grid, не flex-row
 

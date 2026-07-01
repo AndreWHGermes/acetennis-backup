@@ -1,0 +1,204 @@
+.hero {
+  position: relative;
+}
+
+.wp-block-cover.hero.hero-mainpage {
+  padding: 0;
+  margin: 0;
+}
+
+.hero-mainpage {
+  min-height: clamp(460px, 56vh, 680px);
+}
+
+.hero > .wp-block-cover__background {
+  background: var(--hero-overlay-soft);
+}
+
+.hero > .wp-block-cover__inner-container {
+  padding-top: calc(var(--hero-pad-top) + var(--site-header-clearance));
+  padding-bottom: 0;
+}
+
+.hero .wp-block-columns {
+  align-items: center;
+  gap: var(--hero-columns-gap);
+}
+
+/* Respect Gutenberg content-position controls on Cover blocks. */
+.hero.is-position-bottom-center .wp-block-columns,
+.hero.is-position-bottom-left .wp-block-columns,
+.hero.is-position-bottom-right .wp-block-columns {
+  align-items: flex-end;
+}
+
+.hero .wp-block-column:first-child {
+  position: relative;
+  z-index: 2;
+  flex-basis: min(560px, 100%);
+  max-width: 560px;
+  padding-bottom: var(--hero-content-pad-bottom);
+}
+
+.hero .wp-block-column:last-child {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  pointer-events: none;
+  align-self: end;
+  height: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+/* One-column hero layout: avoid first/last column rule conflicts. */
+.hero .wp-block-columns > .wp-block-column:only-child {
+  flex-basis: 100%;
+  max-width: none;
+  width: 100%;
+  min-width: 0;
+  pointer-events: auto;
+  align-self: stretch;
+  height: auto;
+  display: block;
+  padding-bottom: var(--hero-content-pad-bottom);
+}
+
+.hero .wp-block-image {
+  margin: 0 auto;
+}
+
+.hero .wp-block-image figure {
+  margin: 0;
+}
+
+.hero .wp-block-image img {
+  display: block;
+  width: min(540px, 100%);
+  max-width: 100%;
+  max-height: min(76vh, 860px);
+  object-fit: contain;
+}
+
+.hero .subheader {
+  max-width: none;
+  color: var(--inverse-muted-color);
+}
+
+/* Main hero image column: keep simple flow layout, no absolute positioning. */
+.hero-mainpage .wp-block-column.col-image {
+  pointer-events: none;
+  align-self: end;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  transform: translateX(40px);
+}
+
+.hero-mainpage .wp-block-image img {
+  width: clamp(420px, 45vw, 760px);
+  max-width: none;
+  max-height: min(72vh, 860px);
+  margin-bottom: 0;
+}
+
+.hero-mainpage h1,
+.hero-mainpage .wp-block-heading.title {
+}
+
+.hero-mainpage .subheader,
+.hero-mainpage .wp-block-heading.subheader,
+.hero-mainpage h5.subheader,
+.hero-mainpage h5.subheader.has-large-font-size,
+.hero-mainpage .wp-block-heading.subheader.has-large-font-size {
+max-width: min(70vw, 28ch);
+}
+
+@media (min-width: 769px) {
+  .hero-mainpage .wp-block-column:first-child {
+    max-width: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1280px) {
+  .hero-mainpage .wp-block-image img {
+    width: clamp(300px, 30vw, 460px);
+    max-height: min(60vh, 680px);
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-mainpage {
+    min-height: 560px;
+  }
+
+  .hero-mainpage > .wp-block-cover__inner-container {
+    padding-top: calc(var(--site-header-clearance) + var(--space-xl));
+    padding-bottom: 0;
+  }
+
+  .hero .wp-block-columns {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: end;
+    min-height: 100%;
+  }
+
+  /* Keep Gutenberg bottom-position behavior explicit on mobile too. */
+  .hero.is-position-bottom-center .wp-block-columns,
+  .hero.is-position-bottom-left .wp-block-columns,
+  .hero.is-position-bottom-right .wp-block-columns {
+    align-items: end;
+  }
+
+  .hero-mainpage .wp-block-column:first-child {
+    max-width: min(92vw, 520px);
+    margin: 0 auto;
+    padding: 0;
+    position: relative;
+    z-index: 3;
+    text-align: left;
+  }
+
+  .hero-mainpage .wp-block-columns > .wp-block-column:only-child {
+    max-width: 100%;
+    padding: var(--space-md) var(--space-sm);
+  }
+
+  .hero-mainpage .wp-block-columns {
+    position: relative;
+  }
+
+  .hero-mainpage .wp-block-column.col-image {
+    position: absolute;
+    right: -116px;
+    bottom: 0;
+    transform: none;
+    z-index: 1;
+    width: auto;
+    max-width: none;
+  }
+
+  .hero-mainpage .wp-block-image img {
+    width: clamp(340px, 82vw, 500px);
+    max-width: none;
+    max-height: none;
+    margin-bottom: 0;
+  }
+
+  .hero-mainpage h1,
+  .hero-mainpage .wp-block-heading.title {
+text-align: left;
+  }
+
+  .hero .subheader {
+    max-width: 70%;
+    width: auto;
+text-align: left;
+    background: var(--overlay-dark-39);
+    padding: 0.3em;
+    padding-left: 0;
+  }
+}
+

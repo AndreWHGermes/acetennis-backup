@@ -1,0 +1,12 @@
+.wp-block-group:has(> .section-header + .wp-block-heading + .wp-block-spacer + .wp-block-accordion) .section-header {
+  color: var(--accent);
+}
+
+.wp-block-group:has(> .section-header + .wp-block-heading + .wp-block-spacer + .wp-block-accordion) .wp-block-heading:not(.section-header) {
+  color: var(--text-primary);
+}
+
+.wp-block-group:has(> .section-header + .wp-block-heading + .wp-block-spacer + .wp-block-accordion) .wp-block-accordion {
+  margin-top: 0;
+}
+

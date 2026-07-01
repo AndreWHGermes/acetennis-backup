@@ -1,0 +1,537 @@
+﻿/* Editor-only Gutenberg overrides. Keep admin fixes isolated from front-end styles. */
+
+.editor-styles-wrapper .heading,
+.editor-styles-wrapper .u-heading {
+margin: var(--content-heading-margin);
+}
+.editor-styles-wrapper h1.section-header:not(.has-text-color),
+.editor-styles-wrapper h2.section-header:not(.has-text-color),
+.editor-styles-wrapper h3.section-header:not(.has-text-color),
+.editor-styles-wrapper h4.section-header:not(.has-text-color),
+.editor-styles-wrapper h5.section-header:not(.has-text-color),
+.editor-styles-wrapper h6.section-header:not(.has-text-color),
+.editor-styles-wrapper .wp-block-heading.section-header:not(.has-text-color),
+.editor-styles-wrapper .section-header:not(.has-text-color) {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+}
+
+.editor-styles-wrapper h1.section-header::before,
+.editor-styles-wrapper h2.section-header::before,
+.editor-styles-wrapper h3.section-header::before,
+.editor-styles-wrapper h4.section-header::before,
+.editor-styles-wrapper h5.section-header::before,
+.editor-styles-wrapper h6.section-header::before,
+.editor-styles-wrapper .wp-block-heading.section-header::before,
+.editor-styles-wrapper .section-header::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.9;
+  flex: 0 0 auto;
+}
+
+.editor-styles-wrapper .wp-block-media-text.has-background h1:not(.has-text-color):not([style*="color:"]),
+.editor-styles-wrapper .wp-block-media-text.has-background h2:not(.has-text-color):not([style*="color:"]),
+.editor-styles-wrapper .wp-block-media-text.has-background h3:not(.has-text-color):not([style*="color:"]),
+.editor-styles-wrapper .wp-block-media-text.has-background h4:not(.has-text-color):not([style*="color:"]),
+.editor-styles-wrapper .wp-block-media-text.has-background h5:not(.has-text-color):not([style*="color:"]),
+.editor-styles-wrapper .wp-block-media-text.has-background h6:not(.has-text-color):not([style*="color:"]),
+.editor-styles-wrapper .wp-block-media-text.has-background p:not(.has-text-color):not([style*="color:"]),
+.editor-styles-wrapper .wp-block-media-text.has-background li:not(.has-text-color):not([style*="color:"]),
+.editor-styles-wrapper .wp-block-media-text.has-background a:not(.has-text-color):not([style*="color:"]),
+.editor-styles-wrapper .wp-block-media-text.has-background summary:not(.has-text-color):not([style*="color:"]),
+.editor-styles-wrapper .wp-block-media-text.has-background .wp-block-heading:not(.has-text-color):not([style*="color:"]) {
+  color: inherit !important;
+}
+
+/* Editor stability: neutralize front-end slider transforms/sizing */
+.editor-styles-wrapper .gbm-template-swiper-host,
+.editor-styles-wrapper .swiper,
+.editor-styles-wrapper .swiper-wrapper,
+.editor-styles-wrapper .swiper-slide {
+  transform: none !important;
+}
+
+.editor-styles-wrapper .swiper-wrapper {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.editor-styles-wrapper .swiper-slide {
+  width: auto !important;
+  margin-right: 0 !important;
+  height: auto !important;
+}
+
+/* Editor-only reset for bleed image modifiers inside cards */
+.editor-styles-wrapper .wp-block-group.card .wp-block-image.bleed-media-b,
+.editor-styles-wrapper .wp-block-group.card .wp-block-image.bleed-media-t {
+  margin: 0 !important;
+}
+
+.editor-styles-wrapper .grid-no-gap.is-layout-grid,
+.editor-styles-wrapper .wp-block-group.grid-no-gap.is-layout-grid {
+  gap: 0 !important;
+}
+
+.editor-styles-wrapper :where(.is-layout-grid):not(.grid-no-gap) {
+  gap: var(--content-block-gap);
+  column-gap: var(--content-block-gap);
+  row-gap: var(--content-block-gap);
+}
+
+.editor-styles-wrapper .wp-block-buttons .wp-block-button.is-style-outline > .wp-block-button__link.wp-element-button,
+.editor-styles-wrapper .wp-block-button.is-style-outline .wp-block-button__link {
+  text-shadow: none !important;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.editor-styles-wrapper .wp-block-buttons .wp-block-button.is-style-outline > .wp-block-button__link.wp-element-button:not(.has-background):not([style*="background:"]):not([style*="background-color:"]),
+.editor-styles-wrapper .wp-block-button.is-style-outline .wp-block-button__link:not(.has-background):not([style*="background:"]):not([style*="background-color:"]) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.editor-styles-wrapper .wp-block-buttons .wp-block-button.is-style-outline > .wp-block-button__link.wp-element-button:not([style*="border-color:"]),
+.editor-styles-wrapper .wp-block-button.is-style-outline .wp-block-button__link:not([style*="border-color:"]) {
+  border: 2px solid var(--button-outline-border) !important;
+}
+
+.editor-styles-wrapper .wp-block-buttons .wp-block-button.is-style-outline > .wp-block-button__link.wp-element-button:not(.has-text-color):not([style*="color:"]),
+.editor-styles-wrapper .wp-block-button.is-style-outline .wp-block-button__link:not(.has-text-color):not([style*="color:"]) {
+  color: var(--button-outline-text) !important;
+}
+
+.editor-styles-wrapper .wp-block-buttons .wp-block-button.is-style-outline > .wp-block-button__link.wp-element-button:hover,
+.editor-styles-wrapper .wp-block-button.is-style-outline .wp-block-button__link:hover {
+  transform: translateY(-2px);
+}
+
+.editor-styles-wrapper .wp-block-buttons .wp-block-button.is-style-outline > .wp-block-button__link.wp-element-button:not(.has-background):not([style*="background:"]):not([style*="background-color:"]):hover,
+.editor-styles-wrapper .wp-block-button.is-style-outline .wp-block-button__link:not(.has-background):not([style*="background:"]):not([style*="background-color:"]):hover {
+  background: var(--button-outline-bg-hover) !important;
+  box-shadow: var(--button-shadow-hover) !important;
+}
+
+.editor-styles-wrapper .wp-block-buttons .wp-block-button.is-style-outline > .wp-block-button__link.wp-element-button:not(.has-text-color):not([style*="color:"]):hover,
+.editor-styles-wrapper .wp-block-button.is-style-outline .wp-block-button__link:not(.has-text-color):not([style*="color:"]):hover {
+  color: var(--button-outline-text-hover) !important;
+}
+
+.editor-styles-wrapper .wp-block-buttons .wp-block-button.is-style-outline > .wp-block-button__link.wp-element-button:not([style*="border-color:"]):hover,
+.editor-styles-wrapper .wp-block-button.is-style-outline .wp-block-button__link:not([style*="border-color:"]):hover {
+  border-color: var(--button-outline-border-hover) !important;
+}
+
+.editor-styles-wrapper .wp-block-button.is-style-text-link .wp-block-button__link {
+  display: inline;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  padding: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+text-decoration: none !important;
+  text-underline-offset: 0.16em;
+}
+
+.editor-styles-wrapper .wp-block-button.is-style-text-link {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.editor-styles-wrapper .wp-block-button.is-style-text-link .wp-block-button__link.wp-element-button {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.editor-styles-wrapper .wp-block-button.is-style-text-link .wp-block-button__link::after {
+  content: "\2192";
+  display: inline-block;
+margin-left: 0.35em;
+  white-space: nowrap;
+  transition: transform 0.2s ease;
+}
+
+.editor-styles-wrapper .wp-block-button.is-style-text-link .wp-block-button__link:not(.has-text-color):not([style*="color:"]) {
+  color: var(--accent) !important;
+}
+
+.editor-styles-wrapper .wp-block-button.is-style-text-link .wp-block-button__link:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  text-decoration: underline !important;
+}
+
+.editor-styles-wrapper .wp-block-button.is-style-text-link .wp-block-button__link:hover::after {
+  transform: translateX(2px);
+}
+
+.editor-styles-wrapper .wp-block-button.is-style-text-link .wp-block-button__link:not(.has-text-color):not([style*="color:"]):hover {
+  color: var(--accent) !important;
+}
+
+.editor-styles-wrapper .wp-block-group.card {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin-top: 0;
+  padding: var(--content-card-padding);
+  border: 0;
+  border-radius: var(--content-card-radius);
+  box-shadow: var(--content-card-shadow);
+  background: var(--bg-surface);
+  box-sizing: border-box;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side:has(.wp-block-image.media-background) {
+  background: transparent;
+  padding: 0;
+}
+
+.editor-styles-wrapper .wp-block-group.card > .wp-block-group__inner-container > * {
+  min-width: 0;
+}
+
+.editor-styles-wrapper .wp-block-group.card > .wp-block-group__inner-container {
+  position: relative;
+  z-index: 2;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side:has(.wp-block-image.media-background) > .wp-block-group__inner-container {
+  padding: var(--content-card-padding);
+}
+
+.editor-styles-wrapper .wp-block-group.card .wp-block-heading,
+.editor-styles-wrapper .wp-block-group.card h1,
+.editor-styles-wrapper .wp-block-group.card h2,
+.editor-styles-wrapper .wp-block-group.card h3,
+.editor-styles-wrapper .wp-block-group.card h4,
+.editor-styles-wrapper .wp-block-group.card h5,
+.editor-styles-wrapper .wp-block-group.card h6,
+.editor-styles-wrapper .wp-block-group.card p,
+.editor-styles-wrapper .wp-block-group.card li,
+.editor-styles-wrapper .wp-block-group.card a {
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side .wp-block-image.media-background {
+  position: absolute;
+  inset: 0;
+  margin: 0 !important;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side .wp-block-image.media-background::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 85% at 50% 0%, color-mix(in srgb, var(--black) 14%, transparent) 0%, color-mix(in srgb, var(--black) 48%, transparent) 70%, color-mix(in srgb, var(--black) 66%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--brand-darker) 46%, transparent) 0%, color-mix(in srgb, var(--brand-darker) 70%, transparent) 62%, color-mix(in srgb, var(--brand-darker) 82%, transparent) 100%);
+  z-index: 1;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side .wp-block-image.media-background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.015);
+  filter: brightness(0.82) saturate(0.9) contrast(1.03);
+}
+
+/* Decorative media: absolute left-bottom, behind content */
+.editor-styles-wrapper .wp-block-group.card {
+  --card-media-abs-size: clamp(140px, 34%, 220px);
+  --card-media-abs-shift-x: 56%;
+  --card-media-abs-shift-y: 96%;
+  --card-media-abs-pad-bottom: clamp(92px, 16vw, 130px);
+}
+
+.editor-styles-wrapper .wp-block-group.card:has(.wp-block-image.media-absolute-left-bottom) {
+  padding-bottom: 132px;
+  overflow: visible;
+}
+
+.editor-styles-wrapper .wp-block-group.card .wp-block-image.media-absolute-left-bottom {
+  position: absolute;
+  left: -60px;
+  bottom: -164px;
+  width: 180px;
+  height: auto;
+  margin: 0 !important;
+  transform: none;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.editor-styles-wrapper .wp-block-group.card .wp-block-group:has(> .wp-block-image.media-absolute-left-bottom) {
+  position: static !important;
+}
+
+.editor-styles-wrapper .wp-block-group.card:has(.wp-block-image.media-absolute-left-bottom) .wp-block-group__inner-container > :not(.wp-block-image.media-absolute-left-bottom):last-child {
+  margin-bottom: 30px;
+}
+
+.editor-styles-wrapper .wp-block-group.card .wp-block-image.media-absolute-left-bottom img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.editor-styles-wrapper .wp-block-group.card .wp-block-image.media-absolute-left-bottom + * {
+  position: relative;
+  z-index: 3;
+}
+
+.editor-styles-wrapper .wp-block-group.card:has(.wp-block-image.media-absolute-left-bottom) .wp-block-group__inner-container > :not(.wp-block-image.media-absolute-left-bottom) {
+  position: relative;
+  z-index: 3;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side .wp-block-image.media-background + * {
+  position: relative;
+  z-index: 3;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side:has(.wp-block-image.media-background) .wp-block-group__inner-container > :not(.wp-block-image.media-background) {
+  position: relative;
+  z-index: 3;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side {
+  position: relative;
+  overflow: hidden;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(16, 29, 47, 1) 0%, rgba(16, 29, 47, 1) 30%, rgba(16, 29, 47, 0) 100%) !important;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side > .wp-block-group__inner-container {
+  position: relative;
+  z-index: 3;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side > .wp-block-group__inner-container > :not(.wp-block-image:first-child) {
+  width: 70%;
+  max-width: 70%;
+  position: relative;
+  z-index: 3;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side > .wp-block-group__inner-container > .wp-block-image:first-child {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side > .wp-block-group__inner-container > .wp-block-image.media-background::before {
+  content: none !important;
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side > .wp-block-group__inner-container > .wp-block-image:first-child img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.015);
+  filter: brightness(0.86) saturate(0.92) contrast(1.03);
+}
+
+.editor-styles-wrapper .wp-block-group.card.media-background-side > .wp-block-group__inner-container > .wp-block-image:first-child::before {
+  content: none;
+}
+
+@media (max-width: 991px) {
+  .editor-styles-wrapper .wp-block-group.card.media-background-side > .wp-block-group__inner-container > :not(.wp-block-image:first-child) {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+.editor-styles-wrapper .wp-block-group.card.outline {
+  border: var(--line-thin) solid color-mix(in srgb, var(--surface-lighter) 35%, transparent);
+  background: transparent;
+  box-shadow: none;
+}
+
+.editor-styles-wrapper .wp-block-group.card.outline-muted {
+  border: var(--line-thin) solid color-mix(in srgb, var(--surface-darker) 35%, transparent);
+  background: transparent;
+  box-shadow: none;
+}
+
+.editor-styles-wrapper .wp-block-group.card.outline-accent {
+  border: var(--line-thin) solid color-mix(in srgb, var(--accent) var(--card-outline-accent-opacity), transparent);
+  background: transparent;
+  box-shadow: none;
+}
+
+.editor-styles-wrapper .wp-block-group.card.outline-ghost {
+  border: var(--line-thin) solid transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.editor-styles-wrapper .wp-block-group.card.ghost {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Editor-only preview for hidden utility classes: keep editable, but visually masked.
+   Scope to block content only, so WP admin UI classes are not affected. */
+.editor-styles-wrapper .block-editor-block-list__block.hide-mobile,
+.editor-styles-wrapper .block-editor-block-list__block.hide-all {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 0.8;
+  position: relative;
+  max-height: var(--space-3xl);
+  overflow: hidden;
+  outline: 1px dashed var(--border-muted-soft);
+}
+
+.editor-styles-wrapper .block-editor-block-list__block[hidden].hide-mobile,
+.editor-styles-wrapper .block-editor-block-list__block[hidden].hide-all,
+.editor-styles-wrapper .block-editor-block-list__block.hide-mobile[hidden],
+.editor-styles-wrapper .block-editor-block-list__block.hide-all[hidden] {
+  display: block !important;
+  visibility: visible !important;
+}
+
+.editor-styles-wrapper .block-editor-block-list__block.hide-mobile::after,
+.editor-styles-wrapper .block-editor-block-list__block.hide-all::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--brand) 4%, transparent) 0,
+      color-mix(in srgb, var(--brand) 4%, transparent) 10px,
+      color-mix(in srgb, var(--brand) 10%, transparent) 10px,
+      color-mix(in srgb, var(--brand) 10%, transparent) 20px
+    );
+  pointer-events: none;
+}
+
+.editor-styles-wrapper .wp-block-cover.is-light .gbm-services .wp-block-group.card {
+  border-color: var(--border-muted);
+  background: var(--bg-surface);
+  box-shadow: none;
+}
+
+.editor-styles-wrapper .wp-block-cover.is-light .gbm-services .wp-block-heading {
+  color: var(--text-primary) !important;
+}
+
+.editor-styles-wrapper .wp-block-cover.is-light .gbm-services .wp-block-heading a {
+  color: var(--accent) !important;
+}
+
+.editor-styles-wrapper .wp-block-cover.is-light .gbm-services .wp-block-paragraph {
+  color: var(--text-secondary) !important;
+}
+
+/* Editor hint: make quote blocks visually distinct while editing. */
+.editor-styles-wrapper .wp-block-quote,
+.editor-styles-wrapper blockquote.wp-block-quote {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--content-main-measure);
+  margin: 1.25em auto;
+  padding: 1.1em 1.2em;
+  border: 1px solid color-mix(in srgb, var(--warning) 22%, transparent);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface-muted);
+}
+
+.editor-styles-wrapper .wp-block-quote p {
+  margin: 0;
+}
+
+.editor-styles-wrapper .wp-block-quote p + p {
+  margin-top: 0.8em;
+}
+
+/* Editor-only: keep accordion content visible so paragraph blocks remain editable. */
+.editor-styles-wrapper .wp-block-accordion-panel,
+.editor-styles-wrapper .wp-block-accordion-panel[aria-hidden="true"],
+.editor-styles-wrapper .wp-block-accordion-panel[inert] {
+  display: block !important;
+  max-height: none !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+  visibility: visible !important;
+  padding-bottom: var(--accordion-panel-pad-bottom) !important;
+}
+
+.editor-styles-wrapper .wp-block-accordion-panel > * {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+/* Editor-only reset for review cards: keep all text editable and avoid absolute footer overlaps. */
+.editor-styles-wrapper .gbm-reviews .card > .wp-block-group__inner-container {
+  padding-bottom: var(--content-card-padding) !important;
+}
+
+.editor-styles-wrapper .gbm-reviews .card .gbm-rev-text {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: initial !important;
+  overflow: visible !important;
+}
+
+.editor-styles-wrapper .gbm-reviews .card .gbm-rev-more {
+  display: none !important;
+}
+
+.editor-styles-wrapper .gbm-reviews .card .gbm-rev-footer {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin-top: var(--space-md);
+}
+
+
+
+
+
+
+
+
+

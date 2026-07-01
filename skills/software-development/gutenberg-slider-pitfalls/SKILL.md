@@ -117,7 +117,212 @@ echo 'data-options="' . htmlspecialchars(json_encode($data), ENT_QUOTES) . '"';
 .gbm-slider-mob.swiper { align-items: stretch; }
 ```
 
-### 16. `browser_navigate` может кешировать страницу
+### 17. JS проверяет конкретные имена классов — при переименовании оба слоя должны совпадать
+
+**Симптом:** Слайдер не инициализируется, хотя в DOM есть класс `gbm-slider-3`. Карточки рендерятся как обычная сетка (grid/flex), без Swiper-структуры.
+
+**Причина:** JS-функции `isSwiperMode()` и `buildSwiperOptions()` проверяют конкретные имена классов на DOM-элементе. Если в контенте `gbm-slider-3`, а JS проверяет `slider-pc-3` — функция возвращает `false`, и Swiper не создаётся.
+
+**Где в JS проверяются классы:**
+- `isSwiperMode()` — проверяет `gbm-slider`, `gbm-slider-2`, `gbm-slider-3`, `gbm-slider-mob`
+- `buildSwiperOptions()` — проверяет `gbm-reviews`, `gbm-slider`, `gbm-slider-2`, `gbm-slider-3`
+- `isNativeRail()` — проверяет `gbm-scroll-row`, `gbm-scroll-row-mini`
+
+**Где в CSS нужны те же имена:**
+- `css/blocks/reviews.css` — стили для `.gbm-reviews`, `.gbm-reviews-nav`, `.gbm-rev-*`
+- `css/blocks/services.css` — `.gbm-services`
+- `css/blocks/trust.css` — `.gbm-trust`
+- `css/blocks/steps-list.css` — `.gbm-steps-list`
+- `css/blocks/details.css` — `.gbm-details-*`
+
+**Диагностика:**
+```javascript
+// Проверить, находит ли JS слайдер
+var el = document.querySelector('.gbm-slider-3');
+console.log('element found:', !!el);
+console.log('classList:', el ? el.className : 'N/A');
+// Проверить имена, которые ищет isSwiperMode:
+console.log('has gbm-slider:', el ? el.classList.contains('gbm-slider') : 'N/A');
+console.log('has gbm-slider-3:', el ? el.classList.contains('gbm-slider-3') : 'N/A');
+```
+
+**Решение:** Убедиться, что имена в JS, CSS и контенте (БД) синхронизированы. См. `wordpress-ops/references/theme-rename-class-migration.md` для полного списка старых и новых классов.
+
+### 19. Переименование префикса (gblocks→gbm-template) ломает JS dot-property names
+
+**Симптом:** Слайдер не инициализируется, в консоли браузера `SyntaxError: Invalid left-hand side in assignment`. JS-файл отрабатывает частично.
+
+**Причина:** При замене префикса `gblocks` → `gbm-template` через sed, **JavaScript dot-property names** (el.gblocksNavContainer) превратились в `el.gbm-templateNavContainer` — с дефисом. В JS `gbm-template` в имени свойства после точки — это вычитание, а не свойство → SyntaxError.
+
+**Оригинал (работает):**
+```javascript
+el.gblocksNavContainer = navContainer;      // валидный JS
+el.gblocksSwiperInstance = swiper;           // валидный JS
+```
+
+**После rename (сломано):**
+```javascript
+el.gbm-templateNavContainer = navContainer;  // SyntaxError! gbm минус template...
+el.gbm-templateSwiperInstance = swiper;      // SyntaxError!
+el.dataset.gbm-templateSwiperPrepared = '1'; // SyntaxError!
+```
+
+**Фикс:** Заменить дефисные имена на camelCase:
+```javascript
+el.gbmTemplateNavContainer = navContainer;   // ✅
+el.gbmTemplateSwiperInstance = swiper;       // ✅
+el.dataset.gbmTemplateSwiperPrepared = '1';  // ✅ (dataset camelCase → data-gbm-template-swiper-prepared)
+```
+
+**Где может возникнуть:** `el.*`, `this.*` имена с дефисом после точки. `dataset.*` тоже, но dataset camelCase работает корректно.
+
+**Диагностика:**
+```bash
+# Найти потенциально сломанные JS свойства
+grep -nP '\.\w+-\w+' js/*.js | grep -v 'dataset\.\|classList\.\|\.custom-\|swiper-\|button-\|aria-'
+```
+
+**Ключевая проверка после rename:**
+```bash
+# Сравнить backup с новой версией — искать "дефис в имени свойства"
+diff <(grep -n '\.gblocks\w*' backup.js) <(grep -n '\.gbm-\w*' new.js)
+```
+
+### 20. WordPress inline block-supports перебивают кастомные CSS
+
+**Симптом:** CSS-правило `.wp-block-gallery { gap: 20px; }` не работает, а в браузере gap = `0.5em` (~8px). Или другое свойство не переопределяется.
+
+**Причина:** WordPress добавляет в `<head>` inline `<style>` блок для каждого блока с уникальным хэш-классом:
+```css
+.wp-block-gallery.wp-block-gallery-2 {              /* specificity 0,2,0 */
+    gap: var(--wp--style--gallery-gap-default, 0.5em);
+}
+```
+
+Даже если ваш CSS имеет ID-селектор (specificity 0,1,2), если inline стиль загружен ПОЗЖЕ вашего CSS в `<head>` и селекторы равной специфичности — inline побеждает по source order.
+
+**Решение:** Использовать селектор с двумя классами + ID для гарантированного переопределения:
+```css
+/* specificity 0,2,3 — выше чем .wp-block-gallery.wp-block-gallery-2 (0,2,0) */
+#primary .entry-content .wp-block-gallery.wp-block-gallery {
+    gap: var(--content-block-gap);
+    --wp--style--unstable-gallery-gap: var(--content-block-gap);
+}
+```
+
+**Диагностика:**
+```javascript
+// Найти inline-style блок WordPress для конкретного блока
+var styleSheets = document.styleSheets;
+for (var i = 0; i < styleSheets.length; i++) {
+    try {
+        var rules = styleSheets[i].cssRules || styleSheets[i].rules;
+        for (var j = 0; j < rules.length; j++) {
+            if (rules[j].selectorText && rules[j].selectorText.includes('wp-block-gallery-')) {
+                console.log(rules[j].selectorText, rules[j].style.gap);
+            }
+        }
+    } catch(e) {}
+}
+```
+
+**Где проявляется:** Любые блоки с layout-настройками — gallery, columns, group с пользовательскими классами. WordPress автоматически генерирует `.wp-block-{name}-{hash}` правила для gap, width, grid-column и т.д.
+
+### 21. Gallery gap + caption — стилизация вложенных блоков
+
+**Gallery gap** должен совпадать с grid-gap (`var(--content-block-gap)`) для визуальной унификации.
+
+**Gallery caption** — WordPress уже имеет базовые стили для `has-nested-images`:
+```css
+.wp-block-gallery.has-nested-images figure.wp-block-image figcaption {
+    position: absolute;
+    bottom: 0;
+    background: linear-gradient(0deg, #0006, #0000);
+    font-size: 13px;
+    text-align: center;
+    padding: 1em;
+}
+```
+
+Для более аккуратного вида:
+```css
+#primary .entry-content .wp-block-gallery.has-nested-images figure.wp-block-image figcaption {
+    padding: var(--space-2xs) var(--space-xs);  /* 6px 8px — компактно */
+    font-size: clamp(11px, 1vw, 13px);
+    line-height: 1.3;
+    text-align: left;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    background: linear-gradient(transparent 0%, rgba(0,0,0,0.55) 100%);
+    pointer-events: none;  /* не мешает клику по фото */
+}
+```
+
+**Важно:** Селектор с `#primary .entry-content` + несколькими вложенными классами имеет достаточную специфичность, чтобы перебить WP-дефолты.
+
+### 18. Dynamic bullets: пагинация Swiper не влазит в одну строку (переносится на 2+ ряда)
+
+**Симптом:** При 15+ слайдах точки пагинации переносятся на второй (и третий) ряд. Выглядит неаккуратно.
+
+**Причина:** Обычная bullet-пагинация показывает все точки. CSS контейнера `swiper-pagination` использует `display: flex; flex-wrap: wrap`, что форсирует перенос.
+
+**Решение:** Включить `dynamicBullets: true` в опциях Swiper. Добавляется во все слайдеры одновременно — для gbm-slider, gbm-slider-2, gbm-slider-3, gbm-slider-mob.
+
+**Где править:** `gutenberg-scripts.js`, функция `buildSwiperOptions()`, секция `pagination`:
+
+```js
+pagination: {
+    dynamicBullets: true,   // ← добавить первой строкой
+    el: el.querySelector(':scope > .swiper-pagination'),
+    clickable: true
+}
+```
+
+Swiper показывает ~7 точек вокруг активной, остальные скрывает. Крайние точки автоматически становятся мельче (как призраки), давая понять что слайдов больше.
+
+**⚠️ Важно — CSS нужно поправить!** Dynamic bullets не работают с `display: flex` и `transform: none !important` на контейнере пагинации, потому что Swiper сам управляет позиционированием через inline `transform: translateX(-50%)` и динамическую ширину.
+
+**CSS-стили, которые нужно удалить из `.gbm-template-swiper-host > .swiper-pagination`:**
+- `display: flex !important` (Swiper сам центрирует)
+- `flex-wrap: wrap` (не нужно — dynamicBullets не переносятся)
+- `gap: var(--space-xs, 8px)` (Swiper управляет расстоянием)
+- `transform: none !important` (⚠️ критично — ломает центрирование)
+- `height: auto !important` (Swiper сам ставит высоту)
+
+**CSS-стили, которые нужно удалить из `.gbm-template-swiper-host .swiper-pagination-bullet`:**
+- `width: 8px` (Swiper сам задаёт динамический размер)
+- `height: 8px`
+- `flex: 0 0 8px`
+
+**Оставить:** цвета (`background: var(--text-muted)`), `opacity: 0.3`, `pointer-events: auto` — как fallback, Swiper ставит инлайн-стили поверх.
+
+**Проверка после деплоя:**
+```bash
+# JS — dynamicBullets есть?
+curl -sL http://site.com/wp-content/themes/gbm-template/js/gutenberg-scripts.js | grep -c 'dynamicBullets'
+# → должно быть ≥ 1
+
+# CSS — transform:none убран?
+curl -sL http://site.com/wp-content/themes/gbm-template/css/gutenberg-styles.css | grep -A10 'swiper-pagination {' | grep -c 'transform: none'
+# → должно быть 0 (только на других селекторах может остаться)
+```
+
+**Варианты на выбор (если dynamicBullets не подходит):**
+- Fraction: `type: 'fraction'` — показывает «1 / 15»
+- Progressbar: `type: 'progressbar'` — полоска заполнения
+- Уменьшить точки: более маленькие + меньший gap (но при 20+ всё равно могут перенестись)
+
+### 19. После `pg-*` → `gbm-*` миграции — CSS не применяется, пока не обновлены CSS файлы
+
+**Симптом:** Отзывы отображаются на странице, но без стилей — карточки выглядят как неправильно свёрстанный текст. Функция "Читать полностью" не появляется.
+
+**Причина:** Классы в контенте уже `gbm-rev-text`, `gbm-rev-more`, `gbm-rev-tag` и т.д., но CSS-файлы (особенно `css/blocks/reviews.css`) всё ещё содержат `.pg-rev-text`, `.pg-rev-more` и т.д. Стили не применяются, и текст не обрезается.
+
+**Диагностика:**
+```bash
+grep -rn 'pg-reviews\|pg-rev-text\|pg-rev-more\|pg-rev-tag\|pg-rev-footer\|pg-rev-meta' --include='*.css' /path/to/theme/
+```
+
+**Решение:** Заменить в CSS `.pg-reviews` → `.gbm-reviews`, `.pg-rev-text` → `.gbm-rev-text` и т.д. во всех CSS файлах, включая `css/blocks/*.css`, `css/gutenberg-styles.css`, `css/gutenberg-editor.css`.
 **Симптом:** После правки CSS/контента и `browser_navigate` — страница показывает старую версию.
 **Решение:** Использовать cache-busting URL-параметр: `http://site.com/page/?t=12345`.
 Либо проверить через `browser_console: document.querySelector('.gbm-slider-mob').children.length` — если не совпадает с ожиданиями, навигация закеширована.

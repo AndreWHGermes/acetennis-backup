@@ -1,0 +1,1 @@
+Listing theme structure and counting refs for rename scope

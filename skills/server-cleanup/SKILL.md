@@ -358,7 +358,12 @@ rm -rf /opt/data/lsp/ 2>/dev/null || true
 - **State.db: NEVER remove the active state.db** — only remove `.corrupt.*`, `.repair_bak`, `.vac_bak-*`, `.new`, `.backup*`, and pre-restart directories. The active file is `state.db` (no suffix). The repair process can leave up to 1.7 GB of garbage in ONE corruption event (corrupt + repair_bak + vac_bak-wal + vac_bak-shm). Check ALL `.corrupt.*`, `.repair_bak`, `.vac_bak-*` files — they're safe to delete but easy to miss.
 - **Old kernels: never remove the currently running kernel** — check with `uname -r` first. Leave at least one older kernel as fallback in case the new one fails to boot.
 - **SSH remote cleanup: verify SSH access before running destructive commands** — a broken SSH session mid-cleanup is worse than not cleaning at all.
-- **Cache dirs may live outside $HOME** — Hermes data directories (`image_cache`, `cache`) often sit at the environment root (e.g. `/opt/data/`) while `$HOME` is a subdirectory (e.g. `/opt/data/home/`). Step 9 now checks both locations via `dirname "$HOME"`, but always verify with `find /opt/data -maxdepth 2 -type d \( -name image_cache -o -name cache \)` before assuming they're under `$HOME`.
+- **Cache dirs may live outside $HOME** — Hermes data directories (`image_cache`, `cache`) often sit at the environment root (e.g. `/opt/data/`) while `$HOME` is a subdirectory (e.g. `/opt/data/home/`). The cleanup script now checks both locations (HOME and ROOT = `dirname $HOME`), but always verify with `find /opt/data -maxdepth 2 -type d ( -name image_cache -o -name cache )` before assuming they're under `$HOME`.
+- **Installed script gets stale after skill patches** — The cron job runs `/opt/data/scripts/cleanup.sh` (a one-time copy from the skill). After patching the skill's `scripts/cleanup.sh`, re-copy to the installed location:
+  ```bash
+  cp "$(skill_view server-cleanup file_path=scripts/cleanup.sh)/scripts/cleanup.sh" /opt/data/scripts/cleanup.sh
+  ```
+- **Root-level .cache may hold stale uv cache** — `uv cache clean` only cleans the cache dir that `uv cache dir` points to. In container setups with `$HOME` at a subdirectory, there may be a second uv cache at `/opt/data/.cache/uv` from an older uv invocation. The script now cleans that too via `rm -rf`. If you see "425M" uv cache after running the script, check `ls -la /opt/data/.cache/uv`.
 
 ## Finding & Cleaning Project-Specific Containers on Docker Host
 

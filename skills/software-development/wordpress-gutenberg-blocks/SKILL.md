@@ -45,23 +45,35 @@ your-plugin/
 └── package.json             # devDeps: sass
 ```
 
-### block.json — DO NOT use editorScript
+### block.json — editorScript depends on WP version
+
+#### ✅ WP 6.5+: `editorScript: "file:./index.js"` WORKS
+
+Since WP 6.5 (or possibly 6.4), `"editorScript": "file:./index.js"` in block.json works correctly — WordPress enqueues the script with proper dependencies and timing. The block registers successfully in the editor.
+
 ```json
 {
   "apiVersion": 3,
-  "name": "bm/card",
+  "name": "gbm-template/card",
   "title": "BM Card",
-  "category": "design",
-  "icon": "cover-image",
-  "attributes": { ... },
-  "supports": { ... },
-  "style": "file:../../build/card/style-index.css",
-  "render": "file:./render.php"
+  "style": "file:./style.css",
+  "editorStyle": "file:./editor.css",
+  "render": "file:./render.php",
+  "editorScript": "file:./index.js"
 }
 ```
 
-`editorScript` in block.json enqueues the JS in `<head>` BEFORE the block editor runtime is ready. Block registration silently fails — the script appears in DOM but `registerBlockType` never fires.  
-Instead, remove `editorScript`/`editorStyle` from block.json and enqueue scripts manually in the plugin PHP.
+WordPress auto-generates a script handle from the block name (e.g. `wp-block-gbm-template-card-editor-script`). The `file:` prefix resolves relative to the block.json directory.
+
+**When editorScript works:** plugin-based blocks where `register_block_type()` is called from the main plugin file, WP ≥ 6.4-6.5. The bundler-generated handle doesn't conflict because it's derived from the block name + `-editor-script` suffix.
+
+#### ⚠️ WP < 6.4: editorScript may silently fail
+
+On older WP versions, `editorScript` in block.json enqueues the JS in `<head>` BEFORE the block editor runtime is ready. Block registration silently fails — the script appears in DOM but `registerBlockType` never fires.
+
+**Symptom:** Block is in the registry (visible via `wp blocks list`) but never appears in the inserter or renders in the editor.
+
+**Fix for older WP:** Remove `editorScript`/`editorStyle` from block.json entirely and enqueue manually in the plugin PHP (see next section).
 
 ### Plugin PHP — manual enqueue with deps
 ```php
@@ -688,9 +700,9 @@ See `references/media-uploader-custom-field.md` for full implementation.
 
 6. **`setInterval` (300ms) is the most reliable sync mechanism** — plupload uploads start too fast for event-based hooks in some browsers. The value is always present in `multipart_params` when the HTTP request fires.
 
-## 🧩 GBlocks Block Modes — система режимов блоков
+### 🧩 GBlocks Block Modes — система режимов блоков
 
-Плагин `gblocks-block-modes` добавляет SelectControl в инспектор блоков для переключения между режимами. Каждый режим = CSS класс `gbm-*` на контейнере блока.
+Плагин `gblocks-block-modes` добавляет **SelectControl** (выпадающий список) в инспектор блоков для переключения между режимами. До 29.06.2026 использовался RadioControl — переведено на SelectControl для компактности UI. Каждый режим = CSS класс `gbm-*` на контейнере блока.
 
 ### Архитектура
 
@@ -714,7 +726,7 @@ See `references/media-uploader-custom-field.md` for full implementation.
 
 | id | block_name | option_label | option_class | sort_order |
 |----|-----------|-------------|-------------|-----------|
-| 1 | core/group-grid | 2 в ряд | `gbm-grid-2` | 10 |
+| 1 | core/group-grid | 2 в ряд | `gbm-grid-2-mob` | 10 |
 | 2 | core/group-grid | Слайдер только на мобильном | `gbm-slider-mob` | 20 |
 | 3 | core/group-grid | Слайдер всегда | `gbm-slider` | 30 |
 | 4 | global/all | Скрыть на мобильных | `gbm-hide-mob` | 40 |
@@ -728,6 +740,73 @@ See `references/media-uploader-custom-field.md` for full implementation.
 | 12 | core/gallery | Слайдер десктоп 3 слайда | `gbm-slider-3` | 22 |
 | 13 | core/gallery | Слайдер десктоп 2 слайда | `gbm-slider-2` | 24 |
 | 14 | core/quote | Цитата с акцентом | `gbm-quote-accent` | 10 |
+
+### Legacy class → GBM migration map
+
+Если в БД остались старые классы (после обновления плагина), функция `gbm_migrate_legacy_mode_names()` конвертирует их:
+
+| Старый класс | Новый класс | Описание |
+|---|---|---|
+| `slider-mini` | `gbm-scroll-sm` | Горизонтальный скролл мини |
+| `mobile-stack-2` | `gbm-grid-2-mob` | 2 в ряд |
+| `slider-mobile` | `gbm-slider-mob` | Слайдер только на мобильном |
+| `slider-all` | `gbm-slider` | Слайдер всегда |
+| `mobile-hide` | `gbm-hide-mob` | Скрыть на мобильных |
+| `scroll-row` | `gbm-scroll` | Горизонтальный скролл |
+| `scroll-row-mini` | `gbm-scroll-sm` | Горизонтальный скролл мини |
+| `slider-pc-2` | `gbm-slider-2` | Слайдер десктоп 2 слайда |
+| `slider-pc-3` | `gbm-slider-3` | Слайдер десктоп 3 слайда |
+| `quote-accent` | `gbm-quote-accent` | Цитата с акцентом |
+
+### editor_script: register_block_type() second parameter vs block.json
+
+При регистрации блока через плагин, editor script нужно подключать через второй параметр `register_block_type()`, а НЕ через `"editorScript"` в block.json:
+
+```php
+function bm_blocks_register() {
+    // 1. Register editor script FIRST
+    wp_register_script(
+        "bm-card-editor",
+        plugins_url("blocks/gbm-card/index.js", __FILE__),
+        ["wp-blocks", "wp-element", "wp-block-editor", "wp-components", "wp-i18n", "wp-data"],
+        filemtime(__DIR__ . "/blocks/gbm-card/index.js"),
+        true
+    );
+
+    // 2. Register block with editor_script in second parameter
+    register_block_type(__DIR__ . "/blocks/gbm-card", array(
+        "editor_script" => "bm-card-editor",
+    ));
+}
+add_action("init", "bm_blocks_register");
+```
+
+⚠️ Если устанавливать `$block_type->editor_script` в хуке `enqueue_block_editor_assets` — это СЛИШКОМ ПОЗДНО. WordPress уже обработал editor_script к этому моменту. Устанавливать нужно сразу в `init`.
+
+### 🚨 Duplicate prevention: gbm_seed_default_modes()
+
+`gbm_seed_default_modes()` использует `$wpdb->replace()`, который удаляет и вставляет заново. Если функция вызывается при каждом `admin_init` — это может создать дубликаты строк при конкурентных запросах.
+
+**Фикс — проверять существование перед вставкой:**
+
+```php
+function gbm_seed_default_modes() {
+    global $wpdb;
+    $table_name = gbm_get_table_name();
+    foreach ( gbm_get_default_modes() as $row ) {
+        $exists = $wpdb->get_var( $wpdb->prepare(
+            "SELECT COUNT(*) FROM {$table_name} WHERE block_name = %s AND option_class = %s",
+            $row['block_name'],
+            $row['option_class']
+        ) );
+        if ( ! $exists ) {
+            $wpdb->insert( $table_name, $row, array( '%s', '%s', '%s', '%s', '%d', '%d' ) );
+        }
+    }
+}
+```
+
+Также строки в таблице могут задублироваться, если старые записи не были удалены перед добавлением новых. Очистка: `DELETE FROM wp_gblocks_block_modes WHERE option_class IN ('slider-mobile','slider-all','mobile-hide','scroll-row','scroll-row-mini','slider-pc-2','slider-pc-3','quote-accent','mobile-stack-2')`.
 
 ### Frontend CSS — gbm-* классы
 

@@ -87,7 +87,13 @@ When the user asks to "исследуй готовые решения" / "изу
    - ⚠️ «Шкаф» = skills_list(), а не SQL-таблица. Таблицы `skills_registry` в БД не существует.
    - Не вызывай sqlite3 / не ищи skills_registry в .db файлах — это приводит к пустому результату.
 
-8. **Build the report**: structured format:
+8. **Check for duplicates in watch log**: Before logging anything new, read the existing `innovation-watch.md`:
+   - `read_file('/opt/data/innovation-watch.md')`
+   - For each candidate tool, check if an entry with the same tool name or GitHub URL already exists
+   - Deduplicate by **tool name + date**. If a tool was already logged today, skip it with a note
+   - Track which findings are truly new vs. already known to avoid redundant logging
+
+9. **Build the report**: structured format:
    ```
    🔍 Скаут · Ежедневный мониторинг
    📅 YYYY-MM-DD
@@ -107,18 +113,27 @@ When the user asks to "исследуй готовые решения" / "изу
    ### Вывод: <самое приоритетное действие>
    ```
 
-9. **Verify the watch log**: After writing to `innovation-watch.md`, verify the file was written correctly:
+10. **Verify the watch log**: After writing to `innovation-watch.md`, verify the file was written correctly using an ad-hoc Python script:
    ```bash
+   # Create temporary verification script (OS-safe tempfile path with hermes-verify- prefix)
    python3 -c "
-   with open('/opt/data/innovation-watch.md') as f:
+   import os, sys
+   path = '/opt/data/innovation-watch.md'
+   with open(path) as f:
        content = f.read()
-   checks = ['2026' in content, 'github.com' in content, '##' in content, 'Применимость' in content]
-   print('PASS' if all(checks) else 'FAIL')
+   checks = [
+       '2026' in content,
+       'github.com' in content,
+       '## ' in content,
+       'Применимость' in content,
+       content.count('## ') >= 2,
+   ]
+   print('PASS' if all(checks) else 'FAIL: ' + str(checks))
    "
    ```
-   Clean up any temporary verification scripts afterwards.
+   Always use the `hermes-verify-` tempfile approach (not inline `python3 -c`) for substantial checks. Clean up temporary verification scripts afterwards.
 
-10. **If genuinely nothing new across ALL sources** → `[SILENT]`
+11. **If genuinely nothing new across ALL sources** → `[SILENT]`
    (Rare — usually there's at least a Hermes version check result.)
 
 ### Sources for Mode A
@@ -272,3 +287,6 @@ When the user asks to research ready-made tools/solutions for a specific problem
 - **db_config.sh — не часть скаута.** Этот файл с permission denied не является источником данных для мониторинга. Не пытайся его source/читать — он относится к другой подсистеме.
 - **Fallback при пустой ленте (Mode A):** Если `innovation-feed.md` пуст/отсутствует — не уходи в `[SILENT]` сразу. Выполни полный обход GitHub + HN + HuggingFace + Hermes version check. Только после этого решай, есть ли что сообщить.
 - **Verify after logging (Mode A):** После записи в `innovation-watch.md` всегда проверяй содержимое файла (не полагайся на exit code write_file). Используй ad-hoc python скрипт с префиксом `hermes-verify-` во временной директории, и удали его после проверки.
+- **HN Algolia often sparse for BM-relevant queries:** Поиски по `deepseek`, `claude`, `hermes`, `mcp` часто возвращают 0-2 результата с низкими очками (<10). Это нормально — основная аудитория HN не совпадает с нишей BM. Не расценивай как ошибку или признак того, что источник упал. Просто отметь в отчёте «HN: X результатов» и двигайся дальше.
+- **Hermes version check: handle gracefully when pip/git unavailable:** Если `pip show hermes-agent` возвращает пустоту (pip не установлен) и git log тоже не работает (не git-репозиторий), не паникуй. Проверь `/opt/data` на наличие hermes-файлов, или выполни `hermes --version 2>/dev/null`. Если ничего не работает — отметь `Hermes: установлена из source (версия не определена)` и продолжай. GitHub release check всегда доступен и даёт актуальную информацию.
+- **Separate "new today" from "already in log":** В отчёте явно разделяй находки на (1) те, что уже были в `innovation-watch.md` ранее, и (2) свежие, добавленные в этом запуске. Первые кратко упомяни, вторые — с полным анализом. Это предотвращает дублирование внимания пользователя.

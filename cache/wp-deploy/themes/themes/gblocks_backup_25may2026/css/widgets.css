@@ -1,0 +1,129 @@
+/*--------------------------------------------------------------
+# Widgets
+---------------------------------------------------------------*/
+
+.widget {
+	margin: 0 0 var(--widget-margin, var(--space-xl));
+	word-break: break-word;
+}
+
+.widget select {
+	max-width: 100%;
+}
+
+.widget ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.widget li {
+	margin: 0 0 var(--widget-item-gap, var(--space-xs));
+	color: var(--text-primary);
+}
+
+.widget li li {
+	padding-left: var(--space-md);
+}
+
+.widget a {
+	color: var(--brand);
+	text-decoration: none;
+}
+
+.widget a:hover {
+	text-decoration: underline;
+}
+
+.widget-title {
+	margin: 0 0 var(--widget-title-margin, var(--space-sm));
+	font-size: var(--widget-title-size, 1.125rem);
+	color: var(--text-primary);
+}
+
+/* Calendar widget */
+.widget_calendar table {
+	width: 100%;
+	text-align: center;
+}
+
+.widget_calendar caption {
+	margin-bottom: var(--space-xs);
+	font-weight: 600;
+}
+
+.widget_calendar th,
+.widget_calendar td {
+	padding: 0.3em;
+}
+
+.widget_calendar #prev {
+	text-align: left;
+}
+
+.widget_calendar #next {
+	text-align: right;
+}
+
+/* Tag cloud */
+.widget_tag_cloud a {
+	display: inline-block;
+	margin: 0 0.2em 0.2em 0;
+	padding: 0.15em 0.5em;
+	border: var(--line-thin) solid var(--border-muted);
+	border-radius: var(--radius-sm, 3px);
+	font-size: 0.875rem !important;
+	text-decoration: none;
+	color: var(--text-secondary);
+}
+
+.widget_tag_cloud a:hover {
+	border-color: var(--brand);
+	color: var(--brand);
+}
+
+/* Recent posts / comments */
+.widget_recent_entries .post-date {
+	display: block;
+	font-size: 0.8em;
+	color: var(--text-secondary);
+}
+
+.widget_recent_comments li {
+	color: var(--text-secondary);
+}
+
+.widget_recent_comments a {
+	display: inline;
+}
+
+/* RSS */
+.widget_rss .rss-date {
+	display: block;
+	font-size: 0.8em;
+	color: var(--text-secondary);
+}
+
+.widget_rss cite {
+	font-style: normal;
+	font-size: 0.875em;
+	color: var(--text-secondary);
+}
+
+.widget_rss li {
+	margin-bottom: var(--space-sm);
+}
+
+/* Search widget */
+.widget_search .search-form {
+	display: flex;
+	gap: var(--space-xs);
+}
+
+.widget_search .search-field {
+	flex: 1;
+}
+
+.widget_search .search-submit {
+	flex-shrink: 0;
+}

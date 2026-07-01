@@ -1,0 +1,28 @@
+#primary .entry-content .wp-block-media-text .section-header {
+  margin-bottom: 10px;
+}
+
+#primary .entry-content .wp-block-media-text .wp-block-heading:not(.section-header) {
+  color: var(--text-primary);
+}
+
+#primary .entry-content .wp-block-media-text > .wp-block-media-text__content > p,
+#primary .entry-content .wp-block-media-text > .wp-block-media-text__content > ul > li,
+#primary .entry-content .wp-block-media-text > .wp-block-media-text__content > ol > li {
+  color: var(--text-secondary);
+}
+
+/* Pages only: keep media-text composition, but reduce text measure for readability. */
+.page #primary .entry-content .wp-block-media-text > .wp-block-media-text__content {
+  --media-text-content-max: 62ch;
+  width: 100%;
+  max-width: min(100%, var(--media-text-content-max));
+  justify-self: start;
+}
+
+@media (max-width: 781px) {
+  .page #primary .entry-content .wp-block-media-text > .wp-block-media-text__content {
+    max-width: 100%;
+  }
+}
+
