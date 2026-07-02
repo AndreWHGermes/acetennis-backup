@@ -1,0 +1,2 @@
+# Запрещаем прямой доступ к API (только через index.php/admin.php)
+Require all denied

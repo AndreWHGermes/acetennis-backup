@@ -3,6 +3,8 @@
 ## Эндпоинт
 `https://token.eastai.com/v1` — OpenAI-совместимый.
 
+⚠️ **Питфол:** `api.tokendance.ai` — **НЕ резолвится DNS** (проверено 02.07.2026). Всегда использовать `token.eastai.com`.
+
 ## Ключ
 - Файл: `/opt/data/.td_key` (права 600, 51 символ)
 - Группа: `yunzhou` (Claude, Gemini)

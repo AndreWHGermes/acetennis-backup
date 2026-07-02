@@ -3,23 +3,53 @@ name: ssh-from-container
 description: "SSH-доступ к хосту acetennis.ru из Docker-контейнера Hermes через SSH_ASKPASS + setsid. Root-пароль @ceTenn1s, процедура подключения, типовые команды."
 ---
 
-# SSH из контейнера на хост (91.132.57.16)
+# SSH из контейнера на хост acetennis.ru
+
+**ВАЖНО:** Все команды к хосту выполняются через key-based SSH (без пароля, без SSH_ASKPASS). Парольный метод — только для экстренных случаев, когда ключ перестал работать.
 
 ## Учётные данные
 
 | Параметр | Значение |
 |----------|----------|
 | Хост | `91.132.57.16` (acetennis.ru) |
-| Docker host gateway | `172.17.0.1` |
+| Docker host gateway | `172.17.0.1` (из контейнера hermes) |
 | Пользователь | `root` |
-| Пароль | `@ceTenn1s` |
-| Основной метод | SSH_ASKPASS + setsid (пароль) |
-| Альтернативный метод | key-based через `~/.ssh/config` (Host acetennis-host) |
-| Хранилище | vault: `regru_account.server_root_access` |
+| Пароль (резервный) | `@ceTenn1s` |
+| **Основной метод** | **key-based SSH через id_ed25519** |
+| Резервный метод | SSH_ASKPASS + setsid (пароль, когда ключ не работает) |
 
 ## Процедура подключения
 
-Внутри Docker-контейнера нет `sudo`, `apt-get`, `sshpass`. Работает через `SSH_ASKPASS` + `setsid`.
+### ✅ Основной метод — key-based SSH (единственный используемый)
+
+Ключ `id_ed25519` лежит в `/opt/data/home/.ssh/id_ed25519`, SSH-конфиг уже настроен. Подключение через `172.17.0.1` (Docker gateway) — это самый быстрый и надёжный путь к хозйству:
+
+```bash
+ssh -i /opt/data/home/.ssh/id_ed25519 \
+  -o StrictHostKeyChecking=accept-new \
+  -o ConnectTimeout=10 \
+  root@172.17.0.1 '<команда>'
+```
+
+**Напрямую через IP и ключ:**
+```bash
+ssh -i /opt/data/home/.ssh/id_ed25519 \
+  -o StrictHostKeyChecking=accept-new \
+  -o ConnectTimeout=10 \
+  root@172.17.0.1 '<команда>'
+```
+
+**Примечание:** Host-алиас `acetennis-host` из `~/.ssh/config` может не резолвиться (`Name or service not known`). Всегда используйте прямой IP `172.17.0.1`.
+- Не нужны `SSH_ASKPASS`, `setsid`, скрипты с паролем
+- Работает в foreground-режиме `terminal()` (не требует background)
+- Быстрее (нет задержки на ввод пароля)
+- Не зависит от пароля в `/tmp/askpass.sh`
+
+**Когда key-based не работает:** см. «Порядок действий при отказе key-based auth» ниже.
+
+### 🔁 Резервный метод — SSH_ASKPASS + setsid (пароль)
+
+Использовать ТОЛЬКО когда key-based не работает (ключ отозван, host key changed).
 
 ### Шаг 1 — создать скрипт с паролем
 
@@ -86,6 +116,23 @@ setsid ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 \
 
 **Условия:** файл должен помещаться в RAM (не гигабайты). Альтернатива — `docker cp` через хост (скопировать на хост, потом скопировать в контейнер).
 
+**🚨 Критический питфолл:** `cat > /var/www/file.php < /tmp/file.b64` копирует base64-строку, **НЕ декодированный контент**. Файл на хосте начинается с `PD9wa` (base64 от `<?ph`) вместо `<?php`. После копирования обязательно **декодировать**:
+
+```bash
+# Проверка
+head -c 5 /var/www/target/file.php
+# Если видите PD9wa — файл в base64, декодируйте:
+base64 -d /var/www/target/file.php > /var/www/target/file.php.decoded
+mv /var/www/target/file.php.decoded /var/www/target/file.php
+```
+
+Или копировать уже декодированным за один шаг:
+```bash
+base64 -d /tmp/file.b64 | setsid ssh ... 'cat > /var/www/target/file.php'
+```
+
+См. также таблицу ошибок ниже — строка «Файл на хосте остаётся в base64».
+
 ### Быстрый inline — base64 через echo (до ~130KB base64)
 
 PHP скрипты можно передавать inline через base64 прямо в команде SSH:
@@ -118,6 +165,57 @@ setsid ssh ... root@91.132.57.16 'base64 -d /tmp/file.b64 | docker exec -i wp-de
 docker exec -u root hermes bash -c "<команда>"
 ```
 
+### Записать файл в контейнер через pipe (без docker cp /dev/stdin)
+
+Лучший способ обновить файл внутри контейнера — напрямую через `docker exec -i` с pipe, а не через `docker cp`:
+
+```bash
+cat /local/path/file.php | ssh root@172.17.0.1 \
+  "docker exec -i cms-php sh -c 'cat > /var/www/html/path/file.php'"
+```
+
+**Преимущества перед `docker cp`:**
+- Не создаёт симлинк `/proc/self/fd/0` (см. pitfall ниже)
+- Файл создаётся правами www-data (не root:root), не требует chown
+- Работает напрямую, без промежуточного копирования на хост
+
+**Для больших файлов (>130KB) — двухшаговый метод:**
+```bash
+# Шаг 1: SCP на хост
+scp -i /opt/data/home/.ssh/id_ed25519 /local/file root@172.17.0.1:/tmp/
+
+# Шаг 2: docker exec с cat из /tmp на хосте в контейнер
+ssh root@172.17.0.1 "docker exec -i cms-php sh -c 'cat > /var/www/html/file.html'" < /tmp/local_file
+```
+
+### 🚨 Stale symlink в overlay2 после `docker cp /dev/stdin`
+
+Если по ошибке был использован `docker cp /dev/stdin` — внутри контейнера появится битая симлинка `editor.html -> /proc/self/fd/0`, которую нельзя удалить через `rm` или `mv` (Stale file handle). Apache отдаёт 0 байт.
+
+**Фикс — остановить контейнер и править diff-слой:**
+
+```bash
+# 1. Остановить контейнер
+docker stop cms-php
+
+# 2. Найти upperdir (diff-слой) контейнера
+UPPER=$(docker container inspect cms-php --format '{{.GraphDriver.Data.UpperDir}}')
+
+# 3. Удалить битую симлинку
+rm -f "$UPPER/var/www/html/editor.html"
+
+# 4. Скопировать новый файл
+cp /tmp/editor_new.html "$UPPER/var/www/html/editor.html"
+chmod 644 "$UPPER/var/www/html/editor.html"
+
+# 5. Запустить контейнер
+docker start cms-php
+
+# 6. Проверить
+docker exec cms-php ls -la /var/www/html/editor.html
+# → -rw-r--r-- ... (НЕ симлинка)
+```
+
 ### Заменить текст в файле внутри контейнера
 ```bash
 docker exec -u root hermes bash -c "sed -i 's/old text/new text/g' /opt/hermes/gateway/run.py"
@@ -138,7 +236,77 @@ docker ps --format '{{.Names}}'
 systemctl start docker
 ```
 
-### Просмотр логов контейнера
+### Пробросить порт из контейнера наружу через Docker прокси (когда нет -p mapping)
+
+Когда нужно, чтобы порт из нашего контейнера был доступен снаружи, а Docker-порт не проброшен (нет `-p` при запуске контейнера):
+
+```bash
+# 1. Зайти на хост
+ssh acetennis-host
+
+# 2. Остановить/удалить старый контейнер, если он занимает порт
+docker stop cms-php && docker rm cms-php
+
+# 3. Запустить новый прокси-контейнер с socat
+#    Сопоставляет host:8093 → container_ip:8093
+docker run -d --name cms-proxy --restart unless-stopped \
+  -p 8093:80 nginx:alpine sh -c \
+  "apk add socat && socat TCP-LISTEN:80,fork,reuseaddr TCP:172.17.0.3:8093"
+
+# 4. Проверить
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8093/api/sections
+# → 200
+```
+
+**Как это работает:**
+- `nginx:alpine` — минимальный образ для запуска `socat`
+- `socat TCP-LISTEN:80,fork,reuseaddr` — слушает порт 80 внутри контейнера
+- `TCP:172.17.0.3:8093` — перенаправляет на наш контейнер (Hermes)
+- Docker mapping `-p 8093:80` делает порт доступным на хосте
+
+**Примечание:** `172.17.0.3` — это IP контейнера Hermes внутри Docker bridge сети. Если Hermes получил другой IP, заменить адрес (проверить через `hostname -I` внутри контейнера).
+
+### 🚨 Zombie-сокет: порт занят, но процесса нет
+
+**Симптом:** `OSError: [Errno 98] Address already in use` при запуске, а `kill` говорит "No such process". Порт висит в LISTEN, процесса нет.
+
+**Решение — найти реального держателя сокета через /proc:**
+
+```bash
+# 1. Найти inode сокета из /proc/net/tcp
+#    8093 = 1F9D hex
+grep '00000000:1F9D' /proc/net/tcp
+# → 0: 00000000:1F9D ... 0A ... 0 114485 ...
+#    inode = 114485 (десятичное число в колонке inode)
+
+# 2. Просканировать все /proc/*/fd на наличие этого inode
+python3 -c "
+import os
+inode = '114485'  # подставить нужный inode
+for pid in os.listdir('/proc'):
+    if not pid.isdigit(): continue
+    try:
+        for fd in os.listdir(f'/proc/{pid}/fd'):
+            try:
+                link = os.readlink(f'/proc/{pid}/fd/{fd}')
+                if f'socket:[{inode}]' in link:
+                    print(f'PID {pid} FD {fd} -> {link}')
+            except: pass
+    except: pass
+"
+# → PID 1273 FD 18 -> socket:[114485]
+
+# 3. Узнать что за процесс
+cat /proc/1273/cmdline | tr '\0' ' '
+# → node -e const h=require('http')...  ← скрытый процесс!
+
+# 4. Убить
+kill -9 1273
+```
+
+**Причина:** Тот же самый процесс (например, старый Node.js сервер или Python CMS) был запущен в фоне, его сессия завершилась, но процесс остался висеть. `lsof` и `fuser` могут быть не установлены — `/proc` всегда доступен.
+
+После убийства процесса порт освобождается мгновенно.
 ```bash
 docker logs hermes --tail 50
 ```
@@ -152,6 +320,8 @@ docker logs hermes --tail 50
 | Timeout | Хост недоступен | Проверить IP, таймаут ConnectTimeout |
 | sed: unterminated `s' command | Сломанное экранирование кавычек | Использовать одинарные кавычки снаружи, двойные внутри |
 | JS/PHP файл залит с SyntaxError (кавычки обрезаны) | SSH heredoc + ssh setsid + docker exec — кавычки `'` и `"` обрезаются, JS становится невалидным | Использовать **base64-кодирование**: закодировать файл локально, скопировать base64 на хост, декодировать внутри контейнера |
+| **Файл на хосте остаётся в base64** | `cat > /var/www/file.php < /tmp/file.b64` копирует base64-строку, а не декодированный контент. Файл начинается с `PD9wa` (base64 от `<?ph`) вместо `<?php`. | После копирования base64 на хост, выполнить отдельную команду декодирования: `base64 -d /tmp/file.b64 > /var/www/target/file.php`. Или копировать сразу декодированным: `base64 -d /tmp/file.b64 \| ssh ... 'cat > /var/www/target/file.php'`. Проверка: `head -c 5 /var/www/target/file.php` должен показать `<?php`, не `PD9wa`. |
+| **PHP built-in server не видит относительные пути** | Docker-контейнер с `php -S` внутри Alpine — `__DIR__` может резолвиться в `/`, а не в директорию скрипта. | Использовать **абсолютные пути** в PHP-скриптах: `$dataFile = '/var/www/html/data/file.json'` вместо `__DIR__ . '/../data/file.json'`. |
 
 ### Порядок действий при отказе key-based auth
 

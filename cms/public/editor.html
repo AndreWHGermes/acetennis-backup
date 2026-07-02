@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Редактор — CMS Школа тенниса</title>
+<link rel="stylesheet" href="https://unpkg.com/grapesjs/dist/css/grapes.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow:hidden;background:#f5f7fa}
+.editor-header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:#293753;color:#fff;gap:12px;flex-wrap:wrap;z-index:10;position:relative}
+.editor-header h2{font-size:15px;font-weight:600}
+.editor-header select{padding:5px 10px;border-radius:6px;border:1px solid #e2e8f0;font-size:13px;min-width:220px}
+.btn{padding:6px 14px;border-radius:6px;border:none;cursor:pointer;font-size:12px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.btn-save{background:#82b343;color:#fff}
+.btn-save:hover{background:#6a9635}
+.btn-preview{background:#4d6589;color:#fff}
+.btn-preview:hover{background:#3a4f6e}
+.btn-back{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)!important}
+.header-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.header-right{display:flex;align-items:center;gap:8px}
+.status-text{font-size:12px;padding:3px 10px;border-radius:4px;background:rgba(255,255,255,.15)}
+#gjs{height:calc(100vh - 48px)}
+#toast{position:fixed;bottom:20px;right:20px;padding:12px 20px;border-radius:8px;color:#fff;font-size:13px;z-index:99999;transition:all .3s;opacity:0;transform:translateY(20px)}
+#toast.show{opacity:1;transform:translateY(0)}
+#toast.success{background:#82b343}
+#toast.error{background:#ef4444}
+</style>
+</head>
+<body>
+
+<div class="editor-header">
+  <div class="header-left">
+    <h2>✏️ GrapesJS</h2>
+    <select id="sectionSelect">
+      <option value="">— Выберите секцию —</option>
+    </select>
+    <span id="statusText" class="status-text">Загрузка...</span>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-preview" onclick="preview()">👁 Предпросмотр</button>
+    <button class="btn btn-save" onclick="save()">💾 Сохранить</button>
+    <a class="btn btn-back" href="/">← Админка</a>
+  </div>
+</div>
+
+<div id="gjs"></div>
+<div id="toast"></div>
+
+<script src="https://unpkg.com/grapesjs"></script>
+<script src="https://unpkg.com/grapesjs-blocks-basic"></script>
+
+<script>
+let editor = null;
+let sections = [];
+let currentId = null;
+
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + (type || 'success');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+async function loadSections() {
+  try {
+    const r = await fetch('/api/sections.php');
+    sections = await r.json();
+    const sel = document.getElementById('sectionSelect');
+    sel.innerHTML = '<option value="">— Выберите секцию —</option>';
+    sections.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = (s.title || s.id) + ' (' + ((s.html||'').length) + ' симв.)';
+      sel.appendChild(opt);
+    });
+    document.getElementById('statusText').textContent = '✅ ' + sections.length + ' секций';
+  } catch(e) {
+    document.getElementById('statusText').textContent = '❌ Ошибка загрузки';
+  }
+}
+
+async function loadSection(id) {
+  currentId = id;
+  const s = sections.find(x => x.id === id);
+  if (!s) return;
+  
+  document.getElementById('statusText').textContent = '📝 ' + (s.title || id);
+  
+  if (editor) { editor.destroy(); editor = null; }
+  
+  const html = s.html || '';
+  
+  editor = grapesjs.init({
+    container: '#gjs',
+    height: 'calc(100vh - 48px)',
+    storageManager: false,
+    undoManager: {trackSelection: false},
+    fromElement: false,
+    canvas: {
+      styles: [
+        'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
+        '/output/site.css'
+      ]
+    },
+    blockManager: {
+      blocks: [
+        {id: 'text', label: 'Текст', content: '<div style="padding:10px"><h3>Заголовок</h3><p>Текст абзаца</p></div>', category: 'Базовые'},
+        {id: 'section-title', label: 'Заголовок секции', content: '<h2 class="section-title">Заголовок</h2>', category: 'Секции'},
+        {id: 'step-list', label: 'Список шагов', content: '<ol class="step-list"><li>Шаг 1</li><li>Шаг 2</li><li>Шаг 3</li></ol>', category: 'Секции'},
+        {id: 'price-card', label: 'Карточка цены', content: '<div class="price-card"><div class="price-card-header"><div class="price-card-badge">ФОРМАТ</div><div class="price-card-title">Название</div><div class="price-card-price">1 500 ₽ <small>/ час</small></div></div><div class="price-card-body"><ul><li>Описание</li></ul></div></div>', category: 'Секции'},
+        {id: 'callout', label: 'Подсказка', content: '<div class="callout callout-blue"><div class="callout-icon">ℹ️</div><div class="callout-body"><span class="callout-title">Важно</span>Текст подсказки</div></div>', category: 'Секции'},
+        {id: 'accordion', label: 'Аккордеон', content: '<div class="accordion"><div class="accordion-header" onclick="toggleAccordion(this)">Заголовок<span class="accordion-arrow">▼</span></div><div class="accordion-body"><p>Содержимое</p></div></div>', category: 'Секции'},
+        {id: 'btn-primary', label: 'Кнопка', content: '<a class="btn btn-primary" href="#">Кнопка</a>', category: 'Базовые'},
+        {id: 'btn-outline', label: 'Кнопка (контур)', content: '<a class="btn btn-outline" href="#">Кнопка</a>', category: 'Базовые'},
+        {id: 'image', label: 'Изображение', content: '<img src="https://placehold.co/400x300" style="max-width:100%;border-radius:8px" alt=""/>', category: 'Базовые'},
+        {id: 'video', label: 'Видео', content: '<video controls style="width:100%;border-radius:8px"><source src="#" type="video/mp4"></video>', category: 'Базовые'},
+        {id: 'grid-2', label: 'Сетка 2 колонки', content: '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div style="padding:10px;border:1px dashed #e2e8f0;border-radius:8px">Колонка 1</div><div style="padding:10px;border:1px dashed #e2e8f0;border-radius:8px">Колонка 2</div></div>', category: 'Базовые'},
+        // ════════════════════════════════════════════
+        // КАСТОМНЫЙ БЛОК — ПОДСКАЗКА (ТУЛТИП)
+        // ════════════════════════════════════════════
+        {id: 'tip-block', label: '❓ Подсказка', content: '<span class="tip" style="display:inline-block;background:#4d6589;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:13px;font-weight:600;cursor:help" data-tippy-content="Текст подсказки">?</span>', category: 'Секции'},
+      ]
+    },
+    styleManager: {
+      sectors: [
+        {name: 'Размеры', open: false, buildProps: ['width','height','padding','margin','min-height']},
+        {name: 'Оформление', open: false, buildProps: ['border-radius','opacity','box-shadow','background-color','border']},
+        {name: 'Текст', open: false, buildProps: ['font-size','font-weight','color','text-align','line-height','font-family']},
+      ]
+    },
+  });
+
+  // ════════════════════════════════════════════════════════════
+  // КАСТОМНЫЙ ТИП КОМПОНЕНТА — ПОДСКАЗКА (ТУЛТИП)
+  // ════════════════════════════════════════════════════════════
+  editor.DomComponents.addType('tip-component', {
+    // Автоматически определяем существующие .tip и span[data-tippy-content]
+    isComponent: function(el) {
+      if (el && el.classList && el.classList.contains('tip')) {
+        return {type: 'tip-component'};
+      }
+      if (el && el.tagName === 'SPAN' && el.getAttribute && el.getAttribute('data-tippy-content')) {
+        return {type: 'tip-component'};
+      }
+      return false;
+    },
+    model: {
+      defaults: {
+        name: 'Подсказка',
+        draggable: true,
+        traits: [
+          {
+            type: 'text',
+            name: 'data-tippy-content',
+            label: 'Текст подсказки',
+            placeholder: 'Введите текст подсказки...',
+          }
+        ],
+        // При отрисовке делаем элемент заметным в редакторе
+        style: {
+          display: 'inline-block',
+          padding: '2px 6px',
+        }
+      }
+    },
+    view: {
+      // Добавляем обработчик двойного клика для быстрого редактирования
+      events: {
+        dblclick: function() {
+          // При двойном клике выделяем компонент и показываем Traits
+          const panel = editor.Panels.getPanel('views-container');
+          if (panel) {
+            editor.runCommand('core:component-trait');
+          }
+        }
+      }
+    }
+  });
+
+  // Также добавляем кастомную иконку для тултипов в панели слоёв
+  if (editor.on) {
+    editor.on('component:selected', function(component) {
+      if (component && component.get('type') === 'tip-component') {
+        // Показываем Traits панель при выборе тултипа
+        setTimeout(function() {
+          try { editor.runCommand('core:component-trait'); } catch(e) {}
+        }, 100);
+      }
+    });
+  }
+
+  // Загружаем контент
+  const wrapper = '<div class="section-block" style="padding:20px">' + html + '</div>';
+  editor.setComponents(wrapper);
+}
+
+async function save() {
+  if (!editor || !currentId) {
+    toast('Сначала выберите секцию', 'error');
+    return;
+  }
+  
+  const html = editor.getHtml();
+  const css = editor.getCss();
+  
+  // Извлекаем из обёртки
+  let cleanHtml = html;
+  const match = cleanHtml.match(/<div class="section-block"[^>]*>([\s\S]*)<\/div>/);
+  if (match) cleanHtml = match[1].trim();
+  
+  try {
+    const r = await fetch('/api/sections.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({id: currentId, html: cleanHtml, css: css})
+    });
+    const data = await r.json();
+    if (data.ok) {
+      toast('✅ Сохранено! Затем пересоберите сайт в админке.', 'success');
+    } else {
+      toast('❌ Ошибка: ' + JSON.stringify(data), 'error');
+    }
+  } catch(e) {
+    toast('❌ Ошибка соединения', 'error');
+  }
+}
+
+function preview() {
+  if (editor) editor.runCommand('preview');
+}
+
+document.getElementById('sectionSelect').addEventListener('change', function() {
+  if (this.value) loadSection(this.value);
+});
+
+loadSections();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Запрет листинга директорий
+Options -Indexes
+
+# Запрет прямого доступа к файлам данных
+<FilesMatch "\.(json)$">
+  Require all denied
+</FilesMatch>
+
+# Разрешаем доступ к основным файлам
+<FilesMatch "^(index\.php|admin\.php|editor\.html)$">
+  Require all granted
+</FilesMatch>

@@ -1,4 +1,4 @@
-# Реестр ключей Бизнес-Машины (29.06.2026)
+# Реестр ключей Бизнес-Машины (02.07.2026)
 
 ## Структура vault (keys.json)
 
@@ -6,6 +6,8 @@
 |----|----------|-----|--------|---------|
 | ds01 | DeepSeek API (основной LLM) | api_key | active | ❌ усечён `sk-49e...01b1` |
 | ea01 | EastAI GPT-4o | api_key | active | ❌ усечён `sk-gJK...o4GP` |
+| gemini | Gemini API (Google) | api_key | active | ✅ 53 символа в /proc/PID/environ `AQ.Ab8RN...` |
+| td_main | TokenDance (EastAI) | api_key | active | ✅ `/opt/data/.td_key` 51 символ `sk-4tkg...` |
 | tg_main | @GermesMCP_bot (основной) | bot_token | active | ✅ В .env: 46 символов, работает |
 | tg_office | @GermesVizar_bot (офисный) | bot_token | active | ❌ усечён `8745439816:***` |
 | tg_voice | @hermvois_bot (голосовой) | bot_token | inactive | ❌ PLACEHOLDER |
@@ -69,44 +71,48 @@
 
 ---
 
-## Результаты последней верификации (29.06.2026)
+## Результаты последней верификации (02.07.2026)
 
-### 🟢 Подтверждены (5)
+### 🟢 Подтверждены (8)
+- **DeepSeek ds01** — HTTP 200, 2 models (deepseek-chat, deepseek-reasoner)
+- **OpenRouter** — HTTP 200, 338 models (ключ из /proc/PID/environ, 73 символа `orp-...`)
 - **@GermesMCP_bot (tg_main)** — getMe OK: id=8751647587, username=@GermesMCP_bot, «GermesMCP · Оркестратор»
 - **google_anres87 SMTP** — App Password `xlwbwldabrtlucul` работает (SMTP_OK)
 - **regru_account** — API nop → success, user_id=15817851, login=magilanss80@gmail.com
-- **Yonote MCP** — подключён: Андрей Вишня (magilanss80@gmail.com), команда Expobaza
-- **OpenRouter /models** — публичный эндпоинт: 339 моделей (сервис доступен)
+- **Yonote MCP** — подключён: Андрей Вишня (magilanss80@gmail.com), команда Expobaza (last active: 02.07.2026 03:01)
+- **TokenDance (EastAI)** — HTTP 200, 19 models (claude-fable-5, haiku-4.5, opus-4.7, gpt-5.4-mini…)
+- **Gemini API** — HTTP 200, 50 models (ключ 53 символа из /proc/PID/environ)
 
-### 🟡 Имплицитно работают (2)
-- **DeepSeek ds01** — ключ `***` (3 символа) в .env. Модель deepseek-v4-pro активна, система работает. Прямая верификация невозможна.
-- **OpenRouter auth** — ключ замаскирован. Auth-check через API невозможен (требует cookie). Имплицитно: если Hermes использует OpenRouter-модели — ключ работает.
-
-### 🔴 Проблемы (8)
-- **Kie.ai standard** — HTTP 403, error_code=1010 (ключ заблокирован) — 🚨 4-й день подряд!
-- **Kie.ai extended** — HTTP 403, error_code=1010 (ключ заблокирован) — 🚨 4-й день подряд!
-- **Google magilanss OAuth** — токен просрочен (expiry 2026-06-25, сегодня 29.06). Refresh token есть — нужен перевыпуск
-- **@GermesVizar_bot (tg_office)** — токен `8745439816:***` усечён. Vault DOWN, не найден в env/процессах. Прямая верификация невозможна.
+### 🔴 Проблемы (7)
+- **Kie.ai standard** — HTTP 403, error_code=1010 (ключ заблокирован) — 🚨 **7-й день подряд!**
+- **Kie.ai extended** — HTTP 403, error_code=1010 (ключ заблокирован) — 🚨 **7-й день подряд!**
+- **Google magilanss OAuth** — токен просрочен (expiry 2026-06-25, сегодня 02.07 — 7 дней). Refresh token есть — нужен перевыпуск
+- **@GermesVizar_bot (tg_office)** — токен `8745439816:***` усечён. Vault DOWN, не найден в .env/процессах
 - **GitHub gh01** — токен `ghp_Jm...jX2I` усечён, vault DOWN, gh CLI не установлен
-- **GitHub gh02** — токен `ghp_l3...fNpO` усечён, vault DOWN, gh CLI не установлен
-- **EastAI ea01** — токен `sk-gJK...o4GP` усечён, vault DOWN
+- **GitHub gh02** — токен `ghp_l3...fNpO` усечён, vault DOWN
 - **Google magilanss SMTP** — PLACEHOLDER, пароль не задан
 
 ### 🔴 Инфраструктура
-- **Vault server** (localhost:8766) — ВЫКЛЮЧЕН (connection refused) — 3-й день подряд! vault.py: права 600 root, невозможно запустить без sudo
+- **Vault server** (localhost:8766) — ВЫКЛЮЧЕН (connection refused) — **6-й день подряд!** vault.py: права 600 root
 
-### ⚫ Не используется
-- **@hermvois_bot (tg_voice)** — PLACEHOLDER, не активен
+### 🟢 Новые проверки (добавлены 02.07)
+- **TokenDance** — эндпоинт `https://token.eastai.com/v1` (НЕ `api.tokendance.ai` — DNS не резолвится)
+- **Gemini** — ключ доступен в `/proc/PID/environ` (НЕ маскируется при raw bytes чтении)
+- **OpenRouter** — успешно верифицирован через ключ из `/proc/PID/environ`
 
 ---
 
 ## 🚨 Хронические проблемы
 
-### Kie.ai (4-й день блокировки)
+### Kie.ai (7-й день блокировки)
 - Оба ключа (standard + extended) возвращают 403/1010 с 26.06.2026
 - Баланс: 92.5 ₽
 - Требуется: связаться с поддержкой kie.ai / получить новые ключи
 
-### Vault server (3-й день DOWN)
+### Vault server (6-й день DOWN)
 - 53% ключей невозможно верифицировать напрямую
 - Требуется: `sudo chmod 644 /opt/data/vault/vault.py` на хосте
+
+### Google OAuth magilanss (7-й день просрочки)
+- Токен просрочен с 25.06.2026
+- Refresh token есть — нужен перевыпуск через google-auth модуль

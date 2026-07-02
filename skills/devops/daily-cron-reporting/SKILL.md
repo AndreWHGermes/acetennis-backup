@@ -32,6 +32,16 @@ The script outputs three sections:
 - **`---HEALTH---`** (JSON) — `vault`, `ram_available_mb`, `disk_usage_pct`, `load_1m`
 - **`---JSON_FOR_DASHBOARD---`** (ignore)
 
+### 1b. Fallback: Query state.db directly
+
+The `daily-report.sh` script may be a stub with "No cost data available yet". Real cost data exists in the Hermes `state.db` sessions table. Query it directly when the script returns nothing. See `references/cost-query-patterns.md` for ready-to-use aggregation queries.
+
+Key observations from the schema:
+- **`estimated_cost_usd`** — only populated for paid-tier models (deepseek-v4-pro); deepseek-v4-flash shows **$0.0000**
+- **`started_at`** — REAL (Unix timestamp), use `date(started_at, 'unixepoch')` for SQLite date filtering
+- **`source`** — `cron`, `telegram`, `subagent` — use for grouping by work channel
+- **`title`** — nullable, contains session description for context
+
 ### 2. Get exchange rate
 
 ```bash
@@ -120,6 +130,8 @@ If 3+ directories are empty, suggest Scout start populating them. Check if Scout
 | **learning-task.py CLI produces no output** | Use importlib approach (see Step 3 above). The `__main__` guard works but terminal() doesn't capture its stdout reliably. |
 | **Report too long for Telegram** | Split into multiple messages or truncate to essential data. Telegram has ~4096 char limit. |
 | **Scout doesn't exist as cron yet** | Note the gap in your report; don't try to create the cron job without user direction. |
+| **No sessions on a given day** | The state.db only records days with agent activity. If a day has zero sessions, report transparently — don't fabricate data from adjacent days. Check all profile DBs (`/opt/data/profiles/*/state.db`) before concluding no activity. |
+| **state.db not accessible via sqlite3 CLI** | Use Python's `sqlite3` module — it's in stdlib and always available. The `sqlite3` binary may not be installed on minimal systems. |
 
 ## Report Template (exact)
 

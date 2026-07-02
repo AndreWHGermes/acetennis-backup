@@ -69,3 +69,24 @@
 **Источник:** https://github.com/thedotmack/claude-mem
 **Суть:** JavaScript (84 982⭐). Захватывает всё, что делает агент во время сессии, сжимает через AI, и инжектит релевантный контекст в будущие сессии. Работает с Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot. Использует ChromaDB, SQLite, RAG.
 **Применимость к БМ:** #1 инструмент персистентной памяти для AI-агентов по звёздам. Прямая альтернатива/дополнение к memory-hygiene и rag-memory. Автоматическое сжатие контекста между сессиями — то, чем BM сейчас занимается вручную.
+
+## [2026-07-01] — GitHub (Hermes ecosystem)
+
+**Что:** AionUi — Free, local, open-source 24/7 Cowork app for Hermes Agent + 20+ CLI
+**Источник:** https://github.com/iOfficeAI/AionUi
+**Суть:** TypeScript десктоп-приложение (29 137⭐, Apache 2.0). Поддерживает OpenClaw, Hermes Agent, Claude Code, Codex, OpenCode, Gemini CLI и 20+ других CLI. Кастомизация ассистентов, ACP-совместимость, темы оформления. Активно развивается (pushed today).
+**Применимость к БМ:** Третья desktop-обёртка для Hermes (после cc-switch и hermes-desktop), но с фокусом на cowork-режим 24/7. Поддержка ACP — открывает возможность интеграции с CLI-агентами BM. Apache 2.0 — можно дорабатывать под себя.
+
+## [2026-07-01] — GitHub (Multi-agent system / Chinese market)
+
+**Что:** agency-agents-zh — 266 plug-and-play AI expert roles for Hermes/Claude/Cursor
+**Источник:** https://github.com/jnMetaCode/agency-agents-zh
+**Суть:** Shell/Markdown проект (16 244⭐, MIT). 266 предсобранных ролей AI-агентов для 18 инструментов: инженеры, дизайнеры, маркетологи, финансисты и т.д. Включает 50 оригинальных агентов для китайского рынка (Xiaohongshu, Douyin, WeChat, Feishu, DingTalk). Совместимость с Hermes Agent, Claude Code, Copilot, Cursor. Есть оркестратор agency-orchestrator для DAG-автоматизации.
+**Применимость к БМ:** Готовая библиотека agent-ролей, совместимых с Hermes. 266 ролей — можно быстро адаптировать для BM. 50 China-specific агентов — ценность для проектов на китайский рынок. DAG-оркестратор — альтернатива существующей системе делегирования.
+
+## [2026-07-01] — HuggingFace (DeepSeek V4)
+
+**Что:** DeepSeek V4 Flash — transformers format (FP8)
+**Источник:** huggingface.co — FishPirate/DeepSeek-V4-Flash
+**Суть:** Свежая загрузка (1 июля 2026) DeepSeek V4 Flash в формате transformers/SafeTensors, FP8, лицензия MIT. Не GGUF, а полная модель для transformers.
+**Применимость к БМ:** Дополнение к уже известным GGUF-версиям. Если BM захочет запускать DeepSeek V4 локально через transformers — это готовая модель с MIT-лицензией.

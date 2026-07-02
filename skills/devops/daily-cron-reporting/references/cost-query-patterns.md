@@ -1,0 +1,106 @@
+# Cost Query Patterns for state.db
+
+Hermes stores cost data in the `sessions` table of `/opt/data/state.db`. Query it directly when `daily-report.sh` returns no data.
+
+## Schema (relevant columns)
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `id` | TEXT | Session UUID |
+| `source` | TEXT | `cron`, `telegram`, `subagent` |
+| `model` | TEXT | e.g. `deepseek-v4-flash`, `deepseek-v4-pro` |
+| `started_at` | REAL | Unix timestamp |
+| `ended_at` | REAL | Unix timestamp |
+| `title` | TEXT | Session description (nullable) |
+| `input_tokens` | INTEGER | |
+| `output_tokens` | INTEGER | |
+| `cache_read_tokens` | INTEGER | |
+| `cache_write_tokens` | INTEGER | |
+| `reasoning_tokens` | INTEGER | |
+| `tool_call_count` | INTEGER | |
+| `estimated_cost_usd` | REAL | Populated for paid models (v4-pro), $0 for flash |
+| `actual_cost_usd` | REAL | May be null |
+
+## Workflow
+
+### Get yesterday's sessions with cost data
+
+```python
+import sqlite3, datetime
+from datetime import timezone
+
+db = '/opt/data/state.db'
+now = datetime.datetime.now(timezone.utc)
+today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+yesterday_start = today_start - datetime.timedelta(days=1)
+
+conn = sqlite3.connect(db)
+c = conn.cursor()
+c.execute("""
+    SELECT source, model, title, estimated_cost_usd,
+           input_tokens + output_tokens + cache_read_tokens + cache_write_tokens AS tokens,
+           tool_call_count
+    FROM sessions
+    WHERE started_at >= ? AND started_at < ?
+    ORDER BY estimated_cost_usd DESC
+""", (yesterday_start.timestamp(), today_start.timestamp()))
+rows = c.fetchall()
+conn.close()
+```
+
+### Aggregation by source (work channel)
+
+```python
+c.execute("""
+    SELECT source,
+           SUM(estimated_cost_usd) AS total_cost,
+           SUM(input_tokens + output_tokens) AS total_tokens,
+           SUM(tool_call_count) AS total_calls,
+           COUNT(*) AS sessions
+    FROM sessions
+    WHERE started_at >= ? AND started_at < ?
+    GROUP BY source
+    ORDER BY total_cost DESC
+""", (yesterday_start.timestamp(), today_start.timestamp()))
+```
+
+### Aggregation by model
+
+```python
+c.execute("""
+    SELECT model,
+           SUM(estimated_cost_usd) AS total_cost,
+           SUM(input_tokens + output_tokens) AS total_tokens,
+           SUM(tool_call_count) AS total_calls,
+           COUNT(*) AS sessions
+    FROM sessions
+    WHERE started_at >= ? AND started_at < ?
+    GROUP BY model
+    ORDER BY total_cost DESC
+""", (yesterday_start.timestamp(), today_start.timestamp()))
+```
+
+### Get session titles for work descriptions
+
+```python
+c.execute("""
+    SELECT title, source, estimated_cost_usd, input_tokens + output_tokens, tool_call_count
+    FROM sessions
+    WHERE started_at >= ? AND started_at < ?
+      AND title IS NOT NULL AND title != ''
+    ORDER BY estimated_cost_usd DESC
+""", (yesterday_start.timestamp(), today_start.timestamp()))
+```
+
+## Edge Cases
+
+- **No sessions on a given day**: the DB only contains days with agent activity. Return 0 and report transparently.
+- **DeepSeek V4 Flash shows $0 cost**: only `deepseek-v4-pro` gets `estimated_cost_usd` populated. Flash sessions have real token counts but zero cost. Report real numbers, note the limitation.
+- **Multiple profile databases**: check `/opt/data/profiles/<name>/state.db` for other profiles' activity — each profile has its own session DB.
+- **sqlite3 not in PATH**: use Python stdlib `sqlite3` module instead of the CLI binary.
+
+## Known Limitations
+
+- Cost data is estimated by the provider layer, not billed amounts
+- Only sessions that completed get cost entries; interrupted/crashed sessions may be missing
+- Cache tokens are counted but may not be costed the same across all providers

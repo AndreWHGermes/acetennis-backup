@@ -1,0 +1,867 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"><title>Школа тенниса «Эйс»</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--brand:#293753;--brand2:#3A4F6E;--brand-light:#E9EDF3;--brand-bg:#F0F3F8;--green:#82B343;--green2:#9CC85E;--green3:#B8DB80;--green-light:#E8F3D6;--green-dark:#6A9635;--accent:#7C3AED;--accent-light:#EDE9FE;--accent2:#A855F7;--bg:#F7F9FC;--surface:#FFFFFF;--surface2:#F2F5F9;--surface3:#E9EDF3;--surface-glass:rgba(255,255,255,0.92);--border:#E2E8F0;--border2:#CBD5E1;--text:#1A202C;--text2:#4A5568;--text3:#94A3B8;--radius:16px;--radius-sm:12px;--radius-xs:8px;--shadow-sm:0 1px 3px rgba(41,55,83,0.06);--shadow-md:0 4px 16px rgba(41,55,83,0.08);--shadow-lg:0 8px 32px rgba(41,55,83,0.12);--shadow-glow:0 0 20px rgba(130,179,67,0.2);--gradient-green:linear-gradient(135deg,var(--green),var(--green2));--gradient-accent:linear-gradient(135deg,var(--accent),var(--accent2))}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:0;min-height:100vh;-webkit-font-smoothing:antialiased}
+.container{max-width:960px;margin:0 auto;padding:0 20px}
+
+/* Header */
+.header{padding:24px 0 16px;margin-bottom:24px;position:relative}
+.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green),var(--brand),transparent);opacity:0.3;border-radius:1px}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:12px}
+.header-top-left{display:flex;align-items:center;gap:16px}
+.header-logo{flex-shrink:0;display:flex;align-items:center}
+.header-school-name{font-size:17px;font-weight:700;color:var(--brand);letter-spacing:-0.3px}
+.header-subtitle{font-size:12px;font-weight:500;color:var(--text3);letter-spacing:-0.2px;margin-top:1px}
+
+.section-title{font-size:24px;font-weight:700;color:var(--brand);margin:44px 0 20px;padding-bottom:12px;letter-spacing:-0.5px;position:relative}
+.section-title::after{content:'';position:absolute;bottom:0;left:0;width:48px;height:3px;border-radius:2px;background:var(--gradient-green)}
+.menu-category{font-size:12px;font-weight:700;color:var(--green-dark);text-transform:uppercase;letter-spacing:1.5px;padding:20px 4px 8px;margin:0;border-bottom:1px solid var(--border)}
+.menu-category:first-child{padding-top:0}
+.section-menu{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.section-menu li{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--surface);border-radius:var(--radius);cursor:pointer;border:1px solid var(--border);transition:all 0.25s cubic-bezier(0.4,0,0.2,1);user-select:none;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden;box-shadow:var(--shadow-sm)}
+.section-menu li::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(130,179,67,0.06),transparent);opacity:0;transition:opacity 0.3s}
+.section-menu li::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gradient-green);transform:scaleY(0);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);border-radius:0 2px 2px 0;z-index:1}
+.section-menu li:hover{transform:translateY(-2px)}
+.section-menu li:hover::before{opacity:1}
+.section-menu li:hover::after{transform:scaleY(1)}
+.section-menu li:active{transform:scale(0.98)}
+.menu-icon-wrap{flex-shrink:0;width:44px;height:44px;border-radius:var(--radius-xs);display:flex;align-items:center;justify-content:center;background:var(--green-light);color:var(--green);transition:all 0.3s;position:relative;z-index:1}
+.menu-icon-wrap.green{background:var(--brand-light);color:var(--brand2)}
+.section-menu li:hover .menu-icon-wrap{background:var(--green-light);transform:scale(1.08);color:var(--green-dark)}
+.section-menu li:hover .menu-icon-wrap.green{background:var(--brand-light);transform:scale(1.08);color:var(--brand)}
+.menu-icon-wrap [data-lucide]{width:20px;height:20px}
+.menu-label{flex:1;font-size:15px;font-weight:500;color:var(--text);position:relative;z-index:1}
+.menu-label small{display:block;font-size:12px;color:var(--text3);font-weight:400;margin-top:2px}
+.menu-arrow{flex-shrink:0;color:var(--text3);transition:all 0.3s;position:relative;z-index:1}
+.menu-arrow [data-lucide]{width:18px;height:18px}
+.section-menu li:hover .menu-arrow{color:var(--green);transform:translateX(4px)}
+
+.section-block{background:var(--surface);border-radius:var(--radius);padding:24px 20px;margin-bottom:28px;border:1px solid var(--border);box-shadow:var(--shadow-sm);transition:all 0.25s}
+.section-block:hover{border-color:var(--border2);box-shadow:var(--shadow-md)}
+.section-block p:last-child{margin-bottom:0}
+.section-block h3{font-size:17px;font-weight:600;margin-bottom:12px;color:var(--brand);margin-top:24px}
+.section-block h3:first-child{margin-top:0}
+.section-block h3::before{content:'';display:inline-block;width:3px;height:16px;border-radius:2px;background:var(--gradient-green);margin-right:10px;vertical-align:middle}
+.section-block p{font-size:14px;color:var(--text2);margin-bottom:12px;line-height:1.7}
+.section-block a.booking-link{color:var(--green);text-decoration:none;font-weight:500;transition:color 0.2s;border-bottom:1px solid transparent}
+.section-block a.booking-link:hover{color:var(--green-dark);border-bottom-color:var(--green3)}
+
+.fullscreen-overlay{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform 0.4s cubic-bezier(0.32,0.72,0,1);will-change:transform}
+.fullscreen-overlay.open{transform:translateX(0)}
+.fullscreen-overlay.dragging{transition:none}
+.fullscreen-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface-glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);flex-shrink:0;min-height:52px;padding-top:max(12px,env(safe-area-inset-top,12px));position:sticky;top:0;z-index:10;max-width:960px;margin:0 auto;width:100%;left:0;right:0}
+.fullscreen-bar-left{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--brand2);font-size:14px;font-weight:500;-webkit-tap-highlight-color:transparent;padding:6px 10px;border-radius:var(--radius-xs);transition:all 0.2s;user-select:none}
+.fullscreen-bar-left:hover{background:var(--brand-light)}
+.fullscreen-bar-left:active{background:var(--surface3);transform:scale(0.96)}
+.fullscreen-bar-left [data-lucide]{width:18px;height:18px}
+.fullscreen-bar-title{font-size:15px;font-weight:600;color:var(--brand);flex:1;text-align:center;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fullscreen-bar-right{cursor:pointer;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--text3);transition:all 0.2s;-webkit-tap-highlight-color:transparent;user-select:none}
+.fullscreen-bar-right:hover{background:var(--surface2);color:var(--text)}
+.fullscreen-bar-right:active{background:var(--surface3);transform:scale(0.9)}
+.fullscreen-bar-right [data-lucide]{width:18px;height:18px}
+.fullscreen-content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 48px;padding-bottom:max(48px,calc(env(safe-area-inset-bottom,0px)+48px));max-width:960px;margin:0 auto;width:100%}
+
+.callout{display:flex;gap:12px;align-items:flex-start;border-radius:var(--radius-sm);padding:14px 16px;font-size:14px;line-height:1.5;border:1px solid transparent;position:relative;overflow:hidden}
+.callout::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:0 2px 2px 0}
+.callout+.callout{margin-top:10px}
+.callout-icon{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-top:1px;color:#fff;position:relative;z-index:1}
+.callout-icon [data-lucide]{width:14px;height:14px}
+.callout-body{flex:1;min-width:0;position:relative;z-index:1}
+.callout-title{font-weight:600;display:block;margin-bottom:2px}
+.callout-green{background:var(--green-light);border-color:#D4E9B0;color:#3A5C1E}
+.callout-green .callout-title{color:var(--green-dark)}
+.callout-green::before{background:var(--green)}.callout-green .callout-icon{background:var(--green)}
+.callout-blue{background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF}
+.callout-blue .callout-title{color:#2563EB}.callout-blue::before{background:#3B82F6}.callout-blue .callout-icon{background:#3B82F6}
+.callout-red{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+.callout-red .callout-title{color:#DC2626}.callout-red::before{background:#DC2626}.callout-red .callout-icon{background:#DC2626}
+.callout-orange{background:#FFF7ED;border-color:#FED7AA;color:#9A3412}
+.callout-orange .callout-title{color:#EA580C}.callout-orange::before{background:#EA580C}.callout-orange .callout-icon{background:#EA580C}
+.callout-gray{background:#F8FAFC;border-color:#E2E8F0;color:#475569}
+.callout-gray .callout-title{color:#64748B}.callout-gray::before{background:#94A3B8}.callout-gray .callout-icon{background:#94A3B8}
+
+.card{background:var(--bg);border-radius:var(--radius-sm);padding:16px;border:1px solid var(--border);position:relative;min-width:0;overflow-wrap:break-word}
+.card-title{font-size:14px;font-weight:600;margin-bottom:4px;color:var(--brand);position:relative;z-index:1}
+.card-desc{font-size:13px;color:var(--text2);margin-bottom:4px;position:relative;z-index:1;line-height:1.4}
+.card-price{font-size:18px;font-weight:700;color:var(--brand);margin-top:8px;position:relative;z-index:1}
+.card-price small{font-size:12px;font-weight:400;color:var(--text3);margin-left:2px}
+.card-label{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;padding:3px 8px;border-radius:4px;margin-bottom:10px;position:relative;z-index:1}
+.card-label.green{background:var(--green-light);color:var(--green-dark)}
+.card-label.blue{background:#DBEAFE;color:#2563EB}
+.card-label.orange{background:#FED7AA;color:#C2410C}
+.card-label.purple{background:var(--accent-light);color:var(--accent)}
+.card-label.l0{background:#CFFAFE;color:#0891B2}.card-label.l1{background:#CFFAFE;color:#0284C7}
+.card-label.l2{background:#DBEAFE;color:#2563EB}.card-label.l3{background:#DBEAFE;color:#1D4ED8}
+.card-label.l4{background:#E0E7FF;color:#3730A3}.card-label.l5{background:#FEF3C7;color:#B45309}
+.card-label.l-mini,.card-label.l-day12,.card-label.l-day3{background:var(--brand-light);color:var(--brand2)}
+.card-label.l-yellow,.card-label.l-green{background:var(--green-light);color:var(--green-dark)}
+.card-label.l-red{background:#FEE2E2;color:#B91C1C}
+.card-label.l-orange{background:#FED7AA;color:#C2410C}
+.card-label.l-otigr{background:var(--surface3);color:var(--text3)}
+.card-label.l-personal{background:var(--accent-light);color:var(--accent)}
+.card-label.l-sfp{background:#FEF3C7;color:#D97706}
+.card-label.group{background:var(--green-light);color:var(--green-dark)}
+
+.grid{display:grid;gap:12px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:1fr 1fr 1fr}
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);overflow-x:auto;box-shadow:var(--shadow-sm)}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:14px}
+.table-wrap thead th{background:var(--brand-light);padding:12px 14px;text-align:left;font-weight:600;border-bottom:2px solid var(--border);color:var(--brand);font-size:13px;letter-spacing:0.3px}
+.table-wrap tbody td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+.table-wrap tbody tr:last-child td{border-bottom:none}
+.table-wrap tbody tr:hover{background:var(--green-light)}
+.table-wrap small{font-size:11px;color:var(--text3);display:block}
+.accordion{border-radius:var(--radius-sm);overflow:hidden}
+.accordion-item{background:var(--surface);border:1px solid var(--border);border-top:none;transition:all 0.2s}
+.accordion-item:first-child{border-top:1px solid var(--border);border-radius:var(--radius-sm) var(--radius-sm) 0 0}
+.accordion-item:last-child{border-radius:0 0 var(--radius-sm) var(--radius-sm)}
+.accordion-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:500;font-size:15px;color:var(--text);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background 0.2s}
+.accordion-header:hover{background:var(--green-light);color:var(--brand)}
+.accordion-arrow{color:var(--text3);transition:transform 0.3s}
+.accordion-body{height:0;overflow:hidden;transition:height 0.3s cubic-bezier(0.4,0,0.2,1)}
+.accordion-body.open{height:var(--acc-h)}.accordion-body>div{padding:0 16px 14px}
+.btn-group{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;padding:10px 20px;border-radius:var(--radius-xs);font-size:14px;font-weight:500;cursor:pointer;border:none;text-decoration:none;transition:all 0.2s;gap:6px;font-family:'Inter',sans-serif}
+.btn-primary{background:var(--gradient-green);color:#fff}
+.btn-primary:hover{box-shadow:var(--shadow-glow);transform:translateY(-1px)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text2)}
+.btn-outline:hover{border-color:var(--green);color:var(--green);background:var(--green-light)}
+.btn-sm{padding:6px 14px;font-size:13px}
+.price-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--text2);gap:12px}
+.price-row:last-child{border-bottom:none}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.badge-green{background:var(--green-light);color:var(--green-dark)}
+.badge-blue{background:#DBEAFE;color:#2563EB}.badge-red{background:#FEE2E2;color:#DC2626}
+.step-list{counter-reset:step;list-style:none;padding:0}
+.step-list li{counter-increment:step;position:relative;padding:7px 0 7px 36px;font-size:14px;color:var(--text2);line-height:1.5}
+.step-list li::before{content:counter(step);position:absolute;left:0;top:8px;width:26px;height:26px;border-radius:50%;background:var(--green-light);color:var(--green-dark);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm)}
+.check-list{list-style:none;padding:0}
+.check-list li{position:relative;padding:7px 0 7px 30px;font-size:14px;color:var(--text2);line-height:1.5}
+.check-list li::before{content:'✓';position:absolute;left:0;top:7px;color:var(--green);font-weight:700;font-size:16px}
+.text-small{font-size:13px;color:var(--text3)}
+.tip{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--green-light);color:var(--green-dark);font-size:12px;font-weight:700;cursor:help;vertical-align:middle;margin:0 2px;transition:all 0.2s}
+.tip:hover{background:var(--green);color:#fff;box-shadow:var(--shadow-glow)}
+hr{border:none;border-top:1px solid var(--border);margin:20px 0}
+
+/* Animations */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.section-block{animation:fadeInUp 0.3s ease}
+.section-menu li{animation:fadeInUp 0.3s ease both}
+.section-menu li:nth-child(1){animation-delay:0.02s}
+.section-menu li:nth-child(2){animation-delay:0.04s}
+.section-menu li:nth-child(3){animation-delay:0.06s}
+.section-menu li:nth-child(4){animation-delay:0.08s}
+.section-menu li:nth-child(5){animation-delay:0.10s}
+.section-menu li:nth-child(6){animation-delay:0.12s}
+.section-menu li:nth-child(7){animation-delay:0.14s}
+.section-menu li:nth-child(8){animation-delay:0.16s}
+.section-menu li:nth-child(9){animation-delay:0.18s}
+.section-menu li:nth-child(10){animation-delay:0.20s}
+
+/* Цветовые пресеты для категорий */
+.menu-icon-wrap.gray{background:#F1F5F9;color:#64748B}.section-menu li:hover .menu-icon-wrap.gray{background:#F1F5F9;transform:scale(1.08);color:#475569}
+.menu-icon-wrap.blue{background:#DBEAFE;color:#3B82F6}.section-menu li:hover .menu-icon-wrap.blue{background:#DBEAFE;transform:scale(1.08);color:#2563EB}
+.menu-icon-wrap.cyan{background:#CFFAFE;color:#06B6D4}.section-menu li:hover .menu-icon-wrap.cyan{background:#CFFAFE;transform:scale(1.08);color:#0891B2}
+.menu-icon-wrap.green{background:#E8F3D6;color:#82B343}.section-menu li:hover .menu-icon-wrap.green{background:#E8F3D6;transform:scale(1.08);color:#6A9635}
+.menu-icon-wrap.lime{background:#ECFCCB;color:#65A30D}.section-menu li:hover .menu-icon-wrap.lime{background:#ECFCCB;transform:scale(1.08);color:#4D7C0F}
+
+/* Ховер-эффекты пунктов меню под цвет категории */
+.section-menu li[data-cat-color="gray"]{--cat-accent:#64748B;--cat-border:rgba(100,116,139,0.3);--cat-glow:rgba(100,116,139,0.15);--cat-gradient:linear-gradient(90deg,#64748B,transparent)}
+.section-menu li[data-cat-color="blue"]{--cat-accent:#3B82F6;--cat-border:rgba(59,130,246,0.3);--cat-glow:rgba(59,130,246,0.15);--cat-gradient:linear-gradient(90deg,#3B82F6,transparent)}
+.section-menu li[data-cat-color="cyan"]{--cat-accent:#06B6D4;--cat-border:rgba(6,182,212,0.3);--cat-glow:rgba(6,182,212,0.15);--cat-gradient:linear-gradient(90deg,#06B6D4,transparent)}
+.section-menu li[data-cat-color="green"]{--cat-accent:#82B343;--cat-border:rgba(130,179,67,0.3);--cat-glow:rgba(130,179,67,0.15);--cat-gradient:linear-gradient(90deg,#82B343,transparent)}
+.section-menu li[data-cat-color="lime"]{--cat-accent:#65A30D;--cat-border:rgba(101,163,13,0.3);--cat-glow:rgba(101,163,13,0.15);--cat-gradient:linear-gradient(90deg,#65A30D,transparent)}
+.section-menu li:hover{border-color:var(--cat-border,var(--green3))!important;box-shadow:0 4px 16px var(--cat-glow, rgba(0,0,0,0.08)),var(--shadow-md)!important}
+.section-menu li:hover::after{background:var(--cat-gradient,var(--gradient-green))!important}
+.section-menu li:hover::before{background:linear-gradient(135deg,var(--cat-glow, rgba(130,179,67,0.06)),transparent)!important;opacity:1!important}
+/* Активное нажатие */
+.section-menu li:active{transform:scale(0.98);border-color:var(--cat-accent,var(--green))!important}</style>
+</head><body>
+<div class="container">
+<header class="header"><div class="header-top"><div class="header-top-left"><span class="header-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 127.43 36.71" style="height:28px;width:auto;display:block;enable-background:new 0 0 127.43 36.71;"><style type="text/css">.st0{fill:#293753;}.st1{fill:#82B343;}</style><g><path class="st0" d="M97.71,8.59c-1.41,0-2.89,1.02-3.3,2.28l-7.78,23.55c-0.42,1.26,0.39,2.29,1.79,2.29h29.72l2.29-6.92h-18.3c-0.98,0-1.54-0.71-1.25-1.59l0.69-2.08h18.44l2.29-6.92h-18.44l0.69-2.08c0.29-0.88,1.32-1.59,2.3-1.59h18.3l2.29-6.92H97.71z"/><path class="st0" d="M63.03,8.59c-1.41,0-2.89,1.02-3.3,2.28l-7.78,23.55c-0.42,1.26,0.39,2.29,1.79,2.29h29.72l2.29-6.92h-18.3c-0.98,0-1.54-0.71-1.25-1.59l3.66-11.08c0.29-0.88,1.32-1.59,2.3-1.59h18.3l2.29-6.92H63.03z"/><path class="st0" d="M44.53,9.87l-8.86,26.83h10.59c1.4,0,2.86-1.01,3.28-2.27L60.91,0L44.53,9.87z"/><polygon class="st1" points="0,36.71 33.22,36.71 35.51,29.78 27.08,29.78 37.6,23.44 41.47,11.71"/></g></svg></span></div></div><div class="header-school-name">Школа тенниса «Эйс»</div><div class="header-subtitle">Инструкция по записи и посещению занятий</div></header>
+<ul class="section-menu">
+<div class="menu-category">Первое занятие</div><li data-cat-color="gray" onclick="openFullscreen('fs-first')"><span class="menu-icon-wrap gray"><i data-lucide="file-text"></i></span><span class="menu-label">Первое занятие</span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li><div class="menu-category">Основное</div><li data-cat-color="blue" onclick="openFullscreen('fs-groups')"><span class="menu-icon-wrap blue"><i data-lucide="file-text"></i></span><span class="menu-label">Групповые занятия</span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li><li data-cat-color="blue" onclick="openFullscreen('fs-levels')"><span class="menu-icon-wrap blue"><i data-lucide="file-text"></i></span><span class="menu-label">Уровни игры</span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li><li data-cat-color="blue" onclick="openFullscreen('fs-transfer')"><span class="menu-icon-wrap blue"><i data-lucide="file-text"></i></span><span class="menu-label">Перенос занятий<small>Групповых и индивидуальных</small></span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li><li data-cat-color="blue" onclick="openFullscreen('fs-personal')"><span class="menu-icon-wrap blue"><i data-lucide="file-text"></i></span><span class="menu-label">Персональные занятия</span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li><li data-cat-color="blue" onclick="openFullscreen('fs-payment')"><span class="menu-icon-wrap blue"><i data-lucide="info"></i></span><span class="menu-label">Оплата</span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li><li data-cat-color="blue" onclick="openFullscreen('fs-abonement')"><span class="menu-icon-wrap blue"><i data-lucide="file-text"></i></span><span class="menu-label">Абонементы и форматы</span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li><div class="menu-category">Акции и предложения</div><li data-cat-color="lime" onclick="openFullscreen('fs-promo')"><span class="menu-icon-wrap lime"><i data-lucide="info"></i></span><span class="menu-label">Акции и скидки</span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li><li data-cat-color="lime" onclick="openFullscreen('fs-certificates')"><span class="menu-icon-wrap lime"><i data-lucide="alert-octagon"></i></span><span class="menu-label">Подарочные сертификаты</span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li><div class="menu-category">Полезная информация</div><li data-cat-color="green" onclick="openFullscreen('fs-before')"><span class="menu-icon-wrap green"><i data-lucide="info"></i></span><span class="menu-label">Важно знать перед тренировкой</span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li><li data-cat-color="green" onclick="openFullscreen('fs-faq')"><span class="menu-icon-wrap green"><i data-lucide="file-text"></i></span><span class="menu-label">Часто задаваемые вопросы</span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li><div class="menu-category">Контакты и Система бронирования</div><li data-cat-color="blue" onclick="openFullscreen('fs-booking-panel')"><span class="menu-icon-wrap blue"><i data-lucide="calendar"></i></span><span class="menu-label">Система бронирования</span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li><li data-cat-color="blue" onclick="openFullscreen('fs-contacts')"><span class="menu-icon-wrap blue"><i data-lucide="chevron-down"></i></span><span class="menu-label">Контакты</span><span class="menu-arrow"><i data-lucide="chevron-right"></i></span></li>
+</ul>
+<div class="fullscreen-overlay" id="fs-first"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-first')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Первое занятие</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-first')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Первое занятие</h2><div class="section-block"><h3 id="ihcu">Как записаться на пробную тренировку</h3><ol class="step-list"><li id="iirt5">Зарегистрируйтесь в <a href="javascript:void(0)" onclick="openBookingPanel()" class="booking-link">системе бронирования</a>.</li><li id="in3li">Выберите подходящую тренировку в расписании. <span data-tippy-content="Если в расписании есть свободное место, вы можете сразу записаться на тренировку. Свободные места отмечены в расписании." class="tip">?</span></li><li id="ialie">Перейдите в раздел «Магазин» и приобретите пробное занятие соответствующей длительности (60 или 90 мин). <span data-tippy-content="Для тренировки продолжительностью 60 минут необходимо приобрести пробное занятие 60 минут. Для тренировки продолжительностью 90 минут необходимо приобрести пробное занятие 90 минут." class="tip">?</span></li><li id="ipolj">Если пробное занятие не отображается, <a href="javascript:void(0)" onclick="openContactsPanel()" class="booking-link">обратитесь к администратору</a> — он пришлёт ссылку на оплату.</li></ol><ul class="check-list"></ul><ul></ul><div class="callout callout-green"><span class="callout-icon"><i data-lucide="check-circle"></i></span><div class="callout-body"><span class="callout-title">Готово</span>
+После оплаты место будет закреплено за вами автоматически.
+</div></div></div><div class="section-block"><h3 id="i587g">Видеоинструкция по записи</h3><p id="ik4aq">Посмотрите короткое видео, как записаться на пробную тренировку:</p><video allowfullscreen="allowfullscreen" id="bookingVideo" controls preload="none" playsinline=""><source src="video/first_booking.mp4" type="video/mp4"/></video></div></div></div><div class="fullscreen-overlay" id="fs-groups"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-groups')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Групповые занятия</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-groups')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Групповые занятия</h2>
+<p style="color: var(--text3); font-size: 14px">Все виды занятий для полноценного развития</p>
+<div class="section-block">
+<h3>Виды групповых занятий и цены</h3>
+<div class="grid grid-2">
+<div class="card">
+<span class="card-label group">Пробное</span>
+<div class="card-title">Пробное занятие <span class="tip" data-tippy-content="Познакомьтесь с тренером и форматом тренировок.">?</span></div>
+<div class="card-price">1 600 <small>₽/ч</small></div>
+</div>
+<div class="card">
+<span class="card-label group">Основные</span>
+<div class="card-title">Групповое (вечер и выходные) <span class="tip" data-tippy-content="Разминка, технические упражнения, игровые задания. Разделены по уровням.">?</span></div>
+<div class="card-price"><small>от</small> 1 600 <small>₽/ч</small></div>
+<div class="card-desc" style="font-size: 12px; color: var(--text3)">по абонементу</div>
+<div class="card-title" style="font-size: 13px; color: var(--text2)">2 200 <small>₽/ч</small> (разовое)</div>
+</div>
+<div class="card">
+<span class="card-label group">День будни</span>
+<div class="card-title">Групповое (день будни) <span class="tip" data-tippy-content="Дневные тренировки в будние дни по сниженной цене.">?</span></div>
+<div class="card-price"><small>от</small> 1 500 <small>₽/ч</small></div>
+<div class="card-desc" style="font-size: 12px; color: var(--text3)">по абонементу</div>
+<div class="card-title" style="font-size: 13px; color: var(--text2)">1 800 <small>₽/ч</small> (разовое)</div>
+</div>
+<div class="card">
+<span class="card-label group">Мини</span>
+<div class="card-title">Мини-группы <span class="tip" data-tippy-content="Специализированные тренировки для развития техники и устранения ошибок.">?</span></div>
+<div class="card-price"><small>от</small> 2 500 <small>₽/ч</small></div>
+<div class="card-desc" style="font-size: 12px; color: var(--text3)">по абонементу</div>
+<div class="card-title" style="font-size: 13px; color: var(--text2)">3 000 <small>₽/ч</small> (разовое)</div>
+</div>
+<div class="card">
+<span class="card-label group">Матч</span>
+<div class="card-title">Матч 1 vs 1 <span class="tip" data-tippy-content="Игра с равным по уровню соперником. Школа подбирает игрока.">?</span></div>
+<div class="card-price">2 200 <small>₽/ч</small></div>
+</div>
+<div class="card">
+<span class="card-label group">СФП</span>
+<div class="card-title">Специальная физическая подготовка <span class="tip" data-tippy-content="Физическая подготовка для теннисистов.">?</span></div>
+<div class="card-price">1 200 <small>₽/ч</small></div>
+</div>
+</div>
+</div></div></div><div class="fullscreen-overlay" id="fs-levels"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-levels')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Уровни игры</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-levels')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Уровни игры в школе</h2>
+<div class="section-block">
+<h3>Уровни подготовки</h3>
+<p class="text-small">Навыки каждого следующего уровня включают навыки предыдущего.</p>
+<div class="grid grid-2">
+<div class="card">
+<span class="card-label l0">Уровень 0/1</span>
+<div class="card-title">Начинающие</div>
+<div class="card-desc">Основы тенниса и освоение техники</div>
+</div>
+<div class="card">
+<span class="card-label l1">Уровень 1.5</span>
+<div class="card-title">Базовый игровой уровень</div>
+<div class="card-desc">Закрепление базовых навыков, начало игровой практики</div>
+</div>
+<div class="card">
+<span class="card-label l2">Уровень 2</span>
+<div class="card-title">Продвинутый игровой уровень</div>
+<div class="card-desc">Уверенная игра, работа над тактикой и разнообразием ударов</div>
+</div>
+<div class="card">
+<span class="card-label l3">Уровень 3</span>
+<div class="card-title">Высокий игровой уровень</div>
+<div class="card-desc">Высокий темп, активные действия, принятие решений за доли секунды</div>
+</div>
+<div class="card">
+<span class="card-label l4">Уровень 4</span>
+<div class="card-title">Мастерский игровой уровень</div>
+<div class="card-desc">Соревновательный уровень, отработка сложных игровых схем</div>
+</div>
+</div>
+<div class="callout callout-gray">
+<span class="callout-icon"><i data-lucide="info"></i></span>
+<div class="callout-body">
+<span class="callout-title">Как определить свой уровень?</span>
+В каждом событии в <a class="booking-link" href="#" onclick="openBookingPanel(); return false;">системе бронирования</a> указан уровень. Если не уверены — запишитесь на уровень ниже, после пробной тренировки тренер даст рекомендации.
+</div>
+</div>
+</div></div></div><div class="fullscreen-overlay" id="fs-transfer"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-transfer')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Перенос занятий</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-transfer')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Перенос занятий</h2>
+<div class="section-block">
+<p>Бронируя и оплачивая место в группе, вы соглашаетесь с правилами посещения школы.</p>
+<h3>Правила переноса</h3>
+<div class="price-row">
+<span>Более чем за 48 часов — можно перенести самостоятельно в системе</span>
+<span class="badge badge-green">Без ограничений</span>
+</div>
+<div class="price-row">
+<span>За 24–48 часов <span class="tip" data-tippy-content="Через администратора. Количество ограничено абонементом.">?</span></span>
+<span class="badge badge-blue">Ограничено</span>
+</div>
+<div class="price-row">
+<span>Менее чем за 24 часа или неявка без предупреждения</span>
+<span class="badge badge-red">Занятие списывается</span>
+</div>
+<h3>Количество переносов по абонементам</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Абонемент</th><th>Переносов</th></tr>
+</thead>
+<tbody>
+<tr><td>Разовое занятие</td><td>1</td></tr>
+<tr><td>4 часа</td><td>1</td></tr>
+<tr><td>8 часов</td><td>1</td></tr>
+<tr><td>12 часов</td><td>2</td></tr>
+<tr><td>16 часов</td><td>2</td></tr>
+<tr><td>20 часов</td><td>3</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Почему действуют такие правила?</h3>
+<p>Количество мест в группах ограничено. Школа заранее оплачивает аренду кортов и формирует расписание на месяц вперёд. Правила переноса позволяют сохранить стабильное расписание и комфортные условия для всех учеников.</p>
+<div class="callout callout-green">
+<span class="callout-icon"><i data-lucide="check-circle"></i></span>
+<div class="callout-body">
+<span class="callout-title">Можно найти замену</span>
+Вы вправе самостоятельно найти другого игрока на своё место.
+</div>
+</div>
+</div></div></div><div class="fullscreen-overlay" id="fs-personal"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-personal')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Персональные занятия</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-personal')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Персональные занятия</h2>
+<div class="section-block">
+<p>Индивидуальные и парные тренировки для тех, кто хочет заниматься один на один с тренером или в паре.</p>
+<div class="grid grid-2">
+<div class="card">
+<span class="card-label l-personal">Персонально</span>
+<div class="card-title">Индивидуальная тренировка</div>
+<div class="card-desc">Работа с тренером один на один <span class="tip" data-tippy-content="Работа с тренером один на один. Полное внимание тренера только на вас.">?</span></div>
+<div class="card-price">3 000 <small>₽/ч</small></div>
+<div class="card-title" style="font-size: 13px; color: var(--text2)">+ стоимость корта</div>
+</div>
+<div class="card">
+<span class="card-label l-personal">Сплит</span>
+<div class="card-title">Тренировка в паре</div>
+<div class="card-desc">Работа с тренером вдвоём <span class="tip" data-tippy-content="Работа с тренером вдвоём. Делите стоимость занятия с напарником.">?</span></div>
+<div class="card-price">3 500 <small>₽/ч</small></div>
+<div class="card-title" style="font-size: 13px; color: var(--text2)">+ стоимость корта</div>
+<div class="card-desc" style="font-size: 12px; color: var(--text3); line-height: 1.3">Партнёра подбираете сами. Школа может помочь с поиском.</div>
+</div>
+</div>
+<div class="callout callout-gray">
+<span class="callout-icon"><i data-lucide="info"></i></span>
+<div class="callout-body">
+Стоимость аренды корта — на сайте <a href="https://x19.spb.ru" target="_blank" style="color: var(--brand-green)">x19.spb.ru</a>
+</div>
+</div>
+</div></div></div><div class="fullscreen-overlay" id="fs-payment"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-payment')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Оплата</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-payment')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Оплата</h2>
+<div class="section-block">
+<h3>Способы оплаты</h3>
+<div class="price-row">
+<span><strong>Онлайн</strong> — в <a class="booking-link" href="#" onclick="openBookingPanel(); return false;">системе бронирования</a>, раздел «Магазин»</span>
+</div>
+<div class="price-row">
+<span><strong>Наличными</strong> — тренеру перед тренировкой. Со скидкой (рассчитайте в <a href="https://acetennis.ru/info/calc/" target="_blank">калькуляторе</a>)</span>
+</div>
+<div class="callout callout-orange">
+<span class="callout-icon"><i data-lucide="alert-triangle"></i></span>
+<div class="callout-body">
+<span class="callout-title">Важно</span>
+Разовые и пробные занятия оплачиваются <strong>только онлайн</strong> — через <a class="booking-link" href="#" onclick="openBookingPanel(); return false;">систему бронирования</a>.
+</div>
+</div>
+<div class="callout callout-gray">
+<span class="callout-icon"><i data-lucide="info"></i></span>
+<div class="callout-body">
+<span class="callout-title">Что происходит с неоплаченными записями?</span>
+Неоплаченные бронирования могут быть сняты с расписания администратором. Оплата абонемента подтверждает бронирование места в группе.
+</div>
+</div>
+</div></div></div><div class="fullscreen-overlay" id="fs-abonement"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-abonement')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Абонементы и форматы</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-abonement')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Абонементы и форматы посещений</h2>
+<div class="section-block">
+<h3>Как приобрести абонемент?</h3>
+<p>Абонемент необходимо приобрести <strong>до первой тренировки</strong>. Без действующей услуги вы не сможете записаться.</p>
+<p><strong>Наличными</strong> — на пробной тренировке либо по предварительному согласованию. Со скидкой (рассчитайте в <a href="https://acetennis.ru/info/calc/" target="_blank">калькуляторе</a>).</p>
+<p><strong>Онлайн</strong> — без скидки, через <a class="booking-link" href="#" onclick="openBookingPanel(); return false;">систему бронирования</a>, раздел «Магазин».</p>
+<h3>Как работает абонемент?</h3>
+<p>Абонемент даёт право посещать занятия в течение срока действия.</p>
+<div class="callout callout-orange">
+<span class="callout-icon"><i data-lucide="alert-triangle"></i></span>
+<div class="callout-body">
+<span class="callout-title">Важно</span>
+При покупке выбирайте только тот абонемент, который сможете полностью использовать до окончания срока.
+</div>
+</div>
+<p><strong>Срок действия</strong> — 31 календарный день с момента первого занятия. По окончании все неиспользованные занятия считаются использованными.</p>
+<p><strong>Продление</strong> — при наличии уважительной причины и подтверждающих документов (медсправка) возможно по согласованию с администратором.</p>
+<h3>Цены на абонементы</h3>
+<div class="accordion">
+<div class="accordion-item open">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Вечер и выходные</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+<div class="table-wrap">
+<table>
+<thead><tr><th>Часы</th><th>Онлайн</th><th>Наличными</th></tr></thead>
+<tbody>
+<tr><td>4</td><td>8 400 <small>₽</small>
+<small>(2 100 ₽/ч)</small></td><td>8 000 <small>₽</small>
+<small>(2 000 ₽/ч)</small></td></tr>
+<tr><td>6</td><td>12 600 <small>₽</small>
+<small>(2 100 ₽/ч)</small></td><td>12 000 <small>₽</small>
+<small>(2 000 ₽/ч)</small></td></tr>
+<tr><td>8</td><td>15 950 <small>₽</small>
+<small>(~1 990 ₽/ч)</small></td><td>15 200 <small>₽</small>
+<small>(1 900 ₽/ч)</small></td></tr>
+<tr><td>12</td><td>22 700 <small>₽</small>
+<small>(~1 890 ₽/ч)</small></td><td>21 600 <small>₽</small>
+<small>(1 800 ₽/ч)</small></td></tr>
+<tr><td>16</td><td>28 550 <small>₽</small>
+<small>(~1 780 ₽/ч)</small></td><td>27 200 <small>₽</small>
+<small>(1 700 ₽/ч)</small></td></tr>
+<tr><td>20</td><td>33 600 <small>₽</small>
+<small>(1 680 ₽/ч)</small></td><td>32 000 <small>₽</small>
+<small>(1 600 ₽/ч)</small></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Дневные будни</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+<div class="table-wrap">
+<table>
+<thead><tr><th>Часы</th><th>Онлайн</th><th>Наличными</th></tr></thead>
+<tbody>
+<tr><td>6</td><td>10 100 <small>₽</small>
+<small>(~1 680 ₽/ч)</small></td><td>9 600 <small>₽</small>
+<small>(1 600 ₽/ч)</small></td></tr>
+<tr><td>12</td><td>18 900 <small>₽</small>
+<small>(~1 580 ₽/ч)</small></td><td>18 000 <small>₽</small>
+<small>(1 500 ₽/ч)</small></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Мини-группы</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+<div class="table-wrap">
+<table>
+<thead><tr><th>Часы</th><th>Онлайн</th><th>Наличными</th></tr></thead>
+<tbody>
+<tr><td>4</td><td>10 500 <small>₽</small>
+<small>(~2 630 ₽/ч)</small></td><td>10 000 <small>₽</small>
+<small>(2 500 ₽/ч)</small></td></tr>
+<tr><td>8</td><td>21 000 <small>₽</small>
+<small>(~2 630 ₽/ч)</small></td><td>20 000 <small>₽</small>
+<small>(2 500 ₽/ч)</small></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-green">
+<span class="callout-icon"><i data-lucide="check-circle"></i></span>
+<div class="callout-body">
+<span class="callout-title">Семейный формат</span>
+Любой абонемент можно оформить на двоих членов семьи и использовать совместно.
+</div>
+</div>
+</div>
+<div class="section-block">
+<h3>Форматы посещения</h3>
+<div class="grid grid-2">
+<div class="card">
+<span class="card-label l-day12">Стабильное расписание</span>
+<div class="card-title">Постоянная запись</div>
+<ul class="check-list">
+<li>Место в группе закреплено за вами</li>
+<li>Стабильное расписание — не нужно записываться каждую неделю</li>
+<li>Предусматривает покупку абонемента</li>
+</ul>
+<div class="card-desc" style="font-size: 13px; color: var(--text3)">
+Если вы впервые записываетесь, просто <a class="booking-link" href="#" onclick="openContactsPanel(); return false;">напишите администратору</a>.
+</div>
+</div>
+<div class="card">
+<span class="card-label l-green">Гибкий график</span>
+<div class="card-title">Свободная запись</div>
+<ul class="check-list">
+<li>Самостоятельно выбираете тренировки</li>
+<li>Посещаете разные группы своего уровня</li>
+<li>Можно приобретать разовые занятия или абонемент</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-blue">
+<span class="callout-icon"><i data-lucide="info"></i></span>
+<div class="callout-body">
+<span class="callout-title">Для постоянной записи</span>
+Формирование расписания — каждый месяц:
+<ul>
+<li><strong>15–18 числа</strong> — подтвердите текущий график</li>
+<li><strong>18–20 числа</strong> — администратор формирует расписание</li>
+<li><strong>с 21 числа</strong> — расписание доступно для проверки</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-red">
+<span class="callout-icon"><i data-lucide="alert-octagon"></i></span>
+<div class="callout-body">
+<span class="callout-title">Важно</span>
+Ученик обязан проверить свои записи до начала следующего месяца. Если ошибки не были своевременно обнаружены, расписание считается подтверждённым.
+</div>
+</div>
+</div></div></div><div class="fullscreen-overlay" id="fs-booking-panel"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-booking-panel')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Система бронирования</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-booking-panel')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Система бронирования</h2><div class="section-block"><h3>Скачайте приложение</h3><p>Выберите удобный способ доступа к системе бронирования школы тенниса «Эйс»:</p><div class="btn-group" style="flex-direction:column;gap:8px"><a class="btn btn-primary" href="https://apps.apple.com/ru/app/школа-тенниса-ace/id6741467751" target="_blank" style="justify-content:center"><i data-lucide="smartphone"></i> iOS (App Store)</a><a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.appeventru.fitapp_13621&hl=ru" target="_blank" style="justify-content:center"><i data-lucide="smartphone"></i> Android (Google Play)</a><a class="btn btn-primary" href="https://www.rustore.ru/catalog/app/com.appeventru.fitapp_13621" target="_blank" style="justify-content:center"><i data-lucide="smartphone"></i> RuStore (Android)</a><a class="btn btn-outline" href="https://appevent.ru/w/15175" target="_blank" style="justify-content:center"><i data-lucide="globe"></i> Веб-версия</a></div><p style="margin-top:16px;font-size:13px;color:var(--text3)">После установки приложения или перехода в веб-версию зарегистрируйтесь или войдите в свой аккаунт, чтобы записаться на тренировку, приобрести абонемент или сертификат.</p></div></div></div><div class="fullscreen-overlay" id="fs-promo"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-promo')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Акции и скидки</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-promo')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Акции и скидки</h2>
+<div class="section-block">
+<div class="grid grid-2">
+<div class="card">
+<span class="card-label l-yellow">-20%</span>
+<div class="card-title">Первый абонемент</div>
+<div class="card-desc">Скидка 20% на первый абонемент 4 часа при оплате наличными</div>
+<div class="card-price">6 400 <small>₽</small></div>
+<div style="font-size: 13px; color: var(--text3)"><span style="text-decoration: line-through">8 400 <small>₽</small></span></div>
+</div>
+<div class="card">
+<span class="card-label l-yellow">Приведи друга</span>
+<div class="card-title">Два абонемента</div>
+<div class="card-desc">со скидкой 20%</div>
+<div class="card-price">8 400 <small>₽</small> + 8 400 <small>₽</small></div>
+<div style="font-size: 13px; color: var(--text3)"><span style="text-decoration: line-through">8 400 <small>₽</small> + 8 400 <small>₽</small></span></div>
+</div>
+<div class="card">
+<span class="card-label l-yellow">NTRP 3.5+</span>
+<div class="card-title">Игрокам высокого уровня</div>
+<div class="card-desc">Скидка 100 ₽/час на групповые занятия</div>
+<div class="card-price">−100 <small>₽/ч</small></div>
+</div>
+<div class="card">
+<span class="card-label l-yellow">до −25%</span>
+<div class="card-title">Скидка на дневные группы</div>
+<div class="card-desc">Скидка до 25% на дневные групповые занятия в будни</div>
+<div class="card-price"><small>от</small> 1 500 <small>₽/ч</small></div>
+</div>
+</div>
+<div class="callout callout-blue">
+<span class="callout-icon"><i data-lucide="info"></i></span>
+<div class="callout-body">
+<span class="callout-title">Как воспользоваться?</span>
+Для применения акции <a class="booking-link" href="#" onclick="openContactsPanel(); return false;">свяжитесь с администратором</a> — он подберёт вариант и оформит скидку.
+</div>
+</div>
+</div></div></div><div class="fullscreen-overlay" id="fs-certificates"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-certificates')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Подарочные сертификаты</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-certificates')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Подарочные сертификаты</h2>
+<div class="section-block">
+<h3>Как приобрести сертификат?</h3>
+<ol class="step-list">
+<li>Зарегистрируйтесь в <a class="booking-link" href="#" onclick="openBookingPanel(); return false;">системе бронирования</a>.</li>
+<li>Перейдите в раздел «Сертификаты».</li>
+<li>Выберите сертификат и оплатите.</li>
+</ol>
+<p>После оплаты сертификат автоматически приходит на вашу электронную почту.</p>
+<p>Срок действия — <strong>6 месяцев</strong> с момента покупки. При необходимости продлевается по согласованию с администратором.</p>
+</div>
+<div class="section-block">
+<h3>Как использовать сертификат?</h3>
+<p>Порядок действий зависит от формата занятия:</p>
+<p><strong>Для групповых занятий</strong></p>
+<ul class="check-list">
+<li>Зарегистрируйтесь в <a class="booking-link" href="#" onclick="openBookingPanel(); return false;">системе бронирования</a>.</li>
+<li>Выберите любое групповое занятие в расписании.</li>
+<li>На этапе оплаты введите уникальный номер сертификата в формате <strong>XXX-XXX-XXX</strong>.</li>
+<li>Если стоимость занятия больше номинала — доплатите онлайн.</li>
+</ul>
+<p><strong>Для индивидуальных занятий</strong></p>
+<ul class="check-list">
+<li>Зарегистрируйтесь в <a class="booking-link" href="#" onclick="openBookingPanel(); return false;">системе бронирования</a>.</li>
+<li>Свяжитесь с администратором.</li>
+<li>Согласуйте удобное время и стоимость.</li>
+<li>Администратор применит сертификат к брони.</li>
+</ul>
+<p>Сертификат можно использовать на <strong>любых</strong> занятиях школы.</p>
+</div></div></div><div class="fullscreen-overlay" id="fs-before"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-before')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Важно знать перед тренировкой</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-before')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Важно знать перед тренировкой</h2>
+<div class="section-block">
+<h3>Что взять с собой?</h3>
+<ul class="check-list">
+<li>Спортивная одежда (футболка, шорты/юбка, носки)</li>
+<li>
+<div><strong>Какие кроссовки подойдут для занятий?</strong></div>
+<div>
+<div><strong>Уровень 0–1 (новички):</strong> можно в любой удобной спортивной обуви — non-marking (не оставляет следов).</div>
+<div><strong>Уровень 1.5+:</strong> требуется специализированная теннисная обувь (строго обязательно).</div>
+<a href="#" onclick="openImageViewer('images/shoes.jpg','Теннисные кроссовки');return false;" class="btn btn-sm">Смотреть фото</a>
+</div>
+</li>
+<li>Питьевую воду — в клубе нет кулера</li>
+<li>Ракетка предоставляется <strong>бесплатно</strong></li>
+<li>Полотенца в клубе не выдаются</li>
+<li>В клубе есть душевые</li>
+<li>В летнее время — солнцезащитные очки и кепка</li>
+</ul>
+<div class="callout callout-blue">
+<span class="callout-icon"><i data-lucide="info"></i></span>
+<div class="callout-body">
+Рекомендуется приезжать за 15 минут до начала занятия, чтобы переодеться и размяться. Вход на корт возможен не ранее, чем за пять минут до начала.
+</div>
+</div>
+</div>
+<div class="section-block">
+<h3>Как найти нас в клубе?</h3>
+<div class="callout callout-orange">
+<span class="callout-icon"><i data-lucide="alert-triangle"></i></span>
+<div class="callout-body">
+<span class="callout-title">Внимание</span>
+В клубе ведутся восстановительные работы после пожара. Доступны временные раздевалки, количество душевых ограничено.
+</div>
+</div>
+<p>Адрес: <strong style="color: var(--brand-dark)">ул. Хасанская, д. 19</strong></p>
+<ol class="step-list">
+<li>Подойдите к сотруднику на ресепшене.</li>
+<li>Сообщите, что вы пришли на тренировку школы «Эйс».</li>
+<li>Уточните номер корта или посмотрите на экране у ресепшена.</li>
+<li>Пройдите к нужному корту.</li>
+</ol>
+<a href="#" onclick="openImageViewer('images/scheme.webp','Схема клуба');return false;" class="btn btn-outline"><i data-lucide="image"></i> Смотреть схему клуба</a>
+</div>
+<div class="section-block">
+<h3>Правила поведения на тренировках</h3>
+<ul class="check-list">
+<li>Соблюдать субординацию и следовать указаниям тренера</li>
+<li>Не отвлекать других участников</li>
+<li>Быть вовлечённым в тренировочный процесс</li>
+<li>Соблюдать технику безопасности на корте</li>
+<li>Вопросы по тренировкам обсуждать с тренером после занятия</li>
+</ul>
+<div class="callout callout-red">
+<span class="callout-icon"><i data-lucide="alert-octagon"></i></span>
+<div class="callout-body">
+<span class="callout-title">Последствия нарушений</span>
+При систематических нарушениях школа оставляет за собой право прекратить сотрудничество.
+</div>
+</div>
+<div class="callout callout-orange">
+<span class="callout-icon"><i data-lucide="alert-triangle"></i></span>
+<div class="callout-body">
+<span class="callout-title">Перенос занятия</span>
+Менее чем за 24 часа до тренировки перенос невозможен — занятие будет списано.
+</div>
+</div>
+</div></div></div><div class="fullscreen-overlay" id="fs-faq"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-faq')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Часто задаваемые вопросы</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-faq')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Часто задаваемые вопросы</h2>
+<div class="section-block">
+<div class="accordion">
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Где проходят тренировки?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Крытые корты, ул. Хасанская, д. 19.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Как определить свой уровень?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+В описании каждого события в <a class="booking-link" href="#" onclick="openBookingPanel(); return false;">системе бронирования</a> указан уровень. Если сомневаетесь — запишитесь на уровень ниже, тренер подскажет.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Как получить скидку при оплате наличными?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Самостоятельно рассчитайте стоимость в <a href="https://acetennis.ru/info/calc/" target="_blank">калькуляторе</a> — сумма формируется уже с учётом скидки. Оплатите тренеру перед тренировкой.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Можно ли заморозить абонемент?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Заморозка не предусмотрена. Продление возможно только при наличии уважительной причины и подтверждающих документов по согласованию с администратором.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Как понять, подходит ли мне группа?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Если вы сомневаетесь в своем уровне, запишитесь в группу более низкого уровня. После первой тренировки тренер оценит вашу подготовку и при необходимости порекомендует более подходящую группу.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Что делать после пробного занятия, если хочу заниматься регулярно?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Сообщите администратору, что хотите продолжить тренировки. Мы поможем подобрать постоянную группу и закрепить за вами место на следующий месяц.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Что делать, если нужная группа заполнена?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Вы можете воспользоваться листом ожидания. Если в выбранной группе нет свободных мест, запишитесь в лист ожидания. Как только место освободится, вы автоматически будете переведены в основной состав группы. Изменения также отобразятся в вашем личном кабинете в системе бронирования.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Можно ли закрепиться за определенной группой?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Да. Для этого выберите подходящую группу и сообщите администратору, что хотите заниматься в ней на постоянной основе. Важно, чтобы ваш уровень соответствовал уровню группы.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Когда место в группе считается окончательно забронированным?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Место в группе считается окончательно забронированным, когда запись появится в разделе «Журнал» вашего личного кабинета в системе бронирования.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Почему моя запись исчезла?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Чаще всего это происходит из-за несвоевременной оплаты или изменений в расписании. Если вы не понимаете причину, свяжитесь с администратором — мы обязательно разберемся.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Что делать, если не получается записаться через систему бронирования?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Если при записи возникла ошибка или не удается оформить бронирование, свяжитесь с администратором. Мы проверим причину и поможем завершить запись.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Можно ли оплатить позже?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Чтобы место в группе осталось за вами, занятия необходимо оплачивать в установленные сроки. Неоплаченные записи могут быть сняты с расписания.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Почему такие строгие правила отмены?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Группы формируются заранее, а место закрепляется за конкретным учеником. При поздней отмене школа уже не успевает предложить это место другому участнику, поэтому для всех учеников действуют единые правила переноса и отмены занятий.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Можно ли передать свое занятие другому человеку?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Да. По предварительному согласованию с администратором вы можете передать свое место другому человеку. Важно, чтобы его уровень соответствовал уровню группы.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Я пропустил занятие. Можно ли его восстановить?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Если отмена была произведена в соответствии с правилами переноса, занятие можно восстановить. Если отмена произошла позже установленного срока или вы не пришли на тренировку, занятие считается использованным.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Нужно ли сообщать администратору, если я хочу продолжать заниматься в следующем месяце?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Да. Если вы хотите сохранить постоянное место в группе или изменить расписание, необходимо заранее согласовать это с администратором до формирования расписания следующего месяца.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Можно ли поменять постоянную группу в середине месяца?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Да. Если в другой группе есть свободные места и она подходит вам по уровню, администратор поможет оформить перевод.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Можно ли посещать занятия не по постоянному расписанию?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Да. Вы можете записываться на разовые занятия при наличии свободных мест в группе.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Можно ли совмещать разные группы?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Да. Если ваш уровень соответствует нескольким группам и в них есть свободные места, вы можете посещать разные тренировки.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Я не успеваю использовать все занятия по абонементу. Что делать?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Перед покупкой выбирайте абонемент, который действительно сможете использовать в течение срока его действия. Если сомневаетесь, обратитесь к администратору — мы поможем подобрать оптимальный вариант.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Почему администратор иногда рекомендует другую группу, а не ту, которую я выбрал?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Наша задача — подобрать группу, в которой вам будет комфортно и полезно заниматься. Если выбранная группа не подходит по уровню или в ней нет свободных мест, мы предложим наиболее подходящий вариант.
+</div>
+</div>
+<div class="accordion-item">
+<div class="accordion-header" onclick="toggleAccordion(this)">
+<span>Могу ли я записать еще одного человека на свой аккаунт?</span>
+<span class="accordion-arrow"><i data-lucide="chevron-down"></i></span>
+</div>
+<div class="accordion-body">
+Нет. Для каждого ученика необходимо создать отдельный аккаунт в системе бронирования. Чтобы записать второго человека, ему нужно зарегистрироваться самостоятельно.
+</div>
+</div>
+</div>
+</div></div></div><div class="fullscreen-overlay" id="fs-contacts"><div class="fullscreen-bar"><span class="fullscreen-bar-left" onclick="closeFullscreen('fs-contacts')"><i data-lucide="chevron-left"></i> Назад</span><span class="fullscreen-bar-title">Контакты</span><span class="fullscreen-bar-right" onclick="closeFullscreen('fs-contacts')"><i data-lucide="x"></i></span></div><div class="fullscreen-content"><h2 class="section-title">Контакты</h2>
+<div class="section-block">
+<h3>Связаться с администратором</h3>
+<div class="btn-group" style="gap: 8px">
+<a class="btn btn-primary" href="https://t.me/+79219602990" target="_blank" style="flex: 1; justify-content: center; gap: 6px"><img src="images/telegram-icon.svg" alt="" style="width: 18px; height: 18px; display: inline-block"> Telegram</a>
+<a class="btn btn-primary" href="https://max.ru/u/f9LHodD0cOL-3Rc5_abhA7zEQ7C0WWQ8hBwkQEOdJae7Zp43viB_rtTBi94" target="_blank" style="flex: 1; justify-content: center; gap: 6px; background: linear-gradient(135deg, #7c3aed, #a855f7)"><img src="images/max-icon.svg" alt="" style="width: 18px; height: 18px; display: inline-block"> Макс</a>
+</div>
+<h3>Телефон для связи</h3>
+<div class="btn-group">
+<a class="btn btn-outline" href="tel:+79219602990" style="flex: 1; justify-content: center; gap: 6px"><i data-lucide="phone"></i> +7 (921) 960-29-90</a>
+</div>
+<hr style="margin: 18px 0; border: none; border-top: 1px solid var(--border)">
+<h3>Подпишитесь на новости школы</h3>
+<div class="btn-group" style="gap: 8px">
+<a class="btn btn-outline" href="https://t.me/x19tennis" target="_blank" style="flex: 1; justify-content: center; gap: 6px; color: var(--blue3); border-color: var(--blue3)"><img src="images/telegram-icon.svg" alt="" style="width: 18px; height: 18px; display: inline-block"> Уведомления</a>
+<a class="btn btn-outline" href="https://max.ru/join/dZhEISJSHy97UK_p8V7xALxnSxIH3HhkpY-SCwY64d4" target="_blank" style="flex: 1; justify-content: center; gap: 6px; color: var(--purple); border-color: var(--purple)"><img src="images/max-icon.svg" alt="" style="width: 18px; height: 18px; display: inline-block"> Уведомления</a>
+</div>
+<hr style="margin: 18px 0; border: none; border-top: 1px solid var(--border)">
+<h3>Адрес</h3>
+<div class="btn-group">
+<a class="btn btn-outline" href="https://yandex.ru/maps/-/CTQIvKZn" target="_blank" style="flex: 1; justify-content: center; gap: 6px"><i data-lucide="map-pin"></i> Санкт-Петербург, ул. Хасанская, 19</a>
+</div>
+</div></div></div>
+<p style="text-align:center;font-size:13px;color:var(--text3);padding:24px 0 12px;border-top:1px solid var(--border);margin-top:20px">© Школа тенниса «Эйс»</p>
+</div>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#127934;</text></svg>"><script src="js/popper.min.js"></script><script src="js/tippy.min.js"></script><script src="js/lucide.min.js"></script><script>function D(e){return document.getElementById(e)}var _sp=0;window.openFullscreen=function(e){var t=D(e);if(t){_sp=window.scrollY;document.body.style.overflow='hidden';document.body.style.position='fixed';document.body.style.top='-'+_sp+'px';document.body.style.width='100%';t.classList.add('open')}};window.closeFullscreen=function(e){var t=D(e);if(t){t.classList.remove('open');document.body.style.overflow='';document.body.style.position='';document.body.style.top='';document.body.style.width='';window.scrollTo(0,_sp)}};window.openBookingPanel=function(){openFullscreen('fs-booking-panel');return false};window.openContactsPanel=function(){openFullscreen('fs-contacts');return false};window.openImageViewer=function(s,t){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;cursor:pointer";var l=document.createElement("div");l.style.cssText="max-width:90vw;max-height:90vh;position:relative";var i=document.createElement("img");i.src=s;i.style.cssText="max-width:100%;max-height:90vh;border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.3)";var c=document.createElement("div");c.textContent="\u2715 \u0417\u0430\u043a\u0440\u044b\u0442\u044c";c.style.cssText="position:absolute;top:-32px;right:0;color:#fff;font-size:14px;cursor:pointer;padding:4px 8px;border-radius:4px;background:rgba(0,0,0,.3)";l.appendChild(i);l.appendChild(c);o.appendChild(l);document.body.appendChild(o);o.onclick=function(){document.body.removeChild(o)};return false};window.toggleAccordion=function(e){var t=e.nextElementSibling;if(t){var n=e.querySelector('.accordion-arrow');if(t.classList.contains('open')){t.classList.remove('open');t.style.height='0';if(n)n.style.transform='rotate(0deg)'}else{t.classList.add('open');t.style.height=t.scrollHeight+'px';if(n)n.style.transform='rotate(180deg)'}}};setTimeout(function(){try{if(typeof tippy!=='undefined'){tippy('[data-tippy-content]',{theme:'light',animation:'shift-away',duration:[200,150],maxWidth:280,arrow:true})}}catch(e){}},100);setTimeout(function(){var v=D('bookingVideo');if(v){var s=v.querySelector('source');if(s){s.onerror=function(){v.style.display='none';var p=v.parentElement;if(p){p.innerHTML='';lucide.createIcons()}}}}},200);document.querySelectorAll('.fullscreen-overlay').forEach(function(el){var sx=0,curX=0,dr=false;el.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;curX=0;dr=false},{passive:true});el.addEventListener('touchmove',function(e){var dx=e.touches[0].clientX-sx;if(dx>10&&Math.abs(dx)>Math.abs(e.touches[0].clientY-sx)+5){dr=true;curX=dx;el.style.transform='translateX('+dx+'px)';el.style.opacity=0.6+(1-Math.min(1,dx/300))*0.4}},{passive:true});el.addEventListener('touchend',function(){if(dr&&curX>100){el.classList.remove('open');document.body.style.overflow=''}el.style.transform='';el.style.opacity='';dr=false},{passive:true})});lucide.createIcons();</script>
+</body></html>

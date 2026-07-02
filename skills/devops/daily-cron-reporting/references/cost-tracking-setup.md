@@ -1,13 +1,18 @@
-# Cost Tracking Setup for Daily Reports
+# Cost Tracking — Current State
 
-The `daily-report.sh` script currently has `No cost data available yet` hardcoded. To make the report useful, cost tracking infrastructure needs to be built.
+## Querying state.db (WORKING — use this now)
 
-## What the Script Expects
+The Hermes `state.db` sessions table already has cost tracking columns populated by the provider layer. This is the **primary data source** for cost queries today. See `references/cost-query-patterns.md` for ready-to-use SQL queries.
 
-The script's "Стоимость по задачам" section expects real data from somewhere. Options:
+Schema: sessions table has `estimated_cost_usd`, `actual_cost_usd`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_tokens`, `tool_call_count`, `source`, `model`, `title`.
+
+Known limitation: only `deepseek-v4-pro` sessions have `estimated_cost_usd` populated. Flash sessions show $0 but have real token counts.
+
+## Future: Dedicated cost accumulator (when state.db isn't enough)
+
+If you outgrow state.db (need per-tool-call granularity, real-time billing, cross-profile aggregation), build one:
 
 ### Option A: JSON state file
-Add a cost accumulator file at `~/.hermes/data/costs.json`:
 ```json
 {
   "tasks": [
@@ -26,33 +31,18 @@ Add a cost accumulator file at `~/.hermes/data/costs.json`:
 }
 ```
 
-### Option B: SQLite database
-Add a `~/.hermes/data/costs.db` with a `usage_log` table:
-- `id`, `session_id`, `model`, `tokens_in`, `tokens_out`, `cost_usd`, `task_label`, `created_at`
-
-### Option C: Append-only log
-Each Hermes tool call logs to `~/.hermes/data/usage.log`:
+### Option B: Append-only usage log
 ```
 2026-06-25T10:15:00|session_abc|deepseek-v4-flash|1500|300|0.003|code-review
 ```
 
 ## Updating the Script
 
-Once data is available, modify `daily-report.sh` to:
-1. Read cost data from the chosen source
-2. Aggregate by task label
-3. Compute totals and percentages
-4. Output in the expected format (Markdown table + summary line)
-
-## Data Collection Points
-
-Cost data can be collected at:
-- **Hermes tool calls** — each `terminal`, `read_file`, etc. involves model token usage
-- **Provider API responses** — DeepSeek/OpenAI/etc. return `usage` in their response
-- **Cron callback URLs** — if the cron system webhooks with usage stats
+Once the cost-accumulator infra is ready, modify `daily-report.sh` to read from it. Until then, the script is a stub — query state.db directly in the report agent.
 
 ## Pitfalls
 
-- Don't rely on the session DB for cost data — sessions are text, not structured usage metrics
+- Don't rely on the session DB only for per-tool-call granularity — it has session-level aggregates, not per-call
 - Provider usage APIs may have latency — batch updates, don't query live
 - Currency: store in USD, convert to RUB at report time using the live exchange rate
+- Cache token costing varies by provider — not all providers discount cache reads equally

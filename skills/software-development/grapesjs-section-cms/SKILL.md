@@ -1,0 +1,757 @@
+---
+name: grapesjs-section-cms
+description: Build a lightweight CMS using GrapesJS as the visual editor, with section-based content storage (each section = separate editable unit), reordering, categorization, and persistent save to a lightweight backend. Designed for sites where each section opens as a modal/fullscreen overlay.
+tags: [grapesjs, cms, sections, python, flask, visual-editor, site-builder, persistent-storage]
+---
+
+# GrapesJS Section CMS
+
+Build a lightweight CMS where GrapesJS edits individual sections/pages of a site, with persistent server-side storage and drag-to-reorder.
+
+## When to use this skill
+
+- User has an existing single-page site with sections (modals/fullscreen overlays)
+- User wants to edit each section visually via GrapesJS
+- User wants sections saved on server (not just localStorage)
+- User wants to reorder, add, delete sections
+- User wants categories for sections
+- Full CMS (WordPress/PocketBase) is overkill
+
+## Architecture
+
+```
+┌──────────────────────────────────────────────────┐
+│                  Caddy / nginx                     │
+│  :80 (site)        :8093 (editor admin)           │
+│  index.html  ←→  admin.html (GrapesJS)           │
+│       │                │                          │
+│       └───── API ──────┘                          │
+│                │                                  │
+│         Python Flask/FastAPI                      │
+│         sections.json (storage)                   │
+└──────────────────────────────────────────────────┘
+```
+
+**Key design decisions:**
+- **No database** — JSON file storage (`sections.json`) keeps it minimal, deployable with zero dependencies. SQLite upgrade path if needed.
+- **Sections stored independently** — each section has its own HTML content, title, category, order index.
+- **Site page is dynamic** — `index.html` fetches sections via API and renders them in order, or is rebuilt as static HTML on save.
+- **GrapesJS edits one section at a time** — admin panel lists all sections, click one to open it in GrapesJS.
+
+## Data model
+
+```json
+{
+  "sections": [
+    {
+      "id": "fs-first",
+      "title": "Первое занятие",
+      "category": "main",
+      "order": 1,
+      "is_published": true,
+      "html_content": "<div class=\"fullscreen-content\">...</div>"
+    }
+  ],
+  "menu": [
+    {
+      "title": "Занятия и цены",
+      "icon": "ruler",
+      "children": [
+        { "section_id": "fs-levels", "label": "Уровни игры", "subtitle": "От новичка до продвинутого" },
+        { "section_id": "fs-groups", "label": "Групповые занятия", "subtitle": "Цены и расписание" }
+      ]
+    }
+  ]
+}
+```
+
+## API endpoints
+
+### Sections
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/sections` | List all sections (ordered) |
+| GET | `/api/sections/:id` | Get single section content |
+| POST | `/api/sections` | Create new section |
+| PUT | `/api/sections/:id` | Update section content (any field: html, css, title, category, icon) |
+| PATCH | `/api/sections/:id/order` | Reorder (move before/after) |
+| DELETE | `/api/sections/:id` | Delete section |
+| PUT | `/api/sections/reorder` | Batch reorder (new order array) |
+| GET | `/api/site` | Get assembled site HTML (all sections in order) |
+| POST | `/api/site/build` | Rebuild static index.html |
+
+### Categories (dynamic)
+
+Categories should NOT be hardcoded in the build script. Store them in a separate `categories.json`:
+
+```json
+[
+  {"id": "main", "name": "Основное", "order": 0},
+  {"id": "promo", "name": "Акции и предложения", "order": 1},
+  {"id": "info", "name": "Полезная информация", "order": 2}
+]
+```
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/categories` | List all categories (ordered) |
+| PUT | `/api/categories` | Replace full category list `[{id, name, order}, ...]` |
+| POST | `/api/categories` | Add/rename category `{id, name}` (upserts) |
+| DELETE | `/api/categories?id=X` | Delete category |
+
+**Build script must read from `categories.json`**, not from hardcoded arrays. If the file doesn't exist, fall back to defaults.
+
+**Python pattern:**
+```python
+cat_file = BASE / 'data' / 'categories.json'
+default_cats = [
+    {'id': 'main', 'name': 'Основное', 'order': 0},
+    {'id': 'promo', 'name': 'Акции и предложения', 'order': 1},
+    {'id': 'info', 'name': 'Полезная информация', 'order': 2},
+]
+if cat_file.exists():
+    try:
+        categories = json.loads(cat_file.read_text('utf-8'))
+    except:
+        categories = list(default_cats)
+else:
+    categories = list(default_cats)
+
+cat_names = {c['id']: c.get('name', c['id']) for c in categories}
+categories.sort(key=lambda c: c.get('order', 0))
+cat_order = [c['id'] for c in categories]
+```
+
+**PHP pattern (categories.php):**
+```php
+$defaultCategories = [
+    ['id' => 'main', 'name' => 'Основное', 'order' => 0],
+    ['id' => 'promo', 'name' => 'Акции и предложения', 'order' => 1],
+    ['id' => 'info', 'name' => 'Полезная информация', 'order' => 2],
+];
+function loadCategories() {
+    $f = __DIR__ . '/../data/categories.json';
+    if (!file_exists($f)) file_put_contents($f, json_encode($defaultCategories));
+    return json_decode(file_get_contents($f), true) ?: $defaultCategories;
+}
+```
+
+**Admin panel needs a "⚙️ Категории" button** that opens a modal with:
+- Renameable category names (input fields)
+- Drag-and-drop reordering (HTML5 drag or SortableJS)
+- Delete button (with confirmation — resets affected sections to 'main')
+- Add button (generates unique id)
+- Save button → PUT /api/categories
+
+**Each section card needs a category dropdown** allowing inline category change:
+```html
+<select onchange="changeCategory('sectionId', this.value)">
+  <option value="main">Основное</option>
+  <option value="promo">Акции</option>
+  ...
+</select>
+```
+
+The PUT `/api/sections` handler must accept `category` as an updatable field:
+```python
+if s['id'] == data['id']:
+    for key in data:  # update ANY field from the payload
+        sections[i][key] = data[key]
+```
+
+## Backend pattern (Flask)
+
+```python
+from flask import Flask, request, jsonify
+import json, os
+
+app = Flask(__name__)
+DB_PATH = os.path.join(os.path.dirname(__file__), 'sections.json')
+
+def load_db():
+    with open(DB_PATH) as f:
+        return json.load(f)
+
+def save_db(data):
+    with open(DB_PATH, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+@app.route('/api/sections', methods=['GET'])
+def list_sections():
+    db = load_db()
+    return jsonify(sorted(db['sections'], key=lambda s: s['order']))
+
+@app.route('/api/sections/<section_id>', methods=['PUT'])
+def update_section(section_id):
+    db = load_db()
+    for s in db['sections']:
+        if s['id'] == section_id:
+            data = request.get_json()
+            s['html_content'] = data.get('html_content', s['html_content'])
+            s['title'] = data.get('title', s['title'])
+            save_db(db)
+            return jsonify({'ok': True})
+    return jsonify({'error': 'not found'}), 404
+
+@app.route('/api/sections/reorder', methods=['PUT'])
+def reorder_sections():
+    db = load_db()
+    order = request.get_json().get('order', [])
+    for i, sid in enumerate(order):
+        for s in db['sections']:
+            if s['id'] == sid:
+                s['order'] = i + 1
+                break
+    save_db(db)
+    return jsonify({'ok': True})
+```
+
+Serve static files from `static/` directory:
+```python
+app = Flask(__name__, static_folder='static', static_url_path='')
+```
+
+## GrapesJS admin panel integration
+
+The admin panel (`admin.html`) should:
+
+1. **Section list** — fetch GET `/api/sections`, render as sortable list (HTML5 drag-and-drop or SortableJS CDN)
+2. **Edit button** — click opens GrapesJS editor loaded with that section's HTML
+3. **Save button in GrapesJS** — PUT `/api/sections/:id` with `{html_content: editor.getHtml()}`
+4. **New section** — modal with title/category, POST `/api/sections`, then open in GrapesJS
+5. **Delete** — confirmation → DELETE `/api/sections/:id`
+
+### Custom GrapesJS component types with editable traits
+
+When site HTML uses custom elements like tooltips (`<span class="tip" data-tippy-content="...">?</span>`) that store content in HTML attributes, GrapesJS doesn't know how to display or edit them. The solution: create a custom component type.
+
+### Pattern: DomComponents.addType
+
+```js
+editor.DomComponents.addType('tip-component', {
+  // Auto-detect existing elements
+  isComponent: function(el) {
+    if (el && el.classList && el.classList.contains('tip')) {
+      return {type: 'tip-component'};
+    }
+    if (el && el.tagName === 'SPAN' && el.getAttribute && el.getAttribute('data-tippy-content')) {
+      return {type: 'tip-component'};
+    }
+    return false;
+  },
+  model: {
+    defaults: {
+      name: 'Подсказка',
+      draggable: true,
+      traits: [
+        {
+          type: 'text',
+          name: 'data-tippy-content',
+          label: 'Текст подсказки',
+          placeholder: 'Введите текст подсказки...',
+        }
+      ],
+    }
+  },
+  view: {
+    events: {
+      dblclick: function() {
+        editor.runCommand('core:component-trait');
+      }
+    }
+  }
+});
+```
+
+**Key parts:**
+- **`isComponent`** — function that receives a DOM element and returns `{type: 'tip-component'}` if it matches, or `false`. This is how GrapesJS recognizes existing elements.
+- **`model.defaults.traits`** — array of editable properties shown in the Traits panel. Each trait has: `type` ('text' | 'number' | 'color' | 'select' | 'checkbox'), `name` (HTML attribute name), `label` (display name in UI), `placeholder`.
+- **Traits panel** — GrapesJS shows these automatically in the right sidebar when the element is selected.
+- **`view.events`** — DOM events on the component in the canvas (dblclick, click, etc.).
+
+### Register BEFORE loading content
+
+Call `addType` immediately after `editor = grapesjs.init({...})`, BEFORE you call `editor.setComponents(content)`:
+
+```js
+editor = grapesjs.init({
+  container: '#gjs',
+  // ... config ...
+});
+
+// ⚠️ Register custom types BEFORE loading content
+editor.DomComponents.addType('tip-component', { ... });
+
+// Now load content — existing elements will be auto-detected by isComponent
+editor.setComponents(wrapper);
+```
+
+### Block for the palette
+
+Add a matching block so users can drag-and-drop the component:
+
+```js
+blockManager: {
+  blocks: [
+    // ... other blocks ...
+    {id: 'tip-block', label: '❓ Подсказка',
+     content: '<span class="tip" style="display:inline-block;background:#4d6589;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:13px;font-weight:600;cursor:help" data-tippy-content="Текст подсказки">?</span>',
+     category: 'Секции'},
+  ]
+}
+```
+
+**Inline styles** on the block content make it visible in the editor canvas (without site.css loaded).
+
+### Auto-show traits on selection
+
+For convenience, auto-open the Traits panel when a custom component is selected:
+
+```js
+editor.on('component:selected', function(component) {
+  if (component && component.get('type') === 'tip-component') {
+    setTimeout(function() {
+      try { editor.runCommand('core:component-trait'); } catch(e) {}
+    }, 100);
+  }
+});
+```
+
+This saves the user one click — they see the editable field immediately.
+
+### General pattern for any custom element
+
+Any site component with HTML-attribute content (tooltips, data attributes, custom element properties) can be made editable with this pattern:
+
+```js
+editor.DomComponents.addType('my-component', {
+  isComponent: function(el) {
+    if (el.matches && el.matches('selector-for-your-component')) {
+      return {type: 'my-component'};
+    }
+    return false;
+  },
+  model: {
+    defaults: {
+      name: 'Display Name',
+      traits: [
+        { type: 'text', name: 'data-my-attr', label: 'Edit Me' },
+      ]
+    }
+  }
+});
+```
+
+```html
+<div id="gjs"></div>
+<script>
+var editor = grapesjs.init({
+  container: '#gjs',
+  fromElement: true,
+  storageManager: false,
+  // ... full Style Manager, blocks, etc.
+});
+
+// Load existing content
+var sectionId = 'fs-first'; // set dynamically
+fetch('/api/sections/' + sectionId)
+  .then(r => r.json())
+  .then(data => {
+    if (data.html_content) editor.setComponents(data.html_content);
+  });
+
+// Save button
+function saveToServer() {
+  var html = editor.getHtml();
+  var css = editor.getCss();
+  var fullContent = '<style>' + css + '</style>' + html;
+  fetch('/api/sections/' + sectionId, {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({html_content: fullContent})
+  }).then(r => r.json()).then(d => {
+    alert('Сохранено!');
+  });
+}
+
+// Autosave
+editor.on('component:update component:add component:remove styleManager:change',
+  debounce(saveToServer, 2000));
+</script>
+```
+
+## Site assembly
+
+Two strategies (ask user which they prefer):
+
+### Strategy A: Dynamic site (JS fetches sections)
+Cons: needs JS enabled, slower initial load. Pro: sections update instantly.
+
+```js
+// In index.html
+fetch('/api/sections')
+  .then(r => r.json())
+  .then(sections => {
+    sections.forEach(s => {
+      var el = document.getElementById(s.id);
+      if (el) el.innerHTML = s.html_content;
+    });
+  });
+```
+
+### Strategy B: Static rebuild (server generates index.html)
+Pro: fast, works without JS (after build). Cons: needs rebuild after each edit.
+
+POST `/api/site/build` regenerates `index.html` from a template + all sections' content.
+
+## Pitfalls
+
+### 🚨 Partial update затирает поля секции
+
+**Симптом:** После отправки `{id: "fs-first", order: 5}` через PUT/POST — секция теряет заголовок и HTML-контент, остаётся только ID. В админке `0 символов`.
+
+**Причина:** `array_merge($s, $input)` (PHP) или безусловное `sections[i] = data` (Python) полностью заменяет запись, если в data только часть полей.
+
+**Фикс — обновлять только переданные поля:**
+
+```python
+# Python — обновить только присутствующие ключи
+if s['id'] == data['id']:
+    for key in data:
+        if key != 'id':
+            sections[i][key] = data[key]
+```
+
+```php
+// PHP — foreach вместо array_merge
+foreach ($input as $key => $val) {
+    if ($key !== 'id') {
+        $s[$key] = $val;
+    }
+}
+```
+
+### 🚨 Custom type definitions for `<ul>`/`<ol>`/`<li>` ломают рендеринг списков
+
+**Симптом:** После регистрации типа `gjs-list` для `<ul>`/`<ol>` через `editor.DomComponents.addType()`, в редакторе списки отображаются с искажёнными маркерами — вместо нормальных bullets показываются цифры/символы/код. При этом в панели Layers тип отображается правильно (как «Маркированный»), но визуальное отображение сломано.
+
+**Причина:** Кастомный тип `gjs-list` не имеет своего `view`, поэтому GrapesJS использует view по умолчанию, который неправильно рендерит стандартные списки. GrapesJS нормально работает с `<ul>`/`<ol>`/`<li>` как с компонентами типа `text` (по умолчанию) — списки отображаются корректно.
+
+**Фикс — НЕ регистрировать типы для стандартных HTML-элементов:**
+
+```js
+// ❌ ЛОМАЕТ ОТОБРАЖЕНИЕ СПИСКОВ — не использовать
+dc.addType('gjs-list', {
+  isComponent: function(el) {
+    if (el && (el.tagName === 'UL' || el.tagName === 'OL')) {
+      return { type: 'gjs-list' };
+    }
+  },
+  model: {
+    init: function() {
+      this.set('name', 'Маркированный');
+    }
+  }
+});
+
+// ✅ ПРАВИЛЬНО — регистрировать типы ТОЛЬКО для CSS-классовых компонентов
+dc.addType('gjs-callout', {
+  isComponent: function(el) {
+    if (el && el.classList && el.classList.contains('callout')) {
+      return { type: 'gjs-callout' };
+    }
+  },
+  model: {
+    init: function() {
+      this.set('name', 'Подсказка');
+    }
+  }
+});
+```
+
+**Правило:** `DomComponents.addType()` с `isComponent` используйте ТОЛЬКО для компонентов, идентифицируемых по CSS-классам (`.callout`, `.card`, `.accordion`, `.grid`). Стандартные HTML-элементы (`<ul>`, `<ol>`, `<li>`, `<table>`, `<p>`, `<h2>`) GrapesJS уже умеет рендерить — кастомный тип только ломает отображение, не добавляя полезной функциональности.
+
+**Важно:** даже регистрация типа списка БЕЗ `model` (только `isComponent`) может ломать отображение в некоторых версиях GrapesJS. Если список визуально глючит — удалите определение типа списка полностью.
+
+Исключение: `<table>` можно регистрировать (GrapesJS имеет встроенную поддержку таблиц, кастомный тип не ломает их).
+
+### 🚨 GrapesJS 0.23.2 — `model.defaults` вызывает `Cannot set property defaults`
+
+**Симптом:** При добавлении кастомного типа компонента через `editor.DomComponents.addType()` с `model.defaults`:
+```js
+editor.DomComponents.addType('my-type', {
+  model: {
+    defaults: { name: 'Тип' }  // ❌ Ошибка!
+  }
+});
+```
+Консоль: `Uncaught (in promise) TypeError: Cannot set property defaults of #<n> which has only a getter`.
+
+**Причина:** В GrapesJS 0.23.2+ (и связанных версиях Backbone) свойство `defaults` на прототипе модели компонента — getter-only. Передача `defaults` как объекта в `model` вызывает Backbone.Model.extend() со значением, которое переопределить нельзя.
+
+**Фикс — использовать `init()` вместо `defaults`:**
+
+```js
+// Вместо model.defaults → model.init()
+editor.DomComponents.addType('gjs-my-type', {
+  isComponent: function(el) {
+    if (el && el.classList.contains('my-class')) {
+      return { type: 'gjs-my-type' };
+    }
+  },
+  model: {
+    init: function() {
+      this.set('name', 'Мой тип');
+      this.set('draggable', true);
+      this.set('droppable', true);
+    }
+  }
+});
+```
+
+**Важно:** `init()` вызывается ПОСЛЕ создания модели, когда свойства уже установлены. Нельзя использовать `init()` для установки свойств, которые должны быть доступны в `defaults` — но для простых случаев (name, draggable, droppable) этого достаточно.
+
+**Для traits (которые требуют defaults):** использовать `init()` плюс `this.set('traits', [...])`:
+```js
+model: {
+  init: function() {
+    this.set('name', 'Подсказка');
+    this.set('draggable', true);
+    this.set('traits', [
+      { type: 'text', name: 'data-tippy-content', label: 'Текст' }
+    ]);
+  }
+}
+```
+
+**Альтернатива (если нужны полноценные defaults):** через `extend` с `defaults: function()` (функция, а не объект):
+```js
+var baseModel = editor.DomComponents.getType('default').model;
+var MyModel = baseModel.extend({
+  defaults: function() {
+    return { name: 'Мой тип', draggable: true };
+  }
+}, { isComponent: function(el) { ... } });
+editor.DomComponents.addType('my-type', { model: MyModel });
+```
+
+**Приоритет:** `isComponent` регистрируется до загрузки контента. Вызывать `domc.addType()` сразу после `editor = grapesjs.init()` и ПЕРЕД `editor.setComponents(wrapper)`.
+
+### 🚨 GrapesJS editor CSS conflicts
+GrapesJS injects its own CSS into the iframe. If the section's fullscreen overlay CSS is in the main page stylesheet, the editor won't see it. **Solution:** embed critical section styles inline in each section's HTML, or load a shared CSS file in the editor config via `canvas: { styles: ['/static/site.css'] }`.
+
+### 🚨 Sections with JS event handlers
+GrapesJS strips inline `onclick` handlers. If your sections have `onclick="openFullscreen(...)"` or custom JS, they'll be removed. **Solution:** use event delegation in a global JS file instead of inline handlers:
+```js
+document.addEventListener('click', function(e) {
+  var target = e.target.closest('[data-action]');
+  if (target) {
+    var action = target.dataset.action;
+    if (action === 'open-fs') openFullscreen(target.dataset.fs);
+  }
+});
+```
+Replace `onclick="openBookingPanel()"` with `data-action="booking"`.
+
+### 🚨 Fullscreen overlay structure
+The editor might break the fullscreen overlay wrapper div. **Save only the `.fullscreen-content` inner HTML**, not the full overlay wrapper. The wrapper is structural — it shouldn't be editable.
+
+### 🚨 Content preservation: JS must NOT be in section HTML
+When extracting sections from an existing site, inline JS functions (`onclick`, event handlers) are often mixed into the section HTML. If these are saved as section content and the user opens them in GrapesJS, the editor strips or corrupts them. **Worse**: the user's actual content is replaced by JS code.
+
+**Rule: JS functions belong in the build template/script, NEVER in the section's `html` field.**
+
+```python
+# BAD — JS in section content (user's content is lost):
+section['html'] = '''
+<script>function openFullscreen(id){...}</script>
+<h2>Реальный контент</h2>
+'''
+
+# GOOD — JS in the build script, only content in section:
+section['html'] = '<h2>Реальный контент</h2>'
+
+# Build script adds JS separately:
+scripts = '''
+<script>
+function openFullscreen(id){...}
+</script>
+'''
+```
+
+If the original site has JS mixed with HTML, extract the JS functions into the build script's `scripts` variable and restore **only the original content HTML** in the section's `html` field. Verify: the section's HTML should contain NO script tags, no function declarations.
+
+### 🚨 CDN scripts cause browser tab to hang
+Loading external CDN scripts (unpkg.com, cdnjs.cloudflare.com, etc.) causes the browser tab to show a loading spinner **indefinitely** if the CDN is slow, blocked, or throttled. The page appears visually loaded but the `load` event never fires.
+
+**Solution: download CDN resources locally and reference them as local files.**
+
+```python
+# In the build script — download once, serve locally
+mkdir -p output/js
+curl -sL -o output/js/popper.min.js "https://unpkg.com/@popperjs/core@2"
+curl -sL -o output/js/tippy.min.js "https://unpkg.com/tippy.js@6"
+curl -sL -o output/js/lucide.min.js "https://unpkg.com/lucide@latest"
+
+# In the assembled HTML — reference local files, not CDN
+scripts = '''
+<script src="js/popper.min.js"></script>
+<script src="js/tippy.min.js"></script>
+<script src="js/lucide.min.js"></script>
+'''
+```
+
+This eliminates external dependencies entirely — the page loads fully from your own server.
+
+### 🚨 Video preload causes slow initial load
+A `<video>` element with `preload="metadata"` (default) or `preload="auto"` causes the browser to download part or all of the video file on page load. For large videos (3-4 MB+), this keeps the browser loading spinner active.
+
+**Solution: set `preload="none"` so the video only loads when the user clicks play:**
+```html
+<video id="bookingVideo" controls preload="none" playsinline>
+```
+
+### 🚨 Images below the fold delay page load
+Large images (scheme.webp, shoes.jpg, etc.) below the viewport trigger downloads immediately on page load.
+
+**Solution: add `loading="lazy"` to images that are not in the initial viewport:**
+```html
+<img loading="lazy" src="images/shoes.jpg" ...>
+```
+### 🚨 Docker cp creates files as root:root (600)
+
+**Симптом:** После `docker cp /tmp/file.php cms-php:/var/www/html/` — Apache отдаёт 403 Forbidden.
+
+**Причина:** `docker cp` копирует файлы с текущими правами владельца (обычно root). Внутри контейнера файл root:root с правами 600, Apache (www-data) не может прочитать.
+
+**Фикс — после каждого docker cp задавать владельца и права:**
+```bash
+docker cp /tmp/file.html cms-php:/var/www/html/file.html
+docker exec cms-php chown www-data:www-data /var/www/html/file.html
+docker exec cms-php chmod 644 /var/www/html/file.html
+```
+
+### 🚨 Server restart: kill ALL instances
+
+When restarting a Python CMS server, old instances can linger in the background and keep serving the old code on the same port. The new instance fails to bind (port in use).
+
+**Solution: kill ALL Python CMS processes before restarting:**
+```bash
+kill $(ps aux | grep cms_server | grep -v grep | awk '{print $2}') 2>/dev/null
+sleep 2
+# Verify port is free
+python3 -c "import socket; s=socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(('0.0.0.0', PORT)); s.listen(5); s.close()"
+python3 cms_server.py &
+```
+
+### 🚨 Tooltip elements (`.tip`) invisible in GrapesJS editor
+
+**Symptom:** The site has tooltip elements like `<span class="tip" data-tippy-content="...">?</span>`. In the GrapesJS editor they appear as a bare "?" with no indication they're interactive. The user can't find or edit them.
+
+**Cause:** GrapesJS has no built-in understanding of custom elements with attribute-stored content. It treats `.tip` as a plain `<span>`.
+
+**Solution — custom component type:**
+
+Register a custom component via `editor.DomComponents.addType()` with:
+- `isComponent` — auto-detect existing `.tip` and `span[data-tippy-content]` elements
+- `traits` — expose `data-tippy-content` as an editable text field in the Properties panel
+- `view.events.dblclick` — open the Traits panel on double-click
+
+See full implementation in `references/grapesjs-tooltip-component.md`.
+
+**The key insight:** this pattern works for ANY custom HTML element whose content lives in an attribute. Not just tooltips — data attributes, custom element properties, ARIA labels — all can be made editable with `DomComponents.addType` + traits.
+
+### 🚨 Server restart on crash
+Python `app.run()` is fine for dev/demo. For production on the server:
+```bash
+# Use nohup + watchdog, or systemd service
+nohup python3 app.py > /var/log/grapesjs-cms.log 2>&1 &
+```
+
+### 🚨 PHP build — JS escaping in double-quoted strings
+
+**Симптом:** В собранном index.html скрипты не работают, консоль `SyntaxError: Unexpected identifier 'window'` на строке `}}window.xxx=...`.
+
+**Причина (две проблемы):**
+
+**1. `}}` без `;` перед `window`** — в минифицированном JS на одной строке после `function(){...}}` обязательно нужен `;` перед следующим `window.xxx=...`. JS-парсер без `;` воспринимает `}window` как ошибку:
+```js
+// ❌ Ломается:
+window.a=function(){...}}window.b=function(){...}
+// ✅ Работает:
+window.a=function(){...}};window.b=function(){...}
+```
+
+**2. `\"` в PHP single-quoted строках** — `\"` остаётся как литерал `\"` (два символа), а не как `"`. В HTML выдаётся `\"`, JS видит обратный слеш.
+```php
+// PHP single-quoted — ❌ `\"` не escape, а литерал
+$js = 'alert(\"hello\")';  // HTML: alert(\"hello\") — ошибка JS
+// PHP single-quoted — ✅ `"` без слеша
+$js = 'alert("hello")';   // HTML: alert("hello") — правильно
+```
+
+**Фикс — PHP double-quoted строки + JS single-quotes + `;` между функциями:**
+```php
+$js = "function D(e){return document.getElementById(e)}"
+    . "window.openFS=function(e){var t=D(e);t.classList.add('open')};"
+    . "window.closeFS=function(e){D(e).classList.remove('open')};"
+    . "lucide.createIcons();";
+$scripts = '<script>' . $js . '</script>';
+```
+
+### 🚨 CSS content: Unicode — не путать JS и CSS форматы
+
+**Симптом:** `content: '\u2713'` в CSS показывает букву `u`, а не галочку.
+
+**Причина:** CSS Unicode escape — `\2713` (без u). JS формат `\u2713` в CSS воспринимается как `u` + `2713`.
+
+**Фикс:**
+```css
+/* ❌ JS-формат — не работает */
+content: '\u2713';
+/* ✅ CSS-формат */
+content: '\2713';
+/* ✅ Лучше — реальный символ */
+content: '✓';
+```
+
+### 🚨 Drag & Drop: сохранять DOM-ссылки до очистки
+
+**Симптом:** DnD не срабатывает — "Не определена позиция".
+
+**Фикс:** Сохранять `dragId`, индикатор и `beforeEl` ДО вызова `onDragEnd()`:
+```js
+function onDrop(e) {
+  e.preventDefault();
+  const id = dragId;
+  const indicator = document.querySelector('.drop-indicator');
+  const beforeEl = indicator?.nextSibling;
+  onDragEnd(e);  // очищает dragId и удаляет индикатор
+  if (!id || !indicator) return;
+  const block = document.querySelector(`[data-id="${id}"]`);
+  const parent = block.parentNode;
+  if (beforeEl && beforeEl.parentNode === parent)
+    parent.insertBefore(block, beforeEl);
+  else
+    parent.appendChild(block);
+}
+```
+
+### 🚨 Docker exec deploy: права www-data
+
+**Симптом:** PHP не может писать в JSON-файл (config.json, sections.json).
+
+**Причина:** Файл создан через `docker exec` от root, а PHP от www-data.
+
+**Фикс:**
+```bash
+docker exec cms-php sh -c 'chown -R www-data:www-data /var/www/html/data/ && chmod -R 664 /var/www/html/data/'
+```
+
+## Related skills
+
+- `visual-editor-cms` — PHP/Docker alternative (overlapping heavily)
+- `page-builder-selection` — evaluation history, GrapesJS deployment basics, Style Manager config, block presets
+- `ssh-from-container` — SSH to host (91.132.57.16) for deploying files
+- `static-content-serving` — serving static content via Caddy

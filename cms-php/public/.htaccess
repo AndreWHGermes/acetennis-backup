@@ -1,0 +1,4 @@
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^editor.html$ data/editor.html [L]
+</IfModule>

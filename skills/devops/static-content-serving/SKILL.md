@@ -300,6 +300,90 @@ browser_console()
 - **Updating image URLs** — replace src attributes in HTML
 - **Changing meta tags** — edit <head> content
 
+## 🚨 Аварийный деплой: Python http.server (когда Caddy не работает)
+
+Если Caddy не может стартовать (порт 80/443 занят, systemd упал, конфиг битый), статику можно развернуть через встроенный Python HTTP сервер на любом свободном порту. **Не требует Caddyfile, reload, прав на файлы.**
+
+### На хосте
+
+```bash
+# SSH на хост, затем:
+cd /var/www/your-project
+python3 -m http.server 8093 &
+
+# Проверка
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8093/
+# → 200
+
+# Убедиться что слушает 0.0.0.0 (доступен извне)
+ss -tlnp | grep 8093
+```
+
+### Из контейнера через SSH
+
+```bash
+export SSH_ASKPASS=/tmp/askpass.sh
+export SSH_ASKPASS_REQUIRE=force
+export DISPLAY=dummy:0
+
+# Запустить в фоне (команда не возвращает управление — держит порт)
+setsid ssh -o ... root@HOST 'cd /var/www/project && python3 -m http.server PORT &'
+
+# Или запустить и проверить в одном SSH сеансе:
+setsid ssh -o ... root@HOST '
+cd /var/www/project
+python3 -m http.server 8093 &
+sleep 1
+ss -tlnp | grep 8093
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8093/
+'
+```
+
+### Особенности
+
+| Аспект | Python http.server | Caddy |
+|--------|-------------------|-------|
+| Время запуска | 1 секунда | 5-10 сек + reload |
+| Конфигурация | Не нужна | Caddyfile + fmt + reload |
+| HTTPS | ❌ | ✅ (Let's Encrypt) |
+| Переживёт reboot | ❌ | ✅ (systemd) |
+| Multi-site | ❌ (один порт = один проект) | ✅ |
+| Производительность | Single-threaded | Промышленный |
+| Для чего годится | Временная демка, предпросмотр | Production |
+
+### Когда использовать
+
+- Caddy не стартует (`systemctl status caddy` показывает `failed`)
+- Порт 80/443 занят (nginx, другой процесс)
+- Нужна ссылка за 1 минуту для предпросмотра
+- Временная демка, которую не жалко потерять при ребуте
+
+### Pitfall: процесс умирает при закрытии SSH
+
+Python http.server, запущенный через SSH, умирает когда SSH сессия закрывается. Чтобы жил дольше:
+
+```bash
+# Через nohup
+nohup python3 -m http.server 8093 > /dev/null 2>&1 &
+
+# Через screen (устойчивее)
+screen -dmS grapesjs python3 -m http.server 8093
+
+# Или как systemd-сервис (для постоянной работы):
+cat > /etc/systemd/system/static-8093.service << 'EOF'
+[Unit]
+Description=Static HTTP Server :8093
+[Service]
+ExecStart=/usr/bin/python3 -m http.server 8093
+WorkingDirectory=/var/www/project
+Restart=always
+User=www-data
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload && systemctl enable --now static-8093
+```
+
 ## Steps
 
 ### 1. Find Existing Content
@@ -428,7 +512,10 @@ When a user reports a link doesn't load:
 
 ## Pitfalls
 
-- **Docker container has NO port mappings** — never start a web server inside the container expecting external access. All traffic must go through the host's Caddy.
+- **Docker container has NO port mappings by default** — starting a web server inside the container on any port is INVISIBLE from outside without additional setup. **HOWEVER**, there are two reliable workarounds:
+  1. **SSH to host + Docker proxy container** (recommended): stop any container occupying the target port, then start a minimal socat/nginx container with `-p HOST_PORT:80` that proxies to our container's internal IP (e.g., `172.17.0.3:8093`). See `ssh-from-container` skill for the full procedure.
+  2. **SSH to host + Python http.server** on the host directly (simpler but less robust). See "Аварийный деплой" section below.
+- **Always verify from OUTSIDE** (through the host's public IP), not just from localhost inside the container. `curl http://localhost:PORT` inside the container can succeed even when the port is not accessible from the internet.
 - **Caddy TLS with fake email** — `email your-email@example.com` causes Let's Encrypt "forbidden domain" errors. All TLS operations fail. Use `tls internal` for internal/nip.io domains, or fix the email.
 - **nftables DNAT can intercept ports** — Docker Swarm may have installed DNAT rules that hijack traffic on certain ports. Check `nft list ruleset` before assuming a port behaves normally.
 - **HTTP-only on non-standard ports** — browsers may warn or block HTTP on ports other than 80. Use direct `http://IP:PORT/` links. Avoid subdomains with `tls internal` (self-signed certs trigger warnings).
