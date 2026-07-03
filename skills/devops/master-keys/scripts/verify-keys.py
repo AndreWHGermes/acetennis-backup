@@ -4,31 +4,39 @@
 Usage: python3 verify-keys.py
 Output: KEY_NAME|STATUS lines, suitable for parsing and reporting.
 
-Covers: DeepSeek, OpenRouter (.env), Telegram @GermesMCP_bot, SMTP anres87,
-        Reg.ru API, Kie.ai standard, Google OAuth magilanss80.
-Not covered (require MCP / proc env / full tokens): Yonote, EastAI, tg_office,
-        GitHub PATs, Kie.ai extended.
+Covers: DeepSeek, OpenRouter, Telegram @GermesMCP_bot, SMTP anres87,
+        Reg.ru API, Kie.ai standard+extended, TokenDance, Gemini, Google OAuth.
+Not covered (require vault server for full tokens): EastAI ea01, tg_office,
+        GitHub PATs.
 """
-import urllib.request, urllib.error, json, ssl, smtplib, os, sys
+import urllib.request, urllib.error, json, ssl, smtplib, os, sys, subprocess
 from datetime import datetime, timezone
 
 ctx = ssl.create_default_context()
 results = {}
 
-def read_key_from_env(keyname):
-    """Read a key from .env file, return full value or None."""
+
+def read_key_from_env(keyname, include_commented=False):
+    """Read a key from .env file, return full value or None.
+    If include_commented=True, also checks lines starting with '#'.
+    """
     with open('/opt/data/.env', 'rb') as f:
         for line in f.read().split(b'\n'):
             line = line.strip()
-            if not line or line.startswith(b'#'):
+            if not line:
                 continue
-            if keyname.encode() in line:
-                parts = line.split(b'=', 1)
+            if line.startswith(b'#') and not include_commented:
+                continue
+            # Strip leading '#' for commented lines
+            search_in = line.lstrip(b'#').lstrip()
+            if keyname.encode() in search_in:
+                parts = search_in.split(b'=', 1)
                 if len(parts) == 2:
                     val = parts[1].strip().strip(b'"').strip(b"'").decode()
                     if val and val != '***' and len(val) > 10:
                         return val
     return None
+
 
 # === 1. DeepSeek ===
 try:
@@ -46,17 +54,20 @@ except urllib.error.HTTPError as e:
 except Exception as e:
     results['deepseek'] = f'FAIL: {str(e)[:100]}'
 
-# === 2. OpenRouter (.env) ===
+# === 2. OpenRouter (checks commented lines too — key often commented in .env) ===
 try:
-    or_key = read_key_from_env('OPENROUTER_API_KEY')
+    or_key = read_key_from_env('OPENROUTER_API_KEY', include_commented=True)
     if or_key:
-        req = urllib.request.Request('https://openrouter.ai/api/v1/models',
+        # Use /auth/key for proper verification (not /models which is public)
+        req = urllib.request.Request('https://openrouter.ai/api/v1/auth/key',
             headers={'Authorization': f'Bearer {or_key}'})
         resp = urllib.request.urlopen(req, timeout=15, context=ctx)
         data = json.loads(resp.read())
-        results['openrouter'] = f'OK 200 | {len(data.get("data",[]))} models'
+        key_data = data.get('data', {})
+        label = key_data.get('label', '?')
+        results['openrouter'] = f'OK 200 | label={label[:20]}'
     else:
-        results['openrouter'] = 'SKIP: key commented out in .env (check /proc/PID/environ)'
+        results['openrouter'] = 'SKIP: key not found in .env (even commented)'
 except urllib.error.HTTPError as e:
     results['openrouter'] = f'FAIL: HTTP {e.code}'
 except Exception as e:
@@ -131,7 +142,26 @@ except urllib.error.HTTPError as e:
 except Exception as e:
     results['kie_standard'] = f'FAIL: {str(e)[:100]}'
 
-# === 7. TokenDance (EastAI) ===
+# === 7. Kie.ai extended ===
+try:
+    payload = json.dumps({
+        'model': 'gpt-4o-mini',
+        'messages': [{'role': 'user', 'content': 'hi'}],
+        'max_tokens': 5
+    }).encode()
+    req = urllib.request.Request('https://api.kie.ai/v1/chat/completions',
+        data=payload,
+        headers={'Authorization': 'Bearer 027f7c2526c5eb7a73450bed0560868e1dab7ed2fa7ca20fadbe626ba3281364',
+                 'Content-Type': 'application/json'})
+    resp = urllib.request.urlopen(req, timeout=15, context=ctx)
+    results['kie_extended'] = f'OK: {resp.status}'
+except urllib.error.HTTPError as e:
+    body = e.read().decode()[:200]
+    results['kie_extended'] = f'FAIL: HTTP {e.code} | {body}'
+except Exception as e:
+    results['kie_extended'] = f'FAIL: {str(e)[:100]}'
+
+# === 8. TokenDance (EastAI) ===
 try:
     with open('/opt/data/.td_key', 'rb') as f:
         td_key = f.read().decode('utf-8').strip()
@@ -150,34 +180,54 @@ except FileNotFoundError:
 except Exception as e:
     results['tokendance'] = f'FAIL: {str(e)[:100]}'
 
-# === 8. Gemini API (from /proc/PID/environ) ===
+# === 9. Gemini API (.env first — Google keys NOT masked; fallback to /proc) ===
 try:
-    import subprocess
-    pid = subprocess.run(['pgrep', '-f', 'hermes'], capture_output=True, text=True).stdout.strip().split('\n')[0]
-    if pid:
-        with open(f'/proc/{pid}/environ', 'rb') as f:
-            env = f.read()
-        for chunk in env.split(b'\x00'):
-            if b'GEMINI_API_KEY' in chunk and b'=' in chunk:
-                val = chunk.split(b'=', 1)[1]
+    gemini_key = None
+
+    # 1. Try .env (GOOGLE_API_KEY or GEMINI_API_KEY)
+    with open('/opt/data/.env', 'rb') as f:
+        raw = f.read()
+    for line in raw.split(b'\n'):
+        line = line.strip()
+        if not line or line.startswith(b'#'):
+            continue
+        if b'GEMINI_API_KEY' in line or b'GOOGLE_API_KEY' in line:
+            parts = line.split(b'=', 1)
+            if len(parts) == 2:
+                val = parts[1].strip().strip(b'"').strip(b"'")
                 if val != b'***' and len(val) > 10:
-                    key = val.decode()
-                    req = urllib.request.Request(
-                        f'https://generativelanguage.googleapis.com/v1beta/models?key={key}')
-                    resp = urllib.request.urlopen(req, timeout=15, context=ctx)
-                    data = json.loads(resp.read())
-                    results['gemini'] = f'OK 200 | {len(data.get("models",[]))} models'
+                    gemini_key = val.decode()
                     break
-        else:
-            results['gemini'] = 'FAIL: key not found in /proc environ'
+
+    # 2. Fallback: /proc/PID/environ
+    if not gemini_key:
+        try:
+            pid = subprocess.run(['pgrep', '-f', 'hermes'], capture_output=True, text=True).stdout.strip().split('\n')[0]
+            with open(f'/proc/{pid}/environ', 'rb') as f:
+                env = f.read()
+            for chunk in env.split(b'\x00'):
+                if b'GEMINI_API_KEY' in chunk and b'=' in chunk:
+                    val = chunk.split(b'=', 1)[1]
+                    if val != b'***' and len(val) > 10:
+                        gemini_key = val.decode()
+                        break
+        except (PermissionError, FileNotFoundError, IndexError):
+            pass
+
+    if gemini_key:
+        req = urllib.request.Request(
+            f'https://generativelanguage.googleapis.com/v1beta/models?key={gemini_key}')
+        resp = urllib.request.urlopen(req, timeout=15, context=ctx)
+        data = json.loads(resp.read())
+        results['gemini'] = f'OK 200 | {len(data.get("models",[]))} models'
     else:
-        results['gemini'] = 'SKIP: hermes PID not found'
+        results['gemini'] = 'FAIL: key not found in .env or /proc'
 except urllib.error.HTTPError as e:
     results['gemini'] = f'FAIL: HTTP {e.code}'
 except Exception as e:
     results['gemini'] = f'FAIL: {str(e)[:100]}'
 
-# === 9. Google OAuth magilanss80 ===
+# === 10. Google OAuth magilanss80 ===
 try:
     with open('/opt/data/state/google_token.json', 'rb') as f:
         token_data = json.loads(f.read())

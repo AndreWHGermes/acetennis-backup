@@ -30,29 +30,30 @@ editor.DomComponents.addType('tip-component', {
     return false;
   },
   model: {
-    defaults: {
-      name: 'Подсказка',
-      draggable: true,
-      traits: [
+    init: function() {
+      this.set('name', 'Подсказка');
+      this.set('draggable', true);
+      this.set('traits', [
         {
           type: 'text',
           name: 'data-tippy-content',
           label: 'Текст подсказки',
           placeholder: 'Введите текст подсказки...',
         }
-      ],
+      ]);
     }
   },
   view: {
     events: {
       dblclick: function() {
-        // Двойной клик открывает Traits панель
         try { editor.runCommand('core:component-trait'); } catch(e) {}
       }
     }
   }
 });
 ```
+
+**Важно:** Используйте `init()` вместо `defaults: {}` — в GrapesJS 0.23.2+ `defaults` выдаёт `Cannot set property defaults` (getter-only). Смотри основной skill, раздел "GrapesJS 0.23.2 — model.defaults".
 
 ### 2. Блок для палитры
 
@@ -100,8 +101,10 @@ async function loadSection(id) {
     storageManager: false,
     fromElement: false,
     canvas: {
-      styles: ['/output/site.css']  // ← site.css для отображения стилей сайта
+      styles: ['/output/site.css'],  // site.css для стилей сайта
+      scripts: ['js/lucide.min.js']
     },
+    canvasCss: '.accordion-body{height:auto!important}',  // раскрыть аккордеоны
     blockManager: {
       blocks: [
         // ... стандартные блоки ...
@@ -121,10 +124,10 @@ async function loadSection(id) {
       return false;
     },
     model: {
-      defaults: {
-        name: 'Подсказка',
-        draggable: true,
-        traits: [{ type: 'text', name: 'data-tippy-content', label: 'Текст подсказки', placeholder: 'Введите текст подсказки...' }]
+      init: function() {
+        this.set('name', 'Подсказка');
+        this.set('draggable', true);
+        this.set('traits', [{ type: 'text', name: 'data-tippy-content', label: 'Текст подсказки', placeholder: 'Введите текст подсказки...' }]);
       }
     }
   });
@@ -138,6 +141,39 @@ async function loadSection(id) {
 
   // Загружаем контент — существующие тултипы будут распознаны isComponent
   editor.setComponents('<div class="section-block" style="padding:20px">' + html + '</div>');
+  
+  // Инициализируем lucide после загрузки контента (v0.130.0+)
+  setTimeout(function(){
+    try { lucide.createIcons({icons:lucide.icons,nameAttr:"data-lucide"}); } catch(e){}
+  }, 200);
+}
+
+// Сохранение с разделением main/overlay контента
+async function save() {
+  if (!editor || !currentId) { t('Сначала выберите секцию', 'error'); return; }
+  var h = editor.getHtml();
+  var c = editor.getCss();
+  var parser = new DOMParser();
+  var doc = parser.parseFromString(h, 'text/html');
+  var allBlocks = doc.body.children;
+  var mainHtml = '', overlayHtml = '';
+  for (var i = 0; i < allBlocks.length; i++) {
+    var block = allBlocks[i];
+    if (block.hasAttribute && block.hasAttribute('data-overlay-block')) {
+      overlayHtml = block.innerHTML.trim();
+    } else {
+      mainHtml = block.innerHTML.trim();
+    }
+  }
+  var bodyData = {id: currentId, html: mainHtml, css: c};
+  if (overlayHtml) bodyData.overlayHtml = overlayHtml;
+  var r = await fetch('api/sections.php', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(bodyData)
+  });
+  var d = await r.json();
+  if (d.ok) { t('✅ Сохранено!', 'success'); } else { t('❌ Ошибка', 'error'); }
 }
 </script>
 ```
@@ -163,22 +199,36 @@ async function loadSection(id) {
 
 ### 🚨 Traits панель может не открыться автоматически
 
-Если у пользователя нет правой боковой панели (Traits/Properties не включена), команда `core:component-trait` не сработает. Убедитесь, что Traits Manager включён в конфиге:
+Если у пользователя нет правой боковой панели (Traits/Properties не включена), команда `core:component-trait` не сработает. Убедитесь, что Traits Manager включён в конфиге.
+
+### 🚨 GrapesJS 0.23.2 — `model.defaults` не работает
+
+В версии 0.23.2 и новее, `defaults` в модели компонента — getter-only. Используйте `init()` вместо `defaults`:
 
 ```js
-editor = grapesjs.init({
-  // ... 
-  // По умолчанию Traits Manager включён, 
-  // но если отключили — добавьте:
-  // showOffsets: 1,
-  // traitManager: { ... }
-});
+// ❌ Ошибка в 0.23.2+
+model: {
+  defaults: { name: 'Подсказка', draggable: true }
+}
+
+// ✅ Работает
+model: {
+  init: function() {
+    this.set('name', 'Подсказка');
+    this.set('draggable', true);
+    this.set('traits', [...]);
+  }
+}
 ```
 
 ### 🚨 После сохранения и загрузки — тултипы корректно отображаются
 
 При повторной загрузке той же секции, сохранённый HTML уже содержит правильный `data-tippy-content`. `isComponent` снова распознает элементы и подставит текст в Traits.
 
-### 🚨 Не забывайте обновлять блок меню
+### 🚨 Lucide v0.130.0+ требует параметры в createIcons()
 
-Если site.css меняется — перегенерируйте страницу сборки, чтобы стили в iframe редактора соответствовали актуальному дизайну.
+В редакторе и на готовом сайте после обновления lucide нужно вызывать:
+```js
+lucide.createIcons({icons:lucide.icons,nameAttr:"data-lucide"});
+```
+Простой `lucide.createIcons()` без параметров не работает в версии 0.130.0+.

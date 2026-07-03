@@ -90,3 +90,38 @@
 **Источник:** huggingface.co — FishPirate/DeepSeek-V4-Flash
 **Суть:** Свежая загрузка (1 июля 2026) DeepSeek V4 Flash в формате transformers/SafeTensors, FP8, лицензия MIT. Не GGUF, а полная модель для transformers.
 **Применимость к БМ:** Дополнение к уже известным GGUF-версиям. Если BM захочет запускать DeepSeek V4 локально через transformers — это готовая модель с MIT-лицензией.
+
+## [2026-07-02] — GitHub (Agent Swarm/Meta-Harness)
+
+**Что:** ruflo — Leading agent meta-harness. Deploy intelligent multi-player swarms
+**Источник:** https://github.com/ruvnet/ruflo
+**Суть:** TypeScript (62 506⭐, MIT). Мета-платформа для развёртывания мульти-агентных роёв с адаптивной памятью, RAG, самообучением. Поддерживает Claude Code, Codex, Hermes Agent. 7342 forks. Topics: swarm-intelligence, multi-agent, mcp-server, ai-skills.
+**Применимость к БМ:** Прямая альтернатива/надстройка над multi-agent-system. Концепция "роёв агентов" может улучшить текущую архитектуру делегирования. 62k⭐ — огромное комьюнити. MCP-сервер в комплекте.
+
+## [2026-07-02] — GitHub (Server Management + AI)
+
+**Что:** 1Panel — Modern VPS control panel with native AI agent support
+**Источник:** https://github.com/1Panel-dev/1Panel
+**Суть:** Go (36 046⭐, GPL-3.0). VPS-панель управления с нативной поддержкой AI-агентов: Ollama, OpenClaw, Hermes Agent. Docker-UI, управление сервером из веб-интерфейса. 3231 forks.
+**Применимость к БМ:** Может заменить Portainer/ручное управление сервером. Нативная поддержка Hermes и OpenClaw + Ollama = единый дашборд для всего стека BM. Пересекается с server-dashboard skill.
+
+## [2026-07-02] — GitHub (Persistent Memory)
+
+**Что:** agentmemory — #1 Persistent memory for AI coding agents
+**Источник:** https://github.com/rohitg00/agentmemory
+**Суть:** TypeScript (24 456⭐, Apache-2.0). Персистентная память для AI-агентов, основанная на реальных бенчмарках. Поддерживает Claude Code, Codex, Copilot, Cursor, Hermes, OpenClaw. 2008 forks.
+**Применимость к БМ:** Номер 1 инструмент памяти для кодинг-агентов по бенчмаркам. Пересекается с rag-memory и memory-hygiene — но специализирован под код. Apache-2.0 — можно интегрировать.
+
+## [2026-07-02] — GitHub (Context Capture / Screen Recording)
+
+**Что:** screenpipe — AI that records everything you've seen, said, or heard 24/7
+**Источник:** https://github.com/screenpipe/screenpipe
+**Суть:** Rust (19 600⭐, Y Combinator S26). Локальная, приватная запись всего экрана/аудио 24/7. Подключается к OpenClaw, Hermes, 100+ приложений. MCP-совместимость. 1890 forks. YC-backed.
+**Применимость к БМ:** Новый подход к контексту агента — не RAG/память, а полная запись активности. Может дать агентам понимание всего происходящего. Rust = производительно.
+
+## [2026-07-02] — HuggingFace (DeepSeek V4)
+
+**Что:** DeepSeek V4 Flash — abliterated (uncensored) GGUF и FP8 quantized
+**Источник:** huggingface.co — huihui-ai/Huihui-DeepSeek-V4-Flash-abliterated-GGUF, endnai/DeepSeek-V4-Flash-W4A8-FP8
+**Суть:** Abliterated (uncensored) и W4A8-квантизированная версии DeepSeek V4 Flash. Загружены 2 июля 2026.
+**Применимость к БМ:** Abliterated версия снимает цензурные ограничения — полезна для специфических агентских задач. FP8 quant — меньший размер для локального запуска.

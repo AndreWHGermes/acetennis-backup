@@ -116,12 +116,15 @@ $catColorCss = '';
 foreach ($catColors as $cat => $raw) {
     $c = normalizeColor($raw);
     $light = $c . '20';
+    $med = $c . '40';
     $catColorCss .= ".menu-category[data-cat-color=\"{$raw}\"]::before{background:{$c}}"
-        . "[data-cat-color=\"{$raw}\"]:hover{border-color:{$c}}"
-        . "[data-cat-color=\"{$raw}\"]:hover .menu-arrow{color:{$c}}"
+        . "[data-cat-color=\"{$raw}\"]:hover{border-color:{$c};box-shadow:0 4px 20px {$med},var(--shadow-md)}"
+        . "[data-cat-color=\"{$raw}\"]:hover .menu-arrow{color:{$c};transform:translateX(6px)}"
         . "[data-cat-color=\"{$raw}\"]::after{background:{$c}}"
         . "[data-cat-color=\"{$raw}\"]::before{background:linear-gradient(135deg,{$light},transparent)}"
-        . "[data-cat-color=\"{$raw}\"] .menu-icon-wrap:not(:empty){background:{$light};color:{$c}}";
+        . "[data-cat-color=\"{$raw}\"]:hover::before{background:linear-gradient(135deg,{$med},transparent)}"
+        . "[data-cat-color=\"{$raw}\"] .menu-icon-wrap:not(:empty){background:{$light};color:{$c}}"
+        . "[data-cat-color=\"{$raw}\"]:hover .menu-icon-wrap:not(:empty){background:{$c}60;color:#fff;transform:scale(1.12);box-shadow:0 0 16px {$med}}";
 }
 
 // Assemble

@@ -67,8 +67,40 @@ result = subprocess.run(["curl", "-s", "-X", "POST",
     "-H", auth_header, "-H", "Content-Type: application/json",
     "-d", payload], capture_output=True, text=True)
 resp = json.loads(result.stdout)
-# resp.ok == True on success
+# Response wraps document data under a "data" key, NOT "document" or root
+# {"data": {"id": "...", "revision": 29, "title": "...", ...}}
+doc_data = resp.get("data", resp)
+success = bool(doc_data.get("id"))
 ```
+
+### Batch document update via execute_code (preferred for 2+ docs)
+
+When updating multiple documents (common for cron-driven Wiki maintenance), use `execute_code` with inline `urllib.request` instead of bash heredocs or file-writing. This avoids all bash quoting issues with Russian text, special chars in tokens, and multi-line content:
+
+```python
+from hermes_tools import terminal
+import json, urllib.request
+
+API = "https://expobaza.yonote.ru/api"
+TOKEN=***  # extracted from config.yaml
+
+def update_doc(doc_id, text, label):
+    payload = json.dumps({"id": doc_id, "text": text}).encode("utf-8")
+    req = urllib.request.Request(
+        f"{API}/documents.update", data=payload,
+        headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
+    )
+    resp = json.loads(urllib.request.urlopen(req).read())
+    d = resp.get("data", resp)
+    rev = d.get("revision", "?")
+    print(f"{label}: OK rev={rev}")
+
+# Call for each document
+update_doc("uuid-1", "markdown...", "Doc1")
+update_doc("uuid-2", "markdown...", "Doc2")
+```
+
+**Why this pattern**: Multi-line Russian markdown contains quotes, backticks, and em-dashes that break bash heredocs. The Yonote token may contain `*` characters that trigger linter errors if written to a .py file on disk. `execute_code` avoids both — no heredoc, no .py file write, no bash quoting.
 
 ### Create Document
 

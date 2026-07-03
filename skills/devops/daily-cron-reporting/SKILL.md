@@ -23,8 +23,11 @@ If the cron job description mentions **weekly audit**, **system audit**, or **mu
 
 ### 1. Run the data script
 
+Try these paths in order:
 ```bash
-bash ~/.hermes/scripts/daily-report.sh
+bash ~/.hermes/scripts/daily-report.sh              # expected path
+bash /opt/data/home/.hermes/scripts/daily-report.sh  # real path on acetennis server (home symlink)
+bash /opt/data/scripts/daily-report.sh               # alt location
 ```
 
 The script outputs three sections:
@@ -53,12 +56,40 @@ Fallback: `⸺` if unavailable.
 ### 3. Get disk details
 
 ```bash
-df -h / | awk 'NR==2 {print $3, $2, $5}'
+df -h / | awk 'NR==2 {print $4, $2, $5}'
+```
+
+### 3b. Check ports and Docker
+
+The `---HEALTH---` JSON from the script does NOT report port status or Docker health. Check separately:
+
+```bash
+# Check listening ports via /proc/net/tcp (works even without ss/netstat)
+python3 -c "
+import os
+with open('/proc/net/tcp') as f:
+    lines = f.read().strip().split('\n')[1:]
+ports = set()
+for l in lines:
+    parts = l.strip().split()
+    if len(parts) >= 2:
+        port_hex = parts[1].split(':')[1]
+        state = parts[3]
+        if state == '0A':  # LISTEN
+            ports.add(int(port_hex, 16))
+print('Listening:', sorted(ports))
+"
+
+# Check Docker daemon
+docker ps 2>&1 | head -3
+# "Cannot connect to the Docker daemon" means daemon is down
 ```
 
 ### 4. Search sessions from yesterday
 
 Call `session_search()` with yesterday's date or relevant topics to find what was worked on. If no sessions found from yesterday, note it transparently.
+
+**Alternative**: Query `state.db` directly with the **topic-grouping pattern** in `references/cost-query-patterns.md` — this gives you a categorized view by project theme (tennis CMS, system maintenance, communication) with token counts and tool calls per topic. More reliable than `session_search()` for cron contexts where FTS5 may not find short titles.
 
 ### 5. Compose report
 
@@ -132,6 +163,8 @@ If 3+ directories are empty, suggest Scout start populating them. Check if Scout
 | **Scout doesn't exist as cron yet** | Note the gap in your report; don't try to create the cron job without user direction. |
 | **No sessions on a given day** | The state.db only records days with agent activity. If a day has zero sessions, report transparently — don't fabricate data from adjacent days. Check all profile DBs (`/opt/data/profiles/*/state.db`) before concluding no activity. |
 | **state.db not accessible via sqlite3 CLI** | Use Python's `sqlite3` module — it's in stdlib and always available. The `sqlite3` binary may not be installed on minimal systems. |
+| **Docker daemon not running** | `docker ps` returns "Cannot connect to the Docker daemon". Report as health issue — may need `systemctl start docker` or manual restart. Do not attempt to restart automatically without user direction. |
+| **ss/netstat not installed** | Use `/proc/net/tcp` with Python instead: read hex port from column 2, check state `0A` (LISTEN). See port-checking snippet in Step 3b.
 
 ## Report Template (exact)
 
@@ -180,7 +213,11 @@ V4 Pro: X% · V4 Flash: Y% · Кэш: Z%
 
 ## Handling Edge Cases
 
-- **Script not found**: Try both `/opt/data/scripts/daily-report.sh` and `~/.hermes/scripts/daily-report.sh`. Report which failed.
+- **Script not found**: Try these paths in order:
+  1. `~/.hermes/scripts/daily-report.sh` — expected default
+  2. `/opt/data/home/.hermes/scripts/daily-report.sh` — acetennis server home symlink
+  3. `/opt/data/scripts/daily-report.sh` — alt workspace location
+  Report which failed. Fall back to direct `state.db` queries (see references/cost-query-patterns.md).
 - **No cost data**: Say "Нет данных о затратах" in the work section. Still deliver health metrics.
 - **No sessions from yesterday**: Note "сессии не зафиксированы, статистика не накоплена".
 - **Script exits with error**: Still extract whatever health JSON was produced; report errors in ПРОБЛЕМЫ.

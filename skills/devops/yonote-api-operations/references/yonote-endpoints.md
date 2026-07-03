@@ -56,8 +56,19 @@ The `text` field REPLACES the entire document content — it's not a partial upd
 
 **Response:**
 ```json
-{"ok": true, "status": 200, "message": "ok"}
+{
+  "data": {
+    "id": "f1f44f44-...",
+    "title": "Title...",
+    "revision": 33,
+    "updatedAt": "2026-07-02T23:08:02.176Z",
+    "urlId": "J6l9Gk5Jcg",
+    "url": "/doc/slug-here",
+    ...
+  }
+}
 ```
+NOTE: Response wraps under `data` key (not `document` like search does).
 Or on error:
 ```json
 {"ok": false, "status": 401, "error": "authentication_required", "message": "Unable to decode JWT token"}

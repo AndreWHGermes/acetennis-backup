@@ -6,7 +6,7 @@
 |----|----------|-----|--------|---------|
 | ds01 | DeepSeek API (основной LLM) | api_key | active | ❌ усечён `sk-49e...01b1` |
 | ea01 | EastAI GPT-4o | api_key | active | ❌ усечён `sk-gJK...o4GP` |
-| gemini | Gemini API (Google) | api_key | active | ✅ 53 символа в /proc/PID/environ `AQ.Ab8RN...` |
+| gemini | Gemini API (Google) | api_key | active | ✅ 53 символа в `.env` (GOOGLE_API_KEY=/GEMINI_API_KEY=) — fallback: /proc/PID/environ |
 | td_main | TokenDance (EastAI) | api_key | active | ✅ `/opt/data/.td_key` 51 символ `sk-4tkg...` |
 | tg_main | @GermesMCP_bot (основной) | bot_token | active | ✅ В .env: 46 символов, работает |
 | tg_office | @GermesVizar_bot (офисный) | bot_token | active | ❌ усечён `8745439816:***` |
@@ -40,7 +40,7 @@
 - URL: `https://openrouter.ai/api/v1/models`
 - Без ключа: HTTP 200 (публичный эндпоинт)
 - С невалидным ключом: HTTP 401
-- `/auth/key` требует cookie — прямая верификация ключа НЕВОЗМОЖНА
+- `/auth/key` работает с Bearer токеном: HTTP 200, возвращает `{"data":{"label":"...","usage":...}}`. Проверено 03.07.2026.
 
 ### Reg.ru API
 - URL: `https://api.reg.ru/api/regru2/nop` (POST)

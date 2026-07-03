@@ -7,7 +7,7 @@ description: |-
   and critical pitfalls (single-threaded PHP, base64 file corruption).
   NOT about WordPress (see wordpress-ops) or page-builder evaluation
   (see page-builder-selection). This is a from-scratch CMS.
-tags: [grapesjs, php, cms, docker, json-storage, visual-editor, static-site, config, icon-fallback, dnd, lucide, pitfalls, categories, colors, callouts]
+tags: [grapesjs, php, cms, docker, json-storage, visual-editor, static-site, config, icon-fallback, dnd, lucide, pitfalls, categories, colors, callouts, custom-components, accordion]
 ---
 
 # Visual Editor CMS — мини-CMS с GrapesJS + PHP
@@ -159,6 +159,104 @@ async function saveEdit() {
 
 ## Editor (editor.html)
 
+### Dual-field editing: main content + fullscreen overlay
+
+When sections have separate content for the visible section-block and the fullscreen overlay (modal), GrapesJS needs to edit **both** fields. The data model stores:
+- `html` — content for `.section-block` (visible on page)
+- `overlayHtml` — content for `.fullscreen-content` (inside the modal)
+
+#### Loading both fields into GrapesJS
+
+```js
+// In loadSection():
+var mainHtml = s.html || '';
+var overlayPart = '';
+if (s.overlayHtml) {
+  overlayPart = '<div class="section-block" data-overlay-block style="padding:20px;margin-top:24px;border:2px dashed #3B82F6;border-radius:var(--radius);position:relative">' +
+    '<div style="font-size:11px;font-weight:600;color:#3B82F6;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #BFDBFE">📱 Модальное окно (fullscreen)</div>' +
+    s.overlayHtml + '</div>';
+}
+var wrapper = '<div class="section-block" style="padding:20px">' + mainHtml + '</div>' + overlayPart;
+editor.setComponents(wrapper);
+```
+
+The overlay block uses `data-overlay-block` attribute as a marker, with a dashed blue border and label to distinguish it from the main block.
+
+#### Saving both fields separately
+
+When saving, parse the canvas HTML to extract main and overlay content:
+
+```js
+async function save() {
+  if (!editor || !currentId) return;
+  var h = editor.getHtml();
+  var parser = new DOMParser();
+  var doc = parser.parseFromString(h, 'text/html');
+  var allBlocks = doc.body.children;
+  var mainHtml = '', overlayHtml = '';
+  for (var i = 0; i < allBlocks.length; i++) {
+    var block = allBlocks[i];
+    if (block.hasAttribute && block.hasAttribute('data-overlay-block')) {
+      // Remove the label before saving
+      var label = block.querySelector('[data-overlay-block] > div:first-child');
+      if (label && label.style && label.style.fontSize === '11px') label.remove();
+      overlayHtml = block.innerHTML.trim();
+    } else {
+      mainHtml = block.innerHTML.trim();
+    }
+  }
+  var bodyData = {id: currentId, html: mainHtml, css: editor.getCss()};
+  if (overlayHtml) bodyData.overlayHtml = overlayHtml;
+  await fetch('api/sections.php', {
+    method: 'POST',
+    body: JSON.stringify(bodyData)
+  });
+}
+```
+
+#### Preserving overlay on HTML apply
+
+When the user manually edits HTML via the code editor, the overlay block must be preserved:
+
+```js
+function applyHtml() {
+  var h = document.getElementById('htmlEditor').value;
+  if (!editor || !currentId) return;
+  // Save overlay blocks before replacing
+  var comps = editor.getComponents();
+  var overlayBlocks = [];
+  comps.each(function(c) {
+    if (c.getAttributes && c.getAttributes()['data-overlay-block'] !== undefined) {
+      overlayBlocks.push(c);
+    }
+  });
+  editor.setComponents('<div class="section-block" style="padding:20px">' + h + '</div>');
+  // Re-add overlay blocks
+  var newComps = editor.getComponents();
+  overlayBlocks.forEach(function(ob) { newComps.add(ob); });
+}
+```
+
+#### Build pipeline
+
+In `build.php`, use `overlayHtml` for the fullscreen content, falling back to `html`:
+
+```php
+$html = $s['overlayHtml'] ?? $s['html'] ?? '';
+$blocksHtml .= '<div class="fullscreen-content">' . $html . '</div>';
+```
+
+#### Migration
+
+To migrate existing sections from single-field to dual-field:
+
+```python
+# Copy html to overlayHtml for all sections
+for s in sections:
+    s['overlayHtml'] = s.get('html', '')
+# Save via PUT API for each section
+```
+
 ### Block categories
 
 | Category | Blocks |
@@ -246,13 +344,31 @@ Add `<span class="cat-colors">${CAT_COLORS.map(...)}</span>` between name input 
 .cat-color-swatch.active{border-color:var(--text);box-shadow:0 0 0 2px #fff,0 0 0 4px currentColor}
 ```
 
-### Category delete button: use 🗑️ (not tiny ✕)
+### Category delete button: use red × with border (not 🗑️ or tiny ✕)
 
-Replace old invisible ✕ with visible trash icon:
+🗑️ emoji as `btn btn-xs btn-icon` is too small and hard to see on dark backgrounds (Фёдор, 2026-07). Use a dedicated `.btn-del-cat` class with red border, red background on hover, and visible glow:
 
 ```js
-`<button class="btn btn-xs btn-icon" onclick="deleteCategory('${c.id}')" title="Удалить категорию" style="color:var(--red);font-size:14px">🗑️</button>`
+`<button class="btn-del-cat" onclick="deleteCategory('${c.id}')" title="Удалить категорию">×</button>`
 ```
+
+With CSS:
+
+```css
+.btn-del-cat {
+  width: 28px; height: 28px; border-radius: 6px;
+  border: 1px solid var(--red);
+  background: var(--red-light);
+  color: var(--red); font-size: 16px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: var(--transition); line-height: 1;
+}
+.btn-del-cat:hover {
+  background: var(--red); color: #fff;
+  transform: scale(1.1); box-shadow: 0 0 12px rgba(239,68,68,0.4);
+}
+```
+
 
 ### Icon picker: ❓ fallback instead of palette icon
 
@@ -272,14 +388,14 @@ list.innerHTML = html;
 
 // ✅ ПРАВИЛЬНО
 list.innerHTML = html;
-try { lucide.createIcons(); } catch(e) {}
+try { lucide.createIcons({icons: lucide.icons, nameAttr: "data-lucide"}); } catch(e) {}
 
 // Особенно важно в асинхронных функциях, где DOM обновляется после fetch:
 async function renderCategories() {
   const r = await fetch('/api/categories.php');
   const cats = await r.json();
   list.innerHTML = cats.map(c => `<button onclick="deleteCategory('${c.id}')"><i data-lucide="trash-2"></i></button>`).join('');
-  try { lucide.createIcons(); } catch(e) {}  // ← обязательно!
+  try { lucide.createIcons({icons: lucide.icons, nameAttr: "data-lucide"}); } catch(e) {}  // ← обязательно!
 }
 ```
 
@@ -371,7 +487,18 @@ html += `<div class="cat-section" data-cat-color="${catColors[cat] || 'green'}">
 - POST handler accepts `{id, name}` or `{id, color}` — partial update, does NOT require both fields
 - PUT replaces full array with colors intact
 
-## Callout icons — hardcode by type
+### Spacing: `.grid + .callout` — vertical margin
+
+Когда `.grid.grid-2` (или `.grid-3`) идёт сразу перед `.callout`, между ними нет отступа — блоки слипаются, так как у `.grid` нет `margin-bottom`, а у `.callout` нет `margin-top`.
+
+**Фикс в head.html (templates):**
+```css
+.grid + .callout { margin-top: 16px; }
+```
+
+После добавления — пересобрать сайт через `POST /api/build.php`.
+
+### Callout icons — hardcode by type
 
 Callouts use fixed lucide icons per type:
 
@@ -591,7 +718,7 @@ document.addEventListener('input', function(e) {
     preview.innerHTML = val
       ? `<i data-lucide="${escapeHtml(val)}" style="width:16px;height:16px"></i>`
       : '❓';
-    try { lucide.createIcons(); } catch(ex) {}
+    try { lucide.createIcons({icons: lucide.icons, nameAttr: "data-lucide"}); } catch(ex) {}
   }
 });
 ```
@@ -605,7 +732,7 @@ function openEditModal(id) {
   document.getElementById('edit-icon').value = icon;
   const preview = document.getElementById('edit-icon-preview');
   preview.innerHTML = (!icon || icon === 'file-text') ? '❓' : `<i data-lucide="${escapeHtml(icon)}" style="width:16px;height:16px"></i>`;
-  try { lucide.createIcons(); } catch(ex) {}
+  try { lucide.createIcons({icons: lucide.icons, nameAttr: "data-lucide"}); } catch(ex) {}
   // ...
 }
 ```
@@ -667,9 +794,17 @@ const actionHtml = `
 }
 ```
 
-## Icon picker — ❓ fallback + «Выбрать» кнопка (без 🎨 палитры)
+## Icon picker — ❓ fallback, no picker button
 
-The icon input has a **«Выбрать»** text button (no 🎨 emoji) that opens a modal with a searchable grid of Lucide icons. The preview shows ❓ when no icon is set (empty or `file-text`). When an icon is selected from the picker, the preview updates with the lucide SVG and the text input gets the icon name.
+The icon input is a **plain text field** with a ❓ preview. No «Выбрать» button, no modal picker (Фёдор, 2026-07 — user explicitly rejected the picker and «Выбрать» button as redundant).
+
+```html
+<div style="display:flex;gap:8px;align-items:center">
+  <input type="text" id="edit-icon" class="cfg-input" style="flex:1;..." placeholder="file-text, home, calendar...">
+  <span id="edit-icon-preview" style="width:36px;height:36px;border-radius:8px;background:var(--bg2);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">❓</span>
+</div>
+<div style="font-size:11px;color:var(--text3);margin-top:4px">Оставьте пустым или ❓ — будет знак вопроса</div>
+```
 
 ### Evolution (Фёдор, 2026-07)
 
@@ -678,18 +813,16 @@ The icon input has a **«Выбрать»** text button (no 🎨 emoji) that ope
 | 1 | 🎨 button + grid modal | Original implementation |
 | 2 | Button REMOVED, modal REMOVED, text-input only | Фёдор: "palette icon is redundant, two icons why" |
 | 3 | «Выбрать» text button RESTORED + modal RESTORED | Фёдор: "icon can't be selected in admin" |
+| 4 (current) | Text-input only, NO button, NO modal | Фёдор: "верни старый дизайн" — text-input-only is the stable preference |
 
-**Lesson:** ❓ fallback for no-icon is good. No icon picker at all is NOT good. Solution: text-based button without palette icon.
+**Lesson:** User prefers text input + ❓ fallback. If icon selection via text input proves confusing later, consider adding inline icon name suggestions (datalist) rather than a full modal picker.
 
 ### Edit modal HTML
 
 ```html
 <div style="display:flex;gap:8px;align-items:center">
-  <input type="text" id="edit-icon" class="cfg-input" ...>
-  <button class="btn btn-xs" onclick="openIconPicker()" type="button"
-    style="padding:6px 10px;background:var(--green-light);color:var(--green);
-    border:1px solid var(--green);white-space:nowrap;flex-shrink:0">Выбрать</button>
-  <span id="edit-icon-preview" style="...">❓</span>
+  <input type="text" id="edit-icon" class="cfg-input" style="flex:1;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px" placeholder="file-text, home, calendar...">
+  <span id="edit-icon-preview" style="width:36px;height:36px;border-radius:8px;background:var(--bg2);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">❓</span>
 </div>
 ```
 
@@ -702,6 +835,76 @@ Treat `file-text` and empty strings as "no icon". Show ❓ instead in:
 
 The icon picker modal title should be just `<h3>Выберите иконку</h3>` (no 🎨 emoji — user found it redundant).
 
+## User-facing site — hover animation in category colors
+
+Each category on the user-facing site has hover animations in its color. The build.php generates per-category CSS with:
+
+**Glow shadow** on hover: `box-shadow:0 4px 20px {$med},var(--shadow-md)` where `$med = $color . '40'` (25% opacity hex alpha).
+
+**Icon transforms** on hover — the icon circle fills with the category color (38% opacity) → white icon, scales up (1.12), gets a glow ring (`box-shadow:0 0 16px {$med}`).
+
+**Arrow** moves further right (6px vs default 4px) in category color.
+
+**Left stripe** (`::after`) appears in category color.
+
+**Background gradient** intensifies on hover (`{$med}` vs `{$light}` before hover).
+
+### Implementation (build.php per-category CSS generation)
+
+```php
+$catColorCss = '';
+foreach ($catColors as $cat => $raw) {
+    $c = normalizeColor($raw);
+    $light = $c . '20'; $med = $c . '40';
+    $catColorCss .= ".menu-category[data-cat-color=\"{$raw}\"]::before{background:{$c}}"
+        . "[data-cat-color=\"{$raw}\"]:hover{border-color:{$c};box-shadow:0 4px 20px {$med},var(--shadow-md)}"
+        . "[data-cat-color=\"{$raw}\"]:hover .menu-arrow{color:{$c};transform:translateX(6px)}"
+        . "[data-cat-color=\"{$raw}\"]::after{background:{$c}}"
+        . "[data-cat-color=\"{$raw}\"]::before{background:linear-gradient(135deg,{$light},transparent)}"
+        . "[data-cat-color=\"{$raw}\"]:hover::before{background:linear-gradient(135deg,{$med},transparent)}"
+        . "[data-cat-color=\"{$raw}\"] .menu-icon-wrap:not(:empty){background:{$light};color:{$c}}"
+        . "[data-cat-color=\"{$raw}\"]:hover .menu-icon-wrap:not(:empty){background:{$c}60;color:#fff;transform:scale(1.12);box-shadow:0 0 16px {$med}}";
+}
+```
+
+### Default (green) hover in head.html — glow for categories without explicit color
+
+```css
+.section-menu li:hover{box-shadow:0 4px 20px rgba(130,179,67,0.25),var(--shadow-md)}
+.section-menu li:not([data-cat-color]):hover .menu-icon-wrap{
+  background:rgba(130,179,67,0.38);color:#fff;
+  transform:scale(1.12);box-shadow:0 0 16px rgba(130,179,67,0.3)}
+.section-menu li:not([data-cat-color]):hover .menu-arrow{color:var(--green);transform:translateX(6px)}
+```
+
+### Category colored dot via CSS
+
+```css
+.menu-category{display:flex;align-items:center;gap:8px}
+.menu-category::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+```
+
+Per-category override via generated CSS:
+```css
+.menu-category[data-cat-color="#3B82F6"]::before{background:#3B82F6}
+```
+
+## 🚨 `index.html` takes priority over `index.php` in subfolder (DirectoryIndex)
+
+**Симптом:** Пользовательский сайт показывает старый статический контент. Изменения в админке и сборке не видны. PHP-лог чист — код работает. Но браузер видит неактуальную версию.
+
+**Причина:** `.htaccess` содержит `DirectoryIndex index.html index.php`. В папке лежит `index.html` (старый артефакт от предыдущей сборки) и `index.php` (правильный динамический вьювер). Apache отдаёт `index.html` первым.
+
+```apache
+# .htaccess
+Options -Indexes
+DirectoryIndex index.html index.php  # ← index.html побеждает!
+```
+
+**Фикс:** удалить `index.html` из папки или изменить порядок: `DirectoryIndex index.php index.html`.
+
+**Профилактика:** При деплое в подпапку — проверить что нет лишних `index.html` файлов. Если пользовательский сайт и админка в одной папке, единственный `index.php` должен быть вьювером `output/index.html`, а админка — `admin.php`.
+
 ## User-facing index.php + admin.php split
 
 When deploying the CMS, use **two separate entry points**:
@@ -711,22 +914,58 @@ When deploying the CMS, use **two separate entry points**:
 | `index.php` | User-facing site — reads `output/index.html` | `/start/` |
 | `admin.php` | Admin panel — full CMS management | `/start/admin.php` |
 
-The user-facing `index.php` is simple — just reads the built `output/index.html` and adds `<base href="/start/">` for relative paths:
+The user-facing `index.php` is simple — it reads the built `output/index.html` and **rewrites relative paths** so files resolve correctly from the subfolder root. This avoids `<base>` issues (broken anchors, hash links):
 
 ```php
-$outputFile = __DIR__ . "/output/index.html";
+<?php
+header('Cache-Control: no-cache, no-store, must-revalidate');
+header('Pragma: no-cache');
+header('Expires: 0');
+
+$outputFile = __DIR__ . '/output/index.html';
 if (file_exists($outputFile)) {
     $content = file_get_contents($outputFile);
-    if (strpos($content, "<base") === false) {
-        $content = str_replace("<head>", "<head><base href=\"/start/\">", $content);
-    }
+    
+    // Fix relative paths: files are in output/ subfolder
+    $content = str_replace('src="js/', 'src="output/js/', $content);
+    $content = str_replace("src='js/", "src='output/js/", $content);
+    $content = str_replace('href="js/', 'href="output/js/', $content);
+    $content = str_replace('src="images/', 'src="output/images/', $content);
+    $content = str_replace("src='images/", "src='output/images/", $content);
+    $content = str_replace('src="video/', 'src="output/video/', $content);
+    $content = str_replace("src='video/", "src='output/video/", $content);
+    
     echo $content;
+} else {
+    echo '<h1>Сайт еще не собран</h1>';
+    echo '<p>Перейдите в <a href="admin.php">админку</a> и нажмите «Собрать сайт».</p>';
 }
 ```
 
+**⚠️ Критично: `\"` в одинарных кавычках PHP не работает!**
+```php
+// ❌ НЕ РАБОТАЕТ — ищет src=\"js/ (слеш+кавычка), в HTML src="js/ (просто кавычка)
+str_replace('src=\"js/', 'src=\"output/js/', $content);
+
+// ✅ РАБОТАЕТ — ищет src="js/ как в HTML
+str_replace('src="js/', 'src="output/js/', $content);
+```
+В одинарных кавычках PHP `\"` — это литерал `\` + `"`, не экранированная двойная кавычка.
+
+### Path resolution
+
+When user visits `/start/`:
+- Apache serves `index.php`
+- `index.php` reads `output/index.html`, replaces paths
+- Script tag `src="output/js/lucide.min.js"` → resolves to `/start/output/js/lucide.min.js` ✅
+
+When user visits `/start/output/index.html` directly:
+- Apache serves static `output/index.html` directly
+- Paths are relative to `output/`: `js/lucide.min.js` → `/start/output/js/lucide.min.js` ✅
+
 The admin is renamed from `index.php` → `admin.php` in subfolder deployments, with relative API paths (`fetch('api/sections.php')` instead of `fetch('/api/sections.php')`).
 
-When deploying the CMS as a subfolder (e.g., `site.ru/start/`), all absolute paths must be converted to relative paths, and a simple PHP session-based auth system must be added.
+When deploying the CMS as a subfolder (e.g., `site.ru/start/`), all absolute paths must be converted to relative paths. Per user preference (Фёдор, 2026-07), **no auth/password system** should be added — the admin panel is open.
 
 ### Path conversion checklist
 
@@ -862,18 +1101,51 @@ curl -s http://localhost/start/api/sections.php | head -c 50
 
 ## Pitfalls
 
-### 🚨 Lucide version compatibility (v1.23.0)
+### 🚨 Lucide version compatibility (v1.23.0 vs v0.130+)
 
-Lucide v1.23.0 (IS C license) is the version bundled with this project. It differs from modern Lucide:
+The CMS project originally bundled Lucide v1.23.0. The current deployment may use **v0.130+** (downloaded from CDN for larger icon set). The two versions have **different APIs**.
+
+#### v0.130+ — API break from v1.23
+
+After upgrading from v1.23 to v0.130+, `createIcons()` **requires explicit parameters**:
+
+```js
+// ❌ v0.130+ — throws error silently (no icons rendered, no console message)
+lucide.createIcons();
+
+// ✅ v0.130+ — MUST pass icons + nameAttr
+lucide.createIcons({icons: lucide.icons, nameAttr: "data-lucide"});
+```
+
+**Reason:** In v0.130+, `createIcons({...})` default `nameAttr` changed from `"data-lucide"` to `"icon-name"`. The function also requires an `icons` object — calling it empty throws `Error("Please provide an icons object")`.
+
+**Fix all calls** in admin.php, build.php, editor.html, and anywhere lucide is used:
+
+```js
+// Before (v1.23 style):
+try { lucide.createIcons(); } catch(e){}
+
+// After (v0.130+ style):
+try { lucide.createIcons({icons: lucide.icons, nameAttr: "data-lucide"}); } catch(e){}
+```
+
+**Diagnosis checklist when icons disappear:**
+1. `typeof lucide` → should be `"object"` (or `"function"` for UMD)
+2. `typeof lucide.createIcons` → should be `"function"`
+3. `document.querySelectorAll('svg.lucide').length` → should be > 0. If 0, lucide didn't render.
+4. Check browser console for errors — v0.130+ silently throws with empty args.
+5. Verify the version: check the loaded script URL or see if `lucide.version` exists.
+
+#### v1.23.0 (original bundle) — differences
 
 - **PascalCase in JS** — `lucide.AlertCircle`, not `lucide.alertCircle`
 - **kebab-case in `data-lucide` attributes** — `<i data-lucide="alert-circle">` works correctly
+- **createIcons()** — works with NO args (unlike v0.130+)
 - **Limited icon set** — modern icons like `tennis-ball`, `target`, `zap` may NOT exist
 
-**Check available icons:**
+**Check available icons (both versions):**
 ```js
 Object.keys(lucide).slice(0, 20).join(', ')
-// → "AArrowDown, AArrowUp, ALargeSmall, Accessibility, Activity, ..."
 ```
 
 **Safe icons that always exist:** `file-text`, `info`, `check-circle`, `alert-triangle`, `alert-octagon`, `x`, `chevron-right`, `chevron-down`, `settings`, `pen`, `globe`, `tag`, `save`, `trash-2`, `plus`, `minus`, `search`, `loader`, `refresh-cw`, `circle`, `crosshair`, `grid`, `layers`, `star`, `shield`, `flag`, `compass`, `navigation`.
@@ -979,6 +1251,38 @@ grep -n '`.*\\".*`' /var/www/html/index.php
 # Если находит — нужно убрать экранирование
 ```
 
+### 🚨 Никогда не редактировать admin.php без бэкапа этой же версии
+
+**Симптом:** Пользователь говорит «вернул старый вариант» / «ты всё переиначил». Предыдущий дизайн admin.php был утерян, потому что бэкап был сделан ПОСЛЕ изменений, а не ДО.
+
+**Причина:** Бэкап всего проекта (через tar.gz) был сделан, но уже после внесения изменений в admin.php. Отдельного бэкапа admin.php «до» не существует. Восстановить невозможно.
+
+**Фикс — протокол перед любым редактированием admin.php (и любых UI-файлов):**
+
+```bash
+# Шаг 1 — сделать бэкап admin.php ДО правок
+ssh host "docker cp cms-php:/var/www/html/start/admin.php /root/admin_$(date +%Y%m%d_%H%M%S)_before.php"
+
+# Шаг 2 — сделать бэкап admin.css
+ssh host "docker cp cms-php:/var/www/html/start/admin.css /root/admin_css_$(date +%Y%m%d_%H%M%S)_before.css"
+
+# Шаг 3 — теперь редактировать
+cat new_admin.php | ssh host "docker exec -i cms-php sh -c 'cat > /var/www/html/start/admin.php'"
+```
+
+**Альтернатива — бэкап всей папки start/ до изменений:**
+```bash
+ssh host "docker exec cms-php sh -c 'cd /var/www/html/start && tar czf /tmp/start-before-$(date +%Y%m%d_%H%M).tar.gz .'"
+ssh host "docker cp cms-php:/tmp/start-before-*.tar.gz /root/"
+```
+
+**Проверка:** после бэкапа убедиться, что файл существует и не нулевой:
+```bash
+ssh host "ls -la /root/admin_*_before.*"
+```
+
+**Правило:** backup → edit → test → confirm. Не edit → backup (бэкап после изменений бесполезен для отката).
+
 ### 🚨 `textContent` вместо `innerHTML` показывает raw HTML в кнопках
 
 **Симптом:** После нажатия кнопки «Собрать сайт» — вместо иконки показывается HTML-код:
@@ -997,7 +1301,7 @@ btn.textContent = '<i data-lucide="refresh-cw"></i> Собрать сайт';
 
 // ✅ ПРАВИЛЬНО — рендерит иконку
 btn.innerHTML = '<i data-lucide="refresh-cw"></i> Собрать сайт';
-try { lucide.createIcons(); } catch(e){}
+try { lucide.createIcons({icons: lucide.icons, nameAttr: "data-lucide"}); } catch(e){}
 ```
 
 **Проверка:** Когда функция `rebuild()` сбрасывает текст кнопки через `textContent` — заменить на `innerHTML`. `textContent` допустим только для текста без HTML (например, `'⏳ Собираю...'` или `'✅ Готово'`).
@@ -1123,6 +1427,47 @@ docker exec cms-php chown www-data:www-data /var/www/html/ФАЙЛ
 docker exec cms-php chmod 644 /var/www/html/ФАЙЛ
 ```
 
+### 🚨 PHP DQ string: `\\'` (backslash-quote) is NOT an escape in double-quoted PHP strings
+
+**Симптом:** В собранном index.html JavaScript не выполняется. Консоль браузера: `Uncaught SyntaxError: Invalid or unexpected token`. При этом curl к странице показывает 200 OK. PHP-линтер (`php -l`) ошибок не находит.
+
+**Причина:** В PHP строках в двойных кавычках (`"..."`) `\\'` НЕ экранируется — это два литеральных символа (обратный слеш + кавычка):
+
+```php
+// PHP DQ (двойные кавычки):
+// ⚠️ \\' → literal \\' (слеш + кавычка) в HTML
+$js = "setTimeout(function(){var v=D(\\'bookingVideo\\');});";
+// → HTML: D(\\'bookingVideo\\')  ← SyntaxError в JS!
+
+// ✅ ПРАВИЛЬНО — внутри DQ кавычек ' не требует экранирования
+$js = "setTimeout(function(){var v=D('bookingVideo');});";
+// → HTML: D('bookingVideo')  ← валидный JS
+```
+
+**Правило:** В PHP double-quoted строках пиши `'` (одинарную кавычку) напрямую — она не требует экранирования. `\\'` никогда не используй в PHP DQ строках. Если нужно экранировать внутри двойных кавычек — используй `\\"` для двойных кавычек.
+
+**Контраст с PHP single-quoted строками (обратная ситуация):**
+- PHP SQ (`'...'`): `\\'` → `'` (ЭТО escape)
+- PHP SQ (`'...'`): `\\"` → literal `\\"` (НЕ escape, пиши `'..."'`)
+- PHP DQ (`"..."`): `\\"` → `"` (ЭТО escape)
+- PHP DQ (`"..."`): `\\'` → literal `\\'` (НЕ escape, пиши просто `'`)
+
+**Диагностика через hex:**
+```bash
+# В PHP исходнике build.php:
+docker exec cms-php sh -c 'sed -n "98p" /var/www/html/start/api/build.php | od -c'
+# Если видишь \\ ' — это баг, замени на просто '
+
+# В сгенерированном output/index.html:
+docker exec cms-php sh -c 'grep -o "bookingVideo.*createIcons" /var/www/html/start/output/index.html | od -c'
+# Если видишь \\ ' (слеш+кавычка) — SyntaxError в JS
+# Если видишь ' (просто кавычка) — всё правильно
+```
+
+**Фикс:** Заменить `\\'` на `'` в PHP DQ строках (только в строках с JS-кодом внутри `"..."`). Не трогать PHP SQ строки (`'...'`), где `\\'` — корректный escape. Использовать execute_code с subprocess (см. выше), НЕ sed/perl.
+
+**Подробнее:** `cms-dev-rules` → Грабля 7 («PHP-экранирование при вставке JS в двойные кавычки»).
+
 ### 🚨 PHP build — JS escaping в двойных кавычках
 
 Ставить `;` между минифицированными функциями в PHP. Использовать JSON_UNESCAPED_UNICODE при сохранении JSON.
@@ -1172,7 +1517,7 @@ curl -s -b /tmp/cookies.txt http://localhost/start/api/sections.php | head -5
 
 ## Reference files
 
-- `references/icon-rendering-troubleshooting.md` — диагностика и исправление проблем с Lucide-иконками в GrapesJS редакторе
+- `references/custom-grapesjs-components.md` — кастомные GrapesJS компоненты: иерархия, isComponent, defaults, canvasCss, inline editing
 - `references/lucide-version-compatibility.md` — Lucide v1.23.0 quirks, safe icons, diagnostic queries
 - `references/toast-lucide-refactoring.md` — полный паттерн замены emoji на Lucide в тостах (toast textContent→innerHTML, createIcons после каждого вызова)
 - `references/cms-session-20260701.md` — заметки по CMS-сессии (CSS unicode, JS escaping, DnD баги, config system)

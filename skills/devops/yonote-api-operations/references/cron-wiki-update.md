@@ -40,28 +40,55 @@ doc = max(clean, key=lambda d: d['revision'])
 5. Update via `documents.update` with `id` + `text`
 6. Verify: check `data.get('document',{}).get('revision')` was incremented, or use `documents.info` (POST) to check `updatedAt` and marker string (e.g. `"Обновлено: 01.07.2026 23:07"`)
 
-### Batch update via execute_code (recommended)
+### Batch update via execute_code with urllib (recommended)
 
-For updating 3+ documents, use a single `execute_code` call that loops through documents and calls `terminal()` internally. This is more efficient than 4 separate terminal calls:
+For updating 3+ documents, use a single `execute_code` call with inline `urllib.request`. This avoids ALL bash quoting issues — multi-line Russian markdown, special chars in the token (`*`, `/`, `-`), and backticks in content:
 
 ```python
 from hermes_tools import terminal
-import json
+import json, urllib.request
 
-token = "W...5"  # extracted from config.yaml
-H = f"Authorization: Bearer {token}"
-CT = "Content-Type: application/json"
-BASE = "https://expobaza.yonote.ru/api"
+API = "https://expobaza.yonote.ru/api"
+TOKEN=***  # extracted from config.yaml
 
-for doc_id, name, text in [
-    ("uuid-1", "Doc 1", "markdown..."),
-    ("uuid-2", "Doc 2", "markdown..."),
-]:
-    payload = json.dumps({"id": doc_id, "text": text})
-    cmd = f"curl -s -X POST '{BASE}/documents.update' -H '{H}' -H '{CT}' -d '{payload}'"
-    r = terminal(cmd)
-    # parse and report
+def update_doc(doc_id, text, label):
+    payload = json.dumps({"id": doc_id, "text": text}).encode("utf-8")
+    req = urllib.request.Request(
+        f"{API}/documents.update", data=payload,
+        headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
+    )
+    resp = json.loads(urllib.request.urlopen(req).read())
+    d = resp.get("data", resp)
+    rev = d.get("revision", "?")
+    print(f"{label}: OK rev={rev}")
+
+updates = [
+    ("uuid-1", "# Doc 1...", "Knowledge Base"),
+    ("uuid-2", "# Doc 2...", "System Structure"),
+]
+for doc_id, text, label in updates:
+    update_doc(doc_id, text, label)
 ```
+
+**Anti-pattern — do NOT write token to .py file**: If the token contains `*` characters, writing it to a Python file on disk (via `write_file`) triggers the linter to try parsing the file and fail with `SyntaxError: unterminated string literal`. Instead, keep scripts with the token only in `execute_code` where no file write occurs, or extract from config.yaml at runtime via `re.search`. If you must write a file, pass the token as an environment variable or read it from config.yaml inside the script — never embed it as a Python string literal in a file.
+
+### documents.update response structure
+
+The response from `documents.update` wraps the document object under a `data` key:
+
+```json
+{
+  "data": {
+    "id": "f1f44f44-...",
+    "title": "Title...",
+    "revision": 33,
+    "updatedAt": "2026-07-02T23:08:02.176Z",
+    ...
+  }
+}
+```
+
+NOT under a top-level `document` key (unlike `documents.search` which nests under `data[].document`). Always check with `resp.get("data", resp)` to be safe.
 
 ### The 4 Wiki documents updated by this cron job
 

@@ -99,8 +99,68 @@ c.execute("""
 - **Multiple profile databases**: check `/opt/data/profiles/<name>/state.db` for other profiles' activity — each profile has its own session DB.
 - **sqlite3 not in PATH**: use Python stdlib `sqlite3` module instead of the CLI binary.
 
+### Topic grouping by session title (for report categorization)
+
+Group sessions by theme using title keywords. This is the most value-dense query for the daily report:
+
+```python
+import sqlite3, datetime
+from collections import defaultdict
+
+db = '/opt/data/state.db'
+now = datetime.datetime.now()
+today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+yesterday_start = today_start - datetime.timedelta(days=1)
+
+conn = sqlite3.connect(db)
+rows = conn.execute("""
+    SELECT title, model, estimated_cost_usd,
+           input_tokens, output_tokens, cache_read_tokens, cache_write_tokens,
+           tool_call_count
+    FROM sessions
+    WHERE started_at >= ? AND started_at < ?
+    ORDER BY started_at
+""", (yesterday_start.timestamp(), today_start.timestamp())).fetchall()
+conn.close()
+
+# Manual topic classification by title keywords
+def classify(title):
+    t = (title or '').lower()
+    if any(k in t for k in ['теннис', 'школ', 'cms', 'grapes', 'сайт', 'страниц', 'стартов']):
+        return 'Веб-разработка'
+    if any(k in t for k in ['ключей', 'keeper', 'бэкап', 'backup', 'хранител']):
+        return 'Системное обслуживание'
+    if any(k in t for k in ['wiki', 'yonote', 'скаут', 'scout', 'мониторинг', 'memory-hygiene', 'уборк', 'отчёт', 'daily']):
+        return 'Системное обслуживание'
+    if any(k in t for k in ['фёдор', 'fedor', 'андре', 'проверк', 'статус', 'сбой', 'цифр']):
+        return 'Коммуникация'
+    return 'Прочее'
+
+# Aggregate
+topics = defaultdict(lambda: {'cost': 0, 'tokens': 0, 'calls': 0, 'entries': []})
+total_tokens = 0
+for s in rows:
+    title, model, cost, inp, out, cr, cw, tc = s
+    tok = (inp or 0) + (out or 0) + (cr or 0) + (cw or 0)
+    topic = classify(title)
+    topics[topic]['cost'] += (cost or 0)
+    topics[topic]['tokens'] += tok
+    topics[topic]['calls'] += (tc or 0)
+    topics[topic]['entries'].append(title)
+    total_tokens += tok
+
+# Output for report section
+for topic, data in sorted(topics.items(), key=lambda x: -x[1]['tokens']):
+    pct = (data['tokens'] / total_tokens * 100)
+    emoji = '🔴' if pct > 40 else ('🟡' if pct > 10 else ('🔵' if pct > 1 else '⚪'))
+    print(f"{emoji} {topic} — {data['cost']*78:.0f}₽ ({pct:.0f}%)")
+    print(f"{data['calls']} вызовов · {data['tokens']/1000000:.1f}M токенов")
+    print()
+```
+
 ## Known Limitations
 
 - Cost data is estimated by the provider layer, not billed amounts
 - Only sessions that completed get cost entries; interrupted/crashed sessions may be missing
 - Cache tokens are counted but may not be costed the same across all providers
+- Title keyword classification is heuristic — review names before presenting; adjust keywords if new project names appear

@@ -66,7 +66,6 @@ async function updateCategoryColor(id, color, e) {
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({id, color})
   });
-  // Update visual
   document.querySelectorAll('.cat-color-swatch').forEach(el => el.classList.remove('active'));
   e.target.classList.add('active');
   load();
@@ -76,7 +75,6 @@ async function updateCategoryColor(id, color, e) {
 API должен принимать color без name (не требовать name):
 
 ```php
-// POST handler
 if ($cat['id'] === $input['id']) {
     if (isset($input['name'])) $cat['name'] = $input['name'];
     if (isset($input['color'])) $cat['color'] = $input['color'];
@@ -102,19 +100,18 @@ function normalizeColor($c) {
             'orange'=>'#F97316','purple'=>'#A855F7'];
     return $map[$c] ?? $c;
 }
-
 $catColorCss = '';
 foreach ($catColors as $cat => $raw) {
-    $c = normalizeColor($raw);
-    $light = $c . '20'; // 12% opacity (hex alpha)
+    $c = normalizeColor($raw); $light = $c . '20'; $med = $c . '40';
     $catColorCss .= ".menu-category[data-cat-color=\"{$raw}\"]::before{background:{$c}}"
-        . "[data-cat-color=\"{$raw}\"]:hover{border-color:{$c}}"
-        . "[data-cat-color=\"{$raw}\"]:hover .menu-arrow{color:{$c}}"
+        . "[data-cat-color=\"{$raw}\"]:hover{border-color:{$c};box-shadow:0 4px 20px {$med},var(--shadow-md)}"
+        . "[data-cat-color=\"{$raw}\"]:hover .menu-arrow{color:{$c};transform:translateX(6px)}"
         . "[data-cat-color=\"{$raw}\"]::after{background:{$c}}"
         . "[data-cat-color=\"{$raw}\"]::before{background:linear-gradient(135deg,{$light},transparent)}"
-        . "[data-cat-color=\"{$raw}\"] .menu-icon-wrap:not(:empty){background:{$light};color:{$c}}";
+        . "[data-cat-color=\"{$raw}\"]:hover::before{background:linear-gradient(135deg,{$med},transparent)}"
+        . "[data-cat-color=\"{$raw}\"] .menu-icon-wrap:not(:empty){background:{$light};color:{$c}}"
+        . "[data-cat-color=\"{$raw}\"]:hover .menu-icon-wrap:not(:empty){background:{$c}60;color:#fff;transform:scale(1.12);box-shadow:0 0 16px {$med}}";
 }
-// Replace placeholder
 $output = str_replace('MCATCOLORS:CAT_COLORS_CSS', $catColorCss, $output);
 ```
 
@@ -123,54 +120,59 @@ head.html содержит placeholder:
 MCATCOLORS:CAT_COLORS_CSS
 ```
 
-### Иконки: ❓ fallback + "Выбрать" кнопка (без 🎨 палитры)
+### Иконки: ❓ fallback, только текстовое поле (без кнопки, без модалки)
 
-Поле ввода иконки имеет рядом кнопку **«Выбрать»** (без 🎨 эмодзи — Фёдор считает избыточным). При нажатии открывается модальное окно с сеткой иконок.
-
+Поле ввода иконки — **просто текстовое поле** без кнопки «Выбрать» и без модалки.
 Если иконка не задана (пусто или `file-text`) — показывается **❓**.
 
-```html
-<div style="display:flex;gap:8px;align-items:center">
-  <input type="text" id="edit-icon" class="cfg-input" ...>
-  <button class="btn btn-xs" onclick="openIconPicker()" type="button"
-    style="padding:6px 10px;background:var(--green-light);color:var(--green);
-    border:1px solid var(--green);white-space:nowrap;flex-shrink:0">Выбрать</button>
-  <span id="edit-icon-preview" style="...">❓</span>
-</div>
-```
-
-Применять ❓ в трёх местах:
-1. Админка — список секций (render)
-2. Админка — модалка редактирования (openEditModal)
-3. Сайт — сборка (build.php)
-
-Без иконки (пусто) → тоже ❓.
-
-### Эволюция UX выбора иконки
+**Эволюция UX выбора иконки (Фёдор, 2026-07):**
 
 | Этап | Состояние | Причина |
 |------|-----------|---------|
 | 1 | 🎨 кнопка + модалка с сеткой | Оригинальная реализация |
 | 2 | ❌ кнопка удалена, ❌ модалка удалена, только текстовое поле | Фёдор: "палитра лишняя, две иконки зачем" |
-| 3 | ✅ кнопка «Выбрать» (текст, не 🎨) + ✅ модалка восстановлена | Фёдор: "иконка в админке не выбирается" |
+| 3 | ✅ кнопка «Выбрать» (текст, не 🎨) + ✅ модалка восстановлена | Фёдор: "иконка не выбирается" |
+| **4 (текущий)** | **❌ кнопки нет, ❌ модалки нет, только текстовое поле + ❓** | **Фёдор: "верни старый дизайн" — текстовое поле — стабильное предпочтение** |
 
-**Вывод:** ❓ fallback — ок. Отсутствие выбора — не ок. Решение: кнопка без палитры, с текстом «Выбрать».
+**Применять ❓ в трёх местах:**
+1. Админка — список секций (render)
+2. Админка — модалка редактирования (openEditModal)
+3. Сайт — сборка (build.php)
 
-### Удаление категории: 🗑️ вместо ✕
+Без иконки (пусто) → тоже ❓. Очищать поле в openEditModal: если `icon === 'file-text'` — показать пустое поле, не `file-text`.
+
+### Удаление категории: красная × с бордером (не 🗑️, не ✕)
+
+🗑️ эмодзи через `btn btn-xs btn-icon` слишком маленький и плохо заметен.
+Использовать кастомную кнопку `.btn-del-cat`:
 
 ```js
-`<button class="btn btn-xs btn-icon" onclick="deleteCategory('${c.id}')"
-  title="Удалить категорию" style="color:var(--red);font-size:14px;flex-shrink:0">🗑️</button>`
+`<button class="btn-del-cat" onclick="deleteCategory('${c.id}')" title="Удалить категорию">×</button>`
+```
+
+CSS:
+```css
+.btn-del-cat {
+  width: 28px; height: 28px; border-radius: 6px;
+  border: 1px solid var(--red);
+  background: var(--red-light);
+  color: var(--red); font-size: 16px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: var(--transition); line-height: 1;
+}
+.btn-del-cat:hover {
+  background: var(--red); color: #fff;
+  transform: scale(1.1); box-shadow: 0 0 12px rgba(239,68,68,0.4);
+}
 ```
 
 ### Удалённый код (для чистки)
 
-В админке (index.php) удалены:
-- ~~Весь блок `<!-- Icon Picker Modal -->` (HTML)~~ — **восстановлен** (см. выше, этап 3)
-- Константа `const LICONS = [...]` (не используется)
-- ~~Весь блок `// ─── Icon Picker ───` (JS)~~ — **восстановлен** (см. выше, этап 3)
+В админке (admin.php) удалены:
+- Весь блок `<!-- Icon Picker Modal -->` (HTML)
+- Константа `const ALL_ICONS = [...]`
+- Весь блок `// ─── Icon Picker ───` (JS): `openIconPicker()`, `closeIconPicker()`, `renderIcons()`, `filterIcons()`, `selectIcon()`
+- Кнопка «Выбрать» рядом с полем иконки
 
 В admin.css удалены:
-- ~~Весь блок `/* ─── Icon Picker ─── */` (CSS)~~ — **восстановлен** (см. выше, этап 3)
-
-**Итог:** Icon picker (модалка + JS + CSS) существует в актуальной версии. Единственное изменение — кнопка открытия: вместо 🎨 emoji теперь текст «Выбрать».
+- Весь блок `/* ─── Icon Picker ─── */` (CSS): `.icon-picker-grid`, `.icon-picker-item`, `.icon-search`, `.icon-picker-count`

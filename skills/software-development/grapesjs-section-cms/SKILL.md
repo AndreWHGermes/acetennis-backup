@@ -476,70 +476,91 @@ dc.addType('gjs-callout', {
 
 Исключение: `<table>` можно регистрировать (GrapesJS имеет встроенную поддержку таблиц, кастомный тип не ломает их).
 
-### 🚨 GrapesJS 0.23.2 — `model.defaults` вызывает `Cannot set property defaults`
+### 🚨 GrapesJS 0.23.2 — `model.defaults` может вызывать `Cannot set property defaults`
 
 **Симптом:** При добавлении кастомного типа компонента через `editor.DomComponents.addType()` с `model.defaults`:
 ```js
 editor.DomComponents.addType('my-type', {
   model: {
-    defaults: { name: 'Тип' }  // ❌ Ошибка!
+    defaults: { name: 'Тип' }  // ❌ Может быть ошибка!
   }
 });
 ```
 Консоль: `Uncaught (in promise) TypeError: Cannot set property defaults of #<n> which has only a getter`.
 
-**Причина:** В GrapesJS 0.23.2+ (и связанных версиях Backbone) свойство `defaults` на прототипе модели компонента — getter-only. Передача `defaults` как объекта в `model` вызывает Backbone.Model.extend() со значением, которое переопределить нельзя.
+**Когда работает, когда нет:** `defaults` в модели v0.23.2 работает для ПОЛНЫХ определений — когда указаны `traits`, `components`, `name`, `draggable`, `droppable` вместе. Ошибка возникает при минимальных определениях (когда Backbone пытается переопределить getter-only `defaults`). Если ошибка есть — перейти на `init()`.
 
-**Фикс — использовать `init()` вместо `defaults`:**
-
+**Фикс 1 — попробовать `defaults` (работает для полных определений):**
 ```js
-// Вместо model.defaults → model.init()
-editor.DomComponents.addType('gjs-my-type', {
-  isComponent: function(el) {
-    if (el && el.classList.contains('my-class')) {
-      return { type: 'gjs-my-type' };
-    }
-  },
-  model: {
-    init: function() {
-      this.set('name', 'Мой тип');
-      this.set('draggable', true);
-      this.set('droppable', true);
-    }
+model: {
+  defaults: {
+    name: 'Мой тип',
+    draggable: true,
+    droppable: true,
+    traits: [{ type: 'text', name: 'data-attr', label: 'Поле' }],
+    components: [{ tagName: 'div', components: 'Привет' }]
   }
-});
+}
 ```
 
-**Важно:** `init()` вызывается ПОСЛЕ создания модели, когда свойства уже установлены. Нельзя использовать `init()` для установки свойств, которые должны быть доступны в `defaults` — но для простых случаев (name, draggable, droppable) этого достаточно.
-
-**Для traits (которые требуют defaults):** использовать `init()` плюс `this.set('traits', [...])`:
+**Фикс 2 — `init()` + `this.set()` (если defaults не работает):**
 ```js
 model: {
   init: function() {
-    this.set('name', 'Подсказка');
+    this.set('name', 'Мой тип');
     this.set('draggable', true);
+    this.set('traits', [{ type: 'text', name: 'data-tippy-content', label: 'Текст' }]);
+  }
+}
+```
+
+**Фикс 3 — кастомные traits через `init()`:**
+```js
+model: {
+  init: function() {
+    this.set('name', 'Аккордеон');
     this.set('traits', [
-      { type: 'text', name: 'data-tippy-content', label: 'Текст' }
+      { type: 'button-action', label: '➕ Добавить', command: 'my-command' }
     ]);
   }
 }
 ```
 
-**Альтернатива (если нужны полноценные defaults):** через `extend` с `defaults: function()` (функция, а не объект):
+**Кастомные типы traits** (например `button-action`) регистрируются через `editor.Traits.addType()`:
 ```js
-var baseModel = editor.DomComponents.getType('default').model;
-var MyModel = baseModel.extend({
-  defaults: function() {
-    return { name: 'Мой тип', draggable: true };
-  }
-}, { isComponent: function(el) { ... } });
-editor.DomComponents.addType('my-type', { model: MyModel });
+editor.Traits.addType('button-action', {
+  createInput: function() { /* create button element */ },
+  onRender: function() { /* bind click → run command */ }
+});
 ```
+Подробная реализация: `references/grapesjs-accordion-component.md`.
 
 **Приоритет:** `isComponent` регистрируется до загрузки контента. Вызывать `domc.addType()` сразу после `editor = grapesjs.init()` и ПЕРЕД `editor.setComponents(wrapper)`.
 
 ### 🚨 GrapesJS editor CSS conflicts
 GrapesJS injects its own CSS into the iframe. If the section's fullscreen overlay CSS is in the main page stylesheet, the editor won't see it. **Solution:** embed critical section styles inline in each section's HTML, or load a shared CSS file in the editor config via `canvas: { styles: ['/static/site.css'] }`.
+
+### ✅ Canvas CSS для раскрытия скрытого контента (аккордеон)
+
+Если на сайте есть аккордеоны (`.accordion-body` скрыт через CSS `height: 0`), GrapesJS показывает пустой блок — содержимое не видно и недоступно для редактирования.
+
+**Решение: `canvasCss`** — опция GrapesJS для внедрения CSS только в iframe редактора (не влияет на реальный сайт):
+
+```js
+editor = grapesjs.init({
+  container: '#gjs',
+  canvas: {
+    styles: ['output/site.css'],
+    scripts: ['js/lucide.min.js']
+  },
+  canvasCss: '.accordion-body{height:auto!important}', // ← раскрыть аккордеоны в редакторе
+  // ...
+});
+```
+
+Этот CSS применяется ТОЛЬКО к canvas редактора. Основной сайт продолжает работать с оригинальными стилями (аккордеон свёрнут).
+
+**Когда использовать:** для любых элементов, скрытых через CSS (вкладки, спойлеры, аккордеоны, collapse). Добавьте правила, которые делают скрытое видимым в редакторе.
 
 ### 🚨 Sections with JS event handlers
 GrapesJS strips inline `onclick` handlers. If your sections have `onclick="openFullscreen(...)"` or custom JS, they'll be removed. **Solution:** use event delegation in a global JS file instead of inline handlers:
@@ -603,6 +624,48 @@ scripts = '''
 ```
 
 This eliminates external dependencies entirely — the page loads fully from your own server.
+
+### 🚨 Lucide v0.130.0+: `createIcons()` требует параметры
+
+**Симптом:** Иконки lucide не отображаются на сайте или в GrapesJS редакторе после обновления lucide.min.js до версии 0.130.0+. Консоль браузера чистая, но `lucide.createIcons()` не рендерит иконки.
+
+**Причина:** Начиная с v0.130.0, `lucide.createIcons()` БЕЗ параметров ничего не делает. Требуется явно передать библиотеку иконок и имя атрибута:
+
+```js
+// ❌ v0.130.0+ — не работает
+lucide.createIcons();
+
+// ✅ v0.130.0+ — работает
+lucide.createIcons({
+  icons: lucide.icons,
+  nameAttr: "data-lucide"
+});
+```
+
+Куда вставлять: после загрузки lucide.js и после любых динамических вставок HTML с `data-lucide`:
+
+```js
+// На сайте (build.php — в сборщике):
+$scripts .= '<script>lucide.createIcons({icons:lucide.icons,nameAttr:"data-lucide"});</script>';
+
+// В GrapesJS редакторе (editor.html — после инициализации):
+setTimeout(function(){
+  try { lucide.createIcons({icons:lucide.icons,nameAttr:"data-lucide"}); } catch(e){}
+}, 200);
+
+// После динамического обновления HTML (например, после applyHtml в редакторе):
+editor.setComponents(newHtml);
+// перезапустить lucide:
+lucide.createIcons({icons:lucide.icons,nameAttr:"data-lucide"});
+```
+
+**Как проверить версию lucide:**
+```js
+// В консоли браузера:
+console.log(lucide.version);  // "0.130.0" или "1.20.0"
+```
+
+**Правило:** Всегда явно указывайте параметры `{icons, nameAttr}`. Код будет работать и со старыми версиями (они игнорируют незнакомые опции), и с новыми.
 
 ### 🚨 Video preload causes slow initial load
 A `<video>` element with `preload="metadata"` (default) or `preload="auto"` causes the browser to download part or all of the video file on page load. For large videos (3-4 MB+), this keeps the browser loading spinner active.
@@ -669,7 +732,23 @@ Python `app.run()` is fine for dev/demo. For production on the server:
 nohup python3 app.py > /var/log/grapesjs-cms.log 2>&1 &
 ```
 
-### 🚨 PHP build — JS escaping in double-quoted strings
+### 🚨 PHP build — JS escaping в double-quoted строках (`\'` ломает JavaScript)
+
+**Симптом:** В собранном index.html браузер показывает `SyntaxError: Invalid or unexpected token`. Строка ошибки указывает на JavaScript с `\'` (обратный слеш + кавычка).
+
+**Причина:** В PHP **double-quoted** строках `"..."` последовательность `\'` НЕ является escape-последовательностью. PHP выводит её как литерал `\'` (бэкслеш + кавычка):
+
+```php
+// ❌ PHP double-quoted: \' → literal \' (2 символа)
+$js = "var x = D(\'id\');";    // HTML: D(\'id\') — JS SyntaxError!
+
+// ✅ PHP double-quoted: ' без слеша (одиночная кавычка не требует экранирования)
+$js = "var x = D('id');";     // HTML: D('id') — JS валидно
+```
+
+**Проверка:** посмотреть hex исходного PHP-файла — если вокруг строки двойные кавычки `"..."`, то `\'` внутри неё даёт `\'` в HTML. Однокавычные строки `'...'` трактуют `\'` правильно (как экранированную кавычку → `'`).
+
+**Фикс:** в PHP double-quoted строках не экранировать одиночные кавычки — писать `'` напрямую:
 
 **Симптом:** В собранном index.html скрипты не работают, консоль `SyntaxError: Unexpected identifier 'window'` на строке `}}window.xxx=...`.
 

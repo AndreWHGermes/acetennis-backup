@@ -15,13 +15,15 @@ git config user.name "Hermes Keeper"
 git config user.email "keeper@hermes.local"
 git branch -m main
 
-# CRITICAL: add permission-denied directories to .gitignore BEFORE git add
-# These are often root-owned from host restores
+# CRITICAL: add permission-denied directories and embedded repos to .gitignore BEFORE git add
 echo "profiles.restored/" >> .gitignore
 echo "secure-vault/" >> .gitignore
 echo "vault/" >> .gitignore
 echo "bormostats/" >> .gitignore
-# If you forget this, git add -A will FAIL with "Permission denied"
+echo "ui-ux-pro-max-skill/" >> .gitignore
+# If you forget, git add -A will FAIL or emit warnings
+
+# If an embedded repo is already staged: git rm --cached -f -r ui-ux-pro-max-skill/
 
 # Stage all allowed files
 git add -A
@@ -59,7 +61,7 @@ The `business_machine` database runs on a remote PostgreSQL container. To dump:
 source <(ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa root@172.17.0.1 \
   'cat /root/.hermes/profiles.restored/shared/db_config.sh')
 
-# 2. Find the PostgreSQL container
+# 2. Find the PostgreSQL container (try both id_rsa and id_ed25519)
 PG_CONTAINER=$(ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa root@$DB_HOST \
   "docker ps --filter name=acetennis-postgres --format '{{.Names}}' | head -1")
 
@@ -71,6 +73,8 @@ ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa root@$DB_HOST \
 
 ls -lh "$DUMP_FILE"
 ```
+
+**Note:** `sshpass` may not be available in the container — prefer SSH key-based auth (`-i ~/.ssh/id_rsa`). Test with `ssh -T root@$DB_HOST` first.
 
 ### 3. Configs + golden-library tarball
 
@@ -92,9 +96,37 @@ git remote add origin git@github.com:AndreWHGermes/AndreWHGermes.git
 git push -u origin main
 ```
 
-If push fails with `Permission denied (publickey)` — the SSH key needs to be added to the GitHub account.
+If push fails with `Permission denied (publickey)` — the SSH key needs to be added to the GitHub account. The commit is preserved locally; push can be retried later.
 
-### 5. .gitignore essentials
+### 5. Verification
+
+After all backups complete, verify integrity before reporting success:
+
+```python
+import sqlite3, os, tarfile, subprocess
+
+# Verify SQLite backup
+backup_db = '<path to state.db backup>'
+conn = sqlite3.connect(backup_db)
+tables = conn.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()[0]
+sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+conn.close()
+print(f'SQLite OK: {tables} tables, {sessions} sessions, {os.path.getsize(backup_db)/(1024*1024):.1f} MB')
+
+# Verify tarball
+tarball = '<path to configs tarball>'
+with tarfile.open(tarball, 'r:gz') as tf:
+    count = len(tf.getnames())
+print(f'Tarball OK: {count} entries, {os.path.getsize(tarball)/(1024*1024):.1f} MB')
+
+# Verify git commit exists
+r = subprocess.run(['git', 'log', '--oneline', '-1'], capture_output=True, text=True, cwd='/opt/data')
+print(f'Git: {r.stdout.strip()}')
+```
+
+Write this as `/opt/data/tmp/hermes-verify-backups.py`, run it, then delete it. A verified backup can be trusted; an unverified one is a liability.
+
+### 6. .gitignore essentials
 
 ```gitignore
 # Secrets
@@ -115,6 +147,7 @@ vault/
 
 # Embedded git repos (subprojects with own .git)
 bormostats/
+ui-ux-pro-max-skill/
 
 # Large binaries
 *.db
@@ -140,25 +173,26 @@ backups/
 ## Pitfalls
 
 - **`/tmp/` is protected for `write_file` in cron mode** — writing a temp Python script to `/tmp/` will be denied. Use `/opt/data/tmp/` instead and clean up afterwards.
-- **`git add -A` fails silently-ish on root-owned directories** — directories like `profiles.restored/`, `secure-vault/`, `vault/` may be owned by `root:root` with mode `700`. `git add -A` errors out. Add them to `.gitignore` first.
+- **`git add -A` fails on root-owned directories** — directories like `profiles.restored/`, `secure-vault/`, `vault/` may be owned by `root:root` with mode `700`. `git add -A` errors out. Add them to `.gitignore` first.
 - **`sqlite3` binary not found** — use Python's `sqlite3.Connection.backup()` instead. It's always available and handles WAL mode correctly.
-- **GitHub SSH key not added to account** — the ed25519 key exists but may not be registered at github.com. Test with `ssh -T git@github.com`.
-- **No GitHub token** — check `~/.hermes/.env`, `~/.git-credentials`, and `GITHUB_TOKEN` env var. None may be set.
-- **PostgreSQL remote dump** — `business_machine` runs on a remote PostgreSQL container (91.132.57.16), accessible via SSH tunnel. The db_config.sh (often root-owned symlink) can be read via `ssh root@172.17.0.1 'cat /root/.hermes/profiles.restored/shared/db_config.sh'`. Dump is done via `ssh root@<host> 'docker exec <pg_container> pg_dump -U postgres -d business_machine'`.
+- **GitHub SSH key not added to account** — the ed25519 key exists but may not be registered at github.com. Test with `ssh -T git@github.com`. Try both `id_ed25519` and `id_rsa`.
+- **PostgreSQL remote dump** — `business_machine` runs on a remote PostgreSQL container (91.132.57.16), accessible via SSH tunnel. The db_config.sh (often root-owned symlink with perms 711) can be read via `ssh root@172.17.0.1 'cat /root/.hermes/profiles.restored/shared/db_config.sh'`. Dump is done via `ssh root@<host> 'docker exec <pg_container> pg_dump -U postgres -d business_machine'`.
 - **PostgreSQL Docker Swarm outage** — the PostgreSQL container may be down with `0/1 replicas` and `Rejected` status. This is a **SERVICE outage, not a connectivity issue**. Diagnose BEFORE attempting dump:
   ```bash
   # 1. Check if any postgres container is running at all
   ssh root@$DB_HOST 'docker ps --format "{{.Names}}" | grep postgres'
   # If empty → service is down
-  
+
   # 2. Find the failing service
   ssh root@$DB_HOST 'docker service ps acetennis-hasura_acetennis-postgres --format "{{.Name}} {{.CurrentState}} {{.Error}}" | head -5'
-  
+
   # 3. Get the bind-mount source path
   ssh root@$DB_HOST "docker service inspect acetennis-hasura_acetennis-postgres 2>/dev/null | python3 -c \"import sys,json; d=json.load(sys.stdin)[0]; mounts=d.get('Spec',{}).get('TaskTemplate',{}).get('ContainerSpec',{}).get('Mounts',[]); [print(m) for m in mounts]\""
-  
+
   # 4. Check if the bind-mount directory exists
   ssh root@$DB_HOST 'ls -la /root/acetennis-postgres/'
   ```
-  **Common root cause:** bind-mount source directory (`/root/acetennis-postgres/`) is missing on the host → "invalid mount config for type…" → service can't start → Hasura (which depends on it) goes into crash-loop. The **host's local PostgreSQL on 127.0.0.1:5432 is NOT the business_machine database** — don't confuse it with the Docker Swarm service. To fix: restore the data directory and force-update the service: `docker service update --force acetennis-hasura_acetennis-postgres`.
-- **`bormostats/` is an embedded git repo** — the `bormostats/` directory contains its own `.git`, causing `git add -A` to emit `warning: adding embedded git repository: bormostats`. Fix: add `bormostats/` to `.gitignore` and `git rm --cached bormostats` if already staged.
+  **Common root cause:** bind-mount source directory (`/root/acetennis-postgres/`) is missing on the host → "invalid mount config for type…" → service can't start → Hasura goes into crash-loop. The host's local PostgreSQL on 127.0.0.1:5432 is NOT the business_machine database. To fix: restore the data directory and force-update the service: `docker service update --force acetennis-hasura_acetennis-postgres`. **Note:** `docker service update --force` won't help if the mount source directory is still missing — the directory must be restored first.
+- **`bormostats/` and `ui-ux-pro-max-skill/` are embedded git repos** — directories cloned via `git clone` inside `/opt/data` contain their own `.git`, causing `git add -A` to emit `warning: adding embedded git repository`. Fix: add to `.gitignore`, then `git rm --cached -f -r <dir>` (needs `-f` if already staged). Check for new ones periodically with `find /opt/data -name .git -not -path '/opt/data/.git' -not -path '/opt/data/.git/*'`.
+- **`sshpass` not guaranteed** — the `sshpass` binary may be absent in the Hermes container. Use SSH key-based auth (`-i ~/.ssh/id_rsa` or `-i ~/.ssh/id_ed25519`) instead. Test key access before attempting remote operations.
+- **Verification before reporting** — always run integrity checks on backups before declaring success. An unverified backup reported as "OK" creates false confidence. See Step 5 for the verification script.

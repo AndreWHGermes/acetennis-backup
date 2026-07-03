@@ -191,8 +191,9 @@ When running `git add -A` in `/opt/data`, root-owned directories from previous h
 - `profiles.restored/` — restored profiles from host (root:root, mode 700)
 - `secure-vault/` — credential vault (root:root)
 - `vault/` — additional vault directory (root:root)
+- `bormostats/`, `ui-ux-pro-max-skill/` — embedded git repos (own `.git` inside), cause `warning: adding embedded git repository` and break `git add -A`
 
-If you forget, `git add -A` aborts entirely. The fix is: add to `.gitignore` → `git rm -r --cached <dir>/` → `git add -A` again.
+If you forget, `git add -A` aborts entirely or emits warnings. The fix is: add to `.gitignore` → `git rm -r --cached <dir>/` → `git add -A` again. Embedded repos need `-f` flag: `git rm --cached -f -r <dir>/`.
 
 Full daily backup workflow → see `references/keeper-daily-backup-workflow.md`.
 
@@ -663,3 +664,4 @@ ls -lhS /var/log/*.log             # большие логи
 - 2026-06-23: Добавлен раздел «Host Disk Maintenance via SSH Bridge» — disk cleanup/journal vacuum/log rotation через Docker gateway
 - 2026-06-25: Добавлен раздел «SQLite backup via Python» (Connection.backup() вместо sqlite3 CLI) и «Git backup: permission pitfalls» (root-owned directories ломают git add -A). Добавлен references/keeper-daily-backup-workflow.md — полный workflow ежедневного бэкапа Keeper.
 - 2026-06-27: Добавлен раздел «state.db bloat» — мониторинг раздувания state.db и VACUUM. Добавлен «Fallback: чтение db_config.sh через SSH к хосту» — обход битого symlink. Добавлен «GitHub push: SSH key troubleshooting» — диагностика и исправление Permission denied (publickey).
+- 2026-07-02: `ui-ux-pro-max-skill/` добавлен в список embedded git repos (ловит тот же warning, что и `bormostats/`). Добавлен Step 5 (Verification) в keeper-daily-backup-workflow.md — проверка целостности SQLite/tarball/git после бэкапа. Добавлен pitfall про отсутствие `sshpass` (использовать ключи).
