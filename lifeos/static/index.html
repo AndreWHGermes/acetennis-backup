@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LifeOS — Личный дашборд</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS (совпадают с Material 3 бренда)
+   ============================================================ */
+:root {
+  --primary: #65b730;
+  --on-primary: #ffffff;
+  --primary-container: #dcf5c8;
+  --secondary: #1d3454;
+  --surface: #ffffff;
+  --surface-dim: #f5f7fa;
+  --surface-variant: #f2f5f0;
+  --outline: #c4c6d0;
+  --outline-strong: #73777f;
+  --on-surface: #1a202c;
+  --on-surface-variant: #44474f;
+  --error: #dc2626;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 4px;
+  --shadow-1: 0 1px 2px rgba(29,52,84,0.06), 0 1px 3px rgba(29,52,84,0.04);
+  --shadow-2: 0 2px 4px rgba(29,52,84,0.06), 0 4px 8px rgba(29,52,84,0.05);
+  --shadow-3: 0 4px 12px rgba(29,52,84,0.08), 0 8px 24px rgba(29,52,84,0.06);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--surface-dim);color:var(--on-surface);-webkit-font-smoothing:antialiased;padding:0;min-height:100vh}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header {
+  background: linear-gradient(135deg, var(--secondary) 0%, #2a4a7a 50%, var(--primary) 100%);
+  padding: 20px 24px;
+  color: white;
+}
+.header-top{display:flex;justify-content:space-between;align-items:center;max-width:1400px;margin:0 auto}
+.header h1{font-size:22px;font-weight:700;letter-spacing:-0.5px}
+.header h1 span{color:var(--primary);opacity:0.9}
+.header-sub{font-size:12px;opacity:0.6;margin-top:2px}
+.header-right{display:flex;align-items:center;gap:12px}
+.header-balance{text-align:right;font-size:12px;opacity:0.8}
+.header-balance strong{font-size:20px;font-weight:700;display:block;color:white}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.container{max-width:1400px;margin:0 auto;padding:16px 24px}
+
+/* ============================================================
+   ADVICE BLOCK
+   ============================================================ */
+.advice-block {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-1);
+  border-left: 4px solid var(--primary);
+}
+.advice-block h3{font-size:13px;color:var(--on-surface-variant);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px}
+.advice-item{padding:6px 0;font-size:14px;color:var(--on-surface);display:flex;align-items:flex-start;gap:8px;line-height:1.4}
+.advice-item:not(:last-child){border-bottom:1px solid var(--outline)}
+.advice-refresh{font-size:11px;color:var(--primary);cursor:pointer;text-decoration:none;float:right}
+
+/* ============================================================
+   QUICK ADD
+   ============================================================ */
+.quick-add {
+  display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;
+}
+.quick-add input[type="text"]{
+  flex:1;min-width:200px;padding:10px 14px;border:1.5px solid var(--outline);
+  border-radius:var(--radius-sm);font:14px var(--font);outline:none;transition:border-color 0.2s;
+  background:var(--surface);color:var(--on-surface);
+}
+.quick-add input[type="text"]:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(101,183,48,0.15)}
+.quick-add select{
+  padding:10px 12px;border:1.5px solid var(--outline);border-radius:var(--radius-sm);
+  font:13px var(--font);background:var(--surface);color:var(--on-surface);cursor:pointer;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:var(--radius-sm);
+  font:14px var(--font);font-weight:600;cursor:pointer;border:none;transition:all 0.2s;
+}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{background:#5aa62a;box-shadow:var(--shadow-2);transform:translateY(-1px)}
+.btn-secondary{background:var(--surface);color:var(--on-surface);border:1.5px solid var(--outline)}
+.btn-secondary:hover{border-color:var(--primary);color:var(--primary)}
+.btn-danger{background:#fee2e2;color:var(--error);padding:6px 10px;font-size:12px}
+.btn-danger:hover{background:#fecaca}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+/* ============================================================
+   KANBAN BOARD
+   ============================================================ */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.column{
+  background:var(--surface-variant);border-radius:var(--radius);
+  padding:10px;min-height:200px;
+}
+.column-header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:6px 6px 10px;font-size:13px;font-weight:600;color:var(--on-surface-variant);
+  text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid var(--outline);margin-bottom:8px;
+}
+.column-header .count{
+  font-size:11px;background:var(--surface);padding:2px 8px;border-radius:20px;color:var(--on-surface-variant);
+}
+.column[data-col="надо"] .column-header{border-color:var(--primary)}
+.column[data-col="в работе"] .column-header{border-color:var(--warning)}
+.column[data-col="готово"] .column-header{border-color:var(--success)}
+.column[data-col="отложено"] .column-header{border-color:var(--outline-strong)}
+
+/* ============================================================
+   TASK CARD
+   ============================================================ */
+.task-card{
+  background:var(--surface);border-radius:var(--radius-sm);padding:10px 12px;
+  margin-bottom:6px;box-shadow:var(--shadow-1);cursor:pointer;
+  transition:all 0.2s;border:1px solid transparent;position:relative;
+}
+.task-card:hover{box-shadow:var(--shadow-2);border-color:var(--primary);transform:translateY(-1px)}
+.task-card .task-title{font-size:14px;font-weight:500;margin-bottom:4px;padding-right:20px}
+.task-card .task-meta{font-size:11px;color:var(--on-surface-variant);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.task-card .task-priority{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;
+}
+.priority-high{background:#fee2e2;color:var(--error)}
+.priority-medium{background:var(--primary-container);color:#3d7a1e}
+.priority-low{background:#f1f5f9;color:var(--on-surface-variant)}
+.task-card .finance-tag{
+  font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;
+  background:#dbeafe;color:#1d4ed8;
+}
+.task-card .task-due{font-size:10px;color:var(--warning)}
+.task-card .task-overdue{font-size:10px;color:var(--error);font-weight:600}
+.task-card .delete-btn{
+  position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;
+  border:none;background:transparent;color:var(--outline-strong);cursor:pointer;font-size:12px;
+  display:none;align-items:center;justify-content:center;
+}
+.task-card:hover .delete-btn{display:flex}
+.task-card .delete-btn:hover{background:#fee2e2;color:var(--error)}
+
+/* ============================================================
+   FINANCE BLOCK
+   ============================================================ */
+.finance-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+.finance-card{
+  background:var(--surface);border-radius:var(--radius);padding:16px;
+  box-shadow:var(--shadow-1);
+}
+.finance-card h3{font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--on-surface-variant);margin-bottom:4px}
+.finance-card .amount{font-size:28px;font-weight:800}
+.finance-card .amount.income{color:var(--primary)}
+.finance-card .amount.expense{color:var(--error)}
+.finance-card .amount.balance{color:var(--secondary)}
+.finance-card .sub{font-size:12px;color:var(--on-surface-variant);margin-top:4px}
+.finance-income{background:linear-gradient(135deg,#f0fdf4,var(--surface))}
+.finance-expense{background:linear-gradient(135deg,#fef2f2,var(--surface))}
+.finance-balance{background:linear-gradient(135deg,var(--secondary),#2a4a7a);color:white}
+.finance-balance .amount{color:white}
+.finance-balance h3{color:rgba(255,255,255,0.6)}
+
+/* ============================================================
+   FINANCE DETAILS
+   ============================================================ */
+.finance-details{
+  background:var(--surface);border-radius:var(--radius);padding:16px;
+  box-shadow:var(--shadow-1);margin-bottom:16px;
+}
+.finance-details h3{font-size:13px;color:var(--on-surface-variant);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px}
+.finance-table{width:100%;border-collapse:collapse;font-size:13px}
+.finance-table th{text-align:left;padding:8px 12px;border-bottom:2px solid var(--outline);color:var(--on-surface-variant);font-weight:600;font-size:11px;text-transform:uppercase}
+.finance-table td{padding:8px 12px;border-bottom:1px solid var(--outline)}
+.finance-table tr:hover{background:var(--surface-variant)}
+.income-label{color:var(--primary);font-weight:600}
+.expense-label{color:var(--error);font-weight:600}
+.cat-badge{font-size:11px;padding:2px 8px;border-radius:4px;background:var(--surface-variant);color:var(--on-surface-variant)}
+
+/* ============================================================
+   BUDGET BARS
+   ============================================================ */
+.budget-bar{margin-bottom:8px}
+.budget-bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.budget-bar-track{height:6px;background:var(--surface-dim);border-radius:10px;overflow:hidden}
+.budget-bar-fill{height:100%;border-radius:10px;transition:width 0.5s;min-width:2px}
+.budget-bar-fill.under{background:var(--primary)}
+.budget-bar-fill.warning{background:var(--warning)}
+.budget-bar-fill.over{background:var(--error)}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);
+  z-index:1000;align-items:center;justify-content:center;
+}
+.modal-overlay.active{display:flex}
+.modal{
+  background:var(--surface);border-radius:var(--radius);padding:24px;
+  width:500px;max-width:90vw;max-height:80vh;overflow-y:auto;
+  box-shadow:var(--shadow-3);
+}
+.modal h2{font-size:18px;margin-bottom:16px;color:var(--on-surface)}
+.modal label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;margin-top:12px;color:var(--on-surface-variant)}
+.modal input,.modal select,.modal textarea{
+  width:100%;padding:8px 12px;border:1.5px solid var(--outline);
+  border-radius:var(--radius-xs);font:13px var(--font);outline:none;background:var(--surface);color:var(--on-surface);
+}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--primary)}
+.modal textarea{min-height:60px;resize:vertical}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.modal .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ============================================================
+   ADD TRANSACTION FORM
+   ============================================================ */
+.add-tx-form{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.add-tx-form input,.add-tx-form select{padding:8px 12px;border:1.5px solid var(--outline);border-radius:var(--radius-xs);font:13px var(--font);outline:none}
+.add-tx-form input:focus,.add-tx-form select:focus{border-color:var(--primary)}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1024px){
+  .kanban{grid-template-columns:repeat(2,1fr)}
+  .finance-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .kanban{grid-template-columns:1fr}
+  .finance-grid{grid-template-columns:1fr}
+  .header h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>LifeOS <span>7777</span></h1>
+      <div class="header-sub">Личный дашборд жизни</div>
+    </div>
+    <div class="header-right">
+      <div class="header-balance">
+        Баланс<br><strong id="header-balance">0 ₽</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ============================================================
+     ADVICE
+     ============================================================ -->
+<div class="advice-block" id="advice-block">
+  <h3>🤖 Совет агента <a class="advice-refresh" onclick="loadAdvice()">⟳ обновить</a></h3>
+  <div id="advice-list">Загрузка...</div>
+</div>
+
+<!-- ============================================================
+     QUICK ADD
+     ============================================================ -->
+<div class="quick-add">
+  <input type="text" id="quick-title" placeholder="Добавить задачу. Например: «Купить лампочки»" autofocus>
+  <select id="quick-column">
+    <option value="надо">Надо сделать</option>
+    <option value="в работе">В работе</option>
+    <option value="готово">Готово</option>
+    <option value="отложено">Отложено</option>
+  </select>
+  <select id="quick-priority">
+    <option value="medium">Обычное</option>
+    <option value="high">🔥 Важное</option>
+    <option value="low">🕐 Неважное</option>
+  </select>
+  <button class="btn btn-primary" onclick="quickAdd()">+ Добавить</button>
+  <button class="btn btn-secondary" onclick="openFinanceModal()">💰 Добавить расход</button>
+</div>
+
+<!-- ============================================================
+     FINANCE GRID
+     ============================================================ -->
+<div class="finance-grid" id="finance-grid">
+  <div class="finance-card finance-income">
+    <h3>Доходы за месяц</h3>
+    <div class="amount income" id="finance-income">0 ₽</div>
+    <div class="sub">Всего поступлений</div>
+  </div>
+  <div class="finance-card finance-expense">
+    <h3>Расходы за месяц</h3>
+    <div class="amount expense" id="finance-expense">0 ₽</div>
+    <div class="sub" id="finance-expense-count">0 операций</div>
+  </div>
+  <div class="finance-card finance-balance">
+    <h3>Чистый остаток</h3>
+    <div class="amount balance" id="finance-net">0 ₽</div>
+    <div class="sub">Доходы − Расходы</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     FINANCE DETAILS + BUDGETS
+     ============================================================ -->
+<div class="finance-details">
+  <h3>💰 Бюджеты по категориям</h3>
+  <div id="budget-bars"></div>
+  <div style="margin:12px 0;border-top:1px solid var(--outline)"></div>
+  <h3>📋 Последние операции</h3>
+  <table class="finance-table">
+    <thead><tr><th>Дата</th><th>Категория</th><th>Описание</th><th>Сумма</th></tr></thead>
+    <tbody id="transactions-list"></tbody>
+  </table>
+</div>
+
+<!-- ============================================================
+     KANBAN BOARD
+     ============================================================ -->
+<div class="kanban" id="kanban">
+  <div class="column" data-col="надо">
+    <div class="column-header">
+      <span>📋 Надо сделать</span>
+      <span class="count" id="count-надо">0</span>
+    </div>
+    <div class="cards" id="col-надо"></div>
+  </div>
+  <div class="column" data-col="в работе">
+    <div class="column-header">
+      <span>⚡ В работе</span>
+      <span class="count" id="count-в работе">0</span>
+    </div>
+    <div class="cards" id="col-в работе"></div>
+  </div>
+  <div class="column" data-col="готово">
+    <div class="column-header">
+      <span>✅ Готово</span>
+      <span class="count" id="count-готово">0</span>
+    </div>
+    <div class="cards" id="col-готово"></div>
+  </div>
+  <div class="column" data-col="отложено">
+    <div class="column-header">
+      <span>📌 Отложено</span>
+      <span class="count" id="count-отложено">0</span>
+    </div>
+    <div class="cards" id="col-отложено"></div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<!-- ============================================================
+     MODAL: Редактирование задачи
+     ============================================================ -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal">
+    <h2 id="task-modal-title">Редактировать задачу</h2>
+    <input type="hidden" id="edit-id">
+    <label>Название</label>
+    <input type="text" id="edit-title">
+    <label>Описание</label>
+    <textarea id="edit-description"></textarea>
+    <div class="form-row">
+      <div>
+        <label>Колонка</label>
+        <select id="edit-column">
+          <option value="надо">Надо сделать</option>
+          <option value="в работе">В работе</option>
+          <option value="готово">Готово</option>
+          <option value="отложено">Отложено</option>
+        </select>
+      </div>
+      <div>
+        <label>Приоритет</label>
+        <select id="edit-priority">
+          <option value="high">🔥 Высокий</option>
+          <option value="medium">Средний</option>
+          <option value="low">🕐 Низкий</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>Дедлайн</label>
+        <input type="date" id="edit-due">
+      </div>
+      <div>
+        <label>Категория</label>
+        <input type="text" id="edit-category" placeholder="личное, работа, дом...">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>💰 Связано с деньгами?</label>
+        <select id="edit-isfinance">
+          <option value="0">Нет</option>
+          <option value="1">Да</option>
+        </select>
+      </div>
+      <div>
+        <label>Сумма (₽)</label>
+        <input type="number" id="edit-finance-amount">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('task-modal')">Отмена</button>
+      <button class="btn btn-danger" onclick="deleteEditTask()">Удалить</button>
+      <button class="btn btn-primary" onclick="saveEditTask()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: Финансы
+     ============================================================ -->
+<div class="modal-overlay" id="finance-modal">
+  <div class="modal">
+    <h2>💰 Добавить операцию</h2>
+    <div class="form-row">
+      <div>
+        <label>Тип</label>
+        <select id="tx-type">
+          <option value="expense">Расход</option>
+          <option value="income">Доход</option>
+        </select>
+      </div>
+      <div>
+        <label>Сумма (₽)</label>
+        <input type="number" id="tx-amount" placeholder="1000">
+      </div>
+    </div>
+    <label>Категория</label>
+    <select id="tx-category">
+      <option value="продукты">Продукты</option>
+      <option value="транспорт">Транспорт</option>
+      <option value="коммуналка">Коммуналка</option>
+      <option value="развлечения">Развлечения</option>
+      <option value="здоровье">Здоровье</option>
+      <option value="одежда">Одежда</option>
+      <option value="ремонт">Ремонт/Машина</option>
+      <option value="дом">Дом/Хозтовары</option>
+      <option value="связь">Связь/Интернет</option>
+      <option value="доход">Доход (зарплата/фриланс)</option>
+      <option value="прочее">Прочее</option>
+    </select>
+    <label>Описание</label>
+    <input type="text" id="tx-desc" placeholder="Пятёрочка, АЗС, и т.д.">
+    <label>Источник (для дохода)</label>
+    <input type="text" id="tx-source" placeholder="Зарплата, фриланс, подработка...">
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('finance-modal')">Отмена</button>
+      <button class="btn btn-primary" onclick="addTransaction()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+// ── ЗАГРУЗКА ──
+async function loadBoard() {
+  const res = await fetch('/api/tasks');
+  const tasks = await res.json();
+  const cols = ['надо','в работе','готово','отложено'];
+  cols.forEach(col => {
+    const el = document.getElementById('col-' + col);
+    const count = document.getElementById('count-' + col);
+    const colTasks = tasks.filter(t => t.column_name === col);
+    count.textContent = colTasks.length;
+    el.innerHTML = colTasks.map(t => renderTask(t)).join('');
+  });
+}
+
+async function loadFinance() {
+  const res = await fetch('/api/finance/summary');
+  const f = await res.json();
+  document.getElementById('finance-income').textContent = formatMoney(f.income);
+  document.getElementById('finance-expense').textContent = formatMoney(f.expense);
+  document.getElementById('finance-expense-count').textContent = f.by_category.length + ' категорий';
+  document.getElementById('finance-net').textContent = formatMoney(f.net);
+  document.getElementById('header-balance').textContent = formatMoney(f.balance);
+  
+  // Бюджеты
+  const budgetHtml = f.budgets.map(b => {
+    const spent = (f.by_category.find(c => c.category === b.category) || {}).total || 0;
+    const pct = b.monthly_limit > 0 ? Math.min(100, (spent / b.monthly_limit) * 100) : 0;
+    const cls = pct > 100 ? 'over' : pct > 80 ? 'warning' : 'under';
+    return `<div class="budget-bar">
+      <div class="budget-bar-label">
+        <span>${b.category}</span>
+        <span>${formatMoney(spent)} / ${formatMoney(b.monthly_limit)}</span>
+      </div>
+      <div class="budget-bar-track">
+        <div class="budget-bar-fill ${cls}" style="width:${Math.min(100,pct)}%;background:${pct > 100 ? '#dc2626' : pct > 80 ? '#f59e0b' : b.color}"></div>
+      </div>
+    </div>`;
+  }).join('') || '<p style="font-size:13px;color:var(--on-surface-variant)">Бюджеты не настроены. Добавьте вручную через API.</p>';
+  document.getElementById('budget-bars').innerHTML = budgetHtml;
+}
+
+async function loadTransactions() {
+  const res = await fetch('/api/transactions?limit=10');
+  const tx = await res.json();
+  document.getElementById('transactions-list').innerHTML = tx.map(t => `
+    <tr>
+      <td>${t.date}</td>
+      <td><span class="cat-badge">${t.category}</span></td>
+      <td>${t.description || t.source || '—'}</td>
+      <td class="${t.type === 'income' ? 'income-label' : 'expense-label'}">
+        ${t.type === 'income' ? '+' : '-'}${formatMoney(t.amount)}
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function loadAdvice() {
+  const res = await fetch('/api/advice');
+  const d = await res.json();
+  const el = document.getElementById('advice-list');
+  if (d.advice.length === 0) {
+    el.innerHTML = '<div class="advice-item">✨ Пока нет советов. Добавь задачи и транзакции!</div>';
+  } else {
+    el.innerHTML = d.advice.map(a => `<div class="advice-item">${a}</div>`).join('');
+  }
+}
+
+function renderTask(t) {
+  const isOverdue = t.due_date && t.due_date < new Date().toISOString().split('T')[0] && ['надо','в работе'].includes(t.column_name);
+  return `<div class="task-card" onclick="openEditTask(${t.id})" draggable="true"
+              ondragstart="dragStart(event,'${t.column_name}',${t.id})"
+              ondrop="dropTask(event,'${t.column_name}',${t.id})"
+              ondragover="event.preventDefault()">
+    <div class="task-title">${escHtml(t.title)}</div>
+    <div class="task-meta">
+      <span class="task-priority priority-${t.priority}">${t.priority === 'high' ? '🔥' : t.priority === 'low' ? '🕐' : '•'} ${t.priority === 'high' ? 'Высокий' : t.priority === 'low' ? 'Низкий' : 'Средний'}</span>
+      ${t.is_finance ? `<span class="finance-tag">💰 ${formatMoney(t.finance_amount)}</span>` : ''}
+      ${t.due_date ? `<span class="${isOverdue ? 'task-overdue' : 'task-due'}">${isOverdue ? '⚠️' : '📅'} ${t.due_date}</span>` : ''}
+    </div>
+    <button class="delete-btn" onclick="event.stopPropagation();deleteTask(${t.id})">✕</button>
+  </div>`;
+}
+
+// ── DRAG & DROP ──
+let dragData = null;
+function dragStart(e, col, id) { dragData = {col, id}; }
+async function dropTask(e, targetCol, targetId) {
+  if (!dragData || dragData.id === targetId) return;
+  await fetch(`/api/tasks/${dragData.id}/move?column=${targetCol}`, {method:'POST'});
+  dragData = null;
+  loadBoard();
+  loadAdvice();
+}
+document.querySelectorAll('.column').forEach(col => {
+  col.addEventListener('drop', async function(e) {
+    e.preventDefault();
+    if (!dragData) return;
+    const targetCol = this.dataset.col;
+    await fetch(`/api/tasks/${dragData.id}/move?column=${targetCol}`, {method:'POST'});
+    dragData = null;
+    loadBoard();
+    loadAdvice();
+  });
+  col.addEventListener('dragover', e => e.preventDefault());
+});
+
+// ── CRUD ──
+async function quickAdd() {
+  const title = document.getElementById('quick-title').value.trim();
+  if (!title) return;
+  const column = document.getElementById('quick-column').value;
+  const priority = document.getElementById('quick-priority').value;
+  await fetch('/api/tasks', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({title, column_name: column, priority})
+  });
+  document.getElementById('quick-title').value = '';
+  document.getElementById('quick-title').focus();
+  loadBoard();
+  loadAdvice();
+}
+
+document.getElementById('quick-title').addEventListener('keydown', e => {
+  if (e.key === 'Enter') quickAdd();
+});
+
+async function deleteTask(id) {
+  if (!confirm('Удалить задачу?')) return;
+  await fetch('/api/tasks/' + id, {method:'DELETE'});
+  loadBoard();
+  loadAdvice();
+}
+
+// ── EDIT MODAL ──
+let currentEditId = null;
+async function openEditTask(id) {
+  currentEditId = id;
+  const res = await fetch('/api/tasks');
+  const tasks = await res.json();
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('edit-id').value = t.id;
+  document.getElementById('edit-title').value = t.title;
+  document.getElementById('edit-description').value = t.description;
+  document.getElementById('edit-column').value = t.column_name;
+  document.getElementById('edit-priority').value = t.priority;
+  document.getElementById('edit-due').value = t.due_date;
+  document.getElementById('edit-category').value = t.category;
+  document.getElementById('edit-isfinance').value = t.is_finance;
+  document.getElementById('edit-finance-amount').value = t.finance_amount;
+  document.getElementById('task-modal-title').textContent = '✏️ ' + t.title;
+  document.getElementById('task-modal').classList.add('active');
+}
+
+async function saveEditTask() {
+  const id = document.getElementById('edit-id').value;
+  await fetch('/api/tasks/' + id, {
+    method: 'PUT',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      title: document.getElementById('edit-title').value,
+      description: document.getElementById('edit-description').value,
+      column_name: document.getElementById('edit-column').value,
+      priority: document.getElementById('edit-priority').value,
+      due_date: document.getElementById('edit-due').value,
+      category: document.getElementById('edit-category').value,
+      is_finance: parseInt(document.getElementById('edit-isfinance').value),
+      finance_amount: parseFloat(document.getElementById('edit-finance-amount').value) || 0
+    })
+  });
+  closeModal('task-modal');
+  loadBoard();
+  loadAdvice();
+}
+
+async function deleteEditTask() {
+  if (!confirm('Удалить задачу?')) return;
+  const id = document.getElementById('edit-id').value;
+  await fetch('/api/tasks/' + id, {method:'DELETE'});
+  closeModal('task-modal');
+  loadBoard();
+  loadAdvice();
+}
+
+// ── FINANCE ──
+function openFinanceModal() {
+  document.getElementById('finance-modal').classList.add('active');
+}
+
+async function addTransaction() {
+  const type = document.getElementById('tx-type').value;
+  const amount = parseFloat(document.getElementById('tx-amount').value);
+  const category = document.getElementById('tx-category').value;
+  const desc = document.getElementById('tx-desc').value;
+  const source = document.getElementById('tx-source').value;
+  if (!amount || amount <= 0) { alert('Введите сумму'); return; }
+  
+  await fetch('/api/transactions', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({type, amount, category, description: desc, source})
+  });
+  closeModal('finance-modal');
+  document.getElementById('tx-amount').value = '';
+  document.getElementById('tx-desc').value = '';
+  document.getElementById('tx-source').value = '';
+  loadFinance();
+  loadTransactions();
+  loadAdvice();
+}
+
+// ── MODAL UTILS ──
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => {
+    if (e.target === m) m.classList.remove('active');
+  });
+});
+
+// ── HELPERS ──
+function formatMoney(n) {
+  if (!n) return '0 ₽';
+  return Math.round(n).toLocaleString('ru-RU') + ' ₽';
+}
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ── KEYBOARD SHORTCUT (Enter в поле добавления транзакции) ──
+document.getElementById('tx-amount').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTransaction();
+});
+
+// ── INIT ──
+loadBoard();
+loadFinance();
+loadTransactions();
+loadAdvice();
+
+// Автообновление каждые 60 секунд
+setInterval(() => { loadBoard(); loadFinance(); loadAdvice(); }, 60000);
+</script>
+</body>
+</html>

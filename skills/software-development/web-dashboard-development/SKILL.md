@@ -738,6 +738,193 @@ Each content section needs `scroll-margin-top` to offset the fixed header:
 }
 ```
 
+## Simple Python API + systemd (no Caddy)
+
+For lightweight dashboards that don't need a reverse proxy, serve FastAPI directly via uvicorn on a bare port with systemd.
+
+### Pattern
+
+```python
+# main.py — single-file FastAPI
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+
+app = FastAPI(title="Simple Dashboard")
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+# Serve frontend
+app.mount("/", StaticFiles(directory="static", html=True), name="frontend")
+
+if __name__ == '__main__':
+    import uvicorn
+    uvicorn.run(app, host='0.0.0.0', port=7777)
+```
+
+### systemd service
+
+```ini
+[Unit]
+Description=Dashboard — Python API
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/dashboard
+ExecStart=/usr/bin/python3 -m uvicorn main:app --host 0.0.0.0 --port 7777
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+# Install
+cp dashboard.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable dashboard.service
+systemctl start dashboard.service
+
+# Verify
+curl -s http://localhost:7777/api/health
+```
+
+### Project structure
+
+```
+/opt/dashboard/
+├── main.py              # FastAPI app
+├── database.py          # SQLite helpers
+├── requirements.txt
+├── static/
+│   └── index.html       # Single-page frontend
+└── .env                 # Config
+```
+
+### Pitfalls
+
+- **No Caddy means direct port exposure** — ensure the port is free (ss -tlnp | grep PORT) and not conflicting with other services
+- **uvicorn single process** — for high traffic, add workers: `uvicorn main:app --workers 4` or use gunicorn
+- **Static files path** — FastAPI's StaticFiles mounts at root; if your API routes conflict with file names, use a path prefix: `app.mount("/static", StaticFiles(directory="static"), name="static")` and serve HTML at `/` manually
+
+## Telegram Bot + Dashboard Backend Integration
+
+Pattern for connecting a Telegram bot (aiogram) to a FastAPI dashboard backend, with NLP and vision capabilities.
+
+### Architecture
+
+```
+Telegram user ↔ aiogram Bot ↔ FastAPI API (port 7777) ↔ SQLite
+                              ↕
+                         DeepSeek (NLP) / Gemini (Vision)
+```
+
+### Bot structure
+
+```
+bot-project/
+├── main.py          # aiogram: dispatcher, handlers, commands
+├── config.py        # BOT_TOKEN, API keys, GROUP_ID
+├── nlp.py           # DeepSeek API — parse free-text intent
+├── vision.py        # Gemini Flash — scan receipts from photos
+├── Dockerfile
+└── docker-compose.yml
+```
+
+### NLP pattern (DeepSeek)
+
+Use DeepSeek Chat (cheap, ~$0.14/M tokens) to parse free-form text into structured intents:
+
+```python
+async def parse_message(text: str) -> dict:
+    """Определяет намерение пользователя"""
+    response = await openai_post(
+        model="deepseek-chat",
+        system_prompt="Ты — ассистент. Определи тип: task|transaction|question|reminder. Верни JSON.",
+        user_message=text,
+        temperature=0.1
+    )
+    return json.loads(parse_json_from_response(response))
+```
+
+Return JSON shapes:
+- `{"type": "transaction", "data": {"is_expense": true, "amount": 3500, "category": "продукты", ...}}`
+- `{"type": "task", "data": {"title": "Купить лампочки", "priority": "medium", "due_date": ""}}`
+- `{"type": "question", "data": {"question": "сколько денег?"}}`
+
+### Vision pattern (Gemini Flash — free tier)
+
+Use Google Gemini Flash for receipt scanning. Free tier: 60 RPM, handles daily receipt volume easily.
+
+```python
+async def scan_receipt(image_bytes: bytes) -> dict:
+    image_b64 = base64.b64encode(image_bytes).decode()
+    response = await google_post(
+        url="https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+        payload={
+            "contents": [{"parts": [
+                {"text": "Распознай чек. Верни JSON со store, amount, items[], category"},
+                {"inline_data": {"mime_type": "image/jpeg", "data": image_b64}}
+            ]}]
+        }
+    )
+    return parse_json(response)
+```
+
+### Quick command recognition (no LLM needed)
+
+For common questions, use keyword matching before calling the LLM — saves tokens and latency:
+
+```python
+lower = text.lower()
+if any(q in lower for q in ["сколько денег", "мой баланс"]):
+    return await show_balance()
+if "могу" in lower and "купить" in lower:
+    return await analyze_purchase(text)
+```
+
+### Fallback chaining
+
+If DeepSeek API is down (common — see [DeepSeek Status](https://status.deepseek.com)), fall back to:
+1. Gemini Flash (for both NLP and vision)
+2. Keyword-based rules (for basic commands)
+3. "Не понял, попробуй написать проще" message
+
+Log which provider was used for observability.
+
+### Docker deployment
+
+```dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+CMD ["python3", "main.py"]
+```
+
+```yaml
+version: '3'
+services:
+  bot:
+    build: .
+    env_file: .env
+    restart: always
+    network_mode: host  # to reach localhost:7777
+```
+
+### Free/cheap API keys
+
+| Provider | Cost | Limit | Setup |
+|----------|------|-------|-------|
+| DeepSeek | ~$0.14/M tokens | 500M free on registration | platform.deepseek.com/api_keys |
+| Gemini Flash | Free | 60 RPM, 1000/day | aistudio.google.com/apikey |
+| Telegram Bot | Free | Unlimited | @BotFather |
+
 ## File Locations
 
 | File | Path | Purpose |

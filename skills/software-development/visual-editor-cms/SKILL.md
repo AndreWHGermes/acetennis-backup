@@ -1,13 +1,24 @@
 ---
 name: visual-editor-cms
 description: |-
-  Build a mini CMS with a visual editor (GrapesJS) + PHP API + JSON storage.
-  Covers: architecture (sections data model, CRUD API), GrapesJS integration
-  with custom site CSS, build pipeline (JSON → static HTML), Docker deployment,
-  and critical pitfalls (single-threaded PHP, base64 file corruption).
+  Build a mini CMS with a visual editor: GrapesJS-based section editor OR
+  SortableJS-based page builder (Section→Column→Block architecture).
+  Covers: PHP API + JSON storage, CRUD API, Docker deployment,
+  custom vanilla JS editor with nested container blocks (Section, Columns,
+  Cards (single container with children), Grid, Accordion), SortableJS with forceFallback for stable
+  cross-container drag-and-drop, container-based block model
+  (CONTAINER_TYPES/LEAF_TYPES), 6-dot drag handles (always visible, 44px),
+  inline editing (contenteditable), floating navigator toggle (≡ Nav button),
+  auth gate with dev-mode toggle (DEV_MODE constant),
+  Cyrillic slug transliteration, and critical pitfalls
+  (PHP-JS escaping, recursive findBlockById, API block overwrite).
   NOT about WordPress (see wordpress-ops) or page-builder evaluation
-  (see page-builder-selection). This is a from-scratch CMS.
-tags: [grapesjs, php, cms, docker, json-storage, visual-editor, static-site, config, icon-fallback, dnd, lucide, pitfalls, categories, colors, callouts, custom-components, accordion]
+  (see page-builder-selection). This is a from-scratch CMS/editor.
+tags: [grapesjs, sortablejs, php, cms, docker, json-storage, visual-editor,
+  static-site, config, icon-fallback, dnd, lucide, pitfalls, categories,
+  colors, callouts, custom-components, accordion, vanilla-js, inline-editing,
+  drag-handle, floating-navigator, section-column-block, container-model,
+  force-fallback, transliteration, nested-sortable]
 ---
 
 # Visual Editor CMS — мини-CMS с GrapesJS + PHP
@@ -1515,6 +1526,29 @@ curl -s -b /tmp/cookies.txt http://localhost/start/api/sections.php | head -5
 
 **Где `.htaccess` с `Deny from all` уместен:** только в `data/` (блокирует прямой HTTP-доступ к JSON), не в `api/`.
 
+### 🚨 PHP json_encode экранирует `/` → `\/` — блокирует XSS инжекцию через page data
+
+**Симптом:** Попытка внедрить `</script><script>...</script>` через content блока не срабатывает. Код есть в HTML (curl показывает), но не выполняется в браузере.
+
+**Причина:** `json_encode()` экранирует forward slash по умолчанию. В HTML:
+```html
+<script>const PAGE_DATA = {"content":"<\/script><script>...</script>"};</script>
+```
+HTML-парсер видит `<\/script>` и НЕ закрывает script-тег. Инжекция невозможна.
+
+**Диагностика:**
+```bash
+curl -sL "http://host:port/editor/?page=test" | grep -o 'test/abc'
+# Если показывает test\/abc — слеши экранируются
+```
+
+### 🚨 API slug sanitisation — path traversal невозможен
+
+API `/api/pages?action=save&slug=../../js/editor`:
+- Slug фильтруется `[^a-z0-9-_]` — точки, слеши, `.php`/`.js` вырезаются
+- Файл всегда сохраняется как `data/pages/{sanitized}.json`
+- Единственный способ обновить editor.js — прямой доступ к файловой системе (SSH, docker exec)
+
 ## Reference files
 
 - `references/custom-grapesjs-components.md` — кастомные GrapesJS компоненты: иерархия, isComponent, defaults, canvasCss, inline editing
@@ -1522,6 +1556,7 @@ curl -s -b /tmp/cookies.txt http://localhost/start/api/sections.php | head -5
 - `references/toast-lucide-refactoring.md` — полный паттерн замены emoji на Lucide в тостах (toast textContent→innerHTML, createIcons после каждого вызова)
 - `references/cms-session-20260701.md` — заметки по CMS-сессии (CSS unicode, JS escaping, DnD баги, config system)
 - `references/booking-contacts-links.md` — протокол проверки и починки ссылок на бронирование/контакты во всех секциях
+- `references/elementor-inspired-custom-editor.md` — архитектура и UX-паттерны для кастомного редактора на SortableJS (замена GrapesJS): section→column→block, inline editing, widget panel, auth gate с dev-mode
 
 ## Related skills
 

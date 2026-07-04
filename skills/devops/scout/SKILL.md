@@ -67,12 +67,15 @@ When the user asks to "исследуй готовые решения" / "изу
 
 5. **Hermes version check**:
    ```bash
-   # Установленная версия (через pip или git)
-   pip show hermes-agent 2>/dev/null | grep Version || git log -1 --format="%H %ai" 2>/dev/null
+   # Установленная версия (через pip, uv, или git)
+   uv pip show hermes-agent 2>/dev/null | grep Version || \
+     pip show hermes-agent 2>/dev/null | grep Version || \
+     (cd /opt/data && git log -1 --format="%H %ai") 2>/dev/null
    # Последний релиз
    curl -s "https://api.github.com/repos/NousResearch/hermes-agent/releases/latest"
    ```
    Сообщить, если установленная версия отстаёт от последнего релиза.
+   ⚠️ `hermes --version` часто недоступен (Hermes установлен из git-репозитория, не через pip). Используй `cd /opt/data && git log -1` явно.
 
 6. **Claude Code version check**:
    ```bash
@@ -224,7 +227,31 @@ When the user asks to research ready-made tools/solutions for a specific problem
 5. **Present findings in TWO layers:**
    - **Layer 1 (первым сообщением):** простыми словами — что за программа, зачем нужна, одним абзацем. Без технических деталей.
    - **Layer 2:** таблица сравнения кандидатов с оценками, плюсами/минусами.
-   - **Layer 3 (если есть победитель):** показать пользователю как это выглядит — скриншоты через browser_navigate + browser_vision или ссылка на демо.\n\n   **Методология поиска:** см. `references/github-search-methodology.md` — систематические запросы, оценка звёзд/живучести, таблица сравнения.\n\n### User preferences for reporting (Андрей)
+   - **Layer 3 (если есть победитель):** показать пользователю как это выглядит — скриншоты через browser_navigate + browser_vision или ссылка на демо.\n\n   **Методология поиска:** см. `references/github-search-methodology.md` (обновлено 2026-07-03 — добавлены 4 рабочих запроса для Daily Cron) — систематические запросы, оценка звёзд/живучести, таблица сравнения.\n\n### LifeOS / personal-finance research (2026-07-03 addition)
+
+When the user asks for "life management" or "lifeos" or "personal agent for finances":
+
+1. **Ключевые поисковые запросы** (GitHub API):
+   - `life+management+system+dashboard`
+   - `personal+task+manager+self-hosted`
+   - `personal+finance+task+manager`
+   - `second+brain+self-hosted+dashboard`
+   - `lifeos+dashboard`
+
+2. **Прямые проверки** (известные проекты, eval by stars):
+   - go-vikunja/vikunja — task manager, Go, 4649⭐
+   - makeplane/plane — команды, не личное
+   - AppFlowy-IO/AppFlowy — Notion-like, тяжелый
+   - toeverything/AFFiNE — знания, не задачи
+   - actualbudget/actual-server — только финансы
+   - firefly-iii/firefly-iii — PHP, только финансы
+   - danielsyauqi/Seeder — MCP сервер! Задачи, нет финансов, 66⭐
+   - atomantic/PortOS — дашборд разработчика
+   - lennartduerr/personal-ai-os — Hermes-based blueprint
+
+3. **Вывод**: готового «всё в одном» не существует. Лучший вариант — свой FastAPI + SQLite дашборд (см. skill `personal-life-management-system`). Seeder интересен из-за встроенного MCP сервера, но не покрывает финансы.
+
+### User preferences for reporting (Андрей)
 
 - Начинай с **простого объяснения** — как будто рассказываешь не-программисту. "Это как Word в браузере", "как WordPress без базы данных".
 - Если пользователь просит "объясни простыми словами" — **не углубляйся в технику**, дай бытовую аналогию.

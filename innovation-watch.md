@@ -1,5 +1,33 @@
 # Innovation Watch — найденные инструменты и подходы
 
+## [2026-07-03] — GitHub (Agent Orchestration / Mobile)
+
+**Что:** paseo — Orchestrate multiple coding agents from desktop and mobile
+**Источник:** https://github.com/getpaseo/paseo
+**Суть:** TypeScript (9667⭐, лицензия другая). Оркестрация множества кодинг-агентов с десктопа и мобильных устройств (iOS/Android). Поддерживает Hermes, Claude Code, Codex, Copilot, OpenCode. Свежий коммит от 3 июля 2026. Сайт: paseo.sh
+**Применимость к БМ:** Прямая альтернатива multi-agent-router и multi-agent-system, но с мобильным клиентом. BM управляет агентами через Telegram — paseo дал бы нативный UI для оркестрации. 9.6k⭐ — активно растущий проект.
+
+## [2026-07-03] — GitHub (AI OS / Persistent Memory)
+
+**Что:** Athena-Public — The Linux OS for AI Agents
+**Источник:** https://github.com/winstonkoh87/Athena-Public
+**Суть:** Python (513⭐, MIT). Персистентная память, структурированное рассуждение и управляемая автономия для любых LLM. Шаблонный репозиторий (template). Обновлён 2 июля 2026.
+**Применимость к БМ:** Концепция «ОС для AI-агентов» пересекается с architecture BM — persistent memory, structured reasoning, governed autonomy. Меньше звёзд, но Python-стек — можно адаптировать компоненты.
+
+## [2026-07-03] — GitHub (MCP Ecosystem)
+
+**Что:** Awesome-MCP-ZH — MCP curated list in Chinese
+**Источник:** https://github.com/yzfly/Awesome-MCP-ZH
+**Суть:** Markdown-каталог (7387⭐, MIT). MCP servers, clients, hosts, tools — на китайском. Активно обновляется (2 июля 2026).
+**Применимость к БМ:** Удобный справочник MCP-серверов для BM. BM активно использует MCP (Yonote API, vision). Этот каталог поможет находить новые MCP-интеграции быстрее.
+
+## [2026-07-03] — GitHub (Deep Research / MCP)
+
+**Что:** deep-research — Use any LLM for Deep Research (SSE + MCP server)
+**Источник:** https://github.com/u14app/deep-research
+**Суть:** JavaScript (4630⭐, MIT). Deep Research с поддержкой любых LLM через SSE API и MCP-сервер. DeepSeek support. 1054 forks.
+**Применимость к БМ:** BM регулярно проводит исследования рынка и конкурентов (scout). Deep-research как MCP-сервер может дать готовый pipeline для глубокого исследования. Мульти-LLM — можно подключить DeepSeek V4 Flash.
+
 ## [2026-06-28] — GitHub (Hermes ecosystem)
 
 **Что:** hermes-studio — Web dashboard for Hermes Agent

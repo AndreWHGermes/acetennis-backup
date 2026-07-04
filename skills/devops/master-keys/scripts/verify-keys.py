@@ -5,9 +5,9 @@ Usage: python3 verify-keys.py
 Output: KEY_NAME|STATUS lines, suitable for parsing and reporting.
 
 Covers: DeepSeek, OpenRouter, Telegram @GermesMCP_bot, SMTP anres87,
-        Reg.ru API, Kie.ai standard+extended, TokenDance, Gemini, Google OAuth.
-Not covered (require vault server for full tokens): EastAI ea01, tg_office,
-        GitHub PATs.
+        Reg.ru API, Kie.ai standard+extended, TokenDance, Gemini, Google OAuth,
+        GitHub gh02 (from keys.json).
+Not covered (require vault server for full tokens): EastAI ea01, tg_office.
 """
 import urllib.request, urllib.error, json, ssl, smtplib, os, sys, subprocess
 from datetime import datetime, timezone
@@ -246,6 +246,27 @@ try:
         results['google_oauth_magilanss'] = 'UNKNOWN: no expiry field'
 except Exception as e:
     results['google_oauth_magilanss'] = f'FAIL: {str(e)[:100]}'
+
+# === 11. GitHub PAT (gh02 from keys.json — full key despite terminal masking) ===
+try:
+    with open('/opt/data/vault/keys.json', 'rb') as f:
+        vault_data = json.loads(f.read())
+    gh_key = vault_data.get('gh02', {}).get('key', '')
+    if gh_key and len(gh_key) >= 20 and '***' not in gh_key:
+        req = urllib.request.Request('https://api.github.com/user',
+            headers={'Authorization': 'Bearer ' + gh_key, 'Accept': 'application/vnd.github+json'})
+        resp = urllib.request.urlopen(req, timeout=15, context=ctx)
+        gh_data = json.loads(resp.read())
+        results['github_gh02'] = 'OK 200 | user=' + gh_data.get('login', '?')
+    else:
+        results['github_gh02'] = 'SKIP: key not found or truncated in keys.json'
+except urllib.error.HTTPError as e:
+    body = e.read().decode()[:200]
+    results['github_gh02'] = 'FAIL: HTTP ' + str(e.code) + ' | ' + body
+except FileNotFoundError:
+    results['github_gh02'] = 'SKIP: /opt/data/vault/keys.json not found'
+except Exception as e:
+    results['github_gh02'] = 'FAIL: ' + str(e)[:100]
 
 # === OUTPUT ===
 for k in sorted(results.keys()):

@@ -4,7 +4,7 @@ description: |-
   Iterative landing page design with multi-agent workflow: Scout research → audience analysis → color palette → image sourcing/compression → HTML with contrast rules → Caddy deployment → Critic review → feedback loop.
   NOT about generic HTML/CSS — this is the full DESIGN-LED pipeline: research-driven palette, image-first layout, multi-round refinement.
 tags: [design, landing-page, web-design, color-scheme, images, caddy, deployment]
-related_skills: [image-sourcing, multi-agent-system, web-dashboard-development, vision-provider-configuration]
+related_skills: [image-sourcing, multi-agent-system, web-dashboard-development, vision-provider-configuration, design-quality-protocol]
 ---
 
 # Landing Page Design — Iterative pipeline
@@ -14,6 +14,8 @@ related_skills: [image-sourcing, multi-agent-system, web-dashboard-development, 
 Полный конвейер создания лендинга от исследования до деплоя по Design Quality Standards v1.0. Работает через мультиагентную систему (Scout → Designer → Chief Programmer → Critic).
 
 **Design Quality Standards v1.0 в силе.** Перед началом работы загрузить `design-quality-standards` skill для: Reference Discovery (20 референсов), Design DNA, 50-балльной Critic системы, антипаттернов, Conversion First Design.
+
+**Material 3 Design Tokens — обязательно.** Все цвета, отступы, тени и скругления использовать через `var(--md-*)` из `design-tokens.css`. Набор токенов и протокол агентов — в skill `design-quality-protocol`.
 
 ## When to use this skill
 
@@ -578,7 +580,11 @@ http://:8087 {
 
 #### Critic Review
 
-Перед показом пользователю:
+Перед показом пользователю запустить автоматическую проверку:
+```bash
+python3 /opt/data/skills/design/design-quality-protocol/scripts/critic.py /путь/к/index.html
+```
+
 1. ✅ Проверить HTTP 200 на всех ресурсах (HTML + каждое изображение)
 2. ✅ Проверить структуру: все ли секции видны в DOM
 3. ✅ Измерить скорость загрузки (`curl -w '%{time_total}'`)

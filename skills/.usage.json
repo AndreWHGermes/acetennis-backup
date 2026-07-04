@@ -238,13 +238,13 @@
     "created_at": "2026-07-02T11:29:34.705076+00:00",
     "created_by": null,
     "last_patched_at": "2026-07-02T15:31:42.583318+00:00",
-    "last_used_at": "2026-07-02T15:31:25.900202+00:00",
-    "last_viewed_at": "2026-07-02T15:31:25.894514+00:00",
+    "last_used_at": "2026-07-03T20:57:25.058930+00:00",
+    "last_viewed_at": "2026-07-03T20:57:25.055287+00:00",
     "patch_count": 46,
     "pinned": false,
     "state": "active",
-    "use_count": 44,
-    "view_count": 44
+    "use_count": 46,
+    "view_count": 46
   },
   "codebase-inspection": {
     "archived_at": null,
@@ -337,6 +337,19 @@
     "use_count": 1,
     "view_count": 1
   },
+  "custom-visual-editor": {
+    "archived_at": null,
+    "created_at": "2026-07-03T15:36:51.646129+00:00",
+    "created_by": "agent",
+    "last_patched_at": "2026-07-03T21:52:28.610423+00:00",
+    "last_used_at": "2026-07-03T21:52:17.955270+00:00",
+    "last_viewed_at": "2026-07-03T21:52:17.951461+00:00",
+    "patch_count": 2,
+    "pinned": false,
+    "state": "active",
+    "use_count": 2,
+    "view_count": 2
+  },
   "daily-cron-reporting": {
     "archived_at": null,
     "created_at": "2026-06-26T04:16:55.893799+00:00",
@@ -376,31 +389,44 @@
     "use_count": 3,
     "view_count": 3
   },
+  "design-quality-protocol": {
+    "archived_at": null,
+    "created_at": "2026-07-03T11:05:29.808107+00:00",
+    "created_by": null,
+    "last_patched_at": "2026-07-03T11:48:47.837051+00:00",
+    "last_used_at": "2026-07-03T18:07:27.158977+00:00",
+    "last_viewed_at": "2026-07-03T18:07:27.153818+00:00",
+    "patch_count": 6,
+    "pinned": false,
+    "state": "active",
+    "use_count": 5,
+    "view_count": 5
+  },
   "design-quality-standards": {
     "archived_at": null,
     "created_at": "2026-06-24T15:00:49.495884+00:00",
     "created_by": "agent",
-    "last_patched_at": "2026-06-27T16:07:24.882850+00:00",
-    "last_used_at": "2026-06-29T10:00:41.156443+00:00",
-    "last_viewed_at": "2026-06-29T10:00:41.151489+00:00",
-    "patch_count": 19,
+    "last_patched_at": "2026-07-03T11:05:38.118284+00:00",
+    "last_used_at": "2026-07-03T11:04:53.601493+00:00",
+    "last_viewed_at": "2026-07-03T11:04:53.597342+00:00",
+    "patch_count": 20,
     "pinned": false,
     "state": "active",
-    "use_count": 20,
-    "view_count": 20
+    "use_count": 21,
+    "view_count": 21
   },
   "design-quality-system": {
     "archived_at": null,
     "created_at": "2026-06-24T20:27:08.360917+00:00",
     "created_by": "agent",
-    "last_patched_at": "2026-06-25T23:08:58.123257+00:00",
-    "last_used_at": "2026-06-26T13:30:20.008941+00:00",
-    "last_viewed_at": "2026-06-26T13:30:20.000182+00:00",
-    "patch_count": 3,
+    "last_patched_at": "2026-07-03T11:05:12.311367+00:00",
+    "last_used_at": "2026-07-03T11:04:53.564075+00:00",
+    "last_viewed_at": "2026-07-03T11:04:53.541964+00:00",
+    "patch_count": 5,
     "pinned": false,
     "state": "active",
-    "use_count": 9,
-    "view_count": 9
+    "use_count": 10,
+    "view_count": 10
   },
   "devops/agent-profile-management": {
     "archived_at": null,
@@ -615,13 +641,13 @@
     "created_at": "2026-06-25T08:35:49.091333+00:00",
     "created_by": null,
     "last_patched_at": "2026-06-29T03:12:24.114854+00:00",
-    "last_used_at": "2026-06-29T03:11:48.953727+00:00",
-    "last_viewed_at": "2026-06-29T03:11:48.950433+00:00",
+    "last_used_at": "2026-07-04T03:00:22.910199+00:00",
+    "last_viewed_at": "2026-07-04T03:00:22.906496+00:00",
     "patch_count": 9,
     "pinned": false,
     "state": "active",
-    "use_count": 10,
-    "view_count": 10
+    "use_count": 11,
+    "view_count": 11
   },
   "google-workspace": {
     "archived_at": null,
@@ -641,13 +667,13 @@
     "created_at": "2026-07-01T13:22:07.819081+00:00",
     "created_by": "agent",
     "last_patched_at": "2026-07-02T15:36:37.685124+00:00",
-    "last_used_at": "2026-07-02T15:35:54.835451+00:00",
-    "last_viewed_at": "2026-07-02T15:35:54.827625+00:00",
+    "last_used_at": "2026-07-03T15:43:50.165606+00:00",
+    "last_viewed_at": "2026-07-03T15:43:50.161398+00:00",
     "patch_count": 23,
     "pinned": false,
     "state": "active",
-    "use_count": 61,
-    "view_count": 61
+    "use_count": 63,
+    "view_count": 63
   },
   "gutenberg-block-development": {
     "archived_at": null,
@@ -719,13 +745,13 @@
     "created_at": "2026-06-26T11:24:52.160204+00:00",
     "created_by": null,
     "last_patched_at": null,
-    "last_used_at": "2026-07-02T11:29:07.037522+00:00",
-    "last_viewed_at": "2026-07-02T11:29:07.032953+00:00",
+    "last_used_at": "2026-07-03T23:03:22.430473+00:00",
+    "last_viewed_at": "2026-07-03T23:03:22.422260+00:00",
     "patch_count": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 6,
-    "view_count": 6
+    "use_count": 9,
+    "view_count": 9
   },
   "hermes-agent-skill-authoring": {
     "archived_at": null,
@@ -744,14 +770,14 @@
     "archived_at": null,
     "created_at": "2026-06-22T11:24:41.350136+00:00",
     "created_by": null,
-    "last_patched_at": "2026-07-02T04:05:12.496433+00:00",
-    "last_used_at": "2026-07-03T04:06:46.304796+00:00",
-    "last_viewed_at": "2026-07-03T04:06:46.300852+00:00",
-    "patch_count": 48,
+    "last_patched_at": "2026-07-03T04:09:14.610051+00:00",
+    "last_used_at": "2026-07-04T04:04:19.020870+00:00",
+    "last_viewed_at": "2026-07-04T04:04:19.016626+00:00",
+    "patch_count": 51,
     "pinned": false,
     "state": "active",
-    "use_count": 55,
-    "view_count": 55
+    "use_count": 58,
+    "view_count": 58
   },
   "hermes-context-diagnostics": {
     "archived_at": null,
@@ -770,14 +796,14 @@
     "archived_at": null,
     "created_at": "2026-06-22T19:15:09.630929+00:00",
     "created_by": "agent",
-    "last_patched_at": "2026-06-28T09:24:46.336815+00:00",
-    "last_used_at": "2026-06-28T09:24:33.640982+00:00",
-    "last_viewed_at": "2026-06-28T09:24:33.626374+00:00",
-    "patch_count": 43,
+    "last_patched_at": "2026-07-03T10:49:13.169798+00:00",
+    "last_used_at": "2026-07-03T10:49:05.163383+00:00",
+    "last_viewed_at": "2026-07-03T10:49:05.159364+00:00",
+    "patch_count": 49,
     "pinned": false,
     "state": "active",
-    "use_count": 33,
-    "view_count": 33
+    "use_count": 36,
+    "view_count": 36
   },
   "hermes-platform-extension": {
     "archived_at": null,
@@ -939,14 +965,27 @@
     "archived_at": null,
     "created_at": "2026-06-24T14:52:39.438363+00:00",
     "created_by": "agent",
-    "last_patched_at": "2026-06-29T16:35:58.016425+00:00",
-    "last_used_at": "2026-06-29T16:36:01.143405+00:00",
-    "last_viewed_at": "2026-06-29T16:36:01.138566+00:00",
-    "patch_count": 58,
+    "last_patched_at": "2026-07-03T11:48:38.991022+00:00",
+    "last_used_at": "2026-07-03T11:47:46.942772+00:00",
+    "last_viewed_at": "2026-07-03T11:47:46.932872+00:00",
+    "patch_count": 61,
     "pinned": false,
     "state": "active",
-    "use_count": 47,
-    "view_count": 47
+    "use_count": 49,
+    "view_count": 49
+  },
+  "lifeos-assistant": {
+    "archived_at": null,
+    "created_at": "2026-07-03T21:20:46.428078+00:00",
+    "created_by": "agent",
+    "last_patched_at": null,
+    "last_used_at": null,
+    "last_viewed_at": null,
+    "patch_count": 0,
+    "pinned": false,
+    "state": "active",
+    "use_count": 0,
+    "view_count": 0
   },
   "linux-memory-diagnostics": {
     "archived_at": null,
@@ -1043,27 +1082,27 @@
     "archived_at": null,
     "created_at": "2026-06-26T03:07:33.795184+00:00",
     "created_by": "agent",
-    "last_patched_at": "2026-07-03T03:06:42.931184+00:00",
-    "last_used_at": "2026-07-03T03:06:24.853189+00:00",
-    "last_viewed_at": "2026-07-03T03:06:24.848738+00:00",
-    "patch_count": 40,
+    "last_patched_at": "2026-07-04T03:04:26.836263+00:00",
+    "last_used_at": "2026-07-04T03:04:29.853418+00:00",
+    "last_viewed_at": "2026-07-04T03:04:29.848248+00:00",
+    "patch_count": 44,
     "pinned": false,
     "state": "active",
-    "use_count": 28,
-    "view_count": 28
+    "use_count": 33,
+    "view_count": 33
   },
   "memory-hygiene": {
     "archived_at": null,
     "created_at": "2026-06-25T17:43:07.554266+00:00",
     "created_by": null,
-    "last_patched_at": "2026-07-03T03:10:29.863816+00:00",
-    "last_used_at": "2026-07-03T03:10:31.883049+00:00",
-    "last_viewed_at": "2026-07-03T03:10:31.879143+00:00",
-    "patch_count": 27,
+    "last_patched_at": "2026-07-04T03:02:34.794303+00:00",
+    "last_used_at": "2026-07-04T03:02:31.285584+00:00",
+    "last_viewed_at": "2026-07-04T03:02:31.281579+00:00",
+    "patch_count": 29,
     "pinned": false,
     "state": "active",
-    "use_count": 36,
-    "view_count": 29
+    "use_count": 39,
+    "view_count": 31
   },
   "model-selector": {
     "archived_at": null,
@@ -1208,6 +1247,19 @@
     "use_count": 0,
     "view_count": 0
   },
+  "page-builder-modular": {
+    "archived_at": null,
+    "created_at": "2026-07-03T21:51:47.671757+00:00",
+    "created_by": null,
+    "last_patched_at": "2026-07-03T21:52:38.774154+00:00",
+    "last_used_at": "2026-07-03T21:52:32.168967+00:00",
+    "last_viewed_at": "2026-07-03T21:52:32.165248+00:00",
+    "patch_count": 4,
+    "pinned": false,
+    "state": "active",
+    "use_count": 2,
+    "view_count": 2
+  },
   "page-builder-selection": {
     "archived_at": null,
     "created_at": "2026-06-24T22:37:21.301064+00:00",
@@ -1220,6 +1272,19 @@
     "state": "active",
     "use_count": 44,
     "view_count": 44
+  },
+  "personal-life-management-system": {
+    "archived_at": null,
+    "created_at": "2026-07-03T17:57:17.306910+00:00",
+    "created_by": "agent",
+    "last_patched_at": "2026-07-03T20:53:04.479623+00:00",
+    "last_used_at": "2026-07-03T20:52:17.562521+00:00",
+    "last_viewed_at": "2026-07-03T20:52:17.557317+00:00",
+    "patch_count": 8,
+    "pinned": false,
+    "state": "active",
+    "use_count": 3,
+    "view_count": 3
   },
   "petdex": {
     "archived_at": null,
@@ -1342,14 +1407,14 @@
     "archived_at": null,
     "created_at": "2026-06-23T18:05:27.072640+00:00",
     "created_by": "agent",
-    "last_patched_at": "2026-06-29T10:10:00.784744+00:00",
-    "last_used_at": "2026-07-02T09:00:27.567937+00:00",
-    "last_viewed_at": "2026-07-02T09:00:27.564784+00:00",
-    "patch_count": 27,
+    "last_patched_at": "2026-07-03T17:57:47.524087+00:00",
+    "last_used_at": "2026-07-03T20:51:54.600698+00:00",
+    "last_viewed_at": "2026-07-03T20:51:54.595265+00:00",
+    "patch_count": 31,
     "pinned": false,
     "state": "active",
-    "use_count": 30,
-    "view_count": 26
+    "use_count": 37,
+    "view_count": 33
   },
   "screenshot-analysis": {
     "archived_at": null,
@@ -1706,14 +1771,14 @@
     "archived_at": null,
     "created_at": "2026-07-01T22:09:13.597625+00:00",
     "created_by": null,
-    "last_patched_at": "2026-07-01T22:09:53.756448+00:00",
-    "last_used_at": "2026-07-01T22:09:13.606253+00:00",
-    "last_viewed_at": "2026-07-01T22:09:13.597819+00:00",
-    "patch_count": 1,
+    "last_patched_at": "2026-07-03T11:02:37.482964+00:00",
+    "last_used_at": "2026-07-03T11:02:25.504390+00:00",
+    "last_viewed_at": "2026-07-03T11:02:25.498874+00:00",
+    "patch_count": 2,
     "pinned": false,
     "state": "active",
-    "use_count": 1,
-    "view_count": 1
+    "use_count": 2,
+    "view_count": 2
   },
   "vault-key-management": {
     "archived_at": null,
@@ -1771,27 +1836,27 @@
     "archived_at": null,
     "created_at": "2026-07-01T13:41:36.437697+00:00",
     "created_by": "agent",
-    "last_patched_at": "2026-07-02T15:36:21.367148+00:00",
-    "last_used_at": "2026-07-02T15:35:54.838571+00:00",
-    "last_viewed_at": "2026-07-02T15:35:54.832674+00:00",
-    "patch_count": 154,
+    "last_patched_at": "2026-07-03T20:57:21.054939+00:00",
+    "last_used_at": "2026-07-03T20:56:51.321730+00:00",
+    "last_viewed_at": "2026-07-03T20:56:51.317077+00:00",
+    "patch_count": 168,
     "pinned": false,
     "state": "active",
-    "use_count": 153,
-    "view_count": 153
+    "use_count": 169,
+    "view_count": 169
   },
   "web-dashboard-development": {
     "archived_at": null,
     "created_at": "2026-06-23T15:23:40.575383+00:00",
     "created_by": "agent",
-    "last_patched_at": "2026-06-25T13:03:30.814372+00:00",
-    "last_used_at": "2026-06-26T08:08:48.575549+00:00",
-    "last_viewed_at": "2026-06-26T08:08:48.569870+00:00",
-    "patch_count": 33,
+    "last_patched_at": "2026-07-03T19:42:07.214577+00:00",
+    "last_used_at": "2026-07-03T19:41:30.007853+00:00",
+    "last_viewed_at": "2026-07-03T19:41:29.937476+00:00",
+    "patch_count": 34,
     "pinned": false,
     "state": "active",
-    "use_count": 23,
-    "view_count": 23
+    "use_count": 24,
+    "view_count": 24
   },
   "weights-and-biases": {
     "archived_at": null,
@@ -1811,13 +1876,13 @@
     "created_at": "2026-06-25T17:17:12.905109+00:00",
     "created_by": "agent",
     "last_patched_at": "2026-06-29T14:21:17.737521+00:00",
-    "last_used_at": "2026-06-29T14:21:21.278416+00:00",
-    "last_viewed_at": "2026-06-29T14:21:21.274764+00:00",
+    "last_used_at": "2026-07-03T10:39:25.510265+00:00",
+    "last_viewed_at": "2026-07-03T10:39:25.505138+00:00",
     "patch_count": 12,
     "pinned": false,
     "state": "active",
-    "use_count": 17,
-    "view_count": 17
+    "use_count": 18,
+    "view_count": 18
   },
   "wordpress-gutenberg-blocks": {
     "archived_at": null,
@@ -1888,14 +1953,14 @@
     "archived_at": null,
     "created_at": "2026-06-27T23:21:01.805030+00:00",
     "created_by": "agent",
-    "last_patched_at": "2026-07-02T23:11:21.549639+00:00",
-    "last_used_at": "2026-07-02T23:10:41.978837+00:00",
-    "last_viewed_at": "2026-07-02T23:10:41.971620+00:00",
-    "patch_count": 11,
+    "last_patched_at": "2026-07-03T23:19:16.496260+00:00",
+    "last_used_at": "2026-07-03T23:19:19.610249+00:00",
+    "last_viewed_at": "2026-07-03T23:19:19.606236+00:00",
+    "patch_count": 12,
     "pinned": false,
     "state": "active",
-    "use_count": 12,
-    "view_count": 12
+    "use_count": 14,
+    "view_count": 14
   },
   "youtube-content": {
     "archived_at": null,

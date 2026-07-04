@@ -90,6 +90,28 @@ curl -s -H "Authorization: token $GH_TOKEN" \
   "https://api.github.com/search/repositories?q=telegram+userbot+python&sort=stars&order=desc&per_page=10"
 ```
 
+## AI-агент экосистема — проверенные запросы (Daily Cron)
+
+Для ежедневного мониторинга AI-агент экосистемы (режим А скаута) используй **4 параллельных запроса**:
+
+```bash
+# 1. Hermes ecosystem — новые инструменты, форки, расширения
+curl -s "https://api.github.com/search/repositories?q=hermes+agent+AI&sort=stars&order=desc&per_page=10"
+
+# 2. AI-агенты и автоматизация (широкий поиск)
+curl -s "https://api.github.com/search/repositories?q=AI+agent+tool+OR+agent+framework+python+automation&sort=stars&order=desc&per_page=10"
+
+# 3. DeepSeek ecosystem — MCP servers, инструменты, утилиты
+curl -s "https://api.github.com/search/repositories?q=deepseek+agent+OR+deepseek+tool+OR+mcp+server&sort=stars&order=desc&per_page=10"
+
+# 4. Hermes UI/Desktop — веб-дашборды, десктоп-компаньоны
+curl -s "https://api.github.com/search/repositories?q=hermes+dashboard+OR+hermes+web+OR+hermes+desktop&sort=stars&order=desc&per_page=10"
+```
+
+**Порог фильтрации:** для результатов ≥50⭐ — получить детальную метадату через `/repos/{full_name}` (created_at, pushed_at, topics, language).
+
+**Данные запросы дают 300-2600 результатов в час.** Два прохода в день (утро/вечер) укладываются в лимит GitHub API без токена (60 req/hour), если не подгружать детали каждого репозитория.
+
 ## Ограничения
 
 - GitHub API без токена: 60 req/hour — быстро исчерпывается

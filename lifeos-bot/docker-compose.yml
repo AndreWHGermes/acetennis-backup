@@ -1,0 +1,7 @@
+version: '3'
+services:
+  lifeos-bot:
+    build: .
+    env_file: .env
+    restart: always
+    network_mode: host

@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Теннисная школа «Эйс» — Material 3 Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/design-tokens.css">
+<style>
+/* ============================================================
+   ГЛОБАЛЬНЫЕ СТИЛИ — только var(--md-*) токены
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  font-family: var(--md-font-family-body);
+  font: var(--md-body-large);
+  color: var(--md-on-background);
+  background: var(--md-background);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 var(--md-space-4);
+}
+
+/* ============================================================
+   СРАВНЕНИЕ — виджет переключения было/стало
+   ============================================================ */
+.demo-badge {
+  position: fixed;
+  top: var(--md-space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: var(--md-space-2);
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-full);
+  padding: var(--md-space-1) var(--md-space-1);
+  box-shadow: var(--md-elevation-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.demo-badge span {
+  padding: var(--md-space-1) var(--md-space-3);
+  border-radius: var(--md-shape-full);
+  cursor: pointer;
+  transition: all var(--md-duration-short) var(--md-easing-standard);
+  color: var(--md-on-surface-variant);
+}
+
+.demo-badge span.active {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-weight: 600;
+}
+
+.demo-badge .old-label { background: rgba(220,38,38,0.1); color: var(--md-error); }
+.demo-badge .old-label.active { background: var(--md-error); color: var(--md-on-error); }
+.demo-badge .new-label { background: rgba(101,183,48,0.1); color: var(--md-primary); }
+.demo-badge .new-label.active { background: var(--md-primary); color: var(--md-on-primary); }
+
+/* ============================================================
+   СЕКЦИИ — общие стили
+   ============================================================ */
+.section {
+  padding: var(--md-space-12) 0;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: var(--md-space-8);
+}
+
+.section-header h2 {
+  font: var(--md-headline-medium);
+  font-weight: var(--md-weight-bold);
+  color: var(--md-secondary);
+  margin-bottom: var(--md-space-2);
+}
+
+.section-header p {
+  font: var(--md-body-large);
+  color: var(--md-on-surface-variant);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* ============================================================
+   КОМПОНЕНТ: HERO
+   ============================================================ */
+.hero {
+  position: relative;
+  padding: var(--md-space-16) 0 var(--md-space-12);
+  background: linear-gradient(135deg, var(--md-secondary) 0%, color-mix(in srgb, var(--md-secondary) 60%, var(--md-tertiary) 40%) 50%, var(--md-primary) 100%);
+  overflow: hidden;
+  text-align: center;
+  color: white;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 600px 400px at 20% 80%, rgba(101,183,48,0.3) 0%, transparent 70%),
+    radial-gradient(ellipse 500px 500px at 80% 20%, rgba(37,99,235,0.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-space-1);
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  border-radius: var(--md-shape-full);
+  padding: var(--md-space-1) var(--md-space-4);
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: var(--md-space-6);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.hero h1 {
+  font: var(--md-display-small);
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: var(--md-space-4);
+  line-height: 1.15;
+}
+
+.hero p {
+  font: var(--md-body-large);
+  opacity: 0.85;
+  margin-bottom: var(--md-space-8);
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   КОМПОНЕНТ: КНОПКИ
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-space-2);
+  padding: var(--md-space-3) var(--md-space-6);
+  border-radius: var(--md-shape-sm);
+  font: var(--md-label-large);
+  font-weight: var(--md-weight-semibold);
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  transition: all var(--md-duration-medium) var(--md-easing-emphasized);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-duration-short);
+}
+
+.btn:hover::before { opacity: 0.08; }
+.btn:active::before { opacity: 0.16; }
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  box-shadow: var(--md-elevation-2);
+}
+
+.btn-primary:hover {
+  box-shadow: var(--md-elevation-3), var(--md-elevation-glow-green);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.25);
+}
+
+.btn-secondary:hover {
+  background: rgba(255,255,255,0.25);
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--md-secondary);
+  border: 1.5px solid var(--md-outline-variant);
+}
+
+.btn-outline:hover {
+  border-color: var(--md-primary);
+  color: var(--md-primary);
+  background: var(--md-primary-container);
+}
+
+.hero-actions {
+  display: flex;
+  gap: var(--md-space-3);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   КОМПОНЕНТ: СТАТИСТИКА
+   ============================================================ */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--md-space-4);
+  margin-top: var(--md-space-12);
+  padding: var(--md-space-6);
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  border-radius: var(--md-shape-lg);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+
+.stat-item {
+  text-align: center;
+  padding: var(--md-space-2);
+}
+
+.stat-number {
+  font: var(--md-display-medium);
+  font-weight: 700;
+  color: white;
+  line-height: 1;
+  margin-bottom: var(--md-space-1);
+}
+
+.stat-label {
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* ============================================================
+   КОМПОНЕНТ: КАРТОЧКА ТАРИФА
+   ============================================================ */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--md-space-5);
+}
+
+.pricing-card {
+  background: var(--md-surface);
+  border-radius: var(--md-shape-lg);
+  padding: var(--md-space-8);
+  box-shadow: var(--md-elevation-1);
+  border: 1px solid var(--md-outline-variant);
+  transition: all var(--md-duration-medium) var(--md-easing-emphasized);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.pricing-card:hover {
+  box-shadow: var(--md-elevation-3);
+  transform: translateY(-4px);
+  border-color: var(--md-primary);
+}
+
+.pricing-card.featured {
+  border: 2px solid var(--md-primary);
+  box-shadow: var(--md-elevation-2), var(--md-elevation-glow-green);
+  transform: scale(1.03);
+  z-index: 1;
+}
+
+.pricing-card.featured:hover {
+  box-shadow: var(--md-elevation-3), var(--md-elevation-glow-green);
+  transform: scale(1.04);
+}
+
+.pricing-badge {
+  position: absolute;
+  top: var(--md-space-3);
+  right: var(--md-space-3);
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-size: 11px;
+  font-weight: 700;
+  padding: var(--md-space-0_5) var(--md-space-2);
+  border-radius: var(--md-shape-full);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.pricing-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--md-shape-md);
+  background: var(--md-primary-container);
+  color: var(--md-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--md-space-4);
+  font-size: 24px;
+}
+
+.pricing-card h3 {
+  font: var(--md-title-large);
+  font-weight: var(--md-weight-semibold);
+  color: var(--md-on-surface);
+  margin-bottom: var(--md-space-1);
+}
+
+.pricing-card .subtitle {
+  font: var(--md-body-small);
+  color: var(--md-on-surface-variant);
+  margin-bottom: var(--md-space-5);
+}
+
+.pricing-price {
+  font: var(--md-display-small);
+  font-weight: 800;
+  color: var(--md-secondary);
+  margin-bottom: var(--md-space-1);
+}
+
+.pricing-price span {
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+  font-weight: 400;
+}
+
+.pricing-card .desc {
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+  margin-bottom: var(--md-space-6);
+  line-height: 1.6;
+  flex: 1;
+}
+
+.pricing-features {
+  list-style: none;
+  padding: 0;
+  margin-bottom: var(--md-space-6);
+}
+
+.pricing-features li {
+  display: flex;
+  align-items: center;
+  gap: var(--md-space-2);
+  padding: var(--md-space-2) 0;
+  font: var(--md-body-medium);
+  color: var(--md-on-surface);
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+
+.pricing-features li:last-child { border-bottom: none; }
+
+.pricing-features .check {
+  color: var(--md-primary);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   КОМПОНЕНТ: КАРТОЧКА ТРЕНЕРА
+   ============================================================ */
+.coaches-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--md-space-5);
+}
+
+.coach-card {
+  background: var(--md-surface);
+  border-radius: var(--md-shape-lg);
+  overflow: hidden;
+  box-shadow: var(--md-elevation-1);
+  border: 1px solid var(--md-outline-variant);
+  transition: all var(--md-duration-medium) var(--md-easing-emphasized);
+}
+
+.coach-card:hover {
+  box-shadow: var(--md-elevation-3);
+  transform: translateY(-4px);
+}
+
+.coach-avatar {
+  width: 100%;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, var(--md-primary-container), var(--md-secondary-container));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  color: var(--md-primary);
+  position: relative;
+}
+
+.coach-avatar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60%;
+  background: linear-gradient(transparent, rgba(0,0,0,0.05));
+}
+
+.coach-info {
+  padding: var(--md-space-5);
+}
+
+.coach-info h3 {
+  font: var(--md-title-medium);
+  font-weight: var(--md-weight-semibold);
+  color: var(--md-on-surface);
+  margin-bottom: var(--md-space-0_5);
+}
+
+.coach-info .coach-role {
+  font: var(--md-body-small);
+  color: var(--md-primary);
+  font-weight: var(--md-weight-medium);
+  margin-bottom: var(--md-space-2);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.coach-info .coach-desc {
+  font: var(--md-body-medium);
+  color: var(--md-on-surface-variant);
+  line-height: 1.6;
+}
+
+/* ============================================================
+   КОМПОНЕНТ: ФОРМА
+   ============================================================ */
+.form-section {
+  background: var(--md-secondary);
+  color: white;
+}
+
+.form-section .section-header h2 { color: white; }
+.form-section .section-header p { color: rgba(255,255,255,0.7); }
+
+.form-card {
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--md-surface);
+  border-radius: var(--md-shape-xl);
+  padding: var(--md-space-8);
+  box-shadow: var(--md-elevation-3);
+}
+
+.form-group {
+  margin-bottom: var(--md-space-4);
+}
+
+.form-group label {
+  display: block;
+  font: var(--md-label-large);
+  color: var(--md-on-surface);
+  margin-bottom: var(--md-space-1);
+  font-weight: var(--md-weight-medium);
+}
+
+.form-input {
+  width: 100%;
+  padding: var(--md-space-3) var(--md-space-4);
+  border: 1.5px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-sm);
+  font: var(--md-body-large);
+  color: var(--md-on-surface);
+  background: var(--md-surface);
+  transition: all var(--md-duration-short) var(--md-easing-standard);
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 3px rgba(101,183,48,0.15);
+}
+
+.form-input::placeholder {
+  color: var(--md-on-surface-variant);
+  opacity: 0.6;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--md-space-4);
+}
+
+.form-card .btn {
+  width: 100%;
+  justify-content: center;
+  margin-top: var(--md-space-2);
+  padding: var(--md-space-4);
+  font-size: 16px;
+}
+
+/* ============================================================
+   КОМПОНЕНТ: FOOTER
+   ============================================================ */
+.footer {
+  background: var(--md-secondary);
+  padding: var(--md-space-8) 0 var(--md-space-6);
+  color: rgba(255,255,255,0.7);
+  font: var(--md-body-small);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: var(--md-space-8);
+  margin-bottom: var(--md-space-8);
+}
+
+.footer h4 {
+  font: var(--md-title-small);
+  color: white;
+  margin-bottom: var(--md-space-4);
+  font-weight: var(--md-weight-semibold);
+}
+
+.footer p, .footer a {
+  font: var(--md-body-small);
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  display: block;
+  margin-bottom: var(--md-space-2);
+  transition: color var(--md-duration-short);
+}
+
+.footer a:hover { color: var(--md-primary); }
+
+.footer-logo {
+  font: var(--md-title-large);
+  font-weight: 700;
+  color: white;
+  margin-bottom: var(--md-space-2);
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: var(--md-space-4);
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+}
+
+.social-links {
+  display: flex;
+  gap: var(--md-space-2);
+  margin-top: var(--md-space-3);
+}
+
+.social-link {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--md-shape-full);
+  background: rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  font-size: 16px;
+  transition: all var(--md-duration-short);
+}
+
+.social-link:hover {
+  background: var(--md-primary);
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* ============================================================
+   АНИМАЦИИ
+   ============================================================ */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.6s var(--md-easing-emphasized) both;
+}
+
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .pricing-grid { grid-template-columns: 1fr; }
+  .coaches-grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); gap: var(--md-space-3); }
+  .form-row { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; gap: var(--md-space-6); }
+  .hero h1 { font-size: 2rem; }
+  .pricing-card.featured { transform: none; }
+  .pricing-card.featured:hover { transform: translateY(-4px); }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     БЭДЖ ПЕРЕКЛЮЧЕНИЯ ДЕМО-РЕЖИМА
+     ============================================================ -->
+<div class="demo-badge">
+  <span class="old-label active" onclick="toggleDemo('old', this)">☐ Было (старый)</span>
+  <span class="new-label active" onclick="toggleDemo('new', this)">✅ Стало (Material 3)</span>
+</div>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero fade-in-up">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">🎾 Спортивный клуб премиум-класса</div>
+      <h1>Теннисная школа<br>«Эйс»</h1>
+      <p>Профессиональное обучение большому теннису для детей и взрослых. Индивидуальный подход, опытные тренеры, современные корты.</p>
+      <div class="hero-actions">
+        <a href="#" class="btn btn-primary">
+          <i data-lucide="calendar-check"></i> Записаться на пробное
+        </a>
+        <a href="#" class="btn btn-secondary">
+          <i data-lucide="phone"></i> Позвонить
+        </a>
+      </div>
+      <div class="stats">
+        <div class="stat-item stagger-1">
+          <div class="stat-number">15+</div>
+          <div class="stat-label">Лет опыта</div>
+        </div>
+        <div class="stat-item stagger-2">
+          <div class="stat-number">500+</div>
+          <div class="stat-label">Учеников</div>
+        </div>
+        <div class="stat-item stagger-3">
+          <div class="stat-number">8</div>
+          <div class="stat-label">Кортов</div>
+        </div>
+        <div class="stat-item stagger-4">
+          <div class="stat-number">12</div>
+          <div class="stat-label">Тренеров</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     ТАРИФЫ
+     ============================================================ -->
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="section-header">
+      <h2>Тарифы и цены</h2>
+      <p>Выберите формат занятий, который подходит именно вам</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card fade-in-up stagger-1">
+        <div class="pricing-icon" style="background:var(--md-primary-container);color:var(--md-primary)">👤</div>
+        <h3>Индивидуально</h3>
+        <div class="subtitle">Персональные тренировки</div>
+        <div class="pricing-price">3 500 <span>₽ / час</span></div>
+        <p class="desc">Индивидуальная программа под ваши цели и уровень подготовки</p>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Персональный тренер</li>
+          <li><span class="check">✓</span> Видеоанализ техники</li>
+          <li><span class="check">✓</span> Гибкое расписание</li>
+          <li><span class="check">✓</span> Своя программа тренировок</li>
+        </ul>
+        <a href="#" class="btn btn-outline" style="margin-top:auto">Выбрать</a>
+      </div>
+
+      <div class="pricing-card featured fade-in-up stagger-2">
+        <div class="pricing-badge">Популярное</div>
+        <div class="pricing-icon" style="background:var(--md-secondary-container);color:var(--md-secondary)">👥</div>
+        <h3>Групповые</h3>
+        <div class="subtitle">Мини-группы до 4 человек</div>
+        <div class="pricing-price">1 500 <span>₽ / час</span></div>
+        <p class="desc">Занятия в мини-группах — игровая практика и отработка ударов</p>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> До 4 человек в группе</li>
+          <li><span class="check">✓</span> Спарринг-партнёр</li>
+          <li><span class="check">✓</span> Сетка 2 раза в неделю</li>
+          <li><span class="check">✓</span> Соревновательный опыт</li>
+        </ul>
+        <a href="#" class="btn btn-primary" style="margin-top:auto">Выбрать</a>
+      </div>
+
+      <div class="pricing-card fade-in-up stagger-3">
+        <div class="pricing-icon" style="background:var(--md-primary-container);color:var(--md-secondary)">🎫</div>
+        <h3>Абонемент</h3>
+        <div class="subtitle">8 занятий в месяц</div>
+        <div class="pricing-price">10 000 <span>₽ / мес</span></div>
+        <p class="desc">Экономия 30% при покупке абонемента на месяц занятий</p>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> 8 занятий по 60 мин</li>
+          <li><span class="check">✓</span> Фиксация времени</li>
+          <li><span class="check">✓</span> Заморозка при пропуске</li>
+          <li><span class="check">✓</span> Доступ к закрытым турнирам</li>
+        </ul>
+        <a href="#" class="btn btn-outline" style="margin-top:auto">Выбрать</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     ТРЕНЕРЫ
+     ============================================================ -->
+<section class="section" style="background:var(--md-surface-variant)" id="coaches">
+  <div class="container">
+    <div class="section-header">
+      <h2>Наши тренеры</h2>
+      <p>Профессионалы с опытом работы от 10 лет</p>
+    </div>
+    <div class="coaches-grid">
+      <div class="coach-card fade-in-up stagger-1">
+        <div class="coach-avatar">
+          <i data-lucide="user" style="width:64px;height:64px;stroke-width:1;opacity:0.5"></i>
+          <svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.06">
+            <circle cx="20%" cy="20%" r="30%" fill="var(--md-primary)"/>
+            <circle cx="80%" cy="80%" r="25%" fill="var(--md-secondary)"/>
+          </svg>
+        </div>
+        <div class="coach-info">
+          <h3>Александр Петров</h3>
+          <div class="coach-role">Главный тренер</div>
+          <p class="coach-desc">Мастер спорта, 15 лет тренерского стажа. Специализация — подготовка к турнирам.</p>
+        </div>
+      </div>
+      <div class="coach-card fade-in-up stagger-2">
+        <div class="coach-avatar">
+          <i data-lucide="user" style="width:64px;height:64px;stroke-width:1;opacity:0.5"></i>
+          <svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.06">
+            <circle cx="30%" cy="30%" r="25%" fill="var(--md-primary)"/>
+            <circle cx="70%" cy="60%" r="20%" fill="var(--md-secondary)"/>
+          </svg>
+        </div>
+        <div class="coach-info">
+          <h3>Елена Соколова</h3>
+          <div class="coach-role">Тренер по детскому теннису</div>
+          <p class="coach-desc">Кандидат в мастера спорта. Работает с детьми от 5 лет, автор методики раннего развития.</p>
+        </div>
+      </div>
+      <div class="coach-card fade-in-up stagger-3">
+        <div class="coach-avatar">
+          <i data-lucide="user" style="width:64px;height:64px;stroke-width:1;opacity:0.5"></i>
+          <svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.06">
+            <circle cx="50%" cy="50%" r="35%" fill="var(--md-primary)"/>
+          </svg>
+        </div>
+        <div class="coach-info">
+          <h3>Дмитрий Иванов</h3>
+          <div class="coach-role">Тренер по взрослому теннису</div>
+          <p class="coach-desc">МСМК, чемпион города. Ведёт группы начального и продвинутого уровня для взрослых.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     ФОРМА ЗАПИСИ
+     ============================================================ -->
+<section class="section form-section" id="signup">
+  <div class="container">
+    <div class="section-header">
+      <h2>Запишитесь на пробное занятие</h2>
+      <p>Первый урок — бесплатно. Приходите познакомиться с клубом и тренерами</p>
+    </div>
+    <div class="form-card fade-in-up">
+      <form onsubmit="alert('Спасибо! Мы свяжемся с вами в ближайшее время.');return false">
+        <div class="form-group">
+          <label for="name">Ваше имя</label>
+          <input type="text" id="name" class="form-input" placeholder="Иван Петров" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">Телефон</label>
+            <input type="tel" id="phone" class="form-input" placeholder="+7 (999) 123-45-67" required>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" class="form-input" placeholder="ivan@example.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="comment">Комментарий</label>
+          <input type="text" id="comment" class="form-input" placeholder="Удобное время, уровень игры...">
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <i data-lucide="send"></i> Записаться
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">🎾 Эйс</div>
+        <p>Теннисная школа премиум-класса. Профессиональное обучение большому теннису с 2010 года.</p>
+        <div class="social-links">
+          <a href="#" class="social-link">📱</a>
+          <a href="#" class="social-link">📘</a>
+          <a href="#" class="social-link">📷</a>
+          <a href="#" class="social-link">▶</a>
+        </div>
+      </div>
+      <div>
+        <h4>Занятия</h4>
+        <a href="#">Индивидуальные</a>
+        <a href="#">Групповые</a>
+        <a href="#">Абонементы</a>
+        <a href="#">Пробный урок</a>
+      </div>
+      <div>
+        <h4>О клубе</h4>
+        <a href="#">Тренеры</a>
+        <a href="#">Расписание</a>
+        <a href="#">Новости</a>
+        <a href="#">Отзывы</a>
+      </div>
+      <div>
+        <h4>Контакты</h4>
+        <p>СПб, Хасанская ул. 19</p>
+        <p>+7 (812) 555-00-00</p>
+        <p>info@ace-tennis.ru</p>
+        <p>Пн–Вс: 07:00 – 23:00</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2026 Теннисная школа «Эйс». Все права защищены.
+    </div>
+  </div>
+</section>
+
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script>
+lucide.createIcons();
+
+// Переключение демо-режима (было/стало)
+function toggleDemo(mode, el) {
+  document.querySelectorAll('.demo-badge span').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+
+  if (mode === 'old') {
+    // Был режим — убираем Material 3: делаем плоским, без теней
+    document.querySelectorAll('.pricing-card, .coach-card').forEach(c => {
+      c.style.boxShadow = 'none';
+      c.style.borderColor = '#e2e8f0';
+      c.style.transform = 'none';
+    });
+    document.querySelectorAll('.btn').forEach(b => {
+      b.style.boxShadow = 'none';
+      b.style.borderRadius = '8px';
+    });
+    document.querySelectorAll('.pricing-card.featured').forEach(c => {
+      c.style.border = '2px solid #82B343';
+      c.style.transform = 'none';
+    });
+  } else {
+    // Стало режим — возвращаем Material 3
+    document.querySelectorAll('.pricing-card, .coach-card').forEach(c => {
+      c.style.boxShadow = '';
+      c.style.borderColor = '';
+      c.style.transform = '';
+    });
+    document.querySelectorAll('.btn').forEach(b => {
+      b.style.boxShadow = '';
+      b.style.borderRadius = '';
+    });
+    document.querySelectorAll('.pricing-card.featured').forEach(c => {
+      c.style.border = '';
+      c.style.transform = '';
+    });
+  }
+}
+</script>
+</body>
+</html>

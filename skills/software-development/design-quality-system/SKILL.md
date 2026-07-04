@@ -7,7 +7,7 @@ license: MIT
 metadata:
   hermes:
     tags: [design, quality, standards, references, golden-library, ui, ux]
-    related_skills: [supergroup-team-protocol]
+    related_skills: [supergroup-team-protocol, design-quality-protocol]
 ---
 
 # HERMES DESIGN QUALITY SYSTEM 2026
@@ -131,6 +131,23 @@ Design Director ищет:
 3. Этот экран хуже Vercel?
 4. Этот экран хуже Apple?
 Если ДА хотя бы на один → найти причину, исправить, повторить.
+
+## Материализация стандартов — Material 3 токены
+
+Качество уровня Stripe/Linear достигается не магией, а **системным подходом к дизайну**.
+В Бизнес-Машине это реализовано через Material 3 design tokens:
+
+- `css/design-tokens.css` — полный набор токенов под бренд (#65b730 / #1d3454)
+- Покрывает: цвета, типографику, spacing (4px), shape, elevation, transitions
+- Старые переменные (`--brand-*`, `--green`, `--surface`) ссылаются на новые `--md-*`
+- Токены подключены в CMS (GrapesJS) и WordPress (gbm-template)
+
+**Правило:** ни один цвет, отступ или тень не хардкодятся. Только `var(--md-*)`.
+
+## Протокол агентов для качества
+
+Единый рабочий процесс для Designer → Builder → Critic описан в skill `design-quality-protocol`.
+Он определяет роли, последовательность и чеклисты проверки.
 
 ## Common Pitfalls
 

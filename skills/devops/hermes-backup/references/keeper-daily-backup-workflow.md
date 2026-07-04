@@ -58,16 +58,16 @@ The `business_machine` database runs on a remote PostgreSQL container. To dump:
 
 ```bash
 # 1. Read DB config (may need SSH if symlink is broken)
-source <(ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa root@172.17.0.1 \
+source <(ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@172.17.0.1 \
   'cat /root/.hermes/profiles.restored/shared/db_config.sh')
 
 # 2. Find the PostgreSQL container (try both id_rsa and id_ed25519)
-PG_CONTAINER=$(ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa root@$DB_HOST \
+PG_CONTAINER=$(ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@$DB_HOST \
   "docker ps --filter name=acetennis-postgres --format '{{.Names}}' | head -1")
 
 # 3. Dump + compress
 DUMP_FILE="backups/business_machine_$(date +%Y%m%d_%H%M%S).sql.gz"
-ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa root@$DB_HOST \
+ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@$DB_HOST \
   "docker exec $PG_CONTAINER pg_dump -U postgres -d $DB_NAME" \
   | gzip > "$DUMP_FILE"
 
@@ -108,7 +108,7 @@ import sqlite3, os, tarfile, subprocess
 # Verify SQLite backup
 backup_db = '<path to state.db backup>'
 conn = sqlite3.connect(backup_db)
-tables = conn.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()[0]
+tables = conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
 sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
 conn.close()
 print(f'SQLite OK: {tables} tables, {sessions} sessions, {os.path.getsize(backup_db)/(1024*1024):.1f} MB')
@@ -180,17 +180,17 @@ backups/
 - **PostgreSQL Docker Swarm outage** — the PostgreSQL container may be down with `0/1 replicas` and `Rejected` status. This is a **SERVICE outage, not a connectivity issue**. Diagnose BEFORE attempting dump:
   ```bash
   # 1. Check if any postgres container is running at all
-  ssh root@$DB_HOST 'docker ps --format "{{.Names}}" | grep postgres'
+  ssh -o ConnectTimeout=10 root@$DB_HOST 'docker ps --format "{{.Names}}" | grep postgres'
   # If empty → service is down
 
   # 2. Find the failing service
-  ssh root@$DB_HOST 'docker service ps acetennis-hasura_acetennis-postgres --format "{{.Name}} {{.CurrentState}} {{.Error}}" | head -5'
+  ssh -o ConnectTimeout=10 root@$DB_HOST 'docker service ps acetennis-hasura_acetennis-postgres --format "{{.Name}} {{.CurrentState}} {{.Error}}" | head -5'
 
   # 3. Get the bind-mount source path
-  ssh root@$DB_HOST "docker service inspect acetennis-hasura_acetennis-postgres 2>/dev/null | python3 -c \"import sys,json; d=json.load(sys.stdin)[0]; mounts=d.get('Spec',{}).get('TaskTemplate',{}).get('ContainerSpec',{}).get('Mounts',[]); [print(m) for m in mounts]\""
+  ssh -o ConnectTimeout=10 root@$DB_HOST "docker service inspect acetennis-hasura_acetennis-postgres 2>/dev/null | python3 -c \"import sys,json; d=json.load(sys.stdin)[0]; mounts=d.get('Spec',{}).get('TaskTemplate',{}).get('ContainerSpec',{}).get('Mounts',[]); [print(m) for m in mounts]\""
 
   # 4. Check if the bind-mount directory exists
-  ssh root@$DB_HOST 'ls -la /root/acetennis-postgres/'
+  ssh -o ConnectTimeout=10 root@$DB_HOST 'ls -la /root/acetennis-postgres/'
   ```
   **Common root cause:** bind-mount source directory (`/root/acetennis-postgres/`) is missing on the host → "invalid mount config for type…" → service can't start → Hasura goes into crash-loop. The host's local PostgreSQL on 127.0.0.1:5432 is NOT the business_machine database. To fix: restore the data directory and force-update the service: `docker service update --force acetennis-hasura_acetennis-postgres`. **Note:** `docker service update --force` won't help if the mount source directory is still missing — the directory must be restored first.
 - **`bormostats/` and `ui-ux-pro-max-skill/` are embedded git repos** — directories cloned via `git clone` inside `/opt/data` contain their own `.git`, causing `git add -A` to emit `warning: adding embedded git repository`. Fix: add to `.gitignore`, then `git rm --cached -f -r <dir>` (needs `-f` if already staged). Check for new ones periodically with `find /opt/data -name .git -not -path '/opt/data/.git' -not -path '/opt/data/.git/*'`.

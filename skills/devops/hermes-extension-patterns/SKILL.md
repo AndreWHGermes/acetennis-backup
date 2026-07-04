@@ -23,6 +23,7 @@ Load this skill when the user asks about:
 - "состояние в JSON" / "управление состоянием"
 - "мониторинг инфраструктуры" / "наблюдение за системой"
 - **логирование событий** / "event sourcing"
+- **MCP сервер** / "MCP integration" / "внешний инструмент через MCP" / "подключить MCP"
 
 **Also triggers:** пользователь говорит «точечки бегут», «постоянно пишет», «бот показывает что печатает», «typing indicator», «почему бегут точечки» — diagnostic pattern for Telegram UX noise from background processes.
 
@@ -35,6 +36,7 @@ Hermes Agent v0.15+ has all the building blocks for complex architectures **with
 | **Profiles** | Isolated agents with per-profile SOUL.md, skills, memory, cron |
 | **Cron** | Scheduled job execution with agent reasoning |
 | **Kanban** | Multi-agent task queue with status tracking |
+| **MCP** | External MCP servers as tool providers — add, remove, configure via `hermes mcp` |
 | **Backups** | Curator + manual backup at `/opt/data/backups/` |
 | **State files** | JSON files at `/opt/data/state/` |
 | **Scripts** | Bash/Python at `/opt/data/scripts/` |
@@ -66,11 +68,91 @@ Hermes Agent v0.15+ has all the building blocks for complex architectures **with
 
 | Approach | How |
 |----------|-----|
+| MCP servers via `hermes mcp add` | External tool-provider processes: `hermes mcp add NAME --command "cmd"` or `--url URL`. Tools auto-appear in agent context after `/reload-mcp`. |
 | Files under `/opt/data/` | Fully writable — tools, configs, state, scripts |
 | Direct Telegram Bot API calls | Works from any context (subprocess, agent turn) using `/opt/data/.env` token |
 | `write_file` to `/opt/data/` | Unrestricted |
 | Cron jobs (no_agent scripts) | Scripts run as subprocess under gateway PID |
 | Hermes config.yaml | Mutable, loaded at startup |
+
+## MCP Server Integration
+
+External MCP servers are a first-class extension mechanism in Hermes. They provide new tools to the agent without modifying Hermes core — the MCP server runs as a subprocess and communicates via stdio JSON-RPC.
+
+### When to use an MCP server
+
+| Use Case | Example |
+|----------|---------|
+| **External API access** | Database, design tool (Stitch, Figma), search engine, cloud service |
+| **Specialized computation** | Image processing, video generation, code analysis |
+| **Third-party platform tools** | Yonote, Notion, Jira, GitHub — anything with an API |
+| **Custom business logic** | Internal tools that need agent access |
+
+### Adding an MCP server
+
+```bash
+# Via command (stdio-based — server runs as subprocess)
+hermes mcp add stitch --command "npx @google/stitch-mcp"
+
+# Via URL (SSE-based — server runs remotely)
+hermes mcp add my-service --url "https://example.com/mcp"
+
+# Verify it's connected
+hermes mcp list
+
+# Test a specific server
+hermes mcp test stitch
+
+# Configure which tools from the server are enabled
+hermes mcp configure stitch
+```
+
+After adding, run `/reload-mcp` (in-session) to make the new tools available. On next session start, they load automatically.
+
+### MCP + Hermes Extension Stack
+
+The mCP server pattern composes with other extension blocks:
+
+```
+MCP Server (subprocess)
+  └── provides tools to agent (via JSON-RPC stdio)
+       └── agent uses tools in conversation
+            └── results logged via Event Sourcing
+                 └── state persisted via State Files
+```
+
+### Technology evaluation workflow (Scout Mode C + MCP)
+
+When the user asks "should we integrate tool X?":
+
+1. **Evaluate the tool** against the existing stack (see Scout skill — Mode C: Active Solution Research)
+2. **Check if it has an MCP server** or can be wrapped as one
+3. **Evaluate the MCP server**: is it maintained? Does it need auth? Does it conflict with existing Hermes tools?
+4. **Add via `hermes mcp add`** → `/reload-mcp` → test the new tools
+5. **Document non-standard setup** (auth, env vars, npm packages) in the server name or a skill reference
+
+#### Example: Google Stitch MCP evaluation (July 2026)
+
+> **Stitch** — Google Labs AI design tool. Has an MCP server (`@google/stitch-mcp`).
+>
+> Evaluation against BM stack:
+> - WordPress Gutenberg (+ GrapesJS CMS) already covers the same territory
+> - Stitch = design-prototype tool, not CMS — doesn't replace WP/GrapesJS
+> - MCP server requires Google account + OAuth — friction to set up
+> - Skills exist for Codex/Claude Code/Cursor — not pre-built for Hermes
+>
+> **Verdict:** Stitch MCP only useful as a design-stage accelerator before building Gutenberg blocks. Not a CMS replacement.
+
+### Pitfalls
+
+| Pitfall | Prevention |
+|---------|-----------|
+| **MCP server requires auth/token** | Pass `--env KEY=VAL` or set env vars before the command. Some MCP servers read `.env` from their own directory. |
+| **npm package not installed** | For Node-based MCP servers (`npx ...`), ensure node/npm are available. First run may take 10-20s to download. |
+| **Tools don't appear after add** | Run `/reload-mcp` in-session. If still missing, check `hermes mcp test NAME` for connectivity. |
+| **MCP server conflicts with built-in Hermes tools** | Use `hermes mcp configure NAME` to disable specific tools from the server, or rely on the agent choosing the right one. |
+| **Server restarts on every agent turn** | Some MCP servers are ephemeral (new process per startup). This is normal for stdio-based MCP — state should be in the tool calls, not in the server process. |
+| **Google Stitch requires UI login first** | MCP servers that wrap a web service may need a browser-based OAuth flow. Document this as a manual setup step. |
 
 ## Architecture: Hermes Native
 
@@ -1110,6 +1192,7 @@ s6 re-reads `run` on restart; `sleep 86400` keeps 0% CPU, ~1KB memory.
 
 ## History
 
+- 2026-07-03: **MCP Server Integration** — added full section on MCP as extension mechanism (`hermes mcp add/remove/list/test/configure`, `/reload-mcp`). Stitch MCP evaluation example. Pitfalls table for MCP server integration. Added MCP block to Core Principle table and "What DOES work" table.
 - 2026-06-25: **Telegram UX Noise (Typing Dots) Diagnostics** — 5-step diagnostic for constant typing indicators in Telegram DM: duplicate gateway detection, auto_tts disable, noisy cron pause, s6 zombie gateway sleep-stub, user communication templates. — added 6-step diagnostic for system crashes: timeline reconstruction, host CPU hog identification, zombie Swarm service detection/removal, Docker resource limits (`docker update`), load guard system creation, and verification. Covers the real crash scenario from this date (load 46, dockerd 35%, udevd 12%, 2 zombie Swarm services restarting every 5s).
 - 2026-06-24: **Docker Resource Limits** — added `docker update --cpus --memory --memory-swap` pattern for applying limits to running containers. Rule of thumb table for 4-core VPS. Persistence via docker-compose.yml.
 - 2026-06-24: **Load Guard System** — added standards for `/opt/data/scripts/load-guard.sh` (3-level, JSON output, integration into system-maintenance.sh).

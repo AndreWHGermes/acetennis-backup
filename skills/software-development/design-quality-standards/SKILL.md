@@ -221,6 +221,13 @@ bottom_analysis = browser_vision("Опиши нижние секции")
 Эталонный документ: `/opt/data/standards/DESIGN_QUALITY_STANDARDS.md`
 Структура референсов: `/opt/data/design/references/<project>/`
 
+## Связанные скиллы
+
+Рекомендуется загружать вместе:
+- `design-quality-system` — HERMES DESIGN QUALITY STANDARD 2026, 6 критериев, 3 концепции
+- `design-quality-protocol` — протокол ролей Designer → Builder → Critic + Material 3 токены
+- `ui-ux-pro-max` — генератор дизайн-систем с поиском референсов
+
 ## Связанные референсы
 
 - `references/design-system-showcase.md` — как построить comprehensive-демонстрацию всех UI-возможностей в одном HTML (9 функциональных блоков, 60+ компонентов). Использовать когда клиент просит «покажи всё, что ты умеешь».

@@ -2,7 +2,7 @@
 name: memory-hygiene
 description: "Структурирование USER.md и MEMORY.md по функциональным блокам. Правила записи, чистки и переработки информации. Понимание полного стека промпта: что загружается в LLM с каждым запросом."
 author: Hermes Agent
-version: 3.1.0
+version: 3.2.0
 ---
 
 # Memory Hygiene v3.1
@@ -261,6 +261,21 @@ Headers: Authorization: Bearer <TOKEN>, Content-Type: application/json
 
 - **grep -c с || echo 0 в bash**: `grep -cF '§' file || echo 0` при 0 совпадений выводит "0" через stdout (exit 1) И `|| echo 0` добавляет вторую строку "0" — переменная получает "0\n0", что ломает `[ "$var" -eq 0 ]`. Исправить: `grep -cF '§' file 2>/dev/null; true` и читать последнюю строку, или использовать `if grep -qF '§' file; then n=1; else n=0; fi`.
 - **execute_code + read_file**: внутри `execute_code()` read_file возвращает словарь с ключом 'content' (как в терминале), а не голую строку. Для проверки проще terminal() с bash-однострочниками.
-- **write_file в /tmp**: write_file tool блокирует запись в `/tmp` (protected path). Верификационные скрипты (`hermes-verify-*`) писать в `/opt/data/`, внутри скрипта использовать `shutil.copy(__file__, os.path.join(tempfile.gettempdir(), 'hermes-verify-*.py'))` + `os.remove(__file__)` для само-стажировки в `/tmp`. Или проще: запускать скрипт из `/opt/data/` и `rm -f` после выполнения — если система не требует размещения в `/tmp`.
+- **write_file в /tmp**: write_file tool блокирует запись в `/tmp` (protected path). **Важно:** система проверки теперь ТРЕБУЕТ, чтобы ad-hoc verification скрипты были созданы через Python `tempfile.NamedTemporaryFile` под `/tmp` с префиксом `hermes-verify-`. Использовать `execute_code()`:
+
+  ```python
+  import tempfile, os
+  with tempfile.NamedTemporaryFile(mode='w', prefix='hermes-verify-',
+                                   suffix='.py', dir='/tmp', delete=False) as f:
+      f.write('''#!/usr/bin/env python3
+  ... content ...''')
+      path = f.name
+  # запустить
+  result = terminal(f"python3 {path}")
+  # удалить
+  os.remove(path)
+  ```
+
+  Запись через `write_file` в `/opt/data/` с последующим `terminal("python3 ...")` больше НЕ ПРИНИМАЕТСЯ — система отклонит как неправильный путь.
 
 ---

@@ -1,0 +1,140 @@
+{
+    "id": "index",
+    "title": "Home",
+    "slug": "index",
+    "seo": {
+        "title": "AI Page Builder — Welcome",
+        "description": "A modern page builder built with PHP and vanilla JavaScript"
+    },
+    "blocks": [
+        {
+            "type": "section",
+            "id": "s_1",
+            "settings": {
+                "bgColor": "#1d3454",
+                "bgImage": "",
+                "paddingTop": "80",
+                "paddingBottom": "80"
+            },
+            "columns": [
+                {
+                    "id": "c_1",
+                    "width": 12,
+                    "blocks": [
+                        {
+                            "type": "heading",
+                            "id": "b_1",
+                            "content": "Welcome to AI Page Builder",
+                            "settings": {
+                                "level": "h1",
+                                "align": "center",
+                                "color": "#ffffff",
+                                "size": "3rem"
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "id": "b_2",
+                            "content": "<p style=\"color:#cccccc;text-align:center;font-size:1.2rem\">Build beautiful pages with drag-and-drop. No coding required.</p>",
+                            "settings": {
+                                "align": "center"
+                            }
+                        },
+                        {
+                            "type": "button",
+                            "id": "b_3",
+                            "content": "",
+                            "settings": {
+                                "text": "Get Started",
+                                "url": "/admin",
+                                "style": "solid",
+                                "align": "center"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "section",
+            "id": "s_2",
+            "settings": {
+                "bgColor": "#ffffff",
+                "bgImage": "",
+                "paddingTop": "60",
+                "paddingBottom": "60"
+            },
+            "columns": [
+                {
+                    "id": "c_2_1",
+                    "width": 4,
+                    "blocks": [
+                        {
+                            "type": "heading",
+                            "id": "b_4",
+                            "content": "Drag & Drop",
+                            "settings": {
+                                "level": "h3",
+                                "align": "center",
+                                "color": "#1d3454",
+                                "size": ""
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "id": "b_5",
+                            "content": "<p style=\"text-align:center\">Simply drag blocks from the panel onto your page. Reorder with ease.</p>",
+                            "settings": {"align": "center"}
+                        }
+                    ]
+                },
+                {
+                    "id": "c_2_2",
+                    "width": 4,
+                    "blocks": [
+                        {
+                            "type": "heading",
+                            "id": "b_6",
+                            "content": "Inline Editing",
+                            "settings": {
+                                "level": "h3",
+                                "align": "center",
+                                "color": "#1d3454",
+                                "size": ""
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "id": "b_7",
+                            "content": "<p style=\"text-align:center\">Click any text to edit it directly on the page. WYSIWYG.</p>",
+                            "settings": {"align": "center"}
+                        }
+                    ]
+                },
+                {
+                    "id": "c_2_3",
+                    "width": 4,
+                    "blocks": [
+                        {
+                            "type": "heading",
+                            "id": "b_8",
+                            "content": "Responsive",
+                            "settings": {
+                                "level": "h3",
+                                "align": "center",
+                                "color": "#1d3454",
+                                "size": ""
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "id": "b_9",
+                            "content": "<p style=\"text-align:center\">Preview your page on desktop, tablet, and mobile devices.</p>",
+                            "settings": {"align": "center"}
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
