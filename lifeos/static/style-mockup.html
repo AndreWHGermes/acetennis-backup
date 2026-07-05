@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LifeOS — Style Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #65b730;
+  --on-primary: #ffffff;
+  --primary-container: #dcf5c8;
+  --secondary: #1d3454;
+  --surface: #ffffff;
+  --surface-dim: #f5f7fa;
+  --outline: #c4c6d0;
+  --on-surface: #1a202c;
+  --on-surface-variant: #44474f;
+  --error: #dc2626;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --font: 'Inter', -apple-system, sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-1: 0 1px 2px rgba(29,52,84,0.06), 0 1px 3px rgba(29,52,84,0.04);
+  --shadow-2: 0 2px 4px rgba(29,52,84,0.06), 0 4px 8px rgba(29,52,84,0.05);
+  --shadow-3: 0 4px 12px rgba(29,52,84,0.08), 0 8px 24px rgba(29,52,84,0.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--surface-dim);color:var(--on-surface);padding:24px;display:flex;flex-direction:column;gap:32px;max-width:1200px;margin:0 auto}
+h2{font-size:16px;font-weight:600;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px}
+.label{font-size:11px;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+
+/* Header */
+.header{
+  background:linear-gradient(135deg,var(--secondary) 0%,#2a4a7a 50%,var(--primary) 100%);
+  padding:20px 28px;border-radius:var(--radius);display:flex;justify-content:space-between;align-items:center;color:white;box-shadow:var(--shadow-3);
+}
+.header-left{display:flex;align-items:center;gap:12px}
+.header-logo{font-size:22px;font-weight:700;letter-spacing:-0.5px}
+.header-logo span{color:rgba(255,255,255,0.7)}
+.header-search{background:rgba(255,255,255,0.12);border:none;border-radius:8px;color:white;padding:8px 14px;font:14px var(--font);width:240px;outline:none}
+.header-search::placeholder{color:rgba(255,255,255,0.4)}
+.header-right{display:flex;align-items:center;gap:16px}
+.header-balance{text-align:right;font-size:12px;opacity:0.8}
+.header-balance strong{font-size:20px;font-weight:700;display:block}
+.header-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:16px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--surface);border-radius:var(--radius);padding:4px;box-shadow:var(--shadow-1)}
+.tab{padding:10px 20px;border-radius:var(--radius-sm);border:none;background:transparent;font:14px var(--font);font-weight:500;cursor:pointer;color:var(--on-surface-variant);transition:all 0.2s}
+.tab.active{background:var(--primary);color:var(--on-primary);font-weight:600}
+.tab:hover:not(.active){background:var(--surface-dim)}
+
+/* Finance cards */
+.finance-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.finance-card{border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-1)}
+.finance-card .f-label{font-size:11px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.finance-card .f-amount{font-size:32px;font-weight:800}
+.finance-card .f-sub{font-size:12px;margin-top:4px;opacity:0.7}
+.fc-income{background:linear-gradient(135deg,#f0fdf4,var(--surface));border:1px solid #bbf7d0;color:#166534}
+.fc-income .f-label,.fc-income .f-sub{color:#166534}
+.fc-expense{background:linear-gradient(135deg,#fef2f2,var(--surface));border:1px solid #fecaca;color:#991b1b}
+.fc-expense .f-label,.fc-expense .f-sub{color:#991b1b}
+.fc-balance{background:linear-gradient(135deg,var(--secondary),#2a4a7a);color:white}
+.fc-balance .f-label,.fc-balance .f-sub{color:rgba(255,255,255,0.6)}
+
+/* Budget bars */
+.budget-section{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-1)}
+.budget-bar{margin-bottom:8px}
+.budget-bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.budget-bar-track{height:6px;background:var(--surface-dim);border-radius:10px;overflow:hidden}
+.budget-bar-fill{height:100%;border-radius:10px;transition:width 0.5s}
+.bg-green{background:var(--primary)}.bg-orange{background:var(--warning)}.bg-red{background:var(--error)}
+
+/* Kanban */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.column{background:var(--surface-variant);border-radius:var(--radius);padding:10px;min-height:160px}
+.col-header{display:flex;justify-content:space-between;padding:6px 6px 10px;font-size:13px;font-weight:600;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid var(--outline);margin-bottom:8px}
+.col-header .count{font-size:11px;background:var(--surface);padding:2px 8px;border-radius:20px}
+.column[data-col="todo"] .col-header{border-color:var(--primary)}
+.column[data-col="progress"] .col-header{border-color:var(--warning)}
+.column[data-col="done"] .col-header{border-color:var(--success)}
+.column[data-col="hold"] .col-header{border-color:var(--outline)}
+.task-card{background:var(--surface);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:6px;box-shadow:var(--shadow-1);cursor:pointer;transition:all 0.2s;border:1px solid transparent}
+.task-card:hover{box-shadow:var(--shadow-2);border-color:var(--primary)}
+.task-title{font-size:14px;font-weight:500;margin-bottom:4px}
+.task-meta{font-size:11px;color:var(--on-surface-variant);display:flex;gap:8px;align-items:center}
+.priority-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.p-high{background:var(--error)}.p-med{background:var(--warning)}.p-low{background:var(--success)}
+.tag{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px}
+.tag-finance{background:#dbeafe;color:#1d4ed8}
+.tag-overdue{color:var(--error);font-weight:600}
+
+/* Calendar mockup */
+.calendar{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-1)}
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cal-header h3{font-size:16px;font-weight:600}
+.cal-nav{display:flex;gap:4px}
+.cal-nav button{width:28px;height:28px;border-radius:50%;border:none;background:var(--surface-dim);cursor:pointer;font-size:14px}
+.cal-views{display:flex;gap:4px}
+.cal-views button{padding:4px 12px;border-radius:20px;border:1px solid var(--outline);font:12px var(--font);cursor:pointer;background:transparent}
+.cal-views button.active{background:var(--primary);color:white;border-color:var(--primary)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-day-header{font-size:11px;color:var(--on-surface-variant);padding:6px 0;font-weight:600}
+.cal-day{padding:8px 4px;border-radius:6px;font-size:13px;cursor:pointer;position:relative;min-height:48px}
+.cal-day:hover{background:var(--surface-variant)}
+.cal-day.today{background:var(--primary-container);font-weight:600}
+.cal-day .dots{display:flex;gap:2px;justify-content:center;margin-top:3px}
+.cal-day .dot{width:5px;height:5px;border-radius:50%}
+.cal-day .other-month{opacity:0.3}
+
+/* Strategy / Projects */
+.project-card{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-1);margin-bottom:12px}
+.project-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.project-name{font-size:16px;font-weight:600}
+.project-pct{font-size:14px;color:var(--on-surface-variant)}
+.progress-bar{height:8px;background:var(--surface-dim);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--primary),#82B343);transition:width 0.5s}
+.stages{display:flex;flex-direction:column;gap:4px}
+.stage{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:13px;transition:all 0.2s}
+.stage:hover{background:var(--surface-variant)}
+.stage-icon{font-size:14px;width:20px;text-align:center}
+.stage.done{color:var(--success)}.stage.progress{color:var(--warning);background:#fffbeb}.stage.pending{color:var(--on-surface-variant)}
+
+/* Row layout */
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* Quick add */
+.quick-add{display:flex;gap:8px;padding:12px 16px;background:var(--surface);border-radius:var(--radius-sm);box-shadow:var(--shadow-1)}
+.quick-add input{flex:1;padding:8px 12px;border:1.5px solid var(--outline);border-radius:6px;font:14px var(--font);outline:none}
+.quick-add input:focus{border-color:var(--primary)}
+.quick-add button{padding:8px 20px;background:var(--primary);color:white;border:none;border-radius:6px;font:14px var(--font);font-weight:600;cursor:pointer}
+
+/* Responsive */
+@media(max-width:900px){.kanban{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
+@media(max-width:640px){.kanban{grid-template-columns:1fr}.finance-grid{grid-template-columns:1fr}.header-search{width:120px}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="header-logo">🌿 LifeOS <span>7777</span></div>
+    <input class="header-search" placeholder="🔍 Поиск задач, проектов..." disabled>
+  </div>
+  <div class="header-right">
+    <div class="header-balance">Баланс<br><strong>+139 000 ₽</strong></div>
+    <div class="header-avatar">👤</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active">📋 Сегодня</button>
+  <button class="tab">✅ Задачи</button>
+  <button class="tab">📅 Календарь</button>
+  <button class="tab">🎯 Стратегия</button>
+  <button class="tab">💰 Финансы</button>
+</div>
+
+<!-- TODAY VIEW -->
+<div class="finance-grid">
+  <div class="finance-card fc-income"><div class="f-label">Доходы за месяц</div><div class="f-amount">+150 000 ₽</div><div class="f-sub">Всего поступлений</div></div>
+  <div class="finance-card fc-expense"><div class="f-label">Расходы за месяц</div><div class="f-amount">–52 000 ₽</div><div class="f-sub">Из них обязательных 28 000 ₽</div></div>
+  <div class="finance-card fc-balance"><div class="f-label">Чистый остаток</div><div class="f-amount">+98 000 ₽</div><div class="f-sub">Доходы − Расходы</div></div>
+</div>
+
+<div class="row">
+  <div>
+    <h2>📋 Сегодня</h2>
+    <div class="task-card" style="border-left:3px solid var(--error)"><div class="task-title">🔴 Оплатить аренду</div><div class="task-meta"><span class="tag tag-overdue">⚠️ Просрочено</span><span class="tag tag-finance">💰 35 000 ₽</span></div></div>
+    <div class="task-card" style="border-left:3px solid var(--warning)"><div class="task-title">🟡 Созвон с тренером в 15:00</div><div class="task-meta">📅 Сегодня</div></div>
+    <div class="task-card"><div class="task-title">🟢 Купить продукты</div><div class="task-meta">📅 Сегодня · 🏷️ расходы</div></div>
+  </div>
+  <div>
+    <h2>💰 Бюджет месяца</h2>
+    <div class="budget-section" style="box-shadow:none;padding:0">
+      <div class="budget-bar"><div class="budget-bar-label"><span>Продукты</span><span>18 000 / 25 000 ₽</span></div><div class="budget-bar-track"><div class="budget-bar-fill bg-green" style="width:72%"></div></div></div>
+      <div class="budget-bar"><div class="budget-bar-label"><span>Коммуналка</span><span>8 500 / 10 000 ₽</span></div><div class="budget-bar-track"><div class="budget-bar-fill bg-green" style="width:85%"></div></div></div>
+      <div class="budget-bar"><div class="budget-bar-label"><span>Транспорт</span><span>9 200 / 8 000 ₽</span></div><div class="budget-bar-track"><div class="budget-bar-fill bg-orange" style="width:115%"></div></div></div>
+      <div class="budget-bar"><div class="budget-bar-label"><span>Развлечения</span><span>12 000 / 10 000 ₽</span></div><div class="budget-bar-track"><div class="budget-bar-fill bg-red" style="width:120%"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- KANBAN -->
+<h2>✅ Задачи</h2>
+<div class="quick-add">
+  <input placeholder="Добавить задачу. Например: «Купить лампочки»" disabled>
+  <button disabled>+ Добавить</button>
+</div>
+<div class="kanban">
+  <div class="column" data-col="todo">
+    <div class="col-header"><span>📋 Надо сделать</span><span class="count">5</span></div>
+    <div class="task-card"><div class="task-title">Сделать прототип сайта</div><div class="task-meta"><span class="priority-dot p-high"></span>Высокий<span style="color:var(--warning)"> · до 10.07</span></div></div>
+    <div class="task-card"><div class="task-title">Заказать форму команде</div><div class="task-meta"><span class="priority-dot p-med"></span>Средний<span> · до 15.07</span></div></div>
+    <div class="task-card"><div class="task-title">Купить подарок маме</div><div class="task-meta"><span class="priority-dot p-low"></span>Низкий</div></div>
+  </div>
+  <div class="column" data-col="progress">
+    <div class="col-header"><span>⚡ В работе</span><span class="count">2</span></div>
+    <div class="task-card"><div class="task-title">Дизайн лендинга</div><div class="task-meta"><span class="priority-dot p-high"></span>Высокий</div></div>
+    <div class="task-card"><div class="task-title">Настройка рекламы</div><div class="task-meta"><span class="priority-dot p-med"></span>Средний<span class="tag tag-finance">💰 15 000 ₽</span></div></div>
+  </div>
+  <div class="column" data-col="done">
+    <div class="col-header"><span>✅ Готово</span><span class="count">3</span></div>
+    <div class="task-card" style="opacity:0.7"><div class="task-title">✅ Купить домен</div><div class="task-meta">📅 01.07</div></div>
+    <div class="task-card" style="opacity:0.7"><div class="task-title">✅ Утвердить бюджет</div><div class="task-meta">📅 28.06</div></div>
+  </div>
+  <div class="column" data-col="hold">
+    <div class="col-header"><span>📌 Отложено</span><span class="count">1</span></div>
+    <div class="task-card"><div class="task-title">Ремонт в зале</div><div class="task-meta">Ждём подрядчика</div></div>
+  </div>
+</div>
+
+<!-- CALENDAR + STRATEGY -->
+<div class="row">
+  <div>
+    <h2>📅 Календарь</h2>
+    <div class="calendar">
+      <div class="cal-header">
+        <h3>Июль 2026</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="cal-views"><button class="active">Месяц</button><button>Неделя</button><button>День</button></div>
+          <div class="cal-nav"><button>‹</button><button>›</button></div>
+        </div>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-day-header">ПН</div><div class="cal-day-header">ВТ</div><div class="cal-day-header">СР</div><div class="cal-day-header">ЧТ</div><div class="cal-day-header">ПТ</div><div class="cal-day-header">СБ</div><div class="cal-day-header">ВС</div>
+        <div class="cal-day other-month">29</div><div class="cal-day other-month">30</div><div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div>
+        <div class="cal-day today">4<div class="dots"><span class="dot" style="background:var(--error)"></span><span class="dot" style="background:var(--warning)"></span><span class="dot" style="background:var(--success)"></span></div></div>
+        <div class="cal-day">5</div><div class="cal-day">6</div><div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10<div class="dots"><span class="dot" style="background:var(--warning)"></span></div></div>
+        <div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day">13</div><div class="cal-day">14</div><div class="cal-day">15<div class="dots"><span class="dot" style="background:var(--error)"></span></div></div>
+        <div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day">20</div><div class="cal-day">21</div><div class="cal-day">22</div>
+        <div class="cal-day">23</div><div class="cal-day">24</div><div class="cal-day">25</div><div class="cal-day">26</div><div class="cal-day">27</div><div class="cal-day">28</div><div class="cal-day">29</div>
+        <div class="cal-day">30</div><div class="cal-day">31</div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <h2>🎯 Стратегия</h2>
+    <div class="project-card">
+      <div class="project-header"><span class="project-name">Сайт школы Ace</span><span class="project-pct">70%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div>
+      <div class="stages">
+        <div class="stage done"><span class="stage-icon">✅</span> Концепция утверждена</div>
+        <div class="stage done"><span class="stage-icon">✅</span> Дизайн-прототип</div>
+        <div class="stage progress"><span class="stage-icon">🔄</span> Верстка и контент</div>
+        <div class="stage pending"><span class="stage-icon">⬜</span> Запуск</div>
+      </div>
+    </div>
+    <div class="project-card">
+      <div class="project-header"><span class="project-name">Ремонт в зале</span><span class="project-pct">30%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:30%"></div></div>
+      <div class="stages">
+        <div class="stage done"><span class="stage-icon">✅</span> Закуп материалов</div>
+        <div class="stage progress"><span class="stage-icon">🔄</span> Демонтаж</div>
+        <div class="stage pending"><span class="stage-icon">⬜</span> Отделка</div>
+        <div class="stage pending"><span class="stage-icon">⬜</span> Мебель</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center;padding:24px;color:var(--on-surface-variant);font-size:13px">
+  LifeOS v1.0 · Material 3 · Бренд-стиль #65b730 #1d3454
+</div>
+</body>
+</html>

@@ -1561,3 +1561,95 @@ API `/api/pages?action=save&slug=../../js/editor`:
 ## Related skills
 
 - `grapesjs-section-cms` — Python/Docker alternative (overlapping heavily)
+
+## Модульная структура (SortableJS редактор)
+
+При рефакторинге монолита (1200 строк editor.js, 238 config.php) — разбивать на:
+
+```
+config.php              — только define() константы, BLOCKS definitions
+lib/helpers.php         — transliterate, is_logged_in, CRUD
+lib/render.php          — render_blocks(), render_block() диспетчер
+lib/blocks/*.php        — каждый тип блока отдельным файлом
+  (heading, text, image, button, divider, spacer,
+   section, cards, grid, accordion, card, columns)
+js/editor/init.js       — глобальные переменные + DOMContentLoaded
+js/editor/render.js     — renderPage, renderBlockContent (диспетчер)
+js/editor/utils.js      — findBlockById, createBlock, escHtml
+js/editor/sortable.js   — Sortable init + drag/drop
+js/editor/selection.js  — выделение + контекстное меню
+js/editor/properties.js — панель свойств + field helpers
+js/editor/history.js    — save, undo/redo, keyboard
+js/editor/navigator.js  — дерево навигации
+js/editor/blocks/*.js   — JS рендер каждого блока
+```
+
+### Pitfalls при рефакторинге
+
+- **renderSectionBlock vs appendChild:** section renderer возвращает HTML-строку, renderPage ждёт DOM-узел. Фикс: создать div, innerHTML от renderSectionBlock, взять firstElementChild.
+- **Drag-handle внутри section:** drag-handle должен быть внутри `<section>`, а не снаружи. Sortable ищет handle внутри sortable-элемента.
+- **Browser cache:** после замены editor.js на модули старый кэш не видит новые файлы. Добавить `?t=timestamp` при тестировании.
+- **tar сбрасывает права:** после `tar -xvf` в Docker — файлы 600, Apache не читает. Всегда chmod 644 на файлы + chmod 755 на папки.
+- **data-container-id:** контейнерные блоки (section, cards) должны иметь `data-container-id` на своём корневом элементе для Sortable. Дочерние блоки НЕ должны иметь `data-container-id` — иначе создаются вложенные Sortable, что ломает drag-and-drop.
+
+### Drag & drop в контейнерные блоки (widget → container)
+
+Чтобы блоки из виджетов можно было таскать прямо в container-блоки (cards, section columns):
+
+1. **Контейнер** должен иметь `data-container-id="${id}"` на корневом DOM-узле
+2. **Каждый child** внутри контейнера — `<div data-block-id="${cid}" data-type="${ctype}" class="ed-block" draggable="true">` с drag-handle внутри
+3. `initSortable()` в sortable.js сканирует все `[data-container-id]` после reinitAll
+4. `onAdd` → определяет widget drop по отсутствию `data-block-id` → вызывает `handleWidgetDrop(evt, toId)`
+5. `handleWidgetDrop` определяет тип через `evt.item.dataset.blockType || evt.item.dataset.type` (оба атрибута — fallback)
+6. `getContainerChildren(toId)` находит правильный массив через `findBlockDeep` → `.children`
+7. Пустой контейнер показывает "Drop blocks here" placeholder на весь grid-column
+
+### Контейнерные блоки с children[]
+
+Типы `card`, `columns`, `cards` используют `children[]` — рекурсивно рендерят вложенные блоки:
+
+```js
+case 'card': {
+    const children = block.children || [];
+    const handleHtml = editorMode ? '<div class="drag-handle">...' : '';
+    let h = `${handleHtml}<div${prefix}...>`;
+    children.forEach(c => { h += renderBlockContent(c, editorMode); });
+    return h + '</div>';
+}
+```
+
+**card** — обёртка с bgColor, padding, внутри children[]. Каждый child — обычный блок (heading, text, image).  
+**columns** — grid-контейнер с count, gap, внутри children[].  
+**cards** — grid-контейнер, дети — обычные блоки в отдельных ed-block с drag-handle, каждый отдельно перетаскиваемый.
+
+### cards — один блок при создании, не три
+
+По умолчанию createBlock('cards') создаёт **пустой** контейнер с `children: []`, columns: 2, gap: 24. Пользователь сам добавляет блоки внутрь. Без дефолтных карточек, без вложенности card→heading+text.
+
+### Миграция cards из items[] в children[]
+
+Старые данные `{type:"cards", settings:{items:[{title,description,...}]}}` — конвертируются на лету при рендере:
+
+**PHP (cards.php):**
+```php
+if (empty($children) && !empty($settings['items'])) {
+    foreach ($settings['items'] as $item) {
+        if (!empty($item['title']))
+            $children[] = ['type' => 'heading', 'content' => $item['title'], ...];
+        if (!empty($item['description']))
+            $children[] = ['type' => 'text', 'content' => '<p>'.$item['description'].'</p>', ...];
+    }
+}
+```
+
+**JS (cards.js):**
+```js
+if (children.length === 0 && settings.items && settings.items.length > 0) {
+    settings.items.forEach(item => {
+        if (item.title) children.push({type:'heading', content: item.title, ...});
+        if (item.description) children.push({type:'text', content: '<p>'+escHtml(item.description)+'</p>', ...});
+    });
+}
+```
+
+CONTAINER_TYPES: `['section', 'columns', 'cards', 'grid', 'accordion', 'card']`

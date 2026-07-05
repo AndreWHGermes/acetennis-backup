@@ -49,6 +49,8 @@ When the user asks to "исследуй готовые решения" / "изу
    # Hermes UI/Desktop — веб-дашборды, десктоп-компаньоны
    curl -s "https://api.github.com/search/repositories?q=hermes+dashboard+OR+hermes+web+OR+hermes+desktop&sort=stars&order=desc&per_page=10"
    ```
+   **Дополнительно:** Добавь 5-й запрос с `created:>$(date -d '7 days ago' +%Y-%m-%d)` — ловит быстрорастущие новинки, которые стандартная сортировка по звёздам пропускает (см. `references/github-search-methodology.md` раздел «Date-filtered query»).
+   
    For each result ≥50⭐, get detailed metadata with a second API call to `/repos/{full_name}` (created_at, pushed_at, topics, language).
 
 3. **Fallback source: News (HN)**:

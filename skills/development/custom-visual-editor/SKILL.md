@@ -345,3 +345,33 @@ block-by-block file layout, and session-tested pitfalls specific to that project
 
 - `references/elementor-ux-patterns.md` — detailed breakdown of Elementor-inspired UX patterns
 - `references/block-schemas.md` — JSON schemas for each block type
+- `references/block-architecture-conventions.md` — container vs leaf blocks, widgets defaults, cards refactoring, CONTAINER_TYPES, properties panel, migration from `items[]`
+
+## Фёдор's conventions (port 8094)
+
+These rules come from repeated corrections during the port-8094 builder project.
+
+### Minimal block defaults
+
+When a user drags a block from the widget panel, the block must contain **minimal** content:
+- Container blocks (`cards`, `columns`): **empty** or **1 child max**
+- Never fill with 3 pre-created cards, items, or complex nested structures
+- Фёдор explicitly rejected 3-card default: *"Нужно, чтобы одна карточка просто была"*
+- If there's a default, it's 1 minimal example — user adds more if needed
+
+### Container blocks use `children[]`, not `items[]`
+
+Monolithic `items[]` format makes cards non-draggable/non-selectable individually.
+Always prefer `children[]` with typed child blocks (`card`, `heading`, `text`).
+Migration path from `items[]` is documented in the block architecture reference.
+
+### Block type registration
+
+Every type must appear in exactly one of:
+- `CONTAINER_TYPES` — blocks that can receive drops (section, columns, cards, grid, accordion, card)
+- `LEAF_TYPES` — blocks that cannot have children (heading, text, image, button, divider, spacer)
+
+### Properties panel minimalism
+
+For container blocks, properties show only structural controls (columns, gap, bgColor).
+Inline item editors are removed — children are standalone editable blocks.

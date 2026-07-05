@@ -335,4 +335,5 @@ Example:
 - `multi-agent-system` skill — operational multi-agent orchestrator (updated with Hermes 2.0 section on 26.06.2026)
 - YoNote: "Hermes 2.0 — Стратегическая сессия (26.06.2026)" — full session log
 - `references/hermes-audit-report.md` — full audit report from 26.06.2026
+- `references/headroom-context-compression.md` — context compression tool (Headroom) for reducing LLM token costs
 - Memory: ARCHITECTURAL_DIRECTIVES section — concise principles loaded every session

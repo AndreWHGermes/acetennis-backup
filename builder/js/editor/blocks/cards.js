@@ -1,19 +1,52 @@
 /**
- * Render: Cards block
+ * Render: Cards grid container
+ * Сетка внутри которой обычные блоки (каждый ребёнок = ячейка)
  */
-function renderCardsBlock(settings, content, id, editorMode) {
-    const cols = parseInt(settings.columns) || 3;
-    const items = settings.items || [];
-    const handleHtml = editorMode ? '<div class="drag-handle"><span></span><span></span><span></span></div>' : '';
-    const prefix = editorMode ? ` data-block-id="${id}" data-type="cards" class="ed-block"` : '';
+function renderCardsBlock(block, editorMode) {
+    const settings = block.settings || {};
+    let children = block.children || [];
+    const id = block.id;
+    const cols = parseInt(settings.columns) || 2;
+    const gap = settings.gap || '24';
     
-    let out = `${handleHtml}<div${prefix} class="ed-block" style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:24px">`;
-    items.forEach(item => {
-        out += `<div class="card" style="border:1px solid #eee;border-radius:12px;padding:20px;text-align:center">`;
-        if (item.image) out += `<img src="${item.image}" style="width:100%;height:160px;object-fit:cover;border-radius:8px;margin-bottom:12px">`;
-        if (item.title) out += `<h3 style="margin-bottom:8px">${escHtml(item.title)}</h3>`;
-        if (item.description) out += `<p style="color:#666;font-size:0.9rem">${escHtml(item.description)}</p>`;
-        out += '</div>';
-    });
+    // Миграция со старого формата items[] → children[]
+    if (children.length === 0 && settings.items && settings.items.length > 0) {
+        settings.items.forEach(item => {
+            if (item.title) {
+                children.push({ type: 'heading', id: 'h_' + Date.now(), content: item.title, settings: { level: 'h3', align: 'center' } });
+            }
+            if (item.description) {
+                children.push({ type: 'text', id: 't_' + Date.now(), content: '<p>' + escHtml(item.description) + '</p>', settings: { align: 'center' } });
+            }
+        });
+    }
+    
+    const handleHtml = editorMode ? '<div class="drag-handle"><span></span><span></span><span></span></div>' : '';
+    const prefix = editorMode ? ` data-block-id="${id}" data-type="cards" class="ed-block" data-container-id="${id}"` : '';
+    
+    let out = `${handleHtml}<div${prefix} style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:${gap}px">`;
+    
+    if (editorMode) {
+        // В режиме редактора — каждый child как отдельный DOM-узел с data-атрибутами для Sortable
+        children.forEach(child => {
+            const cid = child.id;
+            const ctype = child.type;
+            out += `<div data-block-id="${cid}" data-type="${ctype}" class="ed-block" draggable="true" style="min-height:60px">`;
+            out += `<div class="drag-handle"><span></span><span></span><span></span></div>`;
+            out += renderBlockContent(child, true);
+            out += `</div>`;
+        });
+    } else {
+        // Публичный режим — просто контент
+        children.forEach(child => {
+            out += `<div style="min-height:30px">${renderBlockContent(child, false)}</div>`;
+        });
+    }
+    
+    // Если пусто — показать подсказку
+    if (children.length === 0 && editorMode) {
+        out += `<div style="grid-column:1/-1;padding:40px;text-align:center;color:#999;border:2px dashed #ddd;border-radius:8px">Drop blocks here</div>`;
+    }
+    
     return out + '</div>';
 }

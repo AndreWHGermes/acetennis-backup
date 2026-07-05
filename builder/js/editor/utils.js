@@ -136,11 +136,8 @@ function createBlock(type) {
             break;
         }
         case 'cards':
-            block.settings = { columns: '3', items: [
-                { image: '', title: 'Card 1', description: 'Description for card 1', button: '', button_url: '#' },
-                { image: '', title: 'Card 2', description: 'Description for card 2', button: '', button_url: '#' },
-                { image: '', title: 'Card 3', description: 'Description for card 3', button: '', button_url: '#' }
-            ] };
+            block.settings = { columns: '2', gap: '24' };
+            block.children = [];
             break;
         case 'accordion':
             block.settings = { items: [

@@ -75,7 +75,9 @@ function renderBlockContent(block, editorMode) {
         case 'button':    return renderButtonBlock(settings, content, id, editorMode);
         case 'divider':   return renderDividerBlock(settings, content, id, editorMode);
         case 'spacer':    return renderSpacerBlock(settings, content, id, editorMode);
-        case 'cards':     return renderCardsBlock(settings, content, id, editorMode);
+        case 'cards': {
+            return renderCardsBlock(block, editorMode);
+        }
         case 'grid':      return renderGridBlock(settings, content, id, editorMode);
         case 'accordion': return renderAccordionBlock(settings, content, id, editorMode);
         case 'card': {

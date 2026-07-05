@@ -2,727 +2,938 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>LifeOS — Личный дашборд</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>LifeOS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* ============================================================
-   TOKENS (совпадают с Material 3 бренда)
-   ============================================================ */
+/* ═══════════════════════════════════════════
+   TOKENS
+   ═══════════════════════════════════════════ */
 :root {
   --primary: #65b730;
   --on-primary: #ffffff;
   --primary-container: #dcf5c8;
   --secondary: #1d3454;
   --surface: #ffffff;
-  --surface-dim: #f5f7fa;
-  --surface-variant: #f2f5f0;
-  --outline: #c4c6d0;
-  --outline-strong: #73777f;
+  --surface-dim: #f2f4f8;
+  --surface-variant: #eef1f5;
+  --outline: #d0d4dc;
+  --outline-strong: #6b7280;
   --on-surface: #1a202c;
-  --on-surface-variant: #44474f;
-  --error: #dc2626;
+  --on-surface-variant: #4b5563;
+  --error: #ef4444;
   --success: #10b981;
   --warning: #f59e0b;
-  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --sidebar-bg: #0f1a2e;
+  --sidebar-text: rgba(255,255,255,0.7);
+  --sidebar-active: #65b730;
+  --font: 'Inter', -apple-system, sans-serif;
   --radius: 12px;
   --radius-sm: 8px;
-  --radius-xs: 4px;
-  --shadow-1: 0 1px 2px rgba(29,52,84,0.06), 0 1px 3px rgba(29,52,84,0.04);
-  --shadow-2: 0 2px 4px rgba(29,52,84,0.06), 0 4px 8px rgba(29,52,84,0.05);
-  --shadow-3: 0 4px 12px rgba(29,52,84,0.08), 0 8px 24px rgba(29,52,84,0.06);
+  --radius-xs: 6px;
+  --shadow-sm: 0 1px 2px rgba(15,26,46,0.06);
+  --shadow-md: 0 2px 8px rgba(15,26,46,0.08);
+  --shadow-lg: 0 4px 16px rgba(15,26,46,0.10);
+  --header-h: 56px;
+  --sidebar-w: 240px;
 }
-
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font);background:var(--surface-dim);color:var(--on-surface);-webkit-font-smoothing:antialiased;padding:0;min-height:100vh}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:var(--font);background:var(--surface-dim);color:var(--on-surface);
+  -webkit-font-smoothing:antialiased;display:flex;
+}
+/* ═══════════════════════════════════════════
+   SIDEBAR
+   ═══════════════════════════════════════════ */
+.sidebar{
+  width:var(--sidebar-w);background:var(--sidebar-bg);display:flex;
+  flex-direction:column;flex-shrink:0;overflow:hidden;z-index:100;
+}
+.sidebar-logo{
+  padding:18px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.06);
+  display:flex;align-items:center;gap:10px;
+}
+.sidebar-logo .icon{width:32px;height:32px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sidebar-logo .name{font-size:18px;font-weight:700;color:#fff;letter-spacing:-0.3px}
+.sidebar-logo .name span{color:var(--primary);opacity:0.8}
+.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  border-radius:var(--radius-sm);color:var(--sidebar-text);font-size:14px;
+  font-weight:500;cursor:pointer;transition:all 0.15s;margin-bottom:2px;text-decoration:none;
+}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:#fff}
+.nav-item.active{background:rgba(101,183,48,0.12);color:var(--sidebar-active);font-weight:600}
+.nav-item .ni-icon{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+.nav-item .ni-badge{
+  margin-left:auto;font-size:10px;background:var(--primary);color:#fff;
+  padding:1px 7px;border-radius:10px;font-weight:600;
+}
+.sidebar-bottom{
+  border-top:1px solid rgba(255,255,255,0.06);padding:12px 14px;
+}
+.sidebar-user{
+  display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:var(--radius-sm);cursor:pointer;
+}
+.sidebar-user:hover{background:rgba(255,255,255,0.06)}
+.sidebar-user .avatar{width:32px;height:32px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;flex-shrink:0}
+.sidebar-user .info{flex:1;min-width:0}
+.sidebar-user .name{font-size:13px;font-weight:600;color:#fff}
+.sidebar-user .status{font-size:11px;color:var(--sidebar-text)}
 
-/* ============================================================
-   HEADER
-   ============================================================ */
-.header {
-  background: linear-gradient(135deg, var(--secondary) 0%, #2a4a7a 50%, var(--primary) 100%);
-  padding: 20px 24px;
-  color: white;
-}
-.header-top{display:flex;justify-content:space-between;align-items:center;max-width:1400px;margin:0 auto}
-.header h1{font-size:22px;font-weight:700;letter-spacing:-0.5px}
-.header h1 span{color:var(--primary);opacity:0.9}
-.header-sub{font-size:12px;opacity:0.6;margin-top:2px}
-.header-right{display:flex;align-items:center;gap:12px}
-.header-balance{text-align:right;font-size:12px;opacity:0.8}
-.header-balance strong{font-size:20px;font-weight:700;display:block;color:white}
+/* ═══════════════════════════════════════════
+   MAIN
+   ═══════════════════════════════════════════ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
 
-/* ============================================================
-   LAYOUT
-   ============================================================ */
-.container{max-width:1400px;margin:0 auto;padding:16px 24px}
+/* Mobile header (visible only on mobile) */
+.mobile-header{
+  display:none;height:var(--header-h);background:var(--sidebar-bg);
+  align-items:center;padding:0 16px;gap:12px;flex-shrink:0;
+}
+.mobile-header .menu-btn{font-size:22px;background:none;border:none;color:#fff;cursor:pointer;padding:4px}
+.mobile-header .mh-logo{font-size:17px;font-weight:700;color:#fff;flex:1}
+.mobile-header .mh-logo span{color:var(--primary)}
+.mobile-header .mh-balance{font-size:12px;color:var(--primary);font-weight:600}
 
-/* ============================================================
-   ADVICE BLOCK
-   ============================================================ */
-.advice-block {
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 16px 20px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow-1);
-  border-left: 4px solid var(--primary);
-}
-.advice-block h3{font-size:13px;color:var(--on-surface-variant);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px}
-.advice-item{padding:6px 0;font-size:14px;color:var(--on-surface);display:flex;align-items:flex-start;gap:8px;line-height:1.4}
-.advice-item:not(:last-child){border-bottom:1px solid var(--outline)}
-.advice-refresh{font-size:11px;color:var(--primary);cursor:pointer;text-decoration:none;float:right}
+/* Content area */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:20px 24px;max-width:1200px;width:100%;margin:0 auto}
+.content-inner{display:none}
+.content-inner.active{display:block}
 
-/* ============================================================
-   QUICK ADD
-   ============================================================ */
-.quick-add {
-  display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;
-}
-.quick-add input[type="text"]{
-  flex:1;min-width:200px;padding:10px 14px;border:1.5px solid var(--outline);
-  border-radius:var(--radius-sm);font:14px var(--font);outline:none;transition:border-color 0.2s;
-  background:var(--surface);color:var(--on-surface);
-}
-.quick-add input[type="text"]:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(101,183,48,0.15)}
-.quick-add select{
-  padding:10px 12px;border:1.5px solid var(--outline);border-radius:var(--radius-sm);
-  font:13px var(--font);background:var(--surface);color:var(--on-surface);cursor:pointer;
-}
-.btn{
-  display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:var(--radius-sm);
-  font:14px var(--font);font-weight:600;cursor:pointer;border:none;transition:all 0.2s;
-}
-.btn-primary{background:var(--primary);color:var(--on-primary)}
-.btn-primary:hover{background:#5aa62a;box-shadow:var(--shadow-2);transform:translateY(-1px)}
-.btn-secondary{background:var(--surface);color:var(--on-surface);border:1.5px solid var(--outline)}
-.btn-secondary:hover{border-color:var(--primary);color:var(--primary)}
-.btn-danger{background:#fee2e2;color:var(--error);padding:6px 10px;font-size:12px}
-.btn-danger:hover{background:#fecaca}
-.btn-sm{padding:6px 12px;font-size:12px}
+/* ═══════════════════════════════════════════
+   WELCOME
+   ═══════════════════════════════════════════ */
+.welcome{margin-bottom:20px}
+.welcome h1{font-size:22px;font-weight:700;color:var(--on-surface)}
+.welcome h1 span{color:var(--primary)}
+.welcome p{font-size:14px;color:var(--on-surface-variant);margin-top:4px}
+.welcome .date{font-size:13px;color:var(--on-surface-variant);margin-top:2px}
 
-/* ============================================================
-   KANBAN BOARD
-   ============================================================ */
-.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+/* ═══════════════════════════════════════════
+   FINANCE PLATES
+   ═══════════════════════════════════════════ */
+.finance-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.finance-plate{
+  border-radius:var(--radius);padding:16px 18px;
+  box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+}
+.finance-plate .fp-label{font-size:11px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;font-weight:600}
+.finance-plate .fp-amount{font-size:26px;font-weight:800;letter-spacing:-0.5px}
+.finance-plate .fp-change{font-size:12px;margin-top:4px;display:flex;align-items:center;gap:4px}
+.finance-plate .fp-mini-chart{position:absolute;bottom:0;right:0;opacity:0.15;font-size:40px;line-height:1;pointer-events:none}
+.fp-income{background:linear-gradient(135deg,#f0fdf4,#e6f7e6);color:#166534;border:1px solid #bbf7d0}
+.fp-income .fp-amount{color:#15803d}
+.fp-expense{background:linear-gradient(135deg,#fef2f2,#fde8e8);color:#991b1b;border:1px solid #fecaca}
+.fp-expense .fp-amount{color:#dc2626}
+.fp-balance{background:linear-gradient(135deg,var(--secondary),#1a3050);color:#fff;border:none}
+.fp-balance .fp-label{color:rgba(255,255,255,0.6)}
+.fp-balance .fp-amount{color:#fff}
+.fp-balance .fp-change{color:rgba(255,255,255,0.7)}
+
+/* ═══════════════════════════════════════════
+   TASK COLUMNS (KANBAN)
+   ═══════════════════════════════════════════ */
+.section-title{
+  font-size:15px;font-weight:600;color:var(--on-surface);
+  margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
 .column{
   background:var(--surface-variant);border-radius:var(--radius);
-  padding:10px;min-height:200px;
+  padding:10px;min-height:100px;
 }
-.column-header{
+.col-header{
   display:flex;justify-content:space-between;align-items:center;
-  padding:6px 6px 10px;font-size:13px;font-weight:600;color:var(--on-surface-variant);
-  text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid var(--outline);margin-bottom:8px;
+  padding:4px 4px 8px;font-size:12px;font-weight:600;color:var(--on-surface-variant);
+  text-transform:uppercase;letter-spacing:0.3px;border-bottom:2px solid var(--outline);margin-bottom:6px;
 }
-.column-header .count{
-  font-size:11px;background:var(--surface);padding:2px 8px;border-radius:20px;color:var(--on-surface-variant);
+.col-header .count{
+  font-size:10px;background:var(--surface);padding:1px 7px;border-radius:12px;color:var(--on-surface-variant);
 }
-.column[data-col="надо"] .column-header{border-color:var(--primary)}
-.column[data-col="в работе"] .column-header{border-color:var(--warning)}
-.column[data-col="готово"] .column-header{border-color:var(--success)}
-.column[data-col="отложено"] .column-header{border-color:var(--outline-strong)}
+.column[data-col="todo"] .col-header{border-color:var(--primary)}
+.column[data-col="progress"] .col-header{border-color:var(--warning)}
+.column[data-col="done"] .col-header{border-color:var(--success)}
+.column[data-col="hold"] .col-header{border-color:var(--outline-strong)}
 
-/* ============================================================
-   TASK CARD
-   ============================================================ */
 .task-card{
-  background:var(--surface);border-radius:var(--radius-sm);padding:10px 12px;
-  margin-bottom:6px;box-shadow:var(--shadow-1);cursor:pointer;
-  transition:all 0.2s;border:1px solid transparent;position:relative;
+  background:var(--surface);border-radius:var(--radius-xs);padding:8px 10px;
+  margin-bottom:5px;box-shadow:var(--shadow-sm);cursor:pointer;
+  transition:all 0.15s;border:1px solid transparent;
 }
-.task-card:hover{box-shadow:var(--shadow-2);border-color:var(--primary);transform:translateY(-1px)}
-.task-card .task-title{font-size:14px;font-weight:500;margin-bottom:4px;padding-right:20px}
-.task-card .task-meta{font-size:11px;color:var(--on-surface-variant);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.task-card .task-priority{
-  display:inline-flex;align-items:center;gap:3px;
-  font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;
-}
-.priority-high{background:#fee2e2;color:var(--error)}
-.priority-medium{background:var(--primary-container);color:#3d7a1e}
-.priority-low{background:#f1f5f9;color:var(--on-surface-variant)}
-.task-card .finance-tag{
-  font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;
-  background:#dbeafe;color:#1d4ed8;
-}
-.task-card .task-due{font-size:10px;color:var(--warning)}
-.task-card .task-overdue{font-size:10px;color:var(--error);font-weight:600}
-.task-card .delete-btn{
-  position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;
-  border:none;background:transparent;color:var(--outline-strong);cursor:pointer;font-size:12px;
-  display:none;align-items:center;justify-content:center;
-}
-.task-card:hover .delete-btn{display:flex}
-.task-card .delete-btn:hover{background:#fee2e2;color:var(--error)}
+.task-card:hover{box-shadow:var(--shadow-md);border-color:var(--primary)}
+.task-card .tc-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.task-card .tc-meta{font-size:11px;color:var(--on-surface-variant);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pri-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.pri-high{background:var(--error)}.pri-med{background:var(--warning)}.pri-low{background:var(--success)}
+.tag{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px}
+.tag-finance{background:#dbeafe;color:#2563eb}
+.tag-overdue{color:var(--error);font-weight:600}
 
-/* ============================================================
-   FINANCE BLOCK
-   ============================================================ */
-.finance-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
-.finance-card{
-  background:var(--surface);border-radius:var(--radius);padding:16px;
-  box-shadow:var(--shadow-1);
+/* ═══════════════════════════════════════════
+   CALENDAR
+   ═══════════════════════════════════════════ */
+.calendar-section{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.cal-card{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm)}
+.cal-card .cal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cal-card .cal-top h3{font-size:15px;font-weight:600}
+.cal-card .cal-nav{display:flex;gap:6px;align-items:center}
+.cal-card .cal-nav button{width:28px;height:28px;border-radius:50%;border:none;background:var(--surface-dim);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--on-surface-variant)}
+.cal-card .cal-nav button:hover{background:var(--primary-container)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center}
+.cal-dh{font-size:10px;color:var(--on-surface-variant);padding:4px 0;font-weight:600;text-transform:uppercase}
+.cal-cell{
+  padding:6px 2px;border-radius:6px;font-size:13px;cursor:pointer;
+  position:relative;min-height:36px;display:flex;flex-direction:column;align-items:center;
 }
-.finance-card h3{font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--on-surface-variant);margin-bottom:4px}
-.finance-card .amount{font-size:28px;font-weight:800}
-.finance-card .amount.income{color:var(--primary)}
-.finance-card .amount.expense{color:var(--error)}
-.finance-card .amount.balance{color:var(--secondary)}
-.finance-card .sub{font-size:12px;color:var(--on-surface-variant);margin-top:4px}
-.finance-income{background:linear-gradient(135deg,#f0fdf4,var(--surface))}
-.finance-expense{background:linear-gradient(135deg,#fef2f2,var(--surface))}
-.finance-balance{background:linear-gradient(135deg,var(--secondary),#2a4a7a);color:white}
-.finance-balance .amount{color:white}
-.finance-balance h3{color:rgba(255,255,255,0.6)}
+.cal-cell:hover{background:var(--surface-variant)}
+.cal-cell.today{background:var(--primary);color:#fff;font-weight:600}
+.cal-cell.other{opacity:0.3}
+.cal-cell .dots{display:flex;gap:2px;margin-top:1px}
+.cal-cell .dot{width:4px;height:4px;border-radius:50%}
 
-/* ============================================================
-   FINANCE DETAILS
-   ============================================================ */
-.finance-details{
-  background:var(--surface);border-radius:var(--radius);padding:16px;
-  box-shadow:var(--shadow-1);margin-bottom:16px;
+/* Day events */
+.day-events{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm)}
+.day-events h4{font-size:13px;font-weight:600;margin-bottom:10px;color:var(--on-surface-variant)}
+.event-item{
+  display:flex;align-items:center;gap:8px;padding:7px 0;
+  border-bottom:1px solid var(--outline);font-size:13px;
 }
-.finance-details h3{font-size:13px;color:var(--on-surface-variant);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px}
-.finance-table{width:100%;border-collapse:collapse;font-size:13px}
-.finance-table th{text-align:left;padding:8px 12px;border-bottom:2px solid var(--outline);color:var(--on-surface-variant);font-weight:600;font-size:11px;text-transform:uppercase}
-.finance-table td{padding:8px 12px;border-bottom:1px solid var(--outline)}
-.finance-table tr:hover{background:var(--surface-variant)}
-.income-label{color:var(--primary);font-weight:600}
-.expense-label{color:var(--error);font-weight:600}
-.cat-badge{font-size:11px;padding:2px 8px;border-radius:4px;background:var(--surface-variant);color:var(--on-surface-variant)}
+.event-item:last-child{border:none}
+.event-item .ei-pri{width:3px;height:28px;border-radius:2px;flex-shrink:0}
+.event-item .ei-time{font-size:11px;color:var(--on-surface-variant);width:42px;flex-shrink:0}
+.event-item .ei-title{flex:1}
 
-/* ============================================================
+/* ═══════════════════════════════════════════
    BUDGET BARS
-   ============================================================ */
-.budget-bar{margin-bottom:8px}
-.budget-bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
-.budget-bar-track{height:6px;background:var(--surface-dim);border-radius:10px;overflow:hidden}
-.budget-bar-fill{height:100%;border-radius:10px;transition:width 0.5s;min-width:2px}
-.budget-bar-fill.under{background:var(--primary)}
-.budget-bar-fill.warning{background:var(--warning)}
-.budget-bar-fill.over{background:var(--error)}
+   ═══════════════════════════════════════════ */
+.budget-section{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm);margin-bottom:20px}
 
-/* ============================================================
-   MODAL
-   ============================================================ */
-.modal-overlay{
-  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);
-  z-index:1000;align-items:center;justify-content:center;
-}
-.modal-overlay.active{display:flex}
-.modal{
-  background:var(--surface);border-radius:var(--radius);padding:24px;
-  width:500px;max-width:90vw;max-height:80vh;overflow-y:auto;
-  box-shadow:var(--shadow-3);
-}
-.modal h2{font-size:18px;margin-bottom:16px;color:var(--on-surface)}
-.modal label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;margin-top:12px;color:var(--on-surface-variant)}
-.modal input,.modal select,.modal textarea{
-  width:100%;padding:8px 12px;border:1.5px solid var(--outline);
-  border-radius:var(--radius-xs);font:13px var(--font);outline:none;background:var(--surface);color:var(--on-surface);
-}
-.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--primary)}
-.modal textarea{min-height:60px;resize:vertical}
-.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
-.modal .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* ═══════════════════════════════════════════
+   OVERVIEW GRID (calendar + tasks side by side)
+   ═══════════════════════════════════════════ */
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.overview-col{min-width:0}
+.mini-cal{background:var(--surface);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow-sm)}
+.mini-cal .cal-top{margin-bottom:8px}
+.mini-cal .cal-top h3{font-size:14px;font-weight:600}
+.mini-cal .cal-grid .cal-cell{font-size:12px;min-height:30px;padding:4px 2px}
+.mini-cal .cal-grid .cal-dh{font-size:9px;padding:2px 0}
+.events-mini{background:var(--surface);border-radius:var(--radius);padding:10px 12px;margin-top:8px;box-shadow:var(--shadow-sm)}
+.events-mini .ev-item{display:flex;align-items:center;gap:6px;padding:5px 0;font-size:12px;border-bottom:1px solid var(--outline)}
+.events-mini .ev-item:last-child{border:none}
+.events-mini .ev-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ov-task-card{background:var(--surface);border-radius:var(--radius-xs);padding:10px 12px;margin-bottom:6px;box-shadow:var(--shadow-sm);border-left:3px solid var(--outline)}
+.ov-task-card.pri-high{border-left-color:var(--error)}
+.ov-task-card.pri-med{border-left-color:var(--warning)}
+.ov-task-card.pri-low{border-left-color:var(--success)}
+.ov-task-card .ovt-title{font-size:13px;font-weight:500}
+.ov-task-card .ovt-meta{font-size:11px;color:var(--on-surface-variant);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}
+.ov-task-card.overdue{background:#fef2f2}
 
-/* ============================================================
-   ADD TRANSACTION FORM
-   ============================================================ */
-.add-tx-form{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
-.add-tx-form input,.add-tx-form select{padding:8px 12px;border:1.5px solid var(--outline);border-radius:var(--radius-xs);font:13px var(--font);outline:none}
-.add-tx-form input:focus,.add-tx-form select:focus{border-color:var(--primary)}
+@media(max-width:768px){
+  .overview-grid{grid-template-columns:1fr}
+}
+.budget-bar{margin-bottom:6px}
+.budget-bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px}
+.budget-bar-track{height:5px;background:var(--surface-dim);border-radius:10px;overflow:hidden}
+.budget-bar-fill{height:100%;border-radius:10px}
 
-/* ============================================================
+/* ═══════════════════════════════════════════
+   PROJECTS (Strategy)
+   ═══════════════════════════════════════════ */
+.project-card{background:var(--surface);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-sm);margin-bottom:10px}
+.project-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.project-name{font-size:14px;font-weight:600}
+.project-pct{font-size:13px;color:var(--primary);font-weight:600}
+.progress-track{height:6px;background:var(--surface-dim);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--primary),#82B343);transition:width 0.5s}
+.stage-row{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px}
+.stage-row .sr-icon{font-size:12px;width:16px;text-align:center}
+.stage-row.done{color:var(--success)}
+.stage-row.active{color:var(--warning);font-weight:500}
+.stage-row.pending{color:var(--on-surface-variant)}
+
+/* ═══════════════════════════════════════════
+   BOTTOM TAB BAR (mobile)
+   ═══════════════════════════════════════════ */
+.bottom-tabs{
+  display:none;height:60px;background:var(--surface);border-top:1px solid var(--outline);
+  flex-shrink:0;padding:4px 0 env(safe-area-inset-bottom);
+}
+.bottom-tabs-inner{display:flex;height:100%;align-items:stretch}
+.bt-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;border:none;background:none;cursor:pointer;color:var(--on-surface-variant);
+  font-size:10px;font-weight:500;transition:color 0.15s;padding:2px 0;
+}
+.bt-item .bt-icon{font-size:20px;line-height:1}
+.bt-item.active{color:var(--primary)}
+.bt-item.active .bt-icon{color:var(--primary)}
+
+/* Overlay for mobile sidebar */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:99}
+.sidebar-overlay.show{display:block}
+
+/* ═══════════════════════════════════════════
+   QUICK ADD
+   ═══════════════════════════════════════════ */
+.quick-row{display:flex;gap:8px;margin-bottom:14px}
+.quick-row input{
+  flex:1;padding:10px 14px;border:1.5px solid var(--outline);border-radius:var(--radius-xs);
+  font:14px var(--font);outline:none;background:var(--surface);
+}
+.quick-row input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(101,183,48,0.12)}
+.quick-row button{
+  padding:10px 20px;background:var(--primary);color:#fff;border:none;
+  border-radius:var(--radius-xs);font:14px var(--font);font-weight:600;cursor:pointer;
+}
+
+/* ═══════════════════════════════════════════
+   TRANSACTIONS TABLE
+   ═══════════════════════════════════════════ */
+.finance-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm)}
+.finance-table th{text-align:left;padding:10px 12px;border-bottom:2px solid var(--outline);color:var(--on-surface-variant);font-weight:600;font-size:11px;text-transform:uppercase}
+.finance-table td{padding:8px 12px;border-bottom:1px solid var(--outline)}
+.income-label{color:var(--success);font-weight:600}
+.expense-label{color:var(--error);font-weight:600}
+
+/* ═══════════════════════════════════════════
    RESPONSIVE
-   ============================================================ */
-@media(max-width:1024px){
+   ═══════════════════════════════════════════ */
+@media(max-width:900px){
   .kanban{grid-template-columns:repeat(2,1fr)}
-  .finance-grid{grid-template-columns:1fr 1fr}
+  .calendar-section{grid-template-columns:1fr}
 }
-@media(max-width:640px){
+@media(max-width:768px){
+  .sidebar{display:none}
+  .mobile-header{display:flex}
+  .bottom-tabs{display:block}
+  .content{padding:16px;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  .finance-row{grid-template-columns:1fr}
   .kanban{grid-template-columns:1fr}
-  .finance-grid{grid-template-columns:1fr}
-  .header h1{font-size:18px}
+  .welcome h1{font-size:19px}
+  .finance-plate .fp-amount{font-size:22px}
+}
+@media(min-width:769px){
+  .sidebar-overlay{display:none!important}
+  .mobile-header .menu-btn{display:none}
 }
 </style>
 </head>
 <body>
 
-<!-- ============================================================
-     HEADER
-     ============================================================ -->
-<div class="header">
-  <div class="header-top">
-    <div>
-      <h1>LifeOS <span>7777</span></h1>
-      <div class="header-sub">Личный дашборд жизни</div>
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="icon">🌿</div>
+    <div class="name">Life<span>OS</span></div>
+  </div>
+  <nav class="sidebar-nav" id="nav">
+    <a class="nav-item active" data-tab="overview"><span class="ni-icon">📋</span>Обзор</a>
+    <a class="nav-item" data-tab="tasks"><span class="ni-icon">✅</span>Задачи</a>
+    <a class="nav-item" data-tab="calendar"><span class="ni-icon">📅</span>Календарь</a>
+    <a class="nav-item" data-tab="strategy"><span class="ni-icon">🎯</span>Стратегия</a>
+    <a class="nav-item" data-tab="finance"><span class="ni-icon">💰</span>Финансы</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="avatar">А</div>
+      <div class="info"><div class="name">Андрей</div><div class="status">● Premium</div></div>
     </div>
-    <div class="header-right">
-      <div class="header-balance">
-        Баланс<br><strong id="header-balance">0 ₽</strong>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+  <!-- Mobile header -->
+  <div class="mobile-header">
+    <button class="menu-btn" id="menu-btn">☰</button>
+    <div class="mh-logo">Life<span>OS</span></div>
+    <div class="mh-balance" id="mh-balance">+139 000 ₽</div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══ TAB: OVERVIEW ═══ -->
+    <div class="content-inner active" id="tab-overview">
+      <div class="welcome">
+        <h1>Доброе утро, <span>Андрей</span>! 👋</h1>
+        <p>Вот что происходит в вашей жизни сегодня.</p>
+        <div class="date" id="today-date"></div>
       </div>
+
+      <div class="finance-row" id="finance-row">
+        <div class="finance-plate fp-income">
+          <div class="fp-label">Доходы за месяц</div>
+          <div class="fp-amount" id="fi-income">0 ₽</div>
+          <div class="fp-change">📈 +0%</div>
+          <div class="fp-mini-chart">📊</div>
+        </div>
+        <div class="finance-plate fp-expense">
+          <div class="fp-label">Расходы за месяц</div>
+          <div class="fp-amount" id="fi-expense">0 ₽</div>
+          <div class="fp-change" id="fi-expense-count">0 опер.</div>
+          <div class="fp-mini-chart">📉</div>
+        </div>
+        <div class="finance-plate fp-balance">
+          <div class="fp-label">Баланс</div>
+          <div class="fp-amount" id="fi-balance">0 ₽</div>
+          <div class="fp-change" id="fi-net">+0 ₽</div>
+          <div class="fp-mini-chart">📈</div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="overview-col">
+          <div class="section-title">📅 Календарь</div>
+          <div class="cal-card mini-cal">
+            <div class="cal-top">
+              <h3 id="ov-month-label">Июль 2026</h3>
+              <div class="cal-nav">
+                <button onclick="ovPrevMonth()">‹</button>
+                <button onclick="ovNextMonth()">›</button>
+              </div>
+            </div>
+            <div class="cal-grid" id="ov-cal-grid"></div>
+          </div>
+          <div class="events-mini" id="ov-events"></div>
+        </div>
+        <div class="overview-col">
+          <div class="section-title" id="ov-today-title">🔴 Важное на сегодня</div>
+          <div id="ov-tasks"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: TASKS ═══ -->
+    <div class="content-inner" id="tab-tasks">
+      <div class="section-title">✅ Задачи</div>
+      <div class="quick-row">
+        <input type="text" id="quick-title" placeholder="Добавить задачу...">
+        <button onclick="quickAdd()">+</button>
+      </div>
+      <div class="kanban" id="kanban">
+        <div class="column" data-col="todo">
+          <div class="col-header"><span>📋 Надо</span><span class="count" id="c-todo">0</span></div>
+          <div id="col-todo"></div>
+        </div>
+        <div class="column" data-col="progress">
+          <div class="col-header"><span>⚡ В работе</span><span class="count" id="c-progress">0</span></div>
+          <div id="col-progress"></div>
+        </div>
+        <div class="column" data-col="done">
+          <div class="col-header"><span>✅ Готово</span><span class="count" id="c-done">0</span></div>
+          <div id="col-done"></div>
+        </div>
+        <div class="column" data-col="hold">
+          <div class="col-header"><span>📌 Отложено</span><span class="count" id="c-hold">0</span></div>
+          <div id="col-hold"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: CALENDAR ═══ -->
+    <div class="content-inner" id="tab-calendar">
+      <div class="section-title">📅 Календарь</div>
+      <div class="calendar-section">
+        <div class="cal-card">
+          <div class="cal-top">
+            <h3 id="cal-month-label">Июль 2026</h3>
+            <div class="cal-nav">
+              <button onclick="prevMonth()">‹</button>
+              <button onclick="nextMonth()">›</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        <div class="day-events" id="day-events">
+          <h4>События на <span id="selected-date">сегодня</span></h4>
+          <div id="event-list">Нет задач на этот день</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: STRATEGY ═══ -->
+    <div class="content-inner" id="tab-strategy">
+      <div class="section-title">🎯 Стратегия</div>
+      <div id="projects-list"></div>
+    </div>
+
+    <!-- ═══ TAB: FINANCE ═══ -->
+    <div class="content-inner" id="tab-finance">
+      <div class="section-title">💰 Финансы</div>
+      <div class="finance-row">
+        <div class="finance-plate fp-income">
+          <div class="fp-label">Доходы</div>
+          <div class="fp-amount" id="f2-income">0 ₽</div>
+          <div class="fp-mini-chart">📊</div>
+        </div>
+        <div class="finance-plate fp-expense">
+          <div class="fp-label">Расходы</div>
+          <div class="fp-amount" id="f2-expense">0 ₽</div>
+          <div class="fp-mini-chart">📉</div>
+        </div>
+        <div class="finance-plate fp-balance">
+          <div class="fp-label">Баланс</div>
+          <div class="fp-amount" id="f2-balance">0 ₽</div>
+          <div class="fp-mini-chart">📈</div>
+        </div>
+      </div>
+      <div class="budget-section">
+        <div class="section-title">💰 Бюджеты по категориям</div>
+        <div id="budget-bars-full"></div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="section-title">📋 Последние операции</div>
+        <table class="finance-table">
+          <thead><tr><th>Дата</th><th>Категория</th><th>Описание</th><th>Сумма</th></tr></thead>
+          <tbody id="tx-list"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- ═══ BOTTOM TABS (mobile) ═══ -->
+  <div class="bottom-tabs">
+    <div class="bottom-tabs-inner">
+      <button class="bt-item active" data-tab="overview"><span class="bt-icon">📋</span>Обзор</button>
+      <button class="bt-item" data-tab="tasks"><span class="bt-icon">✅</span>Задачи</button>
+      <button class="bt-item" data-tab="calendar"><span class="bt-icon">📅</span>Кален</button>
+      <button class="bt-item" data-tab="strategy"><span class="bt-icon">🎯</span>Страт</button>
+      <button class="bt-item" data-tab="finance"><span class="bt-icon">💰</span>Фин</button>
     </div>
   </div>
 </div>
 
-<div class="container">
-
-<!-- ============================================================
-     ADVICE
-     ============================================================ -->
-<div class="advice-block" id="advice-block">
-  <h3>🤖 Совет агента <a class="advice-refresh" onclick="loadAdvice()">⟳ обновить</a></h3>
-  <div id="advice-list">Загрузка...</div>
-</div>
-
-<!-- ============================================================
-     QUICK ADD
-     ============================================================ -->
-<div class="quick-add">
-  <input type="text" id="quick-title" placeholder="Добавить задачу. Например: «Купить лампочки»" autofocus>
-  <select id="quick-column">
-    <option value="надо">Надо сделать</option>
-    <option value="в работе">В работе</option>
-    <option value="готово">Готово</option>
-    <option value="отложено">Отложено</option>
-  </select>
-  <select id="quick-priority">
-    <option value="medium">Обычное</option>
-    <option value="high">🔥 Важное</option>
-    <option value="low">🕐 Неважное</option>
-  </select>
-  <button class="btn btn-primary" onclick="quickAdd()">+ Добавить</button>
-  <button class="btn btn-secondary" onclick="openFinanceModal()">💰 Добавить расход</button>
-</div>
-
-<!-- ============================================================
-     FINANCE GRID
-     ============================================================ -->
-<div class="finance-grid" id="finance-grid">
-  <div class="finance-card finance-income">
-    <h3>Доходы за месяц</h3>
-    <div class="amount income" id="finance-income">0 ₽</div>
-    <div class="sub">Всего поступлений</div>
-  </div>
-  <div class="finance-card finance-expense">
-    <h3>Расходы за месяц</h3>
-    <div class="amount expense" id="finance-expense">0 ₽</div>
-    <div class="sub" id="finance-expense-count">0 операций</div>
-  </div>
-  <div class="finance-card finance-balance">
-    <h3>Чистый остаток</h3>
-    <div class="amount balance" id="finance-net">0 ₽</div>
-    <div class="sub">Доходы − Расходы</div>
-  </div>
-</div>
-
-<!-- ============================================================
-     FINANCE DETAILS + BUDGETS
-     ============================================================ -->
-<div class="finance-details">
-  <h3>💰 Бюджеты по категориям</h3>
-  <div id="budget-bars"></div>
-  <div style="margin:12px 0;border-top:1px solid var(--outline)"></div>
-  <h3>📋 Последние операции</h3>
-  <table class="finance-table">
-    <thead><tr><th>Дата</th><th>Категория</th><th>Описание</th><th>Сумма</th></tr></thead>
-    <tbody id="transactions-list"></tbody>
-  </table>
-</div>
-
-<!-- ============================================================
-     KANBAN BOARD
-     ============================================================ -->
-<div class="kanban" id="kanban">
-  <div class="column" data-col="надо">
-    <div class="column-header">
-      <span>📋 Надо сделать</span>
-      <span class="count" id="count-надо">0</span>
-    </div>
-    <div class="cards" id="col-надо"></div>
-  </div>
-  <div class="column" data-col="в работе">
-    <div class="column-header">
-      <span>⚡ В работе</span>
-      <span class="count" id="count-в работе">0</span>
-    </div>
-    <div class="cards" id="col-в работе"></div>
-  </div>
-  <div class="column" data-col="готово">
-    <div class="column-header">
-      <span>✅ Готово</span>
-      <span class="count" id="count-готово">0</span>
-    </div>
-    <div class="cards" id="col-готово"></div>
-  </div>
-  <div class="column" data-col="отложено">
-    <div class="column-header">
-      <span>📌 Отложено</span>
-      <span class="count" id="count-отложено">0</span>
-    </div>
-    <div class="cards" id="col-отложено"></div>
-  </div>
-</div>
-
-</div><!-- /container -->
-
-<!-- ============================================================
-     MODAL: Редактирование задачи
-     ============================================================ -->
-<div class="modal-overlay" id="task-modal">
-  <div class="modal">
-    <h2 id="task-modal-title">Редактировать задачу</h2>
-    <input type="hidden" id="edit-id">
-    <label>Название</label>
-    <input type="text" id="edit-title">
-    <label>Описание</label>
-    <textarea id="edit-description"></textarea>
-    <div class="form-row">
-      <div>
-        <label>Колонка</label>
-        <select id="edit-column">
-          <option value="надо">Надо сделать</option>
-          <option value="в работе">В работе</option>
-          <option value="готово">Готово</option>
-          <option value="отложено">Отложено</option>
-        </select>
-      </div>
-      <div>
-        <label>Приоритет</label>
-        <select id="edit-priority">
-          <option value="high">🔥 Высокий</option>
-          <option value="medium">Средний</option>
-          <option value="low">🕐 Низкий</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-row">
-      <div>
-        <label>Дедлайн</label>
-        <input type="date" id="edit-due">
-      </div>
-      <div>
-        <label>Категория</label>
-        <input type="text" id="edit-category" placeholder="личное, работа, дом...">
-      </div>
-    </div>
-    <div class="form-row">
-      <div>
-        <label>💰 Связано с деньгами?</label>
-        <select id="edit-isfinance">
-          <option value="0">Нет</option>
-          <option value="1">Да</option>
-        </select>
-      </div>
-      <div>
-        <label>Сумма (₽)</label>
-        <input type="number" id="edit-finance-amount">
-      </div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('task-modal')">Отмена</button>
-      <button class="btn btn-danger" onclick="deleteEditTask()">Удалить</button>
-      <button class="btn btn-primary" onclick="saveEditTask()">Сохранить</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============================================================
-     MODAL: Финансы
-     ============================================================ -->
-<div class="modal-overlay" id="finance-modal">
-  <div class="modal">
-    <h2>💰 Добавить операцию</h2>
-    <div class="form-row">
-      <div>
-        <label>Тип</label>
-        <select id="tx-type">
-          <option value="expense">Расход</option>
-          <option value="income">Доход</option>
-        </select>
-      </div>
-      <div>
-        <label>Сумма (₽)</label>
-        <input type="number" id="tx-amount" placeholder="1000">
-      </div>
-    </div>
-    <label>Категория</label>
-    <select id="tx-category">
-      <option value="продукты">Продукты</option>
-      <option value="транспорт">Транспорт</option>
-      <option value="коммуналка">Коммуналка</option>
-      <option value="развлечения">Развлечения</option>
-      <option value="здоровье">Здоровье</option>
-      <option value="одежда">Одежда</option>
-      <option value="ремонт">Ремонт/Машина</option>
-      <option value="дом">Дом/Хозтовары</option>
-      <option value="связь">Связь/Интернет</option>
-      <option value="доход">Доход (зарплата/фриланс)</option>
-      <option value="прочее">Прочее</option>
-    </select>
-    <label>Описание</label>
-    <input type="text" id="tx-desc" placeholder="Пятёрочка, АЗС, и т.д.">
-    <label>Источник (для дохода)</label>
-    <input type="text" id="tx-source" placeholder="Зарплата, фриланс, подработка...">
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('finance-modal')">Отмена</button>
-      <button class="btn btn-primary" onclick="addTransaction()">Добавить</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============================================================
-     JAVASCRIPT
-     ============================================================ -->
 <script>
-// ── ЗАГРУЗКА ──
-async function loadBoard() {
-  const res = await fetch('/api/tasks');
-  const tasks = await res.json();
-  const cols = ['надо','в работе','готово','отложено'];
-  cols.forEach(col => {
-    const el = document.getElementById('col-' + col);
-    const count = document.getElementById('count-' + col);
-    const colTasks = tasks.filter(t => t.column_name === col);
-    count.textContent = colTasks.length;
-    el.innerHTML = colTasks.map(t => renderTask(t)).join('');
-  });
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedDay = new Date().getDate();
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+// ═══════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.bt-item').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.content-inner').forEach(el => el.classList.toggle('active', el.id === 'tab-'+tab));
+  // Close sidebar on mobile
+  document.getElementById('sidebar-overlay').classList.remove('show');
+  document.getElementById('sidebar').style.display = '';
+  if(tab==='calendar') renderCalendar();
+  if(tab==='strategy') loadProjects();
+  if(tab==='finance') { loadFinance(); loadTransactions(); }
 }
 
+document.querySelectorAll('.nav-item').forEach(el => el.addEventListener('click', () => switchTab(el.dataset.tab)));
+document.querySelectorAll('.bt-item').forEach(el => el.addEventListener('click', () => switchTab(el.dataset.tab)));
+
+// Mobile menu
+document.getElementById('menu-btn').addEventListener('click', () => {
+  document.getElementById('sidebar').style.display = 'flex';
+  document.getElementById('sidebar-overlay').classList.add('show');
+});
+document.getElementById('sidebar-overlay').addEventListener('click', () => {
+  document.getElementById('sidebar-overlay').classList.remove('show');
+  document.getElementById('sidebar').style.display = '';
+});
+
+// ═══════════════════════════════════════════
+// DATE
+// ═══════════════════════════════════════════
+function updateDate() {
+  const d = new Date();
+  const opts = { weekday:'long', day:'numeric', month:'long', year:'numeric' };
+  document.getElementById('today-date').textContent = d.toLocaleDateString('ru-RU', opts);
+  document.getElementById('selected-date').textContent = d.toLocaleDateString('ru-RU', { day:'numeric', month:'long' });
+}
+updateDate();
+
+// ═══════════════════════════════════════════
+// FINANCE
+// ═══════════════════════════════════════════
 async function loadFinance() {
-  const res = await fetch('/api/finance/summary');
-  const f = await res.json();
-  document.getElementById('finance-income').textContent = formatMoney(f.income);
-  document.getElementById('finance-expense').textContent = formatMoney(f.expense);
-  document.getElementById('finance-expense-count').textContent = f.by_category.length + ' категорий';
-  document.getElementById('finance-net').textContent = formatMoney(f.net);
-  document.getElementById('header-balance').textContent = formatMoney(f.balance);
-  
-  // Бюджеты
-  const budgetHtml = f.budgets.map(b => {
-    const spent = (f.by_category.find(c => c.category === b.category) || {}).total || 0;
-    const pct = b.monthly_limit > 0 ? Math.min(100, (spent / b.monthly_limit) * 100) : 0;
-    const cls = pct > 100 ? 'over' : pct > 80 ? 'warning' : 'under';
-    return `<div class="budget-bar">
-      <div class="budget-bar-label">
-        <span>${b.category}</span>
-        <span>${formatMoney(spent)} / ${formatMoney(b.monthly_limit)}</span>
-      </div>
-      <div class="budget-bar-track">
-        <div class="budget-bar-fill ${cls}" style="width:${Math.min(100,pct)}%;background:${pct > 100 ? '#dc2626' : pct > 80 ? '#f59e0b' : b.color}"></div>
-      </div>
-    </div>`;
-  }).join('') || '<p style="font-size:13px;color:var(--on-surface-variant)">Бюджеты не настроены. Добавьте вручную через API.</p>';
-  document.getElementById('budget-bars').innerHTML = budgetHtml;
+  try {
+    const res = await fetch('/api/finance/summary');
+    const f = await res.json();
+    const inc = formatMoney(f.income), exp = formatMoney(f.expense), bal = formatMoney(f.balance);
+    document.getElementById('fi-income').textContent = inc;
+    document.getElementById('fi-expense').textContent = exp;
+    document.getElementById('fi-balance').textContent = bal;
+    document.getElementById('fi-net').textContent = (f.net >= 0 ? '+' : '') + formatMoney(f.net);
+    document.getElementById('fi-expense-count').textContent = f.by_category.length + ' кат.';
+    document.getElementById('f2-income').textContent = inc;
+    document.getElementById('f2-expense').textContent = exp;
+    document.getElementById('f2-balance').textContent = bal;
+    document.getElementById('mh-balance').textContent = bal;
+    renderBudgets('budget-bars', f);
+    renderBudgets('budget-bars-full', f);
+  } catch(e) {}
 }
 
-async function loadTransactions() {
-  const res = await fetch('/api/transactions?limit=10');
-  const tx = await res.json();
-  document.getElementById('transactions-list').innerHTML = tx.map(t => `
-    <tr>
-      <td>${t.date}</td>
-      <td><span class="cat-badge">${t.category}</span></td>
-      <td>${t.description || t.source || '—'}</td>
-      <td class="${t.type === 'income' ? 'income-label' : 'expense-label'}">
-        ${t.type === 'income' ? '+' : '-'}${formatMoney(t.amount)}
-      </td>
-    </tr>
-  `).join('');
-}
-
-async function loadAdvice() {
-  const res = await fetch('/api/advice');
-  const d = await res.json();
-  const el = document.getElementById('advice-list');
-  if (d.advice.length === 0) {
-    el.innerHTML = '<div class="advice-item">✨ Пока нет советов. Добавь задачи и транзакции!</div>';
-  } else {
-    el.innerHTML = d.advice.map(a => `<div class="advice-item">${a}</div>`).join('');
+function renderBudgets(elId, f) {
+  const el = document.getElementById(elId);
+  if(!el) return;
+  if(!f.budgets || f.budgets.length === 0) {
+    el.innerHTML = '<p style="font-size:13px;color:var(--on-surface-variant)">Бюджеты не настроены</p>';
+    return;
   }
+  el.innerHTML = f.budgets.map(b => {
+    const spent = (f.by_category.find(c => c.category === b.category) || {}).total || 0;
+    const pct = b.monthly_limit > 0 ? Math.min(100, (spent/b.monthly_limit)*100) : 0;
+    const cls = pct > 100 ? '#ef4444' : pct > 80 ? '#f59e0b' : b.color || '#65b730';
+    return `<div class="budget-bar"><div class="budget-bar-label"><span>${b.category}</span><span>${formatMoney(spent)} / ${formatMoney(b.monthly_limit)}</span></div><div class="budget-bar-track"><div class="budget-bar-fill" style="width:${Math.min(100,pct)}%;background:${cls}"></div></div></div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// TODAY TASKS
+// ═══════════════════════════════════════════
+async function loadToday() {
+  try {
+    const res = await fetch('/api/today');
+    const d = await res.json();
+    const el = document.getElementById('today-tasks');
+    if(!d.today_tasks.length && !d.overdue.length) {
+      el.innerHTML = '<p style="font-size:13px;color:var(--on-surface-variant)">✨ На сегодня задач нет. Отдыхайте!</p>';
+      return;
+    }
+    let html = '';
+    d.overdue.forEach(t => {
+      html += `<div class="task-card" style="border-left:3px solid var(--error)"><div class="tc-title">⚠️ ${escHtml(t.title)}</div><div class="tc-meta"><span class="tag tag-overdue">Просрочено ${t.due_date}</span></div></div>`;
+    });
+    d.today_tasks.forEach(t => {
+      const pri = t.priority === 'high' ? 'var(--error)' : t.priority === 'medium' ? 'var(--warning)' : 'var(--success)';
+      html += `<div class="task-card" style="border-left:3px solid ${pri}"><div class="tc-title">${escHtml(t.title)}</div><div class="tc-meta">📅 Сегодня</div></div>`;
+    });
+    el.innerHTML = html;
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════
+// KANBAN
+// ═══════════════════════════════════════════
+async function loadBoard() {
+  try {
+    const res = await fetch('/api/tasks');
+    const tasks = await res.json();
+    const cols = ['todo','progress','done','hold'];
+    cols.forEach(col => {
+      const el = document.getElementById('col-'+col);
+      const cnt = document.getElementById('c-'+col);
+      const colTasks = tasks.filter(t => t.column_name === mapCol(col));
+      if(cnt) cnt.textContent = colTasks.length;
+      if(el) el.innerHTML = colTasks.map(t => renderTask(t)).join('');
+    });
+  } catch(e) {}
+}
+
+function mapCol(c) {
+  return {todo:'надо',progress:'в работе',done:'готово',hold:'отложено'}[c]||c;
 }
 
 function renderTask(t) {
-  const isOverdue = t.due_date && t.due_date < new Date().toISOString().split('T')[0] && ['надо','в работе'].includes(t.column_name);
-  return `<div class="task-card" onclick="openEditTask(${t.id})" draggable="true"
-              ondragstart="dragStart(event,'${t.column_name}',${t.id})"
-              ondrop="dropTask(event,'${t.column_name}',${t.id})"
-              ondragover="event.preventDefault()">
-    <div class="task-title">${escHtml(t.title)}</div>
-    <div class="task-meta">
-      <span class="task-priority priority-${t.priority}">${t.priority === 'high' ? '🔥' : t.priority === 'low' ? '🕐' : '•'} ${t.priority === 'high' ? 'Высокий' : t.priority === 'low' ? 'Низкий' : 'Средний'}</span>
-      ${t.is_finance ? `<span class="finance-tag">💰 ${formatMoney(t.finance_amount)}</span>` : ''}
-      ${t.due_date ? `<span class="${isOverdue ? 'task-overdue' : 'task-due'}">${isOverdue ? '⚠️' : '📅'} ${t.due_date}</span>` : ''}
+  const pri = t.priority === 'high' ? 'pri-high' : t.priority === 'medium' ? 'pri-med' : 'pri-low';
+  const isOverdue = t.due_date && t.due_date < todayStr() && ['надо','в работе'].includes(t.column_name);
+  return `<div class="task-card" onclick="editTask(${t.id})">
+    <div class="tc-title">${escHtml(t.title)}</div>
+    <div class="tc-meta">
+      <span class="pri-dot ${pri}"></span>
+      ${t.priority === 'high' ? 'Высокий' : t.priority === 'medium' ? 'Средний' : 'Низкий'}
+      ${t.is_finance ? `<span class="tag tag-finance">💰 ${formatMoney(t.finance_amount)}</span>` : ''}
+      ${t.due_date ? `<span class="${isOverdue ? 'tag-overdue' : ''}">${isOverdue ? '⚠️ ' : ''}${t.due_date}</span>` : ''}
     </div>
-    <button class="delete-btn" onclick="event.stopPropagation();deleteTask(${t.id})">✕</button>
   </div>`;
 }
 
-// ── DRAG & DROP ──
-let dragData = null;
-function dragStart(e, col, id) { dragData = {col, id}; }
-async function dropTask(e, targetCol, targetId) {
-  if (!dragData || dragData.id === targetId) return;
-  await fetch(`/api/tasks/${dragData.id}/move?column=${targetCol}`, {method:'POST'});
-  dragData = null;
-  loadBoard();
-  loadAdvice();
-}
-document.querySelectorAll('.column').forEach(col => {
-  col.addEventListener('drop', async function(e) {
-    e.preventDefault();
-    if (!dragData) return;
-    const targetCol = this.dataset.col;
-    await fetch(`/api/tasks/${dragData.id}/move?column=${targetCol}`, {method:'POST'});
-    dragData = null;
-    loadBoard();
-    loadAdvice();
-  });
-  col.addEventListener('dragover', e => e.preventDefault());
-});
-
-// ── CRUD ──
 async function quickAdd() {
   const title = document.getElementById('quick-title').value.trim();
-  if (!title) return;
-  const column = document.getElementById('quick-column').value;
-  const priority = document.getElementById('quick-priority').value;
-  await fetch('/api/tasks', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({title, column_name: column, priority})
-  });
+  if(!title) return;
+  await fetch('/api/tasks', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({title, column_name:'надо', priority:'medium'}) });
   document.getElementById('quick-title').value = '';
-  document.getElementById('quick-title').focus();
-  loadBoard();
-  loadAdvice();
+  loadBoard(); loadToday();
 }
 
-document.getElementById('quick-title').addEventListener('keydown', e => {
-  if (e.key === 'Enter') quickAdd();
-});
+document.getElementById('quick-title').addEventListener('keydown', e => { if(e.key==='Enter') quickAdd(); });
 
-async function deleteTask(id) {
-  if (!confirm('Удалить задачу?')) return;
-  await fetch('/api/tasks/' + id, {method:'DELETE'});
-  loadBoard();
-  loadAdvice();
-}
-
-// ── EDIT MODAL ──
 let currentEditId = null;
-async function openEditTask(id) {
-  currentEditId = id;
-  const res = await fetch('/api/tasks');
-  const tasks = await res.json();
-  const t = tasks.find(x => x.id === id);
-  if (!t) return;
-  document.getElementById('edit-id').value = t.id;
-  document.getElementById('edit-title').value = t.title;
-  document.getElementById('edit-description').value = t.description;
-  document.getElementById('edit-column').value = t.column_name;
-  document.getElementById('edit-priority').value = t.priority;
-  document.getElementById('edit-due').value = t.due_date;
-  document.getElementById('edit-category').value = t.category;
-  document.getElementById('edit-isfinance').value = t.is_finance;
-  document.getElementById('edit-finance-amount').value = t.finance_amount;
-  document.getElementById('task-modal-title').textContent = '✏️ ' + t.title;
-  document.getElementById('task-modal').classList.add('active');
+async function editTask(id) {
+  // Simple toggle: delete or mark done
+  if(confirm('Отметить как готово?')) {
+    await fetch('/api/tasks/'+id, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({column_name:'готово'}) });
+    loadBoard(); loadToday();
+  }
 }
 
-async function saveEditTask() {
-  const id = document.getElementById('edit-id').value;
-  await fetch('/api/tasks/' + id, {
-    method: 'PUT',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({
-      title: document.getElementById('edit-title').value,
-      description: document.getElementById('edit-description').value,
-      column_name: document.getElementById('edit-column').value,
-      priority: document.getElementById('edit-priority').value,
-      due_date: document.getElementById('edit-due').value,
-      category: document.getElementById('edit-category').value,
-      is_finance: parseInt(document.getElementById('edit-isfinance').value),
-      finance_amount: parseFloat(document.getElementById('edit-finance-amount').value) || 0
-    })
-  });
-  closeModal('task-modal');
-  loadBoard();
-  loadAdvice();
-}
-
-async function deleteEditTask() {
-  if (!confirm('Удалить задачу?')) return;
-  const id = document.getElementById('edit-id').value;
-  await fetch('/api/tasks/' + id, {method:'DELETE'});
-  closeModal('task-modal');
-  loadBoard();
-  loadAdvice();
-}
-
-// ── FINANCE ──
-function openFinanceModal() {
-  document.getElementById('finance-modal').classList.add('active');
-}
-
-async function addTransaction() {
-  const type = document.getElementById('tx-type').value;
-  const amount = parseFloat(document.getElementById('tx-amount').value);
-  const category = document.getElementById('tx-category').value;
-  const desc = document.getElementById('tx-desc').value;
-  const source = document.getElementById('tx-source').value;
-  if (!amount || amount <= 0) { alert('Введите сумму'); return; }
+// ═══════════════════════════════════════════
+// CALENDAR
+// ═══════════════════════════════════════════
+async function renderCalendar() {
+  const label = document.getElementById('cal-month-label');
+  label.textContent = `${MONTHS[calMonth]} ${calYear}`;
   
-  await fetch('/api/transactions', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({type, amount, category, description: desc, source})
-  });
-  closeModal('finance-modal');
-  document.getElementById('tx-amount').value = '';
-  document.getElementById('tx-desc').value = '';
-  document.getElementById('tx-source').value = '';
-  loadFinance();
-  loadTransactions();
-  loadAdvice();
+  let calData = {by_day:{}};
+  try {
+    const res = await fetch(`/api/calendar?year=${calYear}&month=${calMonth+1}`);
+    calData = await res.json();
+  } catch(e) {}
+
+  const grid = document.getElementById('cal-grid');
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const today = new Date();
+  
+  let html = ['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'].map(d => `<div class="cal-dh">${d}</div>`).join('');
+  
+  // Empty cells before first day (Monday=1)
+  const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+  for(let i=0; i<startOffset; i++) html += `<div class="cal-cell other"></div>`;
+  
+  for(let d=1; d<=daysInMonth; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = d === today.getDate() && calMonth === today.getMonth() && calYear === today.getFullYear();
+    const tasks = calData.by_day[dateStr] || [];
+    const dots = [];
+    tasks.forEach(t => {
+      if(t.priority === 'high') dots.push('var(--error)');
+      else if(t.priority === 'medium') dots.push('var(--warning)');
+      else dots.push('var(--success)');
+    });
+    if(dots.length > 3) dots.length = 3;
+    
+    html += `<div class="cal-cell ${isToday?'today':''}" onclick="selectDay(${d})">
+      ${d}
+      ${dots.length ? `<div class="dots">${dots.map(c=>`<span class="dot" style="background:${c}"></span>`).join('')}</div>` : ''}
+    </div>`;
+  }
+  
+  grid.innerHTML = html;
+  selectDay(today.getDate());
 }
 
-// ── MODAL UTILS ──
-function closeModal(id) {
-  document.getElementById(id).classList.remove('active');
-}
-document.querySelectorAll('.modal-overlay').forEach(m => {
-  m.addEventListener('click', e => {
-    if (e.target === m) m.classList.remove('active');
-  });
-});
+function prevMonth() { calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); }
+function nextMonth() { calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); }
 
-// ── HELPERS ──
-function formatMoney(n) {
-  if (!n) return '0 ₽';
-  return Math.round(n).toLocaleString('ru-RU') + ' ₽';
-}
-function escHtml(s) {
-  const d = document.createElement('div');
-  d.textContent = s;
-  return d.innerHTML;
+async function selectDay(day) {
+  selectedDay = day;
+  const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  document.getElementById('selected-date').textContent = `${day} ${MONTHS[calMonth]}`;
+  
+  try {
+    const res = await fetch(`/api/calendar?year=${calYear}&month=${calMonth+1}`);
+    const calData = await res.json();
+    const tasks = calData.by_day[dateStr] || [];
+    const el = document.getElementById('event-list');
+    if(tasks.length === 0) {
+      el.innerHTML = '<p style="font-size:13px;color:var(--on-surface-variant)">Нет задач на этот день</p>';
+    } else {
+      el.innerHTML = tasks.map(t => {
+        const pri = t.priority === 'high' ? 'var(--error)' : t.priority === 'medium' ? 'var(--warning)' : 'var(--success)';
+        const label = t.priority === 'high' ? '🔴' : t.priority === 'medium' ? '🟡' : '🟢';
+        return `<div class="event-item"><div class="ei-pri" style="background:${pri}"></div><div class="ei-title">${label} ${escHtml(t.title)}</div></div>`;
+      }).join('');
+    }
+  } catch(e) {}
 }
 
-// ── KEYBOARD SHORTCUT (Enter в поле добавления транзакции) ──
-document.getElementById('tx-amount').addEventListener('keydown', e => {
-  if (e.key === 'Enter') addTransaction();
-});
+// ═══════════════════════════════════════════
+// PROJECTS (Strategy)
+// ═══════════════════════════════════════════
+async function loadProjects() {
+  try {
+    const res = await fetch('/api/projects');
+    const projects = await res.json();
+    const el = document.getElementById('projects-list');
+    if(!projects.length) {
+      el.innerHTML = '<p style="font-size:13px;color:var(--on-surface-variant)">Нет активных проектов. Создайте задачу с проектом.</p>';
+      return;
+    }
+    el.innerHTML = projects.map(p => `
+      <div class="project-card">
+        <div class="project-header"><span class="project-name">${escHtml(p.name)}</span><span class="project-pct">${p.progress_pct}%</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${p.progress_pct}%"></div></div>
+        ${p.stages.map(s => {
+          const cls = s.column_name === 'готово' ? 'done' : s.column_name === 'в работе' ? 'active' : 'pending';
+          const icon = s.column_name === 'готово' ? '✅' : s.column_name === 'в работе' ? '🔄' : '⬜';
+          return `<div class="stage-row ${cls}"><span class="sr-icon">${icon}</span> ${escHtml(s.title)} ${s.due_date ? '· '+s.due_date : ''}</div>`;
+        }).join('')}
+      </div>
+    `).join('');
+  } catch(e) {}
+}
 
-// ── INIT ──
-loadBoard();
+// ═══════════════════════════════════════════
+// TRANSACTIONS
+// ═══════════════════════════════════════════
+async function loadTransactions() {
+  try {
+    const res = await fetch('/api/transactions?limit=10');
+    const tx = await res.json();
+    document.getElementById('tx-list').innerHTML = tx.map(t => `
+      <tr><td>${t.date}</td><td><span class="tag tag-finance">${t.category}</span></td><td>${t.description || t.source || '—'}</td>
+      <td class="${t.type==='income'?'income-label':'expense-label'}">${t.type==='income'?'+':'-'}${formatMoney(t.amount)}</td></tr>
+    `).join('');
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+function formatMoney(n) { return (Math.round(n||0)).toLocaleString('ru-RU') + ' ₽'; }
+function escHtml(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function todayStr() { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+// ═══════════════════════════════════════════
+// OVERVIEW
+// ═══════════════════════════════════════════
+let ovYear = new Date().getFullYear();
+let ovMonth = new Date().getMonth();
+
+async function loadOverview() {
+  // Calendar
+  renderOvCalendar();
+  // Tasks: important + today
+  try {
+    const td = await fetch('/api/today').then(r => r.json());
+    const all = await fetch('/api/tasks').then(r => r.json());
+    const el = document.getElementById('ov-tasks');
+    const titleEl = document.getElementById('ov-today-title');
+    let html = '';
+
+    // Overdue tasks first
+    td.overdue?.forEach(t => {
+      const pri = t.priority === 'high' ? 'pri-high' : t.priority === 'medium' ? 'pri-med' : 'pri-low';
+      html += `<div class="ov-task-card overdue ${pri}"><div class="ovt-title">⚠️ ${escHtml(t.title)}</div><div class="ovt-meta">Просрочено ${t.due_date}</div></div>`;
+    });
+
+    // Today's tasks sorted by priority
+    if(td.today_tasks?.length) {
+      td.today_tasks.forEach(t => {
+        const pri = t.priority === 'high' ? 'pri-high' : t.priority === 'medium' ? 'pri-med' : 'pri-low';
+        const priLabel = t.priority === 'high' ? '🔴' : t.priority === 'medium' ? '🟡' : '🟢';
+        html += `<div class="ov-task-card ${pri}"><div class="ovt-title">${priLabel} ${escHtml(t.title)}</div><div class="ovt-meta">📅 Сегодня ${t.project ? '· '+escHtml(t.project) : ''}</div></div>`;
+      });
+    }
+
+    // High priority tasks not done and not today
+    const highTasks = all.filter(t => t.priority === 'high' && t.column_name !== 'готово' && t.due_date !== todayStr() && t.due_date !== '');
+    if(highTasks.length){
+      highTasks.slice(0,3).forEach(t => {
+        html += `<div class="ov-task-card pri-high"><div class="ovt-title">🔴 ${escHtml(t.title)}</div><div class="ovt-meta">📅 ${t.due_date}</div></div>`;
+      });
+    }
+
+    if(!html) {
+      html = '<div style="font-size:13px;color:var(--on-surface-variant);padding:12px">✨ На сегодня всё спокойно</div>';
+      titleEl.textContent = '✨ Всё спокойно';
+    } else {
+      titleEl.textContent = '🔴 Важное на сегодня';
+    }
+    el.innerHTML = html;
+  } catch(e) {}
+}
+
+function renderOvCalendar() {
+  const label = document.getElementById('ov-month-label');
+  const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  label.textContent = `${MONTHS[ovMonth]} ${ovYear}`;
+
+  const grid = document.getElementById('ov-cal-grid');
+  const firstDay = new Date(ovYear, ovMonth, 1).getDay();
+  const daysInMonth = new Date(ovYear, ovMonth+1, 0).getDate();
+  const today = new Date();
+
+  let html = ['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'].map(d => `<div class="cal-dh">${d}</div>`).join('');
+  const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+  for(let i=0; i<startOffset; i++) html += '<div class="cal-cell other"></div>';
+
+  // Try to get calendar data
+  fetch(`/api/calendar?year=${ovYear}&month=${ovMonth+1}`).then(r=>r.json()).then(calData => {
+    // We need to re-render with data
+    const days = grid.querySelectorAll('.cal-cell:not(.other)');
+    // Actually let's just rebuild the whole thing
+  }).catch(() => {});
+
+  for(let d=1; d<=daysInMonth; d++) {
+    const isToday = d === today.getDate() && ovMonth === today.getMonth() && ovYear === today.getFullYear();
+    html += `<div class="cal-cell ${isToday?'today':''}">${d}</div>`;
+  }
+  grid.innerHTML = html;
+
+  // Now fetch calendar data and add dots
+  fetch(`/api/calendar?year=${ovYear}&month=${ovMonth+1}`).then(r=>r.json()).then(calData => {
+    const cells = grid.querySelectorAll('.cal-cell:not(.other)');
+    let idx = 0;
+    for(let d=1; d<=daysInMonth; d++) {
+      const dateStr = `${ovYear}-${String(ovMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const tasks = calData.by_day[dateStr] || [];
+      if(tasks.length && idx < cells.length) {
+        const dots = [];
+        tasks.slice(0,3).forEach(t => {
+          dots.push(t.priority === 'high' ? 'var(--error)' : t.priority === 'medium' ? 'var(--warning)' : 'var(--success)');
+        });
+        const dotsHtml = `<div class="dots">${dots.map(c=>`<span class="dot" style="background:${c}"></span>`).join('')}</div>`;
+        cells[idx].insertAdjacentHTML('beforeend', dotsHtml);
+        cells[idx].style.cursor = 'pointer';
+        cells[idx].onclick = () => showOvDayEvents(dateStr);
+      }
+      idx++;
+    }
+    // Show events for today
+    const tstr = todayStr();
+    if(calData.by_day[tstr]) showOvDayEvents(tstr);
+    else document.getElementById('ov-events').innerHTML = '';
+  }).catch(() => {});
+}
+
+function ovPrevMonth() { ovMonth--; if(ovMonth<0){ovMonth=11;ovYear--;} renderOvCalendar(); }
+function ovNextMonth() { ovMonth++; if(ovMonth>11){ovMonth=0;ovYear++;} renderOvCalendar(); }
+
+function showOvDayEvents(dateStr) {
+  fetch(`/api/calendar?year=${dateStr.split('-')[0]}&month=${parseInt(dateStr.split('-')[1])}`)
+    .then(r=>r.json()).then(calData => {
+      const tasks = calData.by_day[dateStr] || [];
+      const el = document.getElementById('ov-events');
+      if(!tasks.length) { el.innerHTML = ''; return; }
+      el.innerHTML = tasks.map(t => {
+        const dot = t.priority === 'high' ? 'var(--error)' : t.priority === 'medium' ? 'var(--warning)' : 'var(--success)';
+        return `<div class="ev-item"><span class="ev-dot" style="background:${dot}"></span>${escHtml(t.title)}</div>`;
+      }).join('');
+    }).catch(() => {});
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
 loadFinance();
+loadBoard();
+loadOverview();
 loadTransactions();
-loadAdvice();
+renderCalendar();
+loadProjects();
 
-// Автообновление каждые 60 секунд
-setInterval(() => { loadBoard(); loadFinance(); loadAdvice(); }, 60000);
+setInterval(() => { loadFinance(); loadBoard(); loadOverview(); }, 30000);
+
+// ═══════════════════════════════════════════
+// TELEGRAM WEBAPP
+// ═══════════════════════════════════════════
+const tg = window.Telegram?.WebApp;
+if(tg) {
+  tg.expand();
+  tg.ready();
+  tg.enableClosingConfirmation();
+  tg.MainButton?.hide();
+}
 </script>
 </body>
 </html>

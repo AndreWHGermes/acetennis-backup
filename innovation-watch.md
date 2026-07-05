@@ -153,3 +153,10 @@
 **Источник:** huggingface.co — huihui-ai/Huihui-DeepSeek-V4-Flash-abliterated-GGUF, endnai/DeepSeek-V4-Flash-W4A8-FP8
 **Суть:** Abliterated (uncensored) и W4A8-квантизированная версии DeepSeek V4 Flash. Загружены 2 июля 2026.
 **Применимость к БМ:** Abliterated версия снимает цензурные ограничения — полезна для специфических агентских задач. FP8 quant — меньший размер для локального запуска.
+
+## [2026-07-04] — GitHub (Hermes ecosystem / iOS)
+
+**Что:** hermex — Native iPhone app for your Hermes agent
+**Источник:** https://github.com/uzairansaruzi/hermex
+**Суть:** Swift/SwiftUI (474⭐, MIT). Нативное iOS-приложение для Hermes Agent. Создан 2 июля 2026, обновлён сегодня (4 июля). 53 forks. Topics: hermes, hermes-agent, ios, swift, swiftui, self-hosted.
+**Применимость к БМ:** Прямой мобильный доступ к Hermes Agent с iPhone. BM сейчас управляет Hermes через Telegram/CLI — это дало бы нативный iOS-интерфейс с push-уведомлениями. Быстрый рост (474⭐ за 2 дня) — подтверждает спрос. MIT — open source.

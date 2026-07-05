@@ -87,13 +87,48 @@ docker ps 2>&1 | head -3
 
 ### 4. Search sessions from yesterday
 
-Call `session_search()` with yesterday's date or relevant topics to find what was worked on. If no sessions found from yesterday, note it transparently.
+Call `session_search()` with the ISO date string (`2026-07-03` format) — cron session titles contain the date in `Jul 03` format which FTS5 indexes well. Search also by relevant topics if date search returns few results.
+
+**Fallback: Skill usage data as activity signal**
+When `session_search()` returns little or nothing, read `/opt/data/skills/.usage.json` — it contains `last_used_at` timestamps per skill. Filter for entries where `last_used_at` falls within yesterday's range. This provides a reliable secondary signal of what was worked on, especially for user-created skills patched during the day (cms-dev-rules, custom-visual-editor, design-quality-protocol, etc.).
+
+```python
+# Quick check in Python
+import json
+from datetime import datetime, timezone, timedelta
+
+with open('/opt/data/skills/.usage.json') as f:
+    usage = json.load(f)
+
+now = datetime.now(timezone.utc)
+yesterday_end = now.replace(hour=0, minute=0, second=0, microsecond=0)
+yesterday_start = yesterday_end - timedelta(days=1)
+
+for skill, data in usage.items():
+    last = data.get('last_used_at')
+    if last:
+        ts = datetime.fromisoformat(last)
+        if yesterday_start <= ts < yesterday_end:
+            print(f"{skill}: use={data['use_count']}, patches={data['patch_count']} @ {last}")
+```
 
 **Alternative**: Query `state.db` directly with the **topic-grouping pattern** in `references/cost-query-patterns.md` — this gives you a categorized view by project theme (tennis CMS, system maintenance, communication) with token counts and tool calls per topic. More reliable than `session_search()` for cron contexts where FTS5 may not find short titles.
 
 ### 5. Compose report
 
 Use the **exact template** below. No extra text, no signature, no "вот отчёт" or "с уважением".
+
+### Cost estimation when no data exists
+
+If both `daily-report.sh` AND `state.db` produce zero cost data (common: deepseek-v4-flash has `estimated_cost_usd=$0`), estimate from session counts:
+
+- Count sessions found via `session_search()` or `.usage.json` yesterday
+- Estimate ~1 500–2 500 input tokens + ~500–1 000 output tokens per session for cron work, 3 000–8 000 each for user-interactive sessions
+- DeepSeek V4 Flash: ~$0.15/M input, ~$0.60/M output tokens
+- DeepSeek V4 Pro: ~$2/M input, ~$8/M output tokens
+- 1 USD ≈ 88 RUB (check cbr-xml-daily.ru for current rate)
+
+Use the **activity breakdown** (skills with most patches/uses = most expensive work) to distribute costs. Label estimates with `(оценка)` in the report. If truly zero data → report "Нет данных о затратах" and deliver only health + activity summary.
 
 ## Weekly audit report (extended cron pattern)
 
@@ -164,7 +199,9 @@ If 3+ directories are empty, suggest Scout start populating them. Check if Scout
 | **No sessions on a given day** | The state.db only records days with agent activity. If a day has zero sessions, report transparently — don't fabricate data from adjacent days. Check all profile DBs (`/opt/data/profiles/*/state.db`) before concluding no activity. |
 | **state.db not accessible via sqlite3 CLI** | Use Python's `sqlite3` module — it's in stdlib and always available. The `sqlite3` binary may not be installed on minimal systems. |
 | **Docker daemon not running** | `docker ps` returns "Cannot connect to the Docker daemon". Report as health issue — may need `systemctl start docker` or manual restart. Do not attempt to restart automatically without user direction. |
-| **ss/netstat not installed** | Use `/proc/net/tcp` with Python instead: read hex port from column 2, check state `0A` (LISTEN). See port-checking snippet in Step 3b.
+| **ss/netstat not installed** | Use `/proc/net/tcp` with Python instead: read hex port from column 2, check state `0A` (LISTEN). See port-checking snippet in Step 3b. |
+| **state.db shows $0 cost for all models** | deepseek-v4-flash sessions have real token counts but `estimated_cost_usd` = $0. Only v4-pro gets cost populated. Use manual estimation (see "Cost estimation when no data exists") or add a ПРОБЛЕМЫ entry noting cost tracking is not configured. |
+| **Session search returns only cron sessions, misses user sessions** | Cron sessions have date in title (`Jul 03`). User sessions often have generic titles. Also search by `.usage.json` `last_used_at` field (see Step 4) and query state.db directly by timestamp range. |
 
 ## Report Template (exact)
 
@@ -217,8 +254,9 @@ V4 Pro: X% · V4 Flash: Y% · Кэш: Z%
   1. `~/.hermes/scripts/daily-report.sh` — expected default
   2. `/opt/data/home/.hermes/scripts/daily-report.sh` — acetennis server home symlink
   3. `/opt/data/scripts/daily-report.sh` — alt workspace location
-  Report which failed. Fall back to direct `state.db` queries (see references/cost-query-patterns.md).
-- **No cost data**: Say "Нет данных о затратах" in the work section. Still deliver health metrics.
+  Report which failed. Fall back to direct `state.db` queries (see references/cost-query-patterns.md) and skill `.usage.json` analysis (see Step 4).
+- **Script is a stub (hardcoded "No cost data available yet")**: This is expected — the daily-report.sh is a skeleton that only collects system health (`---HEALTH---` JSON). It does NOT produce real cost data. Always follow up with state.db queries + skill usage analysis + manual cost estimation.
+- **No cost data from any source**: Say "Нет данных о затратах" in the work section. Still deliver health metrics and activity summary.
 - **No sessions from yesterday**: Note "сессии не зафиксированы, статистика не накоплена".
 - **Script exits with error**: Still extract whatever health JSON was produced; report errors in ПРОБЛЕМЫ.
 

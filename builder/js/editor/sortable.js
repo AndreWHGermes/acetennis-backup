@@ -91,7 +91,7 @@ function initWidgetDrag() {
 }
 
 function handleWidgetDrop(evt, targetContainerId) {
-    const type = evt.item.dataset.blockType;
+    const type = evt.item.dataset.blockType || evt.item.dataset.type;
     if (!type) return;
     
     const newBlock = createBlock(type);

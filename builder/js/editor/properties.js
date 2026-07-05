@@ -56,15 +56,9 @@ function showBlockProperties(id) {
             html += fieldText('Height (px)', 'height', block.settings.height);
             break;
         case 'cards':
-            html += fieldSelect('Columns', 'columns', ['1','2','3','4','6'], String(block.settings.columns || '3'));
-            html += `<div style="margin-top:16px"><strong style="color:#fff;font-size:0.85rem">Card Items</strong></div>`;
-            (block.settings.items || []).forEach((item, i) => {
-                html += `<div style="background:rgba(255,255,255,0.05);border-radius:6px;padding:10px;margin-top:8px">
-                    <div style="color:var(--text-secondary);font-size:0.75rem;margin-bottom:4px">Card ${i+1}</div>
-                    ${fieldText('Title', `items[${i}].title`, item.title)}
-                    ${fieldTextarea('Description', `items[${i}].description`, item.description)}
-                </div>`;
-            });
+            html += fieldText('Columns', 'columns', String(block.settings.columns || '3'));
+            html += fieldText('Gap (px)', 'gap', block.settings.gap || '24');
+            html += `<div style="margin-top:12px;padding:10px;background:rgba(255,255,255,0.04);border-radius:6px;text-align:center;font-size:0.8rem;color:var(--text-secondary)">Drop card blocks inside the grid</div>`;
             break;
         case 'grid':
             html += fieldText('Columns', 'columns', String(block.settings.columns || '3'));

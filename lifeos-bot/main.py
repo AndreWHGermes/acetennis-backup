@@ -57,29 +57,40 @@ async def api_post(path: str, data: dict) -> dict:
 
 @dp.message(Command("start", "help"))
 async def cmd_help(message: Message):
-    uid = message.from_user.id if message.from_user else "?"
-    await message.answer(
-        f"👋 Привет! Я LifeOS бот — твой личный ассистент.\n"
-        f"Твой ID: `{uid}`\n\n"
-        "📝 **Пиши свободным текстом:**\n"
-        "— «купил продукты на 3500» → запишу расход\n"
-        "— «пришла зарплата 150к» → запишу доход\n"
-        "— «напомни завтра записаться к врачу» → задача\n"
-        "— «сколько денег осталось?» → покажу финансы\n"
-        "— «что мне сегодня делать?» → план на день\n"
-        "— «могу купить макбук за 150к?» → совет\n\n"
-        "📸 **Пришли фото чека** — сам распознаю",
-    )
+    kb = types.InlineKeyboardMarkup(inline_keyboard=[
+        [types.InlineKeyboardButton(text="📊 Открыть дашборд LifeOS", url="http://91.132.57.16:7777")],
+        [types.InlineKeyboardButton(text="📱 Mini App", web_app=types.WebAppInfo(url="http://91.132.57.16:7777"))]
+    ])
+    msg = """👋 Привет! Я LifeOS — твой личный ассистент.
+
+📝 **Пиши свободным текстом:**
+— «купил продукты на 3500» → запишу расход
+— «пришла зарплата 150к» → запишу доход
+— «задача: сделать прототип, срочно, до пятницы» → создам задачу
+— «сколько денег осталось?» → покажу финансы
+— «что мне сегодня делать?» → план на день
+— «сделал задачу» → отмечу выполненным
+
+📸 **Пришли фото чека** — сам распознаю
+
+🔗 Кнопка внизу — откроет полный дашборд"""
+    await message.answer(msg, reply_markup=kb)
 
 @dp.message(Command("dashboard"))
 async def cmd_dashboard(message: Message):
-    """Ссылка на дашборд"""
-    await message.answer(
-        "📊 **Дашборд LifeOS**\n\n"
-        "http://91.132.57.16:7777\n\n"
-        "Логин: `ace`\nПароль: **lifeos777**\n\n"
-        "Не свети ссылкой в чужих чатах!"
-    )
+    """Кнопка для открытия дашборда"""
+    kb = types.InlineKeyboardMarkup(inline_keyboard=[
+        [types.InlineKeyboardButton(
+            text="📊 Открыть дашборд LifeOS",
+            url="http://91.132.57.16:7777"
+        )],
+        [types.InlineKeyboardButton(
+            text="📱 Mini App",
+            web_app=types.WebAppInfo(url="http://91.132.57.16:7777")
+        )]
+    ])
+    await message.answer("📊 **Дашборд LifeOS**
+Нажми кнопку ниже:", reply_markup=kb)
 
 @dp.message(Command("stats"))
 async def cmd_stats(message: Message):

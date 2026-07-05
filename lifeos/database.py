@@ -66,6 +66,29 @@ def init_db():
         );
     ''')
     
+    # Миграции
+    # Добавляем колонки project и stage (если ещё нет)
+    try:
+        c.execute("ALTER TABLE tasks ADD COLUMN project TEXT DEFAULT ''")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        c.execute("ALTER TABLE tasks ADD COLUMN stage TEXT DEFAULT ''")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        c.execute("ALTER TABLE tasks ADD COLUMN recurring TEXT DEFAULT ''")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        c.execute("ALTER TABLE tasks ADD COLUMN recurring_day INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        c.execute("ALTER TABLE tasks ADD COLUMN assignee TEXT DEFAULT ''")
+    except sqlite3.OperationalError:
+        pass
+    
     # Начальные данные: счета
     c.execute("SELECT COUNT(*) FROM accounts").fetchone()[0] or c.execute(
         "INSERT INTO accounts (name, balance, type) VALUES ('Основная карта', 0, 'card')"

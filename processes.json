@@ -18,5 +18,25 @@
     "watcher_interval": 0,
     "notify_on_complete": false,
     "watch_patterns": []
+  },
+  {
+    "session_id": "proc_92acf5493e98",
+    "command": "cd /opt/data/lifeos && .venv/bin/python -m uvicorn main:app --host 0.0.0.0 --port 7777",
+    "pid": 114658,
+    "pid_scope": "host",
+    "host_start_time": 25645867,
+    "cwd": "/opt/data/lifeos",
+    "started_at": 1783172697.5725799,
+    "task_id": "default",
+    "session_key": "agent:main:telegram:dm:399924132",
+    "watcher_platform": "",
+    "watcher_chat_id": "",
+    "watcher_user_id": "",
+    "watcher_user_name": "",
+    "watcher_thread_id": "",
+    "watcher_message_id": "",
+    "watcher_interval": 0,
+    "notify_on_complete": false,
+    "watch_patterns": []
   }
 ]
