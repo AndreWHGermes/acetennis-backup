@@ -248,6 +248,7 @@ Headers: Authorization: Bearer <TOKEN>, Content-Type: application/json
 - `references/audit-case-study-2026-06-29.md` — аудит из cron-контекста (вне gateway): USER.md 8.1KB→1.9KB (−77%), MEMORY.md 8.8KB→3.9KB (−56%). Падение `hermes_constants`, 10× дублей Фёдора в USER.md, 6× дублей Cloud Agent в MEMORY.md. Уроки по блоковой структуре как защите от ре-дублирования.
 - `references/audit-case-study-2026-07-01.md` — аудит 01.07.2026: USER.md 6.9KB→2.2KB (−68%), MEMORY.md 6.7KB→2.8KB (−58%). Оба файла без блоковой структуры (`§`-разделители), 7× дублей «не присылать код», team info в USER.md. Урок: размер не эквивалент качества — проверять структуру, а не только байты.
 - `references/audit-case-study-2026-07-03.md` — аудит 03.07.2026: USER.md 7.4KB→2.2KB (−70%), MEMORY.md 5.3KB→2.5KB (−53%). Блоковая структура ЕСТЬ, но §-секции после блоков с 15× дублями. Урок: блоки не защищают от последующего накопления §-секций — сканировать файл целиком.
+- `references/audit-case-study-2026-07-06.md` — аудит 06.07.2026: USER.md 11.2KB→1.3KB (−89%), MEMORY.md 11.7KB→4.0KB (−66%). Рекордное сжатие USER.md. 18 §-секций в USER.md + 33 §-секции в MEMORY. 4× дубли RobotDog, 4× топики, 3× таймер делегирования. Урок: grep-детекция дублей по ключевому термину — самый быстрый метод выявления раздутия.
 
 ## Target sizes
 

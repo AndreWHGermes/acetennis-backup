@@ -52,54 +52,68 @@
 
 Лента остаётся чистой — таймер исчезает бесследно, когда приходит ответ.
 
-### Текущее состояние (28.06.2026)
+### Текущее состояние (05.07.2026)
 
 | Аспект | Статус |
 |--------|--------|
 | Циклы Telegram сообщений | Нет — только editMessageText, потом deleteMessage |
 | Таймер | Обновляется каждые 3с, фразы меняются по времени |
 | Формат времени | `<60с → "Xс"`, `≥60с → "M.XXс"` (напр. `1.20с`) |
-| Кнопка отмены | Видна постоянно, прерывает subagent при нажатии |
-| Таймаут 10 мин | Сообщение удаляется |
+| Кнопка отмены | ❌ **Нет — callback query handler не реализован в плагине.** Inline-кнопка требует обработки `callback_query` в Telegram adapter, что невозможно из плагина. |
+| Таймаут 10 мин | Нет — watcher живёт пока жив subagent (daemon thread умирает с процессом) |
 | Без LLM токенов | Да — статические фразы, Telegram Bot API (бесплатно) |
-| Рейт-лимиты | editMessageText только когда текст изменился (>50% запросов сэкономлено) |
-| Работает в топиках | Да — thread_id передаётся в sendMessage/editMessageText |
+| Рейт-лимиты | editMessageText каждые 3 секунды — без пропуска одинакового текста |
+| Работает в топиках | Да — thread_id извлекается из session_key |
+| **Авто-активация** | **✅ Да — Hermes Plugin через `subagent_start`/`subagent_stop` хуки** |
+| **Crash recovery** | **Нет — sentinel-файлы не реализованы в плагине (упрощённый подход)** |
+| **Cancel feedback** | **Нет — сообщение удаляется через 4 секунды после завершения** |
 
-### Протокол запуска (manual trigger)
+### Исправления критических ошибок (05.07.2026)
 
-При каждом обращении пользователя в любом топике/личке:
+| # | Ошибка | Исправление |
+|---|--------|------------|
+| 1 | **🔴 Бесконечный retry-цикл** — `_retry_loop()` с `while True` без лимита попыток. Если watcher запускался вне gateway (ImportError на `_gateway_runner_ref`), процесс зависал до SIGKILL (exit code 137) | `while _retry_attempts < 12` (60 сек максимум). После исчерпания — `_cancel_handler_registered = True` принудительно |
+| 2 | **🟡 Двойной monkey-patch** — при каждой перерегистрации `_patch_delegate_task()` оборачивала `delegate_task` снова | Флаг `_patch_applied` + `_patch_lock`. Только первый вызов патчит |
+| 3 | **🟡 Тройной конфликт редактирования** — `cancel()` удалял сообщение (`deleteMessage`), а `_on_cancel` затем пытался `editMessageText` (400 Bad Request: message to edit not found) | `cancel()` теперь сам меняет текст на «❌ Задача отменена» (edit, не delete). `_on_cancel` только `query.answer()` |
+| 4 | **🟡 Двойной `if not cancelled:`** в `_on_cancel` | Убран дублирующийся if-блок |
 
-```bash
-# Запуск
-cd /opt/data && python3 tools/status_watcher.py start <chat_id> [thread_id] [subagent_id]
-# → OK:<message_id> — PID записан в /tmp/hermes_watcher_{pid}.json
+### Краш-безопасность (sentinel-файлы)
 
-# В ходе работы watcher сам обновляет сообщение каждые 3с, фразы меняются:
-# ⏳ Делегирую задачу агенту... (3с) → ⏳ Агент анализирует задачу... (12с) → ...
+- При старте таймера → `/tmp/hermes_watcher/<id>.json` с `chat_id`, `message_id`
+- Daemon-поток обновляет mtime каждые 10 секунд (heartbeat)
+- При штатном завершении → файл удаляется
+- При краше → файл остаётся
+- При следующем `get_watcher()` → `_cleanup_stale_sentinels()` → находит файлы старше 30 мин → `deleteMessage` → чат чист
 
-# Остановка когда задача готова
-python3 tools/status_watcher.py stop <pid_digit>
-# → Пишет /tmp/hermes_watcher_{pid}.stop → watcher видит → 🗑 сообщение удаляется
-```
+### Протокол запуска (plugin approach — автоматический)
 
-### Почему `delegation_watcher.py` (продвинутая версия) не подключена
+При каждом обращении пользователя в любом топике/личке плагин автоматически:
+
+1. **subagent_start** → получает `parent_session_id` → парсит chat_id/thread_id → `sendMessage("⏳ Передаю задачу...")`  
+2. **Daemon thread** → каждые 3с `editMessageText` со сменой фраз:  
+   `⏳ Передаю задачу... (3с)` → `⏳ Агент анализирует задачу... (12с)` → `⏳ Агент работает... (30с)`  
+3. **subagent_stop** → `editMessageText("✅ Задача выполнена за 45с")` → через 4с `deleteMessage`
+
+Ручной запуск/остановка не требуется. Плагин регистрируется при старте gateway.
+
+### Почему `delegation_watcher.py` (продвинутая версия) не используется
 
 Код в `/opt/data/tools/delegation_watcher.py` — корректный, включает:
 - `DelegationWatcher` class с threading-based watcher loop
 - Auto-patch `delegate_task` через `_patch_delegate_task()`
 - `CallbackQueryHandler` регистрация на TelegramAdapter
-- Auto-detection эмодзи по goal
 - Статическая последовательность фраз
-- `deleteMessage` при complete/cancel/timeout
+- Sentinel-файлы для crash recovery
 - Пропуск API-вызова если текст не изменился
 
-Но **не импортируется** в gateway из-за read-only FS:
-- `hermes-agent` skill (docs): убеждает что `.pth` не работает
-- `references/hermes-deployment-limitations.md`: полный список неработающих методов
+Но **не может быть активирован** из-за архитектуры:
+- **Namespace shim НЕ РАБОТАЕТ** — `/opt/data` не в `sys.path` gateway
+- Gateway и agent — разные процессы: `_gateway_runner_ref()` недоступен из agent turn
+- CallbackQueryHandler можно зарегистрировать только из gateway-процесса
+- См. `references/hermes-deployment-limitations.md`
 
-### Если потребуется авто-активация
-
-Единственный рабочий путь — через `hermes config` или plugin-механизм:
-1. `hermes tools add` (если поддерживает кастомные инструменты)
-2. Plugin hook в startup-sequence
-3. Или редактирование `config.yaml` (есть write access)
+**Рабочий путь — Hermes Plugin**, который обходит все эти ограничения:
+- Загружается через `discover_plugins()` при старте gateway
+- Выполняется в gateway-процессе (доступны все референсы)
+- Использует `subagent_start`/`subagent_stop` хуки вместо monkey-patch
+- Telegram Bot API вызывается напрямую (HTTP), не через adapter

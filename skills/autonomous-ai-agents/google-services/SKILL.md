@@ -106,9 +106,76 @@ python3 /opt/data/tools/google-tools.py status
 | 📧 Gmail | ✅ Работает | Чтение/отправка/поиск |
 | 📁 Google Drive | ✅ Работает | Чтение/загрузка/скачивание |
 | 📄 Google Docs | ✅ Создание и чтение | Файл создаётся на диске всегда. Для записи контента нужен `--content` когда Docs API включён |
-| 📊 Google Sheets | ✅ Создание и чтение | Файл создаётся на диске всегда. Для записи данных нужны `--rows` когда Sheets API включён |
+| 📊 Google Sheets | ✅ Работает (2 способа) | Создание/чтение через google-tools.py ИЛИ raw HTTP API |
 | 📅 Calendar | ✅ Работает | Просмотр/создание событий |
 | 🖼️ Photos | ❌ Блокирован | Google не даёт Desktop app доступ к Photos (даже в Production) |
+
+## 🆕 Raw HTTP API для Sheets (без google-auth модуля)
+
+Когда `google-auth` модуль не установлен (частый случай в контейнере Hermes), google-tools.py не работает.
+**Решения:** Используй stdlib `urllib.request` для прямого обращения к Google Sheets API через OAuth refresh.
+
+### Шаг 1: Обновить access token
+
+```python
+import json, urllib.request, urllib.parse
+
+with open('/opt/data/state/google_token.json') as f:
+    token_data = json.load(f)
+with open('/opt/data/state/google_oauth.json') as f:
+    oauth_data = json.load(f)['installed']
+
+# Refresh token
+data = urllib.parse.urlencode({
+    'client_id': oauth_data['client_id'],
+    'client_secret': oauth_data['client_secret'],
+    'refresh_token': token_data['refresh_token'],
+    'grant_type': 'refresh_token',
+}).encode()
+req = urllib.request.Request(
+    oauth_data['token_uri'], data=data,
+    headers={'Content-Type': 'application/x-www-form-urlencoded'},
+)
+result = json.loads(urllib.request.urlopen(req).read())
+access_token = result['access_token']
+
+# Save new token (optional)
+token_data['token'] = access_token
+with open('/opt/data/state/google_token.json', 'w') as f:
+    json.dump(token_data, f, indent=2)
+```
+
+### Шаг 2: Читать Google Sheets
+
+```python
+from urllib.parse import quote
+
+SHEET_ID = "13ZQuN547mXROIsQAHW58N6Z9E36usTnatE0lq3t2eGg"
+SHEET_NAME = "Cебес-20260518"
+
+url = f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET_ID}/values/{quote(SHEET_NAME)}?majorDimension=ROWS"
+req = urllib.request.Request(url, headers={"Authorization": f"Bearer {access_token}"})
+resp = urllib.request.urlopen(req)
+data = json.loads(resp.read())
+
+values = data["values"]  # [[header1, header2], [row1col1, row1col2], ...]
+```
+
+### Шаг 3: Писать в Google Sheets
+
+```python
+url = f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET_ID}/values/{quote('A1:B2')}?valueInputOption=USER_ENTERED"
+body = json.dumps({
+    "values": [["Header1", "Header2"], ["Value1", "Value2"]]
+}).encode()
+req = urllib.request.Request(url, data=body,
+    headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
+    method="PUT"
+)
+resp = urllib.request.urlopen(req)
+```
+
+**Внимание:** PUT полностью перезаписывает диапазон. Для частичного обновления используй `method="PATCH"` и запрос к `.../values/{range}?valueInputOption=USER_ENTERED`.
 
 ## 👥 Какие агенты имеют доступ
 
@@ -135,6 +202,7 @@ Google-доступ прописан в SOUL.md следующих агенто�
 - **Photos:** не работает для Desktop app OAuth — не пытаться
 - **Требуется google-auth модуль**: `google-tools.py` импортирует `from google.oauth2.credentials import Credentials`. Если модуль не установлен — `ModuleNotFoundError: No module named 'google'`. Установка: `pip install google-auth google-auth-oauthlib google-api-python-client`. Без модуля инструмент неработоспособен.
 - **OAuth токен протухает**: Проверено 29.06.2026 — токен просрочен с 25.06.2026 (4 дня). Refresh token есть, но автообновление не срабатывает если модуль не установлен. Проверяй `expiry` в `/opt/data/state/google_token.json` перед использованием.
+- **Raw HTTP API работает без google-auth**: Если модуль не установлен — не паникуй. Refresh token + urllib.request + Google Sheets API v4 работают напрямую через stdlib Python. См. раздел «Raw HTTP API для Sheets» выше. Это НЕ требует установки дополнительных пакетов.
 
 ## ⚠️ Ограничения
 

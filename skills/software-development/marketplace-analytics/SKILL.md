@@ -8,7 +8,7 @@ platforms: [linux]
 metadata:
   hermes:
     tags: [marketplace, analytics, ozon, wildberries, ecommerce, multi-account, wms]
-    related_skills: [web-dashboard-development, static-content-serving, scout]
+    related_skills: [web-dashboard-development, static-content-serving, scout, marketplace-analyst]
 ---
 
 # Marketplace Analytics — Evaluation & Architecture
@@ -137,6 +137,33 @@ When the user asks "сравни сервисы" or "посмотри что е�
 
 BormoStats runs in Docker on the host machine. From the Hermes container, deploy via SSH + pexpect.
 
+### ⚡ Current State Diagnostic (already deployed)
+
+When checking an already-running BormoStats instance on the host, run these diagnostics to understand real state vs. declared state:
+
+```bash
+# ВСЕ контейнеры — не только Up, но и Restarting/Created
+docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" | grep bormo
+
+# Логи бэкенда — главный индикатор здоровья
+docker logs bormostats-backend-1 --tail 30
+
+# Проверка .env на реальные значения
+grep -E "HOST_PORT|METRICS_HOST|API_KEY|PASSWORD|CLIENT_ID" /opt/bormostats/.env
+
+# Занятые порты на хосте (исключая localhost-only)
+ss -tlnp | grep -v "127.0.0.1:"
+```
+
+**Ключевые индикаторы:**
+| Симптом | Диагноз | Фикс |
+|---------|---------|------|
+| Backend `unhealthy` + ClickHouse `Too many open files` | Системный лимит open files исчерпан | `fs.file-max = 500000` в sysctl |
+| Proxy-1 контейнер отсутствует | Каскадная блокировка: backend unhealthy → proxy не стартует | Сначала починить backend, потом проверить TLS сертификаты |
+| Worker/Beat `Restarting` | Падают, потому что не могут подключиться к ClickHouse/Redis | Обычно следствие той же проблемы open files |
+| Фронтенд не отвечает на :18443 | Frontend не собран (React SPA) или proxy не стартовал | `npm install && npm run build` в `/opt/bormostats/frontend/` |
+| Metabase есть, но недоступен снаружи | Порт на 127.0.0.1:13000 | Добавить reverse_proxy в Caddy на хосте |
+
 ### Prerequisites
 - Host has `docker compose` (v2+)
 - Git clone on host: `git clone https://github.com/Bormotoon/BormoStats.git /opt/bormostats`
@@ -183,9 +210,36 @@ cd /opt/bormostats && docker compose -f infra/docker/docker-compose.yml down -v
 
 ### Known Issues
 - **Backend unhealthy** — usually .env has placeholder values (`***`). All passwords must be real.
+- **Redis password not persisted after `docker compose up -d`** — Redis container was initially created without password in config data volume. Fix: `docker exec CONTAINER redis-cli CONFIG SET requirepass "$PW"` before backend starts. Or delete Redis volume and recreate.
 - **Worker/Beat restarting** — missing WB_STATISTICS_API_KEY or OZON_API_KEY. Without keys they will keep restarting (harmless, just noisy).
-- **Proxy (nginx) Created but not Running** — need TLS certs. Run `bash scripts/run_local.sh` to auto-generate them, or manually: `openssl req -x509 -nodes -newkey rsa:2048 -keyout infra/nginx/certs/tls.key -out infra/nginx/certs/tls.crt`
+- **Proxy (nginx) Created but not Running** — need TLS certs OR healthcheck mismatch. If using HTTP-only on 8080, remove or update the HTTPS healthcheck in docker-compose.
+- **nginx container `read_only: true`** — `docker cp` and in-container file writes fail. All config files (nginx.conf, .htpasswd, TLS certs) must be mounted via docker-compose volumes. Recreate container after adding volumes: `up -d proxy --force-recreate`.
+- **`docker compose down backend` recreates dependencies** — tries to recreate ALL containers, including clickhouse/redis, causing name conflicts. Fix: `docker stop bormostats-backend-1 && docker rm bormostats-backend-1 && docker compose -f infra/docker/docker-compose.yml up -d --no-deps backend`
 - **Memory pressure** — ClickHouse needs 1-2GB RAM. On 2.5GB free host, set CLICKHOUSE_MEMORY_LIMIT=1g and METABASE_MEMORY_LIMIT= (skip Metabase).
+- **`docker compose down backend` recreates ALL services** — `docker compose down` with a service name doesn't just remove that one container; it triggers a full stack recreate attempt. If Redis/Clickhouse containers already exist, they fail with "Conflict. The container name is already in use". Fix: use `docker stop bormostats-backend-1 && docker rm bormostats-backend-1 && docker compose up -d --no-deps backend` instead.
+- **`docker compose up -d --force-recreate` does NOT pick up new docker-compose.yml volume mounts** — if you added a new volume to the compose file (e.g. frontend dist, htpasswd), `up -d --force-recreate` will NOT mount it unless the compose config is re-read from the file. The container image is rebuilt but the compose configuration is cached. Fix: stop the container (`docker compose rm -fsv SERVICE`), then `up -d` — or use `docker compose up -d --force-recreate` which does work if you're in the same `docker compose` invocation that first parsed the updated file.
+- **Worker crashes with `SyntaxError: '{' was never closed` in `beat_schedule.py`** — typically caused by an unclosed dict when modifying beat_schedule.py to add more tasks. The file uses a `_beat_schedule: dict = {` block followed by task definitions — ensure every entry is closed and properly comma-separated. After fixing, rebuild the image: `docker compose build beat worker && docker compose up -d beat worker --force-recreate`.
+- **Celery worker only listens to one queue (`etl`) — but tasks are routed to multiple queues** — BormoStats routes WB tasks to `wb` queue, Ozon to `ozon`, transforms to `etl`, competitors to `competitor`, automation to `automation` (see `common/celery_config.py`). The default worker CMD in the Dockerfile doesn't specify `-Q`, so it only gets the default queue (`etl`). **Fix:** add `-Q etl,wb,ozon,competitor,automation` to the worker's command in docker-compose.yml. Without this, WB/Ozon tasks will be queued to `wb`/`ozon` queues and never consumed.
+- **`celery -A app.celery_app:celery_app call` fails with "Address already in use"** — the celery app starts a prometheus metrics HTTP server on import. When trying to call tasks from a separate process (e.g. manual trigger), the port is already bound by the running worker. **Workaround:** use Python `send_task()` instead of CLI, patching the metrics startup to be a no-op before import:
+  ```python
+  import app.utils.metrics_export as m
+  m.start_metrics_http_server = lambda role: None
+  m.detect_metrics_role = lambda: "caller"
+  from app.celery_app import celery_app
+  celery_app.send_task("tasks.wb_collect.wb_sales_incremental", args=("wb_aimo",))
+  ```
+- **Redis requirepass not persisted across container restarts** — `CONFIG SET requirepass` is in-memory only. `CONFIG REWRITE` may fail with "server is running without a config file". The docker-compose command already includes `--requirepass ${REDIS_PASSWORD:-}` but if the data volume has an old default config without a password, the volume's config wins. Fix: delete the Redis data volume and let Docker recreate it: `docker compose -f infra/docker/docker-compose.yml rm -fsv redis && docker volume rm bormostats_redis_data && docker compose up -d redis`. Or set the password after each Redis restart via `redis-cli CONFIG SET requirepass "$PW"`.
+- **nginx container is `read_only: true`** — inherited from the `x-app-runtime` anchor in docker-compose.yml. `docker cp` and in-container file writes (e.g. copying htpasswd) fail silently. All config files (nginx.conf, .htpasswd, frontend dist) MUST be mounted as docker volumes, not copied in after startup. That includes TLS certs: they must exist before the container starts.
+- **Frontend volume mount not in initial docker-compose** — after building the React frontend, the `../../frontend/dist:/usr/share/nginx/html/ui:ro` volume mount must be manually added to the proxy service in docker-compose.yml. The initial BormoStats docker-compose only mounts nginx.conf and TLS certs. Without this mount, the frontend 404s.
+- **Backend/Beat can't connect to Redis after restart** — Redis requirepass is set via `CONFIG SET` (in-memory only, not in redis.conf). After container restart, the password is lost. Fix: set password after restart or use `CONFIG REWRITE` (may fail if no config file). Permanent fix: data volume with correct config or pass `--requirepass` in docker-compose command.
+- **Frontend volume mount not in initial docker-compose** — after building frontend, must manually add `../../frontend/dist:/usr/share/nginx/html/ui:ro` to proxy volumes in docker-compose.yml.
+- **Ozon Ads API returns 404 (`capability_unavailable`)** — `POST /v1/advertising/statistics` returns 404 when the Ozon account doesn't have Performance API access enabled. Symptom: `ozon_ads_daily` task completes in <1ms with `reason=capability_unavailable` or `missing Ozon credentials`. Fix: user must enable Performance API in Ozon Seller cabinet (Настройки → API → Performance API) and generate separate credentials. Add to `.env` as `OZON_ACCOUNT_N_PERF_API_KEY`.
+- **WB ads collection does not exist** — BormoStats has NO WB advertising task in `wb_collect.py`. The registered tasks include sales, orders, stocks, funnel but no ads/reklama. If the user needs WB ad spend data, a custom task must be implemented. The WB advert API lives at `advert-api.wildberries.ru` and uses the same statistics token: `GET /adv/v1/adverts` (list campaigns) + `POST /adv/v1/stats` (get stats with daily breakdown in `daily_stats[].app_type_stats[].stats`).
+- **WB funnel endpoint migrated to v3** — Old `POST /api/v2/nm-report/detail` is deprecated/404. New endpoint: `POST /api/analytics/v3/sales-funnel/products/history`. Breaking change: requires `nmIds` array in request body (no longer returns ALL products). Must get nmIds from ClickHouse stocks/sales before calling. Rate limit: 3 req/min.
+- **WB analytics token not needed** — The new v3 analytics API uses the SAME statistics token (`WB_TOKEN_STATISTICS`) — no separate `WB_TOKEN_ANALYTICS` required. If the env only has `WB_STATISTICS_API_KEY` (not `WB_TOKEN_STATISTICS`), check for naming mismatch or `.env` line corruption (all WB keys on one line).
+- **`.env` WB token corruption** — Frequently all WB tokens are concatenated onto one line: `WB_STATISTICS_API_KEY=value WB_TOKEN_STATISTICS=value WB_API_KEY=value` instead of one per line. This silently breaks all WB data collection. Fix: split into separate lines.
+- **Mobile dashboard layout breaks** — The React frontend doesn't adapt CSS grid/flexbox for mobile screens (<768px). Cards display in a single column or overflow. Fix: add responsive CSS grid (2 columns on mobile, 3-4 on desktop) and viewport-aware card sizing.
+- **`ozon_ads_daily` defaults to yesterday** — Task's default `target_day` is `today() - 1 day`. If you need today's ad data, pass `target_day` explicitly as ISO date string.
 
 ## WMS Module Implementation (BormoStats Extension)
 
@@ -348,6 +402,158 @@ Proposed structure for a marketplace project:
 └── .venv/                   # Python venv
 ```
 
+## Operational Workflow: Data Pipeline Recovery & Maintenance
+
+Когда дашборд BormoStats пуст, данные отсутствуют или некорректны — НЕ начинай с «метода тыка». Следуй жёсткому протоколу:
+
+### Phase 0 — STOP. Изучи инструкции.
+
+1. **Загрузи все релевантные навыки** — `skill_view('marketplace-analytics')`, `skill_view('marketplace-analyst')`, `skill_view('marketplace-api-reference')`
+2. **Изучи reference-файлы** — `bormostats-data-operations.md`, `bormostats-multi-account-setup.md`, `bormostats-dwh-schema.md`
+3. **Проверь vault** — `/opt/data/vault/keys.json` — какие ключи уже сохранены
+4. **Только после изучения** — переходи к Phase 1
+
+### Phase 1 — Diagnose Current State (verify, don't assume)
+
+**Докер:** Всегда проверяй через SSH, не предполагай:
+```bash
+ssh -i ~/.ssh/id_ed25519 root@172.17.0.1 'docker ps --format "{{.Names}}\t{{.Status}}" | grep bormo'
+```
+
+**ClickHouse (через докер):**
+```bash
+ssh -i ~/.ssh/id_ed25519 root@172.17.0.1 \
+  'docker exec bormostats-clickhouse-1 clickhouse-client -q "SELECT count() FROM mp_analytics.raw_wb_sales"'
+```
+
+**ClickHouse (локальный):** Только если докер недоступен. Проверь: `pgrep -a clickhouse`
+
+**Проверь .env на хосте:**
+```bash
+ssh root@172.17.0.1 'grep -E "OZON|WB_ACCOUNT|CLIENT_ID|API_KEY" /opt/bormostats/.env'
+```
+
+⚠️ **Критическое правило:** Всегда верифицируй состояние через SSH, а не верь отчётам субагентов. В этой сессии субагент ошибочно сообщил «Docker не запущен» — на самом деле все 7 контейнеров были Up.
+
+### Phase 2 — Key Management (vault-first, never handle directly)
+
+1. **Получи ключи** — либо из vault (`keys.json`), либо с Docker хоста через SSH
+2. **Сохрани в vault** — `config-updater vault add` или прямая запись в `keys.json`:
+   - Каждый ключ с метками: marketplace, company, description, created_by
+3. **Никогда не храни ключи в контексте агента или в сообщениях чата** — vault единственное хранилище
+4. **Если ключей нет в vault** — SSH на хост и скопируй из `/opt/bormostats/.env`
+5. **Обнови локальный .env** — скопируй с хоста все Ozon/WB ключи в `/opt/data/bormostats/.env`
+
+**Важно:** Ozon-ключи живут ТОЛЬКО на Docker хосте. Локальный `.env` их не содержит. Всегда источник — хост.
+
+### Phase 3 — Plan (before any execution)
+
+Составь план по шаблону:
+
+```markdown
+## 📋 ПЛАН: [описание]
+
+### Текущая ситуация
+- Что работает / что сломано
+- Что уже было сделано ранее
+
+### Шаги (нумерованные, каждый — одно действие)
+1. **[Кто делает]** — [что делает]
+2. **[Кто делает]** — [что делает]
+...
+
+### Риски и митигация
+| Риск | Что делать |
+|------|-----------|
+
+### Критерии готовности
+- [ ] Payout < 1M для всех записей
+- [ ] Данные по всем 4 магазинам непустые
+- [ ] P&L сходится
+```
+
+### Phase 4 — Critic + RLN Review
+
+Перед передачей программисту:
+1. **Отправь план критику** — `delegate_task(goal="Проверить план работ", context=план)`
+2. **Критик проверяет:** логика шагов, полнота, риски, корректность SQL
+3. **Примени правки** — исправь план по замечаниям критика
+4. **Отправь RLN** — тот же план на проверку руководителю
+5. **Только после двух одобрений** — Phase 5
+
+### Phase 5 — Delegate to Programmer
+
+1. **Передай план программисту** через `delegate_task` с полным context
+2. **Контролируй выполнение** — проверяй промежуточные результаты
+3. **Пиши отчёты** заказчику по текущей ситуации
+
+### Phase 6 — Verify Results
+
+После выполнения программистом:
+1. **ClickHouse запросы** — проверь данные по 4 магазинам
+2. **Аномалии** — `WHERE payout > 1000000`
+3. **Логика** — payout ~80-92% от revenue
+4. **Сводка** — по магазинам за сегодня
+
+---
+
+## Key Management Protocol
+
+### Источники ключей (по приоритету)
+
+| Приоритет | Источник | Где искать |
+|-----------|----------|-----------|
+| 1 | Vault (`keys.json`) | `/opt/data/vault/keys.json` |
+| 2 | Docker хост `.env` | SSH `root@172.17.0.1` → `/opt/bormostats/.env` |
+| 3 | Переписка (только если vault пуст) | session_search по истории чата |
+
+### Где какие ключи хранятся
+
+| Ключ | Где живёт | Формат |
+|------|-----------|--------|
+| WB_ACCOUNT_1_TOKEN | Локально + хост | `eyJh...` |
+| WB_ACCOUNT_2_TOKEN | Локально + хост | `eyJh...` |
+| OZON_ACCOUNT_1_CLIENT_ID | **Только хост** | Число: `2404214` |
+| OZON_ACCOUNT_1_API_KEY | **Только хост** | `4d7b13...` |
+| OZON_ACCOUNT_2_CLIENT_ID | **Только хост** | Число: `4413392` |
+| OZON_ACCOUNT_2_API_KEY | **Только хост** | `1c4746...` |
+| OZON_ACCOUNT_1_PERF_CLIENT_ID | Только хост | Для Performance API |
+| OZON_ACCOUNT_1_PERF_API_KEY | Только хост | Для Performance API |
+
+### Формат vault-записи
+
+```json
+{
+  "ozon_aimo_client_id": {
+    "value": "2404214",
+    "meta": {
+      "description": "Ozon Client ID — ООО Аймо",
+      "type": "api_key",
+      "marketplace": "ozon",
+      "company": "ООО Аймо",
+      "created_by": "Андрей"
+    },
+    "status": "active"
+  }
+}
+```
+
+---
+
+## Known State Verification Pitfalls (from practice)
+
+| Ситуация | Ошибка | Реальность | Урок |
+|----------|--------|-----------|------|
+| Docker статус | «Docker не запущен» | Все 7 контейнеров Up | Всегда проверяй через SSH сам, не верь субагентам |
+| ClickHouse | «ClickHouse не установлен, устанавливаю...» | Уже работает в контейнере | Проверь `docker exec` на хосте перед локальной установкой |
+| Ozon ключи | «OZON_CLIENT_ID пустой в .env» | Есть на хосте в `/opt/bormostats/.env` | Ozon ключи не живут локально |
+| WB payout | `ppvzForPay/100` даёт 0 | В ответе API есть `forPay` (уже рубли), `ppvzForPay` отсутствует | Сверяй поля API ответа через реальный запрос, не доверяй документации |
+| WB payout fix | `payout_rub = ppvzForPay / 100` | Менять на `payout_rub = forPay` (без деления!) | `forPay` — это чистая выплата продавцу, уже в рублях. `ppvzForPay` может отсутствовать в ответе |
+| WB rate limit | 429 с 60s задержкой | Нормально, Celery auto-retry | Не дёргай API напрямую — используй Celery pipeline |
+| worker queues | `grep "queues"` показывает пусто | Нужно проверять CMD: `docker inspect` / `cat /proc/1/cmdline` | `-Q etl,wb,ozon,competitor,automation` — обязательный параметр worker |
+
+---
+
 ## Pitfalls
 
 - **Ни один open-source проект (кроме BormoStats) не приближается к уровню коммерческих сервисов** — все имеют 0-2 звезды и являются pet-проектами
@@ -357,10 +563,60 @@ Proposed structure for a marketplace project:
 - **Sentry WMS имеет Connector Framework** — через него можно подключать Ozon/WB без переписывания WMS
 - **SelSup дороже MPStats за базовый функционал** (2 700 vs 6 495 ₽/мес) но даёт склад и поставки в одном
 
+## 📐 API Research Protocol — NO GUESSING
+
+When the user asks to integrate a new API endpoint:
+
+1. **Do NOT manually probe endpoints** by guessing paths or trying random URL patterns
+2. **Do NOT test each possible path** sequentially (wastes rate limits, produces unreliable results)
+3. **Dispatch a `delegate_task`** subagent with a clear goal: "Study the official documentation and return a complete reference with exact request/response formats"
+4. The subagent should read from:
+   - GitHub repos with parsed OpenAPI specs (e.g., Slimpers/WB-API-parser-MD, DragonSigh/wildberries-api-docs)
+   - Official docs sites (curl them)
+   - Community SDK repos on GitHub
+5. Wait for the subagent's consolidated result, THEN implement based on documentation
+
+**Why:** Manual probing leads to:
+- Wasted API rate limits
+- Incorrect conclusions (e.g., "endpoint is dead" when it's actually an auth issue)
+- Missing required fields (e.g., `selectedPeriod.start` vs guessed `selectedPeriod.begin`)
+- Incomplete coverage of response fields
+
+**Exception:** After studying docs, ONE verification call against the real API is acceptable.
+
+The full API reference (607 lines, all endpoints) is at the project path:
+`docs/API_REFERENCE.md` — generated by a scout subagent from official docs.
+Copy this into `references/` for persistent access.
+
+---
+
+## WB API Integration
+
+WB has migrated to a new API architecture. Key changes vs. expectations:
+
+| Aspect | Old (deprecated) | New (current) |
+|--------|-----------------|---------------|
+| **Funnel endpoint** | `POST /api/v2/nm-report/detail` | `POST /api/analytics/v3/sales-funnel/products/history` |
+| **Funnel auth** | Required separate analytics token | Uses statistics token (`Authorization: ***) |
+| **Funnel params** | No product filter (returned ALL) | Requires `nmIds` (array of product IDs) |
+| **Advert API** | N/A | `advert-api.wildberries.ru` |
+| **Advert stats** | N/A | `POST /adv/v1/stats` |
+| **Advert list** | N/A | `GET /adv/v1/adverts` |
+
+**Critical discovery:** The statistics token (`WB_TOKEN_STATISTICS`) now works for ALL WB APIs — no separate analytics token is needed. This was a breaking change from the old v2 analytics API.
+
+See `references/wb-api-integration.md` for complete endpoint docs, request/response formats, rate limits, and field mappings.
+
 ## References
 
+- references/wb-api-integration.md — WB API endpoints, auth, request/response formats, rate limits, and pitfalls (для быстрой интеграции без перечитывания WB docs)
 - references/commercial-services-comparison.md — Полная карта фич коммерческих сервисов (MPStats, SellerFox, Shopstat, SelSup)
 - references/bormostats-analysis.md — Детальный анализ BormoStats (технологии, возможности, ограничения + actual codebase architecture)
 - references/open-source-landscape.md — Обзор open-source экосистемы для РФ маркетплейсов
 - references/bormostats-deployment.md — Пошаговый деплой BormoStats на хост через SSH + Docker
 - references/bormostats-wms-design.md — Полный проект WMS-модуля: ClickHouse DDL, Pydantic модели, API endpoints, Celery задачи, React компоненты, 10-фазный план внедрения, интеграция Ozon/WB FBS
+- references/bormostats-multi-account-setup.md — Расширение BormoStats с 1 до N магазинов: модификация кода, env-формат, .env примеры, ClickHouse пользователь, порты, vault
+- references/bormostats-dwh-schema.md — Схема ClickHouse DWH: все таблицы (raw/stg/mrt/dim/sys), типовые SQL-запросы для аналитики, ключевые метрики и связи
+- references/bormostats-proxy-setup.md — Настройка nginx proxy для BormoStats: basic auth, фронтенд, порт, healthcheck, read_only container, известные проблемы и решения
+- `references/bormostats-data-operations.md` — **Runbook**: ручной запуск сбора, верификация данных в ClickHouse, диагностика проблем (очереди, Ozon Ads 404, WB ads отсутствует), типовые SQL-запросы для проверки
+- `references/bormostats-deployment-structure.md` — Инфраструктура: Docker host, пути к файлам, деплой фронтенда, фикс парсеров, отправка Celery задач вручную, BormoStats deployment structure

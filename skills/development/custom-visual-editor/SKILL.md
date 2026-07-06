@@ -335,11 +335,41 @@ Use `.innerText` for plain text content, `.innerHTML` for rich text. Never use `
 - Material 3 design tokens (design-tokens.css) are already deployed for consistent theming
 - SortableJS is already used in the admin panel for section reordering
 
-## Concrete implementation
+## Concrete implementation (port 8094 / Docker `builder`)
 
-The actual modular implementation lives at port 8094 (Docker container `builder`).
-See the **`page-builder-modular`** skill for the exact file tree, deploy commands,
-block-by-block file layout, and session-tested pitfalls specific to that project.
+The actual modular implementation lives at port 8094 in the Docker container `builder`.
+Deploy commands, full file tree, and session-tested pitfalls are in `references/builder-port-8094.md`.
+
+### Quick file tree
+
+```
+builder/
+├── MAP.md              ← Читать перед правкой
+├── config.php          ← Константы
+├── index.php           ← Роутер
+├── lib/                ← PHP-рендеры
+│   ├── helpers.php, render.php
+│   └── blocks/         ← 12 файлов (heading, text, section, cards, card, columns...)
+├── admin/index.php
+├── editor/index.php    ← Подключает 20+ JS
+├── api/pages.php
+└── js/editor/
+    ├── utils.js, render.js, init.js, sortable.js
+    ├── selection.js, properties.js, history.js, navigator.js
+    └── blocks/         ← 12 JS-файлов (одноимённо с PHP)
+```
+
+### Quick deploy
+
+```bash
+cd /opt/data/builder && \
+tar -cf - <changed-files> | \
+ssh -o StrictHostKeyChecking=no -o BatchMode=yes \
+  -i ~/.ssh/id_rsa root@91.132.57.16 \
+  "docker exec -i builder sh -c 'cd /var/www/html && tar -xvf - && echo OK'" 2>&1
+```
+
+See `references/builder-port-8094.md` for: full file tree, deploy commands per scenario, renderSection fix, cards→children[] migration, verification commands, and all session-tested pitfalls.
 
 ## Reference files
 

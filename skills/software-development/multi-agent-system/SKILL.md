@@ -969,6 +969,37 @@ This applies to ALL task classes. The user tolerates silence during thought but 
 
 ---
 
+## 🗺️ Topic-Aware Routing (2026-07-05)
+
+**Главное правило: всегда проверяй откуда пришло сообщение и направляй в нужный контекст.**
+
+У супергруппы `-1003989457196` есть тематические топики, каждый со своим приоритетным агентом. Hermes в супергруппе — роутер, который по `thread_id` сообщения определяет, какому агенту направить задачу.
+
+### Полная карта топиков
+
+**→ `references/topics.md`** — актуальная таблица всех топиков с ID, названиями, описанием и приоритетным агентом.
+
+### Режимы по месту отправки
+
+| Откуда сообщение | Режим | Можно править конфиги? | Приоритет |
+|:-----------------|:------|:----------------------|:----------|
+| **DM** (личный чат `399924132`) | **Администратор** | ✅ Да | Разработка БМ, архитектура, настройка системы |
+| **Супергруппа** (`-1003989457196`) | **Роутер** | ❌ Нет | Определяется по топику → приоритетному агенту |
+
+### Протокол
+
+1. **Проверь thread_id** сообщения
+2. **Найди топик** в `references/topics.md`
+3. **Если найден** → направь задачу приоритетному агенту через `delegate_task` с SOUL.md
+4. **Если не найден** → используй `supergroup-team-protocol` (полный pipeline с векторным голосованием)
+5. **Если топик новый** → спроси пользователя: «О чём этот топик? Какой агент приоритетный?» → добавь в таблицу и обнови reference
+
+### ⚠️ Типичные ошибки (исправлены пользователем)
+
+- **❌ Не отправлять результат в личный чат, если задача из супергруппы.** Результат принадлежит топику, где задача была поставлена.
+- **❌ Не думать, что «тишина» = «ничего не происходит».** Пользователь может писать в другом топике — это не значит, что система не работает.
+- **❌ Не смешивать DM и супергруппу.** В DM — администрирование системы, в супергруппе — маршрутизация к агентам. Это разные ветки.
+
 ## 📌 МЕТА-ПРАВИЛО: сохранение знаний (27.06.2026)
 
 **Правила и протоколы, рождённые в диалоге с пользователем, НЕЛЬЗЯ оставлять только в контексте сессии.** При сбросе сессии (ошибка модели, таймаут, перезапуск) весь контекст теряется навсегда.
@@ -1024,23 +1055,20 @@ See `supergroup-team-protocol` skill for full format specs.
 
 ## Topic-Presence Agent Pattern (cronjob + attach_to_session)
 
-When a user wants a dedicated agent present in a Telegram topic for direct interaction (not just one-shot delegation), create a **cronjob** with `attach_to_session=true`:
+Когда пользователь хочет закрепить агента в топике для прямого общения (не одноразовая делегация), используется **cronjob с `attach_to_session=true`**:
 
 ```yaml
-# This creates a separate thread/topic the user can reply to
-# The agent runs on schedule and checks for new messages
 cronjob:
   action: create
-  name: "agent-name"          # e.g. "chief-programmer"
-  schedule: "every 1m"        # checks for new messages every minute
-  # Skills the agent loads for context
-  skills: ["wordpress-theme-development", "wordpress-gutenberg-blocks"]
+  name: "agent-name"
+  schedule: "every 1m"
+  skills: ["relevant-skill-1", "relevant-skill-2"]
   prompt: |
-    Ты — **👨‍💻 Agent Name · Role** в системе Бизнес-Машина.
+    Ты — **👨‍💻 Agent Name · Role** в системе.
     [agent-specific instructions, tools, context]
     Жди задач от пользователя в этом топике.
   enabled_toolsets: ["terminal", "file", "search", "web"]
-  attach_to_session: true     # ← KEY: opens a dedicated thread
+  attach_to_session: true     # ← KEY: opens dedicated thread
 ```
 
 **How it works:**
@@ -1050,14 +1078,61 @@ cronjob:
 4. The agent stays present and accessible
 
 **Limitations:**
-- Agent doesn't "listen" in real-time — it checks only on schedule ticks. Every 1m is near-real-time for human interaction.
-- The agent reads the thread history fresh each run, so it can continue conversations across ticks.
-- Cronjob content is NOT included in skills list display (the skill listed is just the first one in the array for display purposes). All skills are loaded on each run.
+- Agent checks only on schedule ticks. Every 1m is near-real-time.
+- Cronjob content is NOT included in skills list display.
 
-**When to use this pattern:**
-- User asks "выдели агента в этот топик" / "я хочу общаться с X напрямую"
-- Ongoing maintenance/bugfix tasks where the agent needs context of the conversation
-- User wants to interact without going through the orchestrator each time
+### Creating a Specialized Sub-Agent (Scout → Programmer → Critic workflow)
+
+When the user asks for a dedicated domain specialist (e.g., "сделай агента аналитика маркетплейсов"), follow this 4-phase creation workflow:
+
+**Phase 1 — Scout (Research)**
+1. Send a `delegate_task` to Scout to research the domain thoroughly
+2. Scout should: study existing code, examine database schema, interview APIs, identify data sources
+3. Scout produces a comprehensive report covering: schema, business logic, metrics, APIs, constraints
+4. Result is a structured domain knowledge document used as the source for the skill
+
+**Phase 2 — Programmer (Skill Creation)**
+1. Using Scout's report, create a **class-level skill** via `skill_manage(action='create')`
+2. The skill must include:
+   - Complete database schema (all relevant tables with columns and types)
+   - Business metrics and formulas
+   - Typical analytical queries (8-10 ready-to-use SQL templates)
+   - Connection instructions (SSH, ClickHouse, etc.)
+   - Output format preference (per-store breakdown, emojis)
+   - Known limitations and data gaps
+3. Add reference files via `skill_manage(action='write_file', file_path='references/...')` for session-specific detail
+
+**Phase 3 — Critic (Quality Gate) — MANDATORY**
+1. Send a `delegate_task` to Critic with instructions to review the skill (see criteria below)
+2. Critic checks: completeness (all tables covered?), accuracy (SQL correct?), practical usefulness (can agent start immediately?), structure (readable?), omissions (missing columns/relationships?)
+3. Apply Critic's fixes via `skill_manage(action='patch', ...)`
+4. Iterate until verdict: Accept or Fix minor
+
+**Critic review criteria to pass in context:**
+```
+1. Full schema coverage — all key tables and columns described?
+2. Business logic accuracy — metrics and formulas correct?
+3. Practical usefulness — can agent immediately write analytical queries?
+4. Structure and readability — well-organized?
+5. Omitted tables/relationships?
+6. Errors or inaccuracies?
+7. What to add/remove/fix?
+→ Verdict: Accept / Fix minor / Major rework needed
+```
+
+**Phase 4 — Deploy (Attach to Topic)**
+1. Create a cronjob with `attach_to_session=True` and the skill loaded
+2. Schedule: 3x/day for periodic reports (9:00, 15:00, 21:00) or every 1m for interactive agent
+3. Inform the user about the agent's first scheduled run and how to interact with it
+
+**Reference example:** The `analytics/marketplace-analyst` skill was created via this workflow and is the current reference implementation.
+
+**Pitfalls:**
+- **Don't skip Phase 3 (Critic)** — critic found 19 issues in the first pass (schema gaps, missing columns, SQL errors, semantic inaccuracies). Without review, the skill would produce wrong analysis.
+- **Database schema must be verified against live DB** — not written from memory. Always `DESCRIBE TABLE` each referenced table via live connection.
+- **Include known broken features** — document what APIs don't work and why (saves future sessions from re-rediscovering the same issues).
+- **User preference for delegation** — the user explicitly stated: "сделать отдельного суп агента ... чтобы не загружать оркестратора этим контекстом". For complex analytical domains, always propose a dedicated sub-agent with a skill rather than keeping domain knowledge in the orchestrator's context.
+- **attach_to_session=true creates a separate thread** — the user replies in that thread and the agent maintains conversation context across ticks.
 
 ## Claude Code vs Hermes — Архитектурное сравнение
 

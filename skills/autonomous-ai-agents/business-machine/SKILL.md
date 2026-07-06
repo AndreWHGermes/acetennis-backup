@@ -7,7 +7,7 @@ description: >-
   gbm-тему, Custom Page Builder, CMS школы тенниса, LifeOS.
   Бизнес-Машина — НЕ один проект, а экосистема инструментов,
   каждый из которых решает свою задачу бизнес-генерации.
-version: 5.0.0
+version: 5.1.0
 related_skills:
   - lifeos-assistant
   - gutenberg-block-development
@@ -54,9 +54,11 @@ related_skills:
 │   ├── Сервер 91.132.57.16 (Clodo, Амстердам)
 │   ├── Docker (wp-demo, cms, page-builder)
 │   ├── Caddy reverse proxy
-│   └── Telegram боты (Hermes, LifeOS)
+│   ├── Telegram боты (Hermes, LifeOS)
+│   └── 🔥 Headroom proxy (:8787) — сжатие контекста LLM
 └── 🤖 Агентная система
     ├── Hermes Agent (оркестратор)
+    ├── Headroom proxy (:8787) — компрессия контекста (60-95% экономии)
     ├── Multi-agent система (Scout, Designer, Critic, и т.д.)
     └── Супергруппа Бизнес-Машина (координация)
 ```
@@ -126,6 +128,7 @@ related_skills:
 | 8093 | GrapesJS CMS | Школа тенниса / CMS |
 | 8094 | Custom Page Builder | Визуальный редактор |
 | 8095 | WordPress GBM | gbm-template + тесты |
+| 8787 | Headroom proxy | Сжатие контекста LLM (только localhost) |
 
 ### В репозиториях (GitHub / на сервере)
 - WordPress: `/var/www/html/` (в Docker)
@@ -753,3 +756,5 @@ LifeOS — часть Бизнес-Машины, а не отдельный пр
 
 - `references/server-infrastructure.md` — характеристики текущего сервера, альтернативы, GPU-опции
 - `references/multi-agent-architecture.md` — полная карта агентов, state-файлов, система контекста
+- `references/headroom-integration.md` — Headroom proxy: установка, конфигурация, запуск, экономия токенов
+- `references/b2b-partnership-pipeline.md` — Стратегия B2B-партнёрского оффера: пошаговый алгоритм от формирования предложения агентствам до запуска и CRM. Загружать, когда пользователь говорит «включи роль бизнес-консультанта» или «продумай оффер для агентств».

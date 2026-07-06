@@ -94,7 +94,7 @@ echo 'data-options="' . htmlspecialchars(json_encode($data), ENT_QUOTES) . '"';
 
 ### 13. gbm-slider-mob: JS не запускается на десктопе — CSS для `.swiper-*` классов мёртвый код
 **Симптом:** На десктопе gbm-slider-mob показывает только 1 карточку в grid, или карточки разной высоты, или CSS-правила для `.swiper-wrapper` не работают.
-**Причина:** `frontend.js` → `getSwiperConfig()` возвращает `null` для `gbm-slider-mob` при `window.innerWidth >= 782`. `initSlider()` выходит раньше `prepareSwiperDOM()`. Ни `.swiper-wrapper`, ни `.swiper-slide` НЕ СОЗДАЮТСЯ в DOM на десктопе.
+**Причина:** `gutenberg-scripts.js` → `isSwiperMode()` проверяет `gbm-slider-mob` только при `mobileMediaQuery.matches` (max-width: 767px). На десктопе Swiper-структура НЕ СОЗДАЁТСЯ. Ни `.swiper-wrapper`, ни `.swiper-slide` НЕ СУЩЕСТВУЮТ в DOM на десктопе.
 **Следствие:** CSS-правила `.gbm-slider-mob .swiper-wrapper { ... }` и `.gbm-slider-mob .swiper-slide { ... }` на desktop — мёртвый код. Они НИЧЕГО не таргетят.
 **Диагностика:** `document.querySelector('.gbm-slider-mob .swiper-wrapper')` → `null` на десктопе (даже при наличии правил в CSS).
 **Решение:** Для стилизации gbm-slider-mob на десктопе таргетить REAL DOM-детей, а не Swiper-классы:
@@ -123,7 +123,7 @@ echo 'data-options="' . htmlspecialchars(json_encode($data), ENT_QUOTES) . '"';
 
 **Причина:** JS-функции `isSwiperMode()` и `buildSwiperOptions()` проверяют конкретные имена классов на DOM-элементе. Если в контенте `gbm-slider-3`, а JS проверяет `slider-pc-3` — функция возвращает `false`, и Swiper не создаётся.
 
-**Где в JS проверяются классы:**
+**Где в JS проверяются классы (gutenberg-scripts.js):**
 - `isSwiperMode()` — проверяет `gbm-slider`, `gbm-slider-2`, `gbm-slider-3`, `gbm-slider-mob`
 - `buildSwiperOptions()` — проверяет `gbm-reviews`, `gbm-slider`, `gbm-slider-2`, `gbm-slider-3`
 - `isNativeRail()` — проверяет `gbm-scroll-row`, `gbm-scroll-row-mini`
@@ -329,6 +329,135 @@ grep -rn 'pg-reviews\|pg-rev-text\|pg-rev-more\|pg-rev-tag\|pg-rev-footer\|pg-re
 
 ---
 
+## 🧠 СИСТЕМА КЛАССОВ СЛАЙДЕРА (реализовано 05.07.2026)
+
+### Формат CSS-класса
+
+```
+gbm-slider-{desktop}-{tablet}
+```
+
+Где:
+- `{desktop}` — кол-во слайдов на десктопе ≥1024px (1–4, целое)
+- `{tablet}` — кол-во слайдов на планшете 768–1023px (1–3, целое)
+- **Мобильный всегда 1.12** (с подглядыванием, не настраивается)
+
+**Полный набор классов (core/group-grid):**
+- `gbm-slider` — 1 слайд на всех разрешениях (остался как было)
+- `gbm-slider-mob` — слайдер только на мобильном (остался как было)
+- `gbm-slider-2-2` — десктоп 2, планшет 2
+- `gbm-slider-3-2` — десктоп 3, планшет 2
+- `gbm-slider-3-3` — десктоп 3, планшет 3
+- `gbm-slider-4-2` — десктоп 4, планшет 2
+- `gbm-slider-4-3` — десктоп 4, планшет 3
+
+Старые `gbm-slider-2` и `gbm-slider-3` сохранены для legacy-контента (транслируются в desktop=2/3, tablet=2).
+
+### Как работает в коде
+
+**Файл:** `/var/www/html/wp-content/themes/gbm-template/js/gutenberg-scripts.js`
+
+**`isSwiperMode()`** — проверяет новый формат через regex:
+```js
+if ( /gbm-slider-\d+-\d+/.test( el.className ) ) {
+    return true;
+}
+```
+
+**`buildSwiperOptions()`** — парсит класс, строит breakpoints динамически:
+```js
+match = el.className.match( /gbm-slider-(\d+)-(\d+)/ );
+if ( match ) {
+    desktopSlides = parseFloat( match[1] );
+    tabletSlides = parseFloat( match[2] );
+}
+// fallback на старые классы
+if ( desktopSlides === null ) {
+    if ( el.classList.contains( 'gbm-slider-2' ) ) { desktopSlides=2; tabletSlides=2; }
+    else if ( el.classList.contains( 'gbm-slider-3' ) ) { desktopSlides=3; tabletSlides=2; }
+}
+if ( desktopSlides === null && el.classList.contains( 'gbm-slider' ) ) {
+    desktopSlides=1; tabletSlides=1;
+}
+return {
+    slidesPerView: 1.12,  // мобильный всегда 1.12
+    breakpoints: {
+        768:  { slidesPerView: tabletSlides ?? 1.12, spaceBetween: 20 },
+        1024: { slidesPerView: desktopSlides ?? 1.12, spaceBetween: 24 }
+    }
+};
+```
+
+### Как добавить новый режим
+
+Новые классы НЕ хардкодятся в JS/CSS. Достаточно добавить строку в таблицу `wp_gblocks_block_modes`:
+
+```php
+$wpdb->insert( $table, [
+    'block_name'    => 'core/group-grid',  // или 'core/gallery'
+    'control_label' => 'Режим сетки',
+    'option_label'  => 'Слайдер 4-3 (десктоп 4, планшет 3)',
+    'option_class'  => 'gbm-slider-4-3',
+    'sort_order'    => 32,
+    'is_active'     => 1,
+]);
+```
+
+После этого класс появляется в редакторе Gutenberg (в InspectorControls → выпадашка режима). Frontend JS автоматически подхватит любой класс формата `gbm-slider-N-M` — не нужно трогать код.
+
+### Разница между режимами
+
+| Режим | Десктоп ≥1024 | Планшет 768-1023 | Мобильный <768 |
+|-------|---------------|------------------|----------------|
+| `gbm-slider` | 1 | 1 | 1.12 |
+| `gbm-slider-mob` | сетка | сетка | 1.12 |
+| `gbm-slider-2-2` | 2 | 2 | 1.12 |
+| `gbm-slider-4-3` | 4 | 3 | 1.12 |
+
+### Бэкап перед изменениями
+
+Любые правки gutenberg-scripts.js, editor.js, gblocks-block-modes.php или wp_gblocks_block_modes таблицы:
+
+```bash
+# 1. Бэкап каждого файла с timestamp
+docker exec wp-demo cp /path/to/file /path/to/file.bak.$(date +%Y%m%d_%H%M%S)
+
+# 2. Бэкап БД через PHP (если нет mysqldump в контейнере)
+docker exec -i wp-demo php << 'EOF'
+<?php
+require_once '/var/www/html/wp-load.php';
+global $wpdb;
+$backup_file = '/tmp/wp-demo-backup-' . date('Ymd_His') . '.sql';
+$tables = $wpdb->get_col('SHOW TABLES');
+$output = "-- WordPress DB Backup: " . date('Y-m-d H:i:s') . "\n";
+foreach ($tables as $table) {
+    $create = $wpdb->get_row("SHOW CREATE TABLE `{$table}`", ARRAY_N);
+    $output .= $create[1] . ";\n\n";
+    $rows = $wpdb->get_results("SELECT * FROM `{$table}`", ARRAY_A);
+    if (!empty($rows)) {
+        $cols = array_keys($rows[0]);
+        foreach ($rows as $row) {
+            $vals = array_map(function($v) { return $v === null ? 'NULL' : "'" . str_replace("'", "\\'", $v) . "'"; }, array_values($row));
+            $output .= "INSERT INTO `{$table}` (`" . implode('`, `', $cols) . "`) VALUES (" . implode(', ', $vals) . ");\n";
+        }
+    }
+}
+file_put_contents($backup_file, $output);
+echo "Backup: " . filesize($backup_file) . " bytes\n";
+EOF
+
+# 3. Проверка JS после изменений — все скобки сбалансированы
+CONTENT=$(docker exec wp-demo sh -c "cat /var/www/html/wp-content/themes/gbm-template/js/gutenberg-scripts.js")
+OPEN_B=$(echo "$CONTENT" | grep -o "{" | wc -l)
+CLOSE_B=$(echo "$CONTENT" | grep -o "}" | wc -l)
+[ "$OPEN_B" = "$CLOSE_B" ] && echo "Braces OK: {$OPEN_B}" || echo "BRAVES MISMATCH: {$OPEN_B vs }{$CLOSE_B}"
+OPEN_P=$(echo "$CONTENT" | grep -o "(" | wc -l)
+CLOSE_P=$(echo "$CONTENT" | grep -o ")" | wc -l)
+[ "$OPEN_P" = "$CLOSE_P" ] && echo "Parens OK: ({$OPEN_P}" || echo "PARENS MISMATCH: ({$OPEN_P vs ){$CLOSE_P}"
+```
+
+---
+
 ## ✅ ПРОВЕРЕННЫЕ РЕШЕНИЯ
 
 ### Приоритет способов решения (от лучшего к худшему)
@@ -376,25 +505,25 @@ WordPress добавит `.is-layout-grid` + `grid-template-columns: repeat(4, 1
 
 ## 🔧 SSH + Docker протокол
 
+**Hermes блокирует `setsid`.** Использовать SSH через Docker gateway IP с ключами:
+
 ```bash
-export SSH_ASKPASS=/tmp/askpass.sh
-export SSH_ASKPASS_REQUIRE=force
-export DISPLAY=dummy:0
-
 # Чтение файла
-setsid ssh root@91.132.57.16 'docker exec wp-demo cat /путь'
-
-# PHP внутри контейнера
-cat script.php | setsid ssh root@91.132.57.16 'docker exec -i wp-demo php'
-
-# Shell
-setsid ssh root@91.132.57.16 'docker exec wp-demo sh -c "команда"'
+ssh -i ~/.ssh/id_rsa root@172.17.0.1 'docker exec wp-demo cat /путь'
 
 # WP-CLI
-setsid ssh root@91.132.57.16 'docker exec wp-demo wp --allow-root post get {ID} --field=post_content'
+ssh -i ~/.ssh/id_rsa root@172.17.0.1 'docker exec wp-demo wp --allow-root post get {ID} --field=post_content'
+
+# PHP скрипт через pipe
+cat script.php | ssh -i ~/.ssh/id_rsa root@172.17.0.1 'docker exec -i wp-demo php'
+
+# Shell команда
+ssh -i ~/.ssh/id_rsa root@172.17.0.1 'docker exec wp-demo sh -c "команда"'
 ```
 
-Пароль root: @ceTenn1s
 Контейнер: wp-demo
-Плагин: gblocks-block-modes (/var/www/html/wp-content/plugins/gblocks-block-modes/assets/frontend.css)
-Тема: bm-theme (/var/www/html/wp-content/themes/bm-theme/assets/css/cards.css)
+Активная тема: gbm-template (/var/www/html/wp-content/themes/gbm-template/)
+Плагин слайдеров: gblocks-block-modes (/var/www/html/wp-content/plugins/gblocks-block-modes/)
+Frontend JS (Swiper): /var/www/html/wp-content/themes/gbm-template/js/gutenberg-scripts.js
+Editor JS (режимы): /var/www/html/wp-content/plugins/gblocks-block-modes/assets/editor.js
+Swiper bundle: /var/www/html/wp-content/themes/gbm-template/js/vendor/swiper/swiper-bundle.min.js

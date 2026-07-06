@@ -4,14 +4,107 @@ description: Serve static web content (HTML, CSS, JS, images) on the server via 
 category: devops
 ---
 
-# Static Content Serving via Host Caddy
+# Static Content Serving
 
-Serve static web pages/sites on the server by configuring the host's Caddy reverse proxy. This applies whenever the user asks "сделай сайт доступным", "выдай на порт", "подними сайт", "дай ссылку", or already has a static HTML file/directory to share.
+Serve static web pages/sites on the server so they are publicly accessible. This applies whenever the user asks "сделай сайт доступным", "выдай на порт", "подними сайт", "дай ссылку", or already has a static HTML file/directory to share.
 
 ## Environment Context
 
-- **Hermes runs in a Docker container WITHOUT host port mappings** — any service started inside the container on any port is INVISIBLE from outside. All web serving must go through the **host's Caddy** (v2.11.3, config at `/etc/caddy/Caddyfile`).
-- **Host Caddy is the gateway** — it handles all incoming HTTP(S) traffic and can serve static files directly via `file_server` directives.
+- **Hermes runs in a Docker container WITHOUT host port mappings** — any service started inside the container on any port is INVISIBLE from outside. Python http.server or any web server inside the container is unreachable from the internet.
+- **No Caddy on this server** — there is no Caddy reverse proxy. `which caddy` returns empty. Deployment goes through Docker containers with port mappings.
+- **Accessible ports** (Docker containers with host port mappings): 80 (nginx/ace tennis), 7777 (LifeOS), 8093 (cms-php), 8094 (builder), 8095 (wp-demo/WordPress), 8100 (cloude-test), 8101 (BormoStats), 8760 (stairs).
+
+## Deployment Strategy
+
+### 1. Find a Docker container with a port mapping AND a shared volume
+
+Check `ssh root@172.17.0.1 "docker ps --format 'table {{.Names}}\t{{.Ports}}'"`
+
+On this server, the most useful containers for static file serving:
+
+| Container | Port | Host Volume → Container Path | Best for |
+|-----------|------|------------------------------|----------|
+| builder | 8094 | `/opt/data/builder/` → `/var/www/html/` | Static HTML files, demos |
+| cms-php | 8093 | Serves `/opt/data/cms-php/` via PHP routing | Limited static serving |
+
+## 📁 Container Shared Directory Discovery
+
+Before deploying a file, find which Docker containers have shared volumes accessible from Hermes:
+
+```bash
+ssh -i ~/.ssh/id_rsa root@172.17.0.1 "docker inspect CONTAINER_NAME --format '{{json .Mounts}}' | python3 -m json.tool"
+```
+
+This shows `Source` (host path) and `Destination` (container path) for each mount. **Crucially, Hermes container's `/opt/data` maps to `/opt/hermes/data/` on the host, NOT `/opt/data/`** — so files at `/opt/data/foo.html` inside Hermes live at `/opt/hermes/data/foo.html` on the host. Other containers mounting `/opt/data/builder/` expect files at the host's literal `/opt/data/builder/`, which is a DIFFERENT directory.
+
+**Key containers with shared volumes for static serving:**
+
+| Container | Port | Host Path → Container Path |
+|-----------|------|---------------------------|
+| builder | 8094 | `/opt/data/builder/` → `/var/www/html/` |
+| cms-php | 8093 | PHP routing; static files may be overridden |
+
+### 2. Copy the file to the shared volume
+
+**Method A — Base64 pipe (most reliable, use when SSH pipe fails):**
+
+```bash
+base64 /opt/data/path/to/file.html | ssh -i ~/.ssh/id_rsa root@172.17.0.1 "base64 -d > /opt/data/builder/file.html"
+```
+
+Then verify:
+```bash
+# Check file exists and correct size on host
+ssh -i ~/.ssh/id_rsa root@172.17.0.1 "ls -la /opt/data/builder/file.html"
+# Check content is served correctly
+curl -s http://172.17.0.1:8094/file.html | wc -c
+# Should match original file size
+```
+
+**Method B — Direct SSH pipe (simpler, for small files):**
+
+```bash
+cat /opt/data/path/to/file.html | ssh -i ~/.ssh/id_rsa root@172.17.0.1 "cat > /opt/data/builder/file.html"
+```
+
+⚠️ Direct pipe can fail with `Connection reset by peer` on files >~100KB or unstable connections. Fall back to Method A if it fails.
+
+**Method C — write_file to wrong path + SSH copy (if you already wrote to container's /opt/data):**
+
+```bash
+# The file is at /opt/hermes/data/builder/ on host, need to get it to /opt/data/builder/
+cat /opt/data/builder/file.html | ssh -i ~/.ssh/id_rsa root@172.17.0.1 "cat > /opt/data/builder/file.html"
+# Or base64 variant if pipe fails
+base64 /opt/data/builder/file.html | ssh -i ~/.ssh/id_rsa root@172.17.0.1 "base64 -d > /opt/data/builder/file.html"
+```
+
+### 3. Verify from outside
+
+```bash
+# From inside container → host (tests host reachability)
+curl -s --connect-timeout 3 -o /dev/null -w "%{http_code}" "http://172.17.0.1:8094/file.html"
+
+# From external (test that it's publicly accessible)
+# Use sandbox browser
+browser_navigate("http://91.132.57.16:8094/file.html")
+browser_snapshot()
+```
+
+### 4. Fallback: Python http.server on an accessible port
+
+If the file can't be served through a Docker container, SSH to host and start Python http.server directly:
+
+```bash
+ssh -i ~/.ssh/id_rsa root@172.17.0.1 "cd /opt/data/builder && nohup python3 -m http.server 8096 > /dev/null 2>&1 &"
+```
+
+But note: this only works if port 8096 is mapped from Docker host to the builder container (check `docker ps` first). Most ports in the 8080-8100 range are NOT mapped.
+
+### 5. Direct file delivery (last resort)
+
+If no port is available, send the HTML file as a platform attachment:
+- `MEDIA:/opt/data/path/to/file.html` — Telegram delivers it as a downloadable file
+- The user opens it locally in their browser
 
 ## Approach
 
@@ -22,6 +115,18 @@ Serve static web pages/sites on the server by configuring the host's Caddy rever
 5. **Debug if user says "link doesn't work"** — use multi-angle verification
 
 ## 🚨 ЖЕЛЕЗНОЕ ПРАВИЛО: ПРОВЕРЬ ССЫЛКУ ПЕРЕД ОТПРАВКОЙ
+
+**Если порт не отвечает извне (curl с хоста возвращает 000 или Connection refused), НЕ отправляй пользователю ссылку.** Сначала найди работающий способ раздачи — через Docker контейнер с портами (8094, 8093), через MEDIA-доставку файла, или спроси у пользователя какой порт использовать.
+
+**Протокол быстрой проверки:**
+```bash
+# 1. Быстрая проба curl с хоста
+curl -s --connect-timeout 3 -o /dev/null -w "%{http_code}" "http://172.17.0.1:PORT/file.html"
+
+# 2. Если не работает — не отправлять. Искать альтернативу.
+# 3. Если работает — проверить что контент правильный (grep уникальную строку)
+curl -s "http://172.17.0.1:PORT/file.html" | grep -c "UNIQUE_STRING"
+```
 
 **Никогда не отправляй пользователю ссылку, не проверив что она реально открывается и показывает контент.**
 
@@ -475,17 +580,16 @@ ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1 "caddy fmt --overwrite /et
 ```
 This is cosmetic only — the config works either way. But fmt keeps the file clean for manual edits.
 
-### 5. Verify Accessibility (3-angle test)
+### 5. Verify Accessibility (2-angle test)
 ```
 # Angle 1: from container → host (through Docker NAT)
-curl -sI http://91.132.57.16:PORT/
+curl -sI http://172.17.0.1:PORT/file.html
 
-# Angle 2: from host directly
-ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1 "curl -sI http://localhost:PORT/"
-
-# Angle 3: from external browser (sandbox)
-browser_navigate(url="http://91.132.57.16:PORT/")
+# Angle 2: from external browser (sandbox)
+browser_navigate(url="http://91.132.57.16:PORT/file.html")
 ```
+
+⚠️ **Pitfall: PHP/CMS override.** On ports 8093 and 8094, the Apache PHP server may intercept ALL .html requests and serve a CMS page instead of your file. If `curl` returns 200 but the content is "AI Page Builder" or similar CMS output, the file exists on disk but the server's URL routing overrides it. In this case, try a different port/container or use MEDIA delivery.
 
 ## Debugging "Link Doesn't Work"
 

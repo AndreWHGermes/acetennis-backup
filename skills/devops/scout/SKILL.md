@@ -301,6 +301,24 @@ When the user asks for "life management" or "lifeos" or "personal agent for fina
    - npm (для JS-инструментов)
    - Docker Hub (для готовых образов)
 
+### Batch all searches via execute_code for cron mode
+
+When running Daily Cron (Mode A), **batch all independent searches into a single `execute_code()` call** instead of sequential `terminal()` calls. This cuts execution time from ~30s to ~5s and avoids context-window bloat from intermediate tool outputs:
+
+```python
+from hermes_tools import terminal
+
+# All independent API calls in one execute_code run
+results = {}
+r = terminal('curl -s "https://api.github.com/search/..."')
+results['q1'] = r['output']
+r = terminal('curl -s "https://api.github.com/search/..."')
+results['q2'] = r['output']
+# ... parse, filter, print final result to stdout
+```
+
+Only serialize calls that genuinely depend on prior results (e.g., starred-repo detail lookup needs the search result first).
+
 ### Pitfalls
 
 - **Не путай режимы.** Mode A (Daily Cron) — полный автоматический обход всех источников. Mode B (Telegram Feed) — только лента каналов. Mode C (Solution Research) — ответ на «найди готовое решение». Каждый режим имеет свой workflow и критерии выхода.
@@ -318,4 +336,5 @@ When the user asks for "life management" or "lifeos" or "personal agent for fina
 - **Verify after logging (Mode A):** После записи в `innovation-watch.md` всегда проверяй содержимое файла (не полагайся на exit code write_file). Используй ad-hoc python скрипт с префиксом `hermes-verify-` во временной директории, и удали его после проверки.
 - **HN Algolia often sparse for BM-relevant queries:** Поиски по `deepseek`, `claude`, `hermes`, `mcp` часто возвращают 0-2 результата с низкими очками (<10). Это нормально — основная аудитория HN не совпадает с нишей BM. Не расценивай как ошибку или признак того, что источник упал. Просто отметь в отчёте «HN: X результатов» и двигайся дальше.
 - **Hermes version check: handle gracefully when pip/git unavailable:** Если `pip show hermes-agent` возвращает пустоту (pip не установлен) и git log тоже не работает (не git-репозиторий), не паникуй. Проверь `/opt/data` на наличие hermes-файлов, или выполни `hermes --version 2>/dev/null`. Если ничего не работает — отметь `Hermes: установлена из source (версия не определена)` и продолжай. GitHub release check всегда доступен и даёт актуальную информацию.
+- **Hermes version numbering mismatch:** pip/uv show семантическую версию (`0.17.0`), а GitHub release tag — датированную (`v2026.7.1`). Сравнивай не теги, а **release name** из тела ответа — он содержит настоящую семантическую версию: `"Hermes Agent v0.18.0 (2026.7.1) — The Judgment Release"`. Вытаскивай `v0.X.Y` из `name` поля, а из `tag_name` бери только для ссылки. При сравнении парси мажорную и минорную части обеих версий.
 - **Separate "new today" from "already in log":** В отчёте явно разделяй находки на (1) те, что уже были в `innovation-watch.md` ранее, и (2) свежие, добавленные в этом запуске. Первые кратко упомяни, вторые — с полным анализом. Это предотвращает дублирование внимания пользователя.

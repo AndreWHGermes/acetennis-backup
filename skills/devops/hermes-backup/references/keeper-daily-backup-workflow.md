@@ -54,18 +54,29 @@ print(f'BACKUP_OK: {dst} ({os.path.getsize(dst)/(1024*1024):.1f} MB)')
 
 ### 2.5. PostgreSQL dump (business_machine)
 
-The `business_machine` database runs on a remote PostgreSQL container. To dump:
+The `business_machine` database runs on a remote PostgreSQL container in Docker Swarm. To dump:
 
 ```bash
-# 1. Read DB config (may need SSH if symlink is broken)
+# 0. PRE-CHECK: verify PostgreSQL service is actually running
+ssh -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@$DB_HOST \
+  'docker service ls --filter name=acetennis-postgres --format "{{.Replicas}}"'
+# Should show "1/1". If "0/1" → service is DOWN, see recovery in Pitfalls below.
+
+# 1. Read DB config (may need SSH if symlink is broken — try both id_rsa and id_ed25519)
 source <(ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@172.17.0.1 \
   'cat /root/.hermes/profiles.restored/shared/db_config.sh')
 
-# 2. Find the PostgreSQL container (try both id_rsa and id_ed25519)
+# 2. Find the PostgreSQL container
 PG_CONTAINER=$(ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@$DB_HOST \
   "docker ps --filter name=acetennis-postgres --format '{{.Names}}' | head -1")
 
-# 3. Dump + compress
+# 3. Verify business_machine database exists
+ssh -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@$DB_HOST \
+  "docker exec $PG_CONTAINER psql -U postgres -l" | grep business_machine
+# If missing → DB was lost with the data directory. Create it:
+#   ssh root@$DB_HOST "docker exec $PG_CONTAINER psql -U postgres -c 'CREATE DATABASE business_machine;'"
+
+# 4. Dump + compress
 DUMP_FILE="backups/business_machine_$(date +%Y%m%d_%H%M%S).sql.gz"
 ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@$DB_HOST \
   "docker exec $PG_CONTAINER pg_dump -U postgres -d $DB_NAME" \
@@ -193,7 +204,25 @@ backups/
   # 4. Check if the bind-mount directory exists
   ssh -o ConnectTimeout=10 root@$DB_HOST 'ls -la /root/acetennis-postgres/'
   ```
-  **Common root cause:** bind-mount source directory (`/root/acetennis-postgres/`) is missing on the host → "invalid mount config for type…" → service can't start → Hasura goes into crash-loop. **Confirm the database is truly unavailable:** the host may have a local PostgreSQL on `127.0.0.1:5432`, but it does NOT contain `business_machine` — verify with `ssh root@$DB_HOST "su - postgres -c 'psql -l'"` and confirm only system databases (postgres, template0, template1) are listed. The `business_machine` database lives exclusively in the Docker Swarm container. To fix: restore the data directory and force-update the service: `docker service update --force acetennis-hasura_acetennis-postgres`. **Note:** `docker service update --force` won't help if the mount source directory is still missing — the directory must be restored first.
+  **Common root cause:** bind-mount source directory (`/root/acetennis-postgres/`) is missing on the host → "invalid mount config for type…" → service can't start → Hasura goes into crash-loop. **Confirm the database is truly unavailable:** the host may have a local PostgreSQL on `127.0.0.1:5432`, but it does NOT contain `business_machine` — verify with `ssh root@$DB_HOST "su - postgres -c 'psql -l'"` and confirm only system databases (postgres, template0, template1) are listed. The `business_machine` database lives exclusively in the Docker Swarm container.
+
+  **Recovery (two-step fix):**
+  ```bash
+  # Step A: Recreate the missing mount directory
+  ssh -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@$DB_HOST 'mkdir -p /root/acetennis-postgres'
+
+  # Step B: Force Docker Swarm to recreate the service (PostgreSQL will init a fresh data dir)
+  ssh -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@$DB_HOST \
+    'docker service update --force acetennis-hasura_acetennis-postgres'
+
+  # Step C: Wait for service to converge (~30s), then create business_machine DB
+  ssh -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@$DB_HOST \
+    "docker exec $(docker ps --filter name=acetennis-postgres --format '{{.Names}}' | head -1) \
+     psql -U postgres -c 'CREATE DATABASE business_machine;'"
+  ```
+  ⚠️ **Data loss:** After this recovery, the database is empty. `business_machine` schema must be recreated by Hasura/backend migrations. The data that was in the lost mount directory is gone — there are NO external backups of `business_machine` (old March 2026 dumps contain only Hasura metadata and backend DB, not `business_machine`).
 - **`bormostats/` and `ui-ux-pro-max-skill/` are embedded git repos** — directories cloned via `git clone` inside `/opt/data` contain their own `.git`, causing `git add -A` to emit `warning: adding embedded git repository`. Fix: add to `.gitignore`, then `git rm --cached -f -r <dir>` (needs `-f` if already staged). Check for new ones periodically with `find /opt/data -name .git -not -path '/opt/data/.git' -not -path '/opt/data/.git/*'`.
 - **`sshpass` not guaranteed** — the `sshpass` binary may be absent in the Hermes container. Use SSH key-based auth (`-i ~/.ssh/id_rsa` or `-i ~/.ssh/id_ed25519`) instead. Test key access before attempting remote operations.
+- **`business_machine` has no external backup surface** — the database lives exclusively in the Docker Swarm bind-mount (`/root/acetennis-postgres/`). Old pg_dump files from March 2026 do NOT contain `business_machine` — they only have Hasura metadata (`hdb_catalog` schema) and the backend DB (`kysely` schema + `public.message`/`notification` tables). If the mount directory is lost, `business_machine` data is gone forever. The only protection is the daily pg_dump produced by this workflow — ensure it succeeds.
+- **Old pg_dump files may have `\restrict` token** — older dumps from `pg_dump` versions that used `--no-unlogged-table-data` emit a `\restrict <long-token>` line that limits which database the dump can be restored to. To work around: either restore to the original database name, or strip the `\restrict` line before piping to `psql`.
 - **Verification before reporting** — always run integrity checks on backups before declaring success. An unverified backup reported as "OK" creates false confidence. See Step 5 for the verification script.

@@ -116,3 +116,92 @@ After deployment:
 - `worker/beat restarting` → Missing WB/Ozon API keys. Harmless but noisy.
 - `Port conflicts` → Stop old containers first: `docker compose down -v`
 - `ClickHouse OOM` → Reduce CLICKHOUSE_MEMORY_LIMIT to 512m for very low-RAM servers.
+
+## Operational Issues (Discovered in Production)
+
+### ❌ Backend Unhealthy: "Too many open files" → ClickHouse
+
+**Симптом:** Backend контейнер Up 4 days (unhealthy), в логах:
+```
+HTTPConnection(host='clickhouse', port=8123): Failed to establish a new connection:
+[Errno 24] Too many open files
+```
+
+**Причина:** Системный лимит open files на хосте (обычно 1024). ClickHouse держит много соединений, и лимит исчерпывается.
+
+**Фикс на хосте:**
+```bash
+echo "fs.file-max = 500000" >> /etc/sysctl.conf && sysctl -p
+# Перезапустить стэк:
+cd /opt/bormostats && docker compose -f infra/docker/docker-compose.yml down && docker compose -f infra/docker/docker-compose.yml up -d
+```
+
+### ❌ Proxy Container Missing (Dependency Cascade)
+
+**Симптом:** Контейнер `bormostats-proxy-1` не создан. Docker ps показывает только backend, worker, beat, metabase, redis, clickhouse.
+
+**Причина:** Nginx proxy объявлен в docker-compose.yml с условием:
+```yaml
+depends_on:
+  backend:
+    condition: service_healthy
+```
+Пока backend unhealthy, proxy **никогда не стартанёт** — даже с TLS-сертификатами. Это каскадная блокировка.
+
+**Порядок фикса:**
+1. Починить backend (см. "Too many open files" или .env)
+2. Убедиться что TLS сертификаты есть: `ls /opt/bormostats/infra/nginx/certs/tls.crt`
+3. Если нет — сгенерировать: `openssl req -x509 -nodes -newkey rsa:2048 -days 365 -keyout /opt/bormostats/infra/nginx/certs/tls.key -out /opt/bormostats/infra/nginx/certs/tls.crt -subj "/CN=localhost"`
+4. Перезапустить стэк
+
+### ❌ Frontend Not Built — UI Not Served
+
+**Симптом:** После `docker compose up` нет контейнера, который бы раздавал фронтенд. При обращении на https://host:18443/ui/ — 404 или nginx default page.
+
+**Причина:** React SPA (фронтенд) **не собирается в Docker-образ**. Он живёт в `/opt/bormostats/frontend/` и требует ручной сборки:
+```bash
+cd /opt/bormostats/frontend
+npm install     # ~1 min
+npm run build   # → dist/
+```
+После сборки `dist/` нужно либо отдавать через nginx (прокси), либо через backend как StaticFiles.
+
+**Важно:** В docker-compose.yml нет сервиса для фронтенда! StaticFiles в backend (`app/main.py`) должно монтировать собранный frontend/dist. Проверить:
+```python
+# search_files: "staticfiles" or "StaticFiles" in backend/app/main.py
+```
+
+### ⚠️ All Containers Bind to 127.0.0.1 Only
+
+Все порты BormoStats в docker-compose.yml проброшены на `127.0.0.1:<port>`, то есть доступны **только с хоста**, не из внешней сети:
+```yaml
+ports:
+  - "127.0.0.1:${BACKEND_HOST_PORT:-18080}:8080"
+  - "127.0.0.1:${BACKEND_TLS_HOST_PORT:-18443}:8443"
+  - "127.0.0.1:${METABASE_HOST_PORT:-13000}:3000"
+```
+
+**Чтобы сделать доступным снаружи:** Добавить reverse_proxy в Caddy на хосте, либо убрать `127.0.0.1:` из docker-compose.yml (не рекомендуется без фаервола).
+
+### 🔄 Systemd Services (Legacy) vs Docker Compose
+
+На хосте есть systemd unit-файлы (`/opt/bormostats/infra/systemd/bormostats-*.service`), но они **неактивны**. BormoStats работает исключительно через Docker Compose. Systemd-файлы — это legacy/альтернативный способ развёртывания без Docker. Не пытаться их включать, пока работает Docker Compose.
+
+### 🩺 Health Check Commands (from Hermes container)
+
+```bash
+# SSH на хост
+ssh -i /opt/data/home/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new root@172.17.0.1
+
+# Все контейнеры bormostats
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" | grep bormostats
+
+# Логи бэкенда
+docker logs bormostats-backend-1 --tail 30
+
+# Проверка .env
+grep -E "HOST_PORT|METRICS_HOST|API_KEY|PASSWORD" /opt/bormostats/.env
+
+# Занятые порты на хосте (исключая 127.0.0.1)
+ss -tlnp | grep -v "127.0.0.1:"
+```

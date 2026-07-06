@@ -239,11 +239,12 @@ docker exec wp-demo wp --allow-root plugin list
 
 При делегировании задач программистам через `delegate_task`:
 
-1. **Subagent может ошибиться.** Отчёт subagent — это self-report, не факт. Он может сказать "всё работает" когда страница пустая.
-2. **Обязательно проверять визуально** после subagent-правок: `browser_navigate` + `browser_vision` скриншот.
-3. **Subagent может добавить !important** даже если ты сказал не добавлять. Всегда проверяй результат через `browser_console`.
-4. **Двойной бэкап:** перед делегированием убедись что есть бэкап и CSS, и post_content.
-5. **Восстановление:** если subagent сломал — `cp frontend.css.bak.* frontend.css` + `wp post update ID --post_content="$(cat backup.html)"`.
+1. **Сначала бэкап.** Пользователь требует полных бэкапов (БД + все JS/PHP/CSS файлы, которые будут меняться) ДО передачи задачи программисту. Бэкап БД — через PHP+$wpdb (mysqldump может отсутствовать в контейнере). Бэкап файлов — cp file file.bak.$(date +%Y%m%d_%H%M%S).
+2. **Subagent может ошибиться.** Отчёт subagent — это self-report, не факт. Он может сказать "всё работает" когда страница пустая.
+3. **Обязательно проверять визуально** после subagent-правок: `browser_navigate` + `browser_vision` скриншот.
+4. **Subagent может добавить !important** даже если ты сказал не добавлять. Всегда проверяй результат через `browser_console`.
+5. **Двойной бэкап:** перед делегированием убедись что есть бэкап и CSS, и post_content.
+6. **Восстановление:** если subagent сломал — `cp frontend.css.bak.* frontend.css` + `wp post update ID --post_content="$(cat backup.html)"`.
 
 ## Trigger
 
@@ -522,6 +523,23 @@ docker exec <container> touch /path/to/file.css  # changes mtime → WordPress u
 ```
 
 **Note:** This applies to ALL asset files (CSS, JS, images) that were copied into the container via `docker cp`. Always check permission after deployment.
+
+## Swiper Slider Configuration via CSS Classes (GBM)
+
+📎 **Полная документация:** `references/gbm-slider-class-config.md`
+
+Слайдер конфигурируется CSS-классами формата `gbm-slider-{desktop}-{tablet}`:
+- `gbm-slider` — 1 слайд на всех разрешениях
+- `gbm-slider-mob` — слайдер только на мобильном (1.12)
+- `gbm-slider-2-2` — 2 на десктопе, 2 на планшете, 1.12 на мобильном
+- `gbm-slider-3-2` — 3 на десктопе, 2 на планшете
+- `gbm-slider-4-3` — 4 на десктопе, 3 на планшете
+
+Мобильный всегда показывает 1.12 (с подглядыванием следующего слайда). Классы парсятся в `buildSwiperOptions()` в `gutenberg-scripts.js`.
+
+**Добавление новых режимов:** через wp_gblocks_block_modes или админку «Режимы блоков» в WordPress. Новые режимы появляются в редакторе автоматически — editor.js читает из БД.
+
+**Внимание:** старые классы `gbm-slider-2` и `gbm-slider-3` НЕ удалять — они нужны для legacy контента. Код сначала проверяет новый формат, потом падает на старый.
 
 ## Swiper Slider CSS Pitfalls (Gutenberg + GBM)
 

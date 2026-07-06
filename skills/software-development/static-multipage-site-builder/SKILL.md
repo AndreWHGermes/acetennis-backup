@@ -163,6 +163,21 @@ caddy fmt --overwrite /etc/caddy/Caddyfile && caddy reload --config /etc/caddy/C
 - **Light theme only** — soft gray (#F5F7FA) background, white cards. NO dark/black themes at all — user actively dislikes them.
 - **All pages 200** — no 404s, no broken links, no JS errors.
 
+## Real-world example: robotdog project
+
+A complete working example of this pattern exists at `/opt/data/robotdog/`:
+- `build.py` — Python generator (extracts template → converts Markdown → generates pages → sitemap)
+- `content/` — Markdown pages: pricing, FAQ, blog (5+ articles), service pages (`uslugi/`, `scenarios/`), model pages (`models/`), geo pages (SPb, Moscow, Kazan, etc. from `cities.json`)
+- `output/` — generated HTML, deployed via Caddy
+
+This project demonstrates:
+- Multi-city geo pages (сгенерированы из JSON)
+- Blog articles for SEO
+- Service/scenario pages with different keyword clusters
+- Common pitfalls: regex extraction of mobile menu, table rendering in custom Markdown parser
+
+Use `cat /opt/data/robotdog/build.py` to reference the pattern. Adapt for new projects: replace `content/` content, update `cities.json`, rebuild.
+
 ## Common pitfalls
 
 - **Regex in extract_template** — if `mobileMenu` is missing on subpages, the regex stopped too early. Check it captures both `</div>` closing tags (overlay + menu).

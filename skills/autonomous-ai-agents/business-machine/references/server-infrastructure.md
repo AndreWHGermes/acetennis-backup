@@ -31,6 +31,12 @@
 | 8093 | GrapesJS CMS (школа тенниса) | Работает |
 | 8094 | Custom Page Builder | Работает |
 | 8095 | WordPress GBM (wp-demo Docker) | Работает |
+| 8787 | Headroom proxy (сжатие контекста) | Работает |
+
+## Headroom proxy
+
+Система сжатия контекста для Hermes Agent. Снижает расход токенов на 60-95%.
+Подробности: см. `references/headroom-integration.md` в skill `business-machine`.
 
 ## Альтернативы (бюджетные серверы в Европе)
 

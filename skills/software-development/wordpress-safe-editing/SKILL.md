@@ -42,14 +42,43 @@ docker exec wp-demo sh -c "wc -c /tmp/page_{ID}_bak.txt"
 cp /path/to/file /root/backups/file.bak.$(date +%s)
 ```
 
-### Шаг 1 — Бэкап файлов
+### Шаг 1 — Бэкап БД (через PHP, если нет mysqldump)
+
+В контейнере wp-demo нет mysql/mysqldump бинарников. `wp db export` и `wp db query` падают. Бэкап через PHP:
+
+```bash
+docker exec -i wp-demo php << 'EOF'
+<?php
+require_once '/var/www/html/wp-load.php';
+global $wpdb;
+$backup_file = '/tmp/wp-demo-backup-' . date('Ymd_His') . '.sql';
+$tables = $wpdb->get_col('SHOW TABLES');
+$output = "-- WordPress DB Backup: " . date('Y-m-d H:i:s') . "\n-- Tables: " . count($tables) . "\n\n";
+foreach ($tables as $table) {
+    $create = $wpdb->get_row("SHOW CREATE TABLE `{$table}`", ARRAY_N);
+    $output .= $create[1] . ";\n\n";
+    $rows = $wpdb->get_results("SELECT * FROM `{$table}`", ARRAY_A);
+    if (!empty($rows)) {
+        $cols = array_keys($rows[0]);
+        foreach ($rows as $row) {
+            $vals = array_map(function($v) {
+                return $v === null ? 'NULL' : "'" . str_replace("'", "\\'", $v) . "'";
+            }, array_values($row));
+            $output .= "INSERT INTO `{$table}` (`" . implode('`, `', $cols) . "`) VALUES (" . implode(', ', $vals) . ");\n";
+        }
+    }
+}
+file_put_contents($backup_file, $output);
+echo "Backup saved: " . filesize($backup_file) . " bytes\n";
+EOF
+### Шаг 2 — Бэкап файлов
 Перед любым изменением CSS/JS/PHP файла:
 ```bash
-cp /path/to/file /path/to/file.bak.$(date +%s)
+cp /path/to/file /path/to/file.bak.$(date +%Y%m%d_%H%M%S)
 ```
 Проверить: `diff /path/to/file /path/to/file.bak.* | head -3` — должен быть пустой.
 
-### Шаг 2 — Бэкап контента (post_content)
+### Шаг 3 — Бэкап контента (post_content)
 Перед любым изменением контента страницы:
 
 **✅ Правильно — внутри Docker-контейнера (persistent):**
@@ -67,7 +96,7 @@ ssh host "wp post get {ID} --field=post_content > /tmp/page_{ID}_backup.txt"
 # Файл не переживёт следующую SSH сессию!
 ```
 
-### Шаг 3 — Редактирование
+### Шаг 4 — Редактирование
 
 **Для CSS/JS:** только точечная замена через `patch()` инструмент (old_string → new_string). Не перезаписывать файл целиком.
 
@@ -82,14 +111,24 @@ ssh host "wp post get {ID} --field=post_content > /tmp/page_{ID}_backup.txt"
 - Только если программист не справился или задача срочная — попросить Фёдора сделать руками (дать логин/пароль)
 - Только если Фёдор НАСТАИВАЕТ — использовать PHP с обязательным бэкапом (Шаг 2) и минимальными str_replace (не parse_blocks)
 
-### Шаг 4 — Проверка
+### Шаг 5 — Проверка
 После каждого единичного изменения:
 1. `browser_navigate` на страницу
 2. Проверить что страница загружается (нет 404, нет пустого article)
 3. `browser_console` — нет JS ошибок
-4. Показать Фёдору скриншот или результат
+4. **Для JS-файлов** — проверить сбалансированность скобок:
+   ```bash
+   CONTENT=$(docker exec wp-demo sh -c "cat /path/to/file.js")
+   OPEN_B=$(echo "$CONTENT" | grep -o "{" | wc -l)
+   CLOSE_B=$(echo "$CONTENT" | grep -o "}" | wc -l)
+   [ "$OPEN_B" = "$CLOSE_B" ] && echo "Braces OK" || echo "BRAVES MISMATCH: {$OPEN_B vs }{$CLOSE_B}"
+   OPEN_P=$(echo "$CONTENT" | grep -o "(" | wc -l)
+   CLOSE_P=$(echo "$CONTENT" | grep -o ")" | wc -l)
+   [ "$OPEN_P" = "$CLOSE_P" ] && echo "Parens OK" || echo "PARENS MISMATCH: ({$OPEN_P vs ){$CLOSE_P}"
+   ```
+5. Показать Фёдору скриншот или результат
 
-### Шаг 5 — Откат при проблеме
+### Шаг 6 — Откат при проблеме
 Если страница сломалась:
 ```bash
 wp post update {ID} --post_content="$(cat /tmp/page_{ID}_backup.txt)"
@@ -104,6 +143,9 @@ cp /path/to/file.bak.* /path/to/file
 | Ситуация | Проблема | Решение |
 |---|---|---|
 | serialize_blocks() с пустым innerHTML | WP блок не рендерится, контент теряется | НЕ ИСПОЛЬЗОВАТЬ serialize_blocks() |
+| Subagent отчитался «готово» — файл мог не измениться | Subagent может врать или не заметить ошибку | Всегда проверять file mtime, размер, diff с оригиналом |
+| JS сбалансирован по {}, но содержит ошибку | Скобки ок, а логика неверна | browser_console проверить ошибки + browser_vision скриншот |
+| Параллельные subagents на один файл | Второй перетирает изменения первого | Один subagent = один файл |
 | Добавление CSS селекторов | Легко забыть существующие правила | patch(), не перезапись файла |
 | Изменение layout блоков | constrained→flex может сломать отступы | Только через редактор |
 | Cover блок с overlayColor без dimRatio | Чёрный оверлей | dimRatio=20 для полупрозрачности |

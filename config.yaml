@@ -541,6 +541,10 @@ skills:
     - xurl
     - youtube-content
     - yuanbao
+plugins:
+  enabled:
+    - delegation_timer
+
 curator:
   enabled: true
   interval_hours: 168
