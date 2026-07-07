@@ -160,3 +160,46 @@
 **Источник:** https://github.com/uzairansaruzi/hermex
 **Суть:** Swift/SwiftUI (474⭐, MIT). Нативное iOS-приложение для Hermes Agent. Создан 2 июля 2026, обновлён сегодня (4 июля). 53 forks. Topics: hermes, hermes-agent, ios, swift, swiftui, self-hosted.
 **Применимость к БМ:** Прямой мобильный доступ к Hermes Agent с iPhone. BM сейчас управляет Hermes через Telegram/CLI — это дало бы нативный iOS-интерфейс с push-уведомлениями. Быстрый рост (474⭐ за 2 дня) — подтверждает спрос. MIT — open source.
+
+## [2026-07-05] — GitHub (Security / Multi-agent)
+
+**Что:** T3MP3ST — Autonomous red teaming platform; multi-agent offensive-security meta-harness
+**Источник:** https://github.com/elder-plinius/T3MP3ST
+**Суть:** TypeScript (615⭐, AGPL-3.0). Автономная multi-agent платформа для red teaming и offensive security. Topics: agents, ai, multi-agent, offensive-security, redteam. Создан 2 июля 2026, активно обновляется (pushed today).
+**Применимость к БМ:** BM растёт и обрабатывает больше данных/ключей. T3MP3ST может использоваться для автоматического security-аудита инфраструктуры — проверки конфигурации Caddy, Docker, API-ключей. AGPL — open source. Современная альтернатива мастер-ключей аудита.
+
+## [2026-07-05] — GitHub (MCP / SaaS Integration)
+
+**Что:** open-connector — Open-source auth gateway connecting 1000+ SaaS providers to AI agents
+**Источник:** https://github.com/oomol-lab/open-connector
+**Суть:** TypeScript (168⭐, Apache-2.0). Auth gateway для подключения 1000+ SaaS-провайдеров к AI-агентам через SDK, CLI, MCP, HTTP и OpenAPI. Topics: mcp, model-context-protocol, ai-agents, oauth, self-hosted. Создан 29 июня 2026.
+**Применимость к БМ:** BM активно использует MCP (Yonote API, vision). open-connector даёт готовый pipeline для интеграции любых SaaS (Google, Stripe, Notion, Slack) через MCP — без написания кастомных коннекторов. Apache-2.0 — можно дорабатывать.
+
+## [2026-07-05] — GitHub (Research / Market Intelligence)
+
+**Что:** company-research-agent — Agentic company research with LangGraph + Tavily
+**Источник:** https://github.com/guy-hartstein/company-research-agent
+**Суть:** Python (1999⭐, Apache-2.0). Multi-agent система для глубокого исследования компаний: финансовый анализ, due diligence. LangGraph + Tavily search. Gemini 3 Flash + GPT-5.1. Обновлён 4 июля 2026.
+**Применимость к БМ:** Прямая интеграция в workflow scout для market research. BM регулярно исследует компании (клиенты, конкуренты, подрядчики). Автоматический сбор данных о компании через Tavily + LangGraph — можно адаптировать как MCP-сервер для scout.
+
+## [2026-07-05] — GitHub (Visual Agent Workflows)
+
+**Что:** PySpur — Visual playground for agentic workflows
+**Источник:** https://github.com/PySpur-Dev/pyspur
+**Суть:** TypeScript (5745⭐, Apache-2.0). Визуальный конструктор agentic workflow — графы, human-in-the-loop, мультимодальность, RAG, reasoning loops. DeepSeek, Gemini, Ollama support. Topics: agent, framework, workflow, trace.
+**Применимость к БМ:** Визуальное создание/отладка цепочек агентов без написания кода. Может дополнить архитектуру делегирования BM (multi-agent-router) — видеть граф обработки запроса визуально. Apache-2.0 — open source, 5.7k⭐ — активно.
+
+## [2026-07-06] — HN (Model Routing)
+
+**Что:** workweave/router — Model router for agentic systems (<50ms, 40-70% cost cut)
+**Источник:** https://github.com/workweave/router
+**Суть:** Go (756⭐, 216pts HN). Маршрутизирует каждый промпт к оптимальной модели за <50ms. OpenAI-совместимый endpoint. Снижает затраты на LLM на 40-70%. Поддержка Claude, Codex, Cursor. 32 forks. Обновлён 6 июля 2026.
+**Применимость к БМ:** Прямое пересечение с model-selector skill и Workflow BM. BM использует DeepSeek V4 Flash как основную модель, но часть запросов дешевле/быстрее отправлять на меньшие модели. workweave даёт готовое инфраструктурное решение — просто сменить endpoint. 216pts на HN — high interest. 756⭐ — быстрорастущий.
+
+## [2026-07-06] — GitHub (OCR/Document Processing)
+
+**Что:** deepseek-ocr.rs — Rust multi‑backend OCR/VLM engine
+**Источник:** https://github.com/TimmyOVO/deepseek-ocr.rs
+**Суть:** Rust (2166⭐). Мульти-бэкенд OCR/VLM движок: DeepSeek-OCR-1/2, PaddleOCR-VL, DotsOCR. DSQ квантизация, OpenAI-совместимый сервер и CLI. Работает локально без Python. Обновлён 6 июля 2026.
+**Применимость к БМ:** BM обрабатывает скриншоты, чеки, документы (LifeOS receipt scanning, commercial-proposal-recalculation). Rust-движок может заменить/дополнить vision-пайплайн для OCR-задач. Поддержка множества бэкендов — гибкость выбора. 2.1k⭐ — зрелый проект.
+|

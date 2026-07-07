@@ -1,0 +1,22 @@
+{
+  "schema_version": 3,
+  "lifetime": {
+    "requests": 12,
+    "tokens_saved": 0,
+    "compression_savings_usd": 0.0,
+    "total_input_tokens": 12132,
+    "total_input_cost_usd": 0.001238
+  },
+  "display_session": {
+    "requests": 2,
+    "tokens_saved": 0,
+    "compression_savings_usd": 0.0,
+    "total_input_tokens": 0,
+    "total_input_cost_usd": 0.0,
+    "savings_percent": 0.0,
+    "started_at": "2026-07-06T15:33:40Z",
+    "last_activity_at": "2026-07-06T15:33:56Z"
+  },
+  "history": [],
+  "projects": {}
+}

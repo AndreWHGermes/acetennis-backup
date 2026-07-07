@@ -1,7 +1,7 @@
 ---
 name: marketplace-api-reference
 description: "Полный справочник API Wildberries и Ozon для интеграции с BormoStats. Endpoint'ы, авторизация, форматы запросов/ответов."
-version: "1.2"
+version: "1.3"
 author: "Hermes"
 category: "analytics"
 ---
@@ -33,6 +33,37 @@ category: "analytics"
 
 4. **Обновление кода:** После подтверждения — обновить endpoints.py, client.py, парсеры
 
+### ⚠️ JWT Token Extraction from .env
+
+JWT токены WB содержат спецсимволы (backtick `), которые ломают парсинг при записи Python-скриптов через `write_file`. **Не используй** raw-строки (r-строки) или regex с backtick для извлечения токена.
+
+**❌ НЕПРАВИЛЬНО — сломается на backtick:**
+```python
+m = re.search(r'WB_STATISTICS_API_KEY=*** env)
+```
+
+**✅ ПРАВИЛЬНО — построчное чтение:**
+```python
+with open('.env') as f:
+    lines = f.read().split('\n')
+token = ''
+for line in lines:
+    if line.startswith('WB_STATISTICS_API_KEY'):
+        eq = line.find('=')
+        if eq >= 0:
+            token = line[eq+1:].strip()
+            break
+```
+
+**✅ ПРАВИЛЬНО — find + срез:**
+```python
+idx = content.find('WB_STATISTICS_API_KEY=*** idx < 0: break
+start = idx + len('WB_STATISTICS_API_KEY=*** = content.find('\n', start)
+token = content[start:end].strip() if end > start else content[start:].strip()
+```
+
+Проблема: backtick в составе JWT (например `eyJh...NiIs...`) при записи в Python-файл через write_file парсится как незакрытая строковая литература. Разделение на строки и поиск без raw/regex решает проблему.
+
 ## Wildberries API
 
 ### Базовые URL
@@ -42,6 +73,8 @@ category: "analytics"
 | Статистика | `https://statistics-api.wildberries.ru` | Продажи, заказы, старые остатки |
 | Аналитика | `https://seller-analytics-api.wildberries.ru` | Воронка, остатки (новые) |
 | Продвижение | `https://advert-api.wildberries.ru` | Рекламные кампании |
+| Контент (категории) | `https://content-api.wildberries.ru` | Список категорий (subjects) для создания карточек |
+| Комиссии | `https://common-api.wildberries.ru` | Комиссии по категориям (FBO/FBS) |
 
 ### Авторизация
 
@@ -117,7 +150,114 @@ category: "analytics"
 
 #### ❌ POST /adv/v1/stat/words, POST /adv/v1/normquery/stats — 404
 
-### 5. Маппинг nm_id → vendor_code (артикул) для себестоимости
+### 5. Комиссии WB (Commission API)
+
+#### ✅ GET https://common-api.wildberries.ru/api/v1/tariffs/commission — комиссии по категориям
+- **Headers:** `Authorization: Bearer <token>` (тот же статистический токен)
+- **Ответ:** `{"report": [{"subjectID", "subjectName", "parentID", "parentName", "kgvpMarketplace", "kgvpSupplier", "kgvpBooking", "kgvpPickup", "paidStorageKgvp", ...}]}`
+- **Ключевые поля:**
+  - `kgvpMarketplace` — комиссия при продаже со склада WB (FBO), %
+  - `kgvpSupplier` — комиссия при продаже со своего склада (FBS), %
+  - `paidStorageKgvp` — стоимость хранения на складе WB, %
+- **Rate limit:** агрессивный — после ~3-5 запросов подряд возвращает **429 Too Many Requests**. Между запросами делать паузу ≥10-15 сек.
+- **Объём данных:** ~7420 записей (все категории WB)
+- **Формат:** `GET` запрос без тела
+
+**Проверенные комиссии для сантехники BACHLI (2026-07-06):**
+
+| Категория WB (subjectName) | FBO % | FBS % | Parent |
+|---------------------------|:-----:|:-----:|--------|
+| Смесители | **31%** | 25% | Сантехника |
+| Системы и гарнитуры душевые | **31%** | 25% | Сантехника |
+| Полотенцесушители | **31%** | 25% | Сантехника |
+| Трапы для душа | **31%** | 25% | Сантехника |
+| Сифоны | **31%** | 25% | Сантехника |
+| Лейки для душа | **31%** | 25% | Сантехника |
+| Шланги для душа | **31%** | 25% | Сантехника |
+| Держатели и штанги для душа | **31%** | 25% | Сантехника |
+| Полки для ванной | **31%** | 25% | Сантехника |
+| Биде | **31%** | 25% | Сантехника |
+| Унитазы | **31%** | 25% | Сантехника |
+| Кабины душевые | **31%** | 25% | Сантехника |
+| Раковины | **31%** | 25% | Сантехника |
+| Насадки на кран | **31%** | 25% | Сантехника |
+| Арматура сливная | **31%** | 25% | Сантехника |
+| Крепления для смесителей | **31%** | 25% | Сантехника |
+| Изливы для смесителей | **31%** | 25% | Сантехника |
+| Картриджи для смесителей | **31%** | 25% | Сантехника |
+| Диверторы | **31%** | 25% | Сантехника |
+| Донные клапаны | **31%** | 25% | Сантехника |
+| Краны шаровые | **31%** | 25% | Сантехника |
+| Фильтры для душа | **31%** | 25% | Сантехника |
+| Вентили для радиаторов | **31%** | 25% | Сантехника |
+| Поручни для ванной комнаты | **31%** | 25% | Сантехника |
+| Экраны под ванну | **31%** | 25% | Сантехника |
+| Комплектующие к полотенцесушителям | **31%** | 25% | Сантехника |
+| Переносные души-биде | **31%** | 25% | Сантехника |
+| Ограждения душевые | **31%** | 25% | Сантехника |
+| Поддоны для душа | **31%** | 25% | Сантехника |
+| Сиденья для унитаза | **31%** | 25% | Сантехника |
+| Мыльницы | **28%** | 25% | Хозяйственные товары |
+| Ершики для унитаза | **33%** | 25% | Хозяйственные товары |
+| Держатели для туалетной бумаги | **33%** | 25% | Хозяйственные товары |
+| Стаканы для зубных щеток | **33%** | 25% | Хозяйственные товары |
+| Дозаторы для ванной | **33%** | 25% | Хозяйственные товары |
+| Карнизы для ванной | **33%** | 25% | Хозяйственные товары |
+| Наборы аксессуаров для ванн | **33%** | 25% | Хозяйственные товары |
+| Держатели для ванной | **33%** | 25% | Хозяйственные товары |
+| Крючки настенные | **25%** | 25% | Хранение вещей |
+| Вешалки настенные | **30%** | 25% | Мебель корпусная |
+| Контейнеры для ванной комнаты | **30%** | 25% | Хранение вещей |
+| Сифоны для воды | **25%** | 25% | Посуда и инвентарь |
+| Полотенца банные | **33%** | 25% | Текстиль для дома |
+| Гигиенические изделия | **31%** | 25% | Здоровье |
+
+**Вывод для сантехники:** основная комиссия WB — **31% FBO**. Исключения: мыльницы (28%), крючки (25%), вешалки (30%), держатели/стаканы/ершики (33%).
+
+#### ✅ GET https://content-api.wildberries.ru/content/v2/object/all?limit=1000 — список категорий (subject'ов)
+- **Headers:** `Authorization: Bearer <token>`
+- **Ответ:** `{"data": [{"subjectID", "parentID", "subjectName", "parentName"}]}`
+- **Rate limit:** щадящий, ~1000 записей в ответе
+- **Использование:** получить subjectID для нового товара, найти parent-категорию, сопоставить с комиссией
+
+### 6. Публичный поисковый API WB (Competitor Research — без токена)
+
+#### ✅ GET https://search.wb.ru/exactmatch/ru/male/v5/search — поиск товаров (публичный, без авторизации)
+
+- **Параметры:**
+  - `query` — URL-encoded поисковый запрос
+  - `dest=-1257786` — регион (Россия, обязательный)
+  - `resultset=catalog` — формат выдачи
+  - `sort=popular|rate|priceup|pricedown` — сортировка
+  - `spp=30` — версия API
+  - `limit=100` — макс элементов в выдаче
+  - `curr=rub` — валюта
+- **User-Agent:** обязателен. Работает с `Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36`
+- **Rate limit:** ~10-15 запросов/мин, затем 429
+- **Ответ:** `{total, products: [{id, brand, supplierId, name, sizes: [{price: {product}}], reviewRating, feedbacks, subjectId}], metadata}`
+- **Ключевые поля:**
+  - `total` — общее количество товаров на WB (показатель конкуренции!)
+  - `products[].supplierId` — ID продавца
+  - `products[].sizes[0].price.product // 100` — цена в рублях
+  - `products[].reviewRating`, `products[].feedbacks` — рейтинг и отзывы
+
+**Пример запроса:**
+```python
+import urllib.request, json, urllib.parse
+q = urllib.parse.quote('смеситель для раковины')
+url = f"https://search.wb.ru/exactmatch/ru/male/v5/search?ab_instants=1&curr=rub&dest=-1257786&query={q}&resultset=catalog&sort=popular&spp=30&limit=100"
+req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36"})
+with urllib.request.urlopen(req, timeout=10) as resp:
+    data = json.loads(resp.read())
+total = data.get('total', 0)
+products = data.get('products', [])
+sellers = set(p.get('supplierId', 0) for p in products if p.get('supplierId'))
+prices = [p.get('sizes', [{}])[0].get('price', {}).get('product', 0)//100 for p in products if p.get('sizes')]
+```
+
+**⚠️ Ozon:** аналогичный публичный API блокируется (307/антибот). Для Ozon — браузер с резидентными прокси или MPStats/SellerFox.
+
+### 7. Маппинг nm_id → vendor_code (артикул) для себестоимости
 
 Stock API (`POST /api/analytics/v1/stocks-report/wb-warehouses`) возвращает payload каждого товара с полем `supplierArticle`, которое и есть артикул.
 
@@ -315,10 +455,11 @@ payout = payout_map.get(prod_id, 0) or _safe_float(product.get("price"))
 
 ## Связанные файлы
 
+- `references/wb-commission-rates-plumbing.md` — полная таблица комиссий WB для сантехники (2026-07-06)
 - `references/wb-jwt-bitmask.md` — расшифровка битовой маски JWT токенов WB
 - `references/product-cost-loading.md` — загрузка себестоимости товаров: Google Sheets / Excel → dim_product_cost → mrt_profit_daily
 - `references/ozon-product-id-mapping.md` — маппинг offer_id → product_id Ozon
-- (В skill marketplace-analyst: `references/pnl-mart-construction.md` — конструкция P&L марта)
+
 ## Проверенные статусы (текущие токены)
 
 | Endpoint | Статус с токенами ИП/Аймо | Примечание |
@@ -329,5 +470,7 @@ payout = payout_map.get(prod_id, 0) or _safe_float(product.get("price"))
 | POST /api/analytics/v3/sales-funnel/products/history | ✅ Работает | С `start` в selectedPeriod; передавать `date()`, не `datetime()` |
 | GET /adv/v1/promotion/count | ✅ Работает | Список кампаний |
 | GET /adv/v3/fullstats | ✅ Работает (с 2026-07-05) | Статистика рекламы |
-| POST /adv/v1/stats | ❌ 404 | Описан в документации, но не работает |
+| GET /adv/v1/stats | ❌ 404 | Описан в документации, но не работает |
+| GET common-api/v1/tariffs/commission | ✅ Работает (с 2026-07-06) | Комиссии по всем категориям, ~7420 записей |
+| GET content-api/v2/object/all | ✅ Работает | Список 1000+ subject-категорий WB |
 | POST /v3/product/list (Ozon) | ✅ Работает | Получение product_id по offer_id; заменил `/v2/product/list` (404) |

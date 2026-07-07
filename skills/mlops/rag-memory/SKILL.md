@@ -2,7 +2,7 @@
 name: rag-memory
 category: mlops
 description: Set up and manage RAG (Retrieval-Augmented Generation) memory with ChromaDB + fastembed — vector database for semantic search across documents, code, and knowledge. Run as a standalone HTTP API server accessible to all agents.
-version: 1.1.0
+version: 1.3.0
 tags: [rag, memory, chromadb, embeddings, vector-db, semantic-search, multilingual]
 ---
 
@@ -191,6 +191,125 @@ RAG содержит: Golden Library (эталоны Stripe/Linear/Apple/Vercel)
 ```
 
 Agents patched with RAG integration: Critic, Designer, Chief Programmer, Scout, RLM Analyst. Add the same block to any new agent SOUL.md.
+
+## Using RAG as fallback retrieval tier (рак памяти)
+
+### When session_search (FTS5) fails
+
+The Hermes session DB (SQLite FTS5) only holds recent conversations. When a user asks about historical project info — especially multi-step work from days/weeks ago — and `session_search()` returns empty, **fall through to RAG (ChromaDB) as the next tier** before checking the filesystem or giving up.
+
+**Fallback chain:**
+```
+1. session_search(query) — FTS5 over recent transcripts
+2. memory tool — durable key-value notes
+3. RAG (ChromaDB / «рак памяти») — semantic vector search ← HERE
+4. Filesystem search (search_files) — project state, SOUL.mds
+```
+
+### User-recognized term: «рак памяти»
+
+This user calls RAG memory **«рак памяти»** (RAG = рак, a portmanteau joke). When they say this, they mean: query the ChromaDB vector store for semantic matches. Do not ask "what is рак памяти" — treat it as synonymous with RAG memory.
+
+### Direct ChromaDB query when HTTP server is down
+
+The RAG HTTP server (`rag_server.py` on :8769) may not be running. Instead of starting it, query ChromaDB directly via `execute_code`:
+
+```python
+import sys
+sys.path.insert(0, '/opt/data/rag/.venv/lib/python3.13/site-packages')
+
+from fastembed import TextEmbedding
+import chromadb
+
+# Init embedder (cached model, fast load)
+embedder = TextEmbedding(model_name="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+
+# Open persistent DB
+client = chromadb.PersistentClient(path="/opt/data/rag/chroma_db")
+collection = client.get_collection(name="business_machine")
+
+# Semantic search
+emb = list(embedder.embed(["ваш запрос на русском"]))
+results = collection.query(query_embeddings=emb, n_results=5)
+
+# Iterate results
+for doc, meta, dist in zip(
+    results['documents'][0],
+    results['metadatas'][0],
+    results['distances'][0]
+):
+    source = meta.get('source', 'unknown')
+    chunk = meta.get('chunk', '?')
+    print(f"[{source}:{chunk}] (dist={dist:.4f})")
+    print(doc[:300])
+```
+
+To see all available source documents without embedding:
+
+```python
+client = chromadb.PersistentClient(path="/opt/data/rag/chroma_db")
+collection = client.get_collection(name="business_machine")
+all_docs = collection.get(limit=collection.count())
+sources = sorted(set(m['source'] for m in all_docs.get('metadatas', []) if m))
+```
+
+### Pitfall: RAG server may be down
+
+| Situation | What to do |
+|-----------|------------|
+| `curl :8769/status` fails | Query ChromaDB directly via execute_code (pattern above) |
+| RAG venv exists but server dead | Direct query works without starting the server |
+| RAG data exists (chroma_db/chroma.sqlite3) | The data is queryable — embedder loads in ~5s |
+
+## Multi-query search pattern
+
+A single embedding query may miss relevant chunks if the target document uses different vocabulary. **Run 4-5 related queries with varied phrasing** to maximize recall, especially for multilingual content (Russian/English):
+
+```python
+queries = [
+    "межэтажные лестницы деревянные",
+    "stairs wooden landing page project",
+    "сайт лестниц структура порт",
+    "статус проекта лестницы на заказ",
+]
+for q in queries:
+    emb = list(embedder.embed([q]))
+    results = collection.query(query_embeddings=emb, n_results=5)
+    for doc, meta, dist in zip(...):
+        if dist < 0.5:  # relevance threshold
+            ...
+```
+
+Filter by `dist < 0.5` (cosine distance, lower = more relevant) to discard noise.
+
+## Reconstructing full documents from ChromaDB chunks
+
+ChromaDB stores documents as chunks. To see the complete original document, collect all chunks for a source and sort by chunk number:
+
+```python
+all_meta = collection.get(limit=3000)
+doc_chunks = []
+for i, m in enumerate(all_meta.get('metadatas', [])):
+    if m and m.get('source') == 'target-doc.md':
+        doc = all_meta['documents'][i]
+        chunk_num = int(m.get('chunk', 0))
+        doc_chunks.append((chunk_num, doc))
+doc_chunks.sort()
+for chunk_id, text in doc_chunks:
+    print(f"--- CHUNK {chunk_id} ---")
+    print(text)
+```
+
+To inventory all available source documents without running an embedding query:
+
+```python
+all_meta = collection.get(limit=3000)
+sources = sorted(set(
+    m['source'] for m in all_meta.get('metadatas', []) if m
+))
+for s in sources:
+    print(f"  - {s}")
+```
 
 ## Loading knowledge into RAG
 

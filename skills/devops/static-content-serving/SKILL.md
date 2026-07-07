@@ -143,6 +143,44 @@ curl -s "http://172.17.0.1:PORT/file.html" | grep -c "UNIQUE_STRING"
 
 **Последствия нарушения:** пользователь видит битую/пустую страницу → потеря доверия → «ты не доделал работу, ты тратишь наше время».
 
+## 🚨 Apache на порту 8094: файлы — на ХОСТЕ, а не в контейнере
+
+Порт 8094 обслуживается **Apache на хосте** (Timeweb), а не внутри контейнера. Apache берёт файлы из `/opt/data/builder/` на **хосте**. Hermes контейнер тоже видит `/opt/data/builder/`, но это ДРУГОЙ каталог (контейнерная файловая система).
+
+**Протокол доставки файлов на порт 8094:**
+
+```bash
+# 1. Файлы пишутся в /opt/data/builder/ ВНУТРИ контейнера
+# 2. Они НЕ видны Apache на хосте — нужно скопировать через SCP
+scp -i /opt/data/home/.ssh/id_ed25519 \
+    -o StrictHostKeyChecking=no \
+    /opt/data/builder/your_file.html \
+    root@91.132.57.16:/opt/data/builder/
+
+# 3. Apache на хосте работает от www-data — нужно поправить права
+ssh -i /opt/data/home/.ssh/id_ed25519 root@91.132.57.16 \
+    "chown www-data:www-data /opt/data/builder/your_file.html && chmod 644 /opt/data/builder/your_file.html"
+
+# 4. Проверить что файл отдаётся
+curl -s -o /dev/null -w "%{http_code}" http://91.132.57.16:8094/your_file.html
+# → 200
+```
+
+**Симптомы проблем:**
+| Симптом | Причина | Фикс |
+|---------|---------|------|
+| `curl` возвращает 404 | Файл не скопирован на хост | Выполнить SCP |
+| `curl` возвращает 403 | Файл на хосте, но Apache не может его прочитать (root:root 600) | `chown www-data:www-data` + `chmod 644` |
+| `curl` возвращает 200, но контент — "AI Page Builder" | Apache intercepts запрос PHP-роутером | См. раздел про PHP/CMS override выше |
+| Файл виден на диске внутри контейнера, но не на порту | Файл не на хосте | Файлы в `/opt/data/builder/` внутри контейнера и на хосте — РАЗНЫЕ |
+
+**Если SCP не работает** (Connection reset): используй base64 pipe:
+```bash
+base64 /opt/data/builder/your_file.html | \
+  ssh -i /opt/data/home/.ssh/id_ed25519 root@91.132.57.16 \
+  "base64 -d > /opt/data/builder/your_file.html && chown www-data:www-data /opt/data/builder/your_file.html && chmod 644 /opt/data/builder/your_file.html"
+```
+
 ## 🚨 КРИТИЧЕСКОЕ: ПУСТЫЕ СТРОКИ В Caddyfile — НЕ УДАЛЯТЬ
 
 **Caddyfile использует пустые строки как разделители между блоками сайтов.** Если удалить пустые строки (например через `grep -v '^$'` или любое другое сжатие), следующий блок будет интерпретирован как директива предыдущего, а не как новый сайт.
@@ -589,7 +627,23 @@ curl -sI http://172.17.0.1:PORT/file.html
 browser_navigate(url="http://91.132.57.16:PORT/file.html")
 ```
 
-⚠️ **Pitfall: PHP/CMS override.** On ports 8093 and 8094, the Apache PHP server may intercept ALL .html requests and serve a CMS page instead of your file. If `curl` returns 200 but the content is "AI Page Builder" or similar CMS output, the file exists on disk but the server's URL routing overrides it. In this case, try a different port/container or use MEDIA delivery.
+⚠️ **Pitfall: PHP/CMS override — ALL file types intercepted.** On ports 8093 and 8094, the Apache PHP server intercepts **ALL** HTTP requests (`.html`, `.md`, `.json`, any path) through its URL routing (index.php FallbackResource / RewriteRule). Even if you copy a file to `/opt/data/builder/your-file.md`, requesting `http://:8094/your-file.md` returns the CMS page content (e.g. "AI Page Builder v2") instead of your file.
+
+**Symptoms of PHP intercept:**
+- `curl -sI http://:8094/file.md` returns `200 OK` with `X-Powered-By: PHP/8.x` header
+- `curl -s http://:8094/file.md` contains CMS template HTML, NOT your file content
+- The file physically exists on disk but is never served
+
+**Non-solutions (won't work):**
+- Renaming `.md` to `.html` — PHP routing still intercepts
+- Creating subdirectories — routing is global
+- Adding `.htaccess` — needs root access to container
+
+**Solutions:**
+1. **MEDIA delivery** (fastest, always works) — include `MEDIA:/opt/data/builder/file.md` in your response. Telegram delivers it as a downloadable attachment.
+2. **Separate static server** — use a dedicated HTTP server on an unmapped port (see "Аварийный деплой" section below) via SSH to host.
+3. **Pass content inline** — for small documents, read the file and paste its contents directly in the conversation.
+4. **Disable PHP routing** — if you have root access to the container, modify Apache config to serve static files via `<FilesMatch \.md$>` or remove the FallbackResource directive. But this is fragile and affects other projects on the same container.
 
 ## Debugging "Link Doesn't Work"
 

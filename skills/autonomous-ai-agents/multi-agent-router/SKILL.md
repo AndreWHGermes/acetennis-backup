@@ -96,6 +96,50 @@ When orchestrating multiple agents, the user needs visibility into **who is doin
 
 This lets the user see the pipeline in motion and catch issues early. Do NOT wait until all agents finish — report as each completes.
 
+## Multi-Agent Synthesis Pattern
+
+When you dispatch **multiple independent sub-agents** on the same topic (e.g. Architect + Programmer + Analyst + Scout + Critic all analyzing the same system), the orchestrator must **collect all outputs, merge them, and present a unified synthesis** to the user.
+
+**When to synthesize:** After all parallel agents in a batch have completed. Do NOT present raw agent outputs individually — the user expects a cohesive picture, not 5 separate opinions to compare themselves.
+
+**Synthesis workflow:**
+
+```
+1. DISPATCH — delegate_task(tasks=[...]) with up to 3 parallel agents
+2. WAIT — each result arrives as its own message
+3. COLLECT — read each agent's output (saved file or inline summary)
+4. MERGE — create a comparison table or cross-reference:
+   • What all agents agree on  → mark as confirmed
+   • Where agents disagree    → highlight as decision point
+   • What one agent found that others missed → flag as insight
+5. PRESENT — one message with structured synthesis (table format preferred)
+   • Keep user-focused: "вот что решили" not "вот что сказал каждый"
+   • Call out decisions needed from the user
+```
+
+**Template for synthesis message:**
+
+```
+## [Topic] — Сводка команды
+
+### [Agent 1] — [Role]
+✅ [key finding 1]
+✅ [key finding 2]
+
+### [Agent 2] — [Role]
+✅ [key finding 1]
+⚠️ [concern/risk]
+
+### Итоговый план:
+1. [Step 1] — одобрено всеми
+2. [Step 2] — нужно решение: A или B?
+3. [Step 3] — после этапа 2
+
+❓ Решение: [question to user]
+```
+
+**When NOT to synthesize:** If the agents were dispatched on entirely separate tasks (e.g. Scout researches market + Programmer fixes a bug), present each result independently — no synthesis needed.
+
 ## Response Format
 
 When returning an agent's reply to the user:

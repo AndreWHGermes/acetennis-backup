@@ -1,6 +1,11 @@
-# Hermes Agent config — created 2026-06-27 to fix vision routing
-# AUXILIARY_VISION_* env vars are set in /opt/data/.env but Hermes
-# load_config reads from this file, not from env vars directly.
+# Hermes Agent config — created 2026-06-27
+# Headroom proxy — context compression (60-95% fewer tokens)
+
+model:
+  provider: deepseek
+  default: deepseek-v4-flash
+  base_url: http://127.0.0.1:8787/v1
+  api_key: "${DEEPSEEK_API_KEY}"
 
 auxiliary:
   vision:

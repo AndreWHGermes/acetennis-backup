@@ -805,6 +805,40 @@ curl -s http://localhost:7777/api/health
 └── .env                 # Config
 ```
 
+### systemd service with EnvironmentFile (for passwords)
+
+When the dashboard needs a password (via env var), store it in a separate `.env` file:
+
+```ini
+[Unit]
+Description=Dashboard — Python API
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/dashboard
+EnvironmentFile=/opt/dashboard/.env
+ExecStart=/usr/bin/python3 -m uvicorn main:app --host 0.0.0.0 --port 7777
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Then create `.env`:
+```bash
+echo -e 'DASHBOARD_USER=ace\nDASHBOARD_PASS=2026' > /opt/dashboard/.env
+chmod 600 /opt/dashboard/.env
+```
+
+**Key behaviors:**
+- Env vars from `EnvironmentFile` are loaded BEFORE `ExecStart`
+- `chmod 600` keeps passwords readable only by root
+- Update the .env → `systemctl restart dashboard.service` to apply
+- Not checked in to git — keep it server-local
+
 ### Pitfalls
 
 - **No Caddy means direct port exposure** — ensure the port is free (ss -tlnp | grep PORT) and not conflicting with other services

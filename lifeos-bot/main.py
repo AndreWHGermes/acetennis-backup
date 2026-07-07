@@ -9,8 +9,10 @@ from datetime import datetime
 
 from aiogram import Bot, Dispatcher, F, types, BaseMiddleware
 from aiogram.filters import Command
-from aiogram.types import Message, ChatMemberUpdated
-from aiogram.exceptions import CancelHandler
+from aiogram.types import Message, ChatMemberUpdated, MenuButtonWebApp, WebAppInfo
+
+# Внешний HTTPS-URL (Cloudflare Tunnel)
+DASHBOARD_URL = "https://packages-cited-speeds-netscape.trycloudflare.com"
 
 from config import BOT_TOKEN, LIFEOS_API_URL, ALLOWED_USERS
 from nlp import parse_message
@@ -35,7 +37,7 @@ class AuthMiddleware(BaseMiddleware):
         # Жёсткая блокировка — чужим отвечаем и не пропускаем
         log.warning(f"BLOCKED user {user.id if user else 'unknown'} (@{user.username if user else '?'})")
         await event.answer("⛔ Доступ запрещён.\nЭто персональный бот. Доступ только по приглашению.")
-        raise CancelHandler()
+        return
 
 dp.message.middleware(AuthMiddleware())
 
@@ -58,8 +60,7 @@ async def api_post(path: str, data: dict) -> dict:
 @dp.message(Command("start", "help"))
 async def cmd_help(message: Message):
     kb = types.InlineKeyboardMarkup(inline_keyboard=[
-        [types.InlineKeyboardButton(text="📊 Открыть дашборд LifeOS", url="http://91.132.57.16:7777")],
-        [types.InlineKeyboardButton(text="📱 Mini App", web_app=types.WebAppInfo(url="http://91.132.57.16:7777"))]
+        [types.InlineKeyboardButton(text="📊 Открыть дашборд LifeOS", web_app=types.WebAppInfo(url=DASHBOARD_URL))]
     ])
     msg = """👋 Привет! Я LifeOS — твой личный ассистент.
 
@@ -82,15 +83,13 @@ async def cmd_dashboard(message: Message):
     kb = types.InlineKeyboardMarkup(inline_keyboard=[
         [types.InlineKeyboardButton(
             text="📊 Открыть дашборд LifeOS",
-            url="http://91.132.57.16:7777"
-        )],
-        [types.InlineKeyboardButton(
-            text="📱 Mini App",
-            web_app=types.WebAppInfo(url="http://91.132.57.16:7777")
+            web_app=types.WebAppInfo(url=DASHBOARD_URL)
         )]
     ])
-    await message.answer("📊 **Дашборд LifeOS**
-Нажми кнопку ниже:", reply_markup=kb)
+    await message.answer(
+        "📊 **Дашборд LifeOS**\nНажми кнопку ниже:",
+        reply_markup=kb
+    )
 
 @dp.message(Command("stats"))
 async def cmd_stats(message: Message):
@@ -102,7 +101,7 @@ async def cmd_stats(message: Message):
         f"Расходы: {fin['expense']:,.0f} ₽\n"
         f"Остаток: {fin['net']:+,.0f} ₽\n"
         f"Баланс на карте: {fin['balance']:,.0f} ₽\n\n"
-        f"📊 http://91.132.57.16:7777"
+        f"📊 {DASHBOARD_URL}"
     )
     await message.answer(text, disable_web_page_preview=True)
 
@@ -112,6 +111,15 @@ async def cmd_advice(message: Message):
     advice = await api_get("/api/advice")
     text = "🤖 **Совет агента:**\n\n" + "\n".join(advice.get("advice", ["Пока нет советов"]))
     await message.answer(text)
+
+@dp.message(Command("myid"))
+async def cmd_myid(message: types.Message):
+    """Показать Telegram user ID"""
+    user = message.from_user
+    await message.answer(
+        f"🆔 **Твой Telegram ID:** `{user.id}`\n\n"
+        f"Отправь его Андрею, чтобы он добавил тебя в белый список."
+    )
 
 @dp.message(Command("tasks"))
 async def cmd_tasks(message: Message):
@@ -332,8 +340,24 @@ async def main():
         log.info(f"LifeOS API: {health}")
     except Exception as e:
         log.warning(f"LifeOS API недоступен: {e}")
-    
+
+    # Устанавливаем кнопку меню (Mini App)
+    await setup_menu_button()
+
     await dp.start_polling(bot)
+
+async def setup_menu_button():
+    """Устанавливает кнопку меню (Mini App — открывает дашборд)"""
+    try:
+        await bot.set_chat_menu_button(
+            menu_button=MenuButtonWebApp(
+                text="📊 LifeOS",
+                web_app=WebAppInfo(url=DASHBOARD_URL)
+            )
+        )
+        log.info("Menu Button set: 📊 LifeOS (Mini App)")
+    except Exception as e:
+        log.warning(f"Menu Button setup failed: {e}")
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -1,7 +1,4 @@
-model:
-  default: deepseek-v4-flash
-  provider: deepseek
-  base_url: https://api.deepseek.com
+model: deepseek-v4-flash
 providers:
   deepseek:
     api_key: sk-49e...01b1
@@ -544,7 +541,6 @@ skills:
 plugins:
   enabled:
     - delegation_timer
-
 curator:
   enabled: true
   interval_hours: 168
@@ -779,3 +775,4 @@ model_profiles:
     description: 'V4 Pro — сложные: архитектура, мультиагент, глубокая отладка (x31)'
     model: deepseek-v4-pro
     provider: deepseek
+provider: deepseek

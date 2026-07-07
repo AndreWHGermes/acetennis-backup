@@ -128,6 +128,39 @@ rating-system --action mark_applied --chain lesson_0003
 rating-system --action weekly_review --json
 ```
 
+## Learning Tasks (LT) — связь с weekly audit
+
+Learning Tasks создаются еженедельным аудитом для проблемных агентов (качество ниже порога). Хранятся в `/opt/data/state/learning_tasks.json`.
+
+**Формат записи:**
+```json
+{
+  "tasks": [
+    {
+      "id": "LT-0001",
+      "agent": "business-assistant",
+      "reason": "Качество снизилось до 4.6",
+      "action": "Запустить обучение: сбор примеров, дообучение",
+      "source": "weekly-audit",
+      "status": "open",
+      "created": "2026-06-29T10:03:15.240706",
+      "resolved": null
+    }
+  ],
+  "counter": 3
+}
+```
+
+**Работа с LTs:**
+- Проверять существующие открытые LT перед созданием новых — не дублировать
+- Если LT висит `open` больше 1 недели — предложить запустить обучение или закрыть как устаревшую
+- После обучения агента — отметить LT как `resolved` (установить `status: "resolved"` и `resolved: "<timestamp>"`)
+- Счётчик `counter` инкрементируется вручную при добавлении новой задачи
+
+**Инструменты:**
+- `/opt/data/tools/learning-task.py` — CLI для создания/списка (может не выдавать stdout через terminal())
+- Прямое чтение/запись `/opt/data/state/learning_tasks.json` — надёжнее
+
 ## Weight optimization — самообучение весов
 
 Система запоминает, какие весовые конфигурации к каким результатам привели:

@@ -1,0 +1,5 @@
+# Разрешённые Telegram user_id (по одному на строку)
+# Андрей (@mrAndrez)
+399924132
+# Люба (@DrLubov_Vishnyakova)
+655646373

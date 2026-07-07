@@ -13,35 +13,41 @@ description: "SSH-доступ к хосту acetennis.ru из Docker-конте
 
 | Параметр | Значение |
 |----------|----------|
-| Хост | `91.132.57.16` (acetennis.ru) |
+| Хост (внешний) | `91.132.57.16` (acetennis.ru) |
 | Docker host gateway | `172.17.0.1` (из контейнера hermes) |
 | Пользователь | `root` |
 | Пароль (резервный) | `@ceTenn1s` |
-| **Основной метод** | **key-based SSH через id_ed25519** |
+| **Основной метод** | **key-based SSH через id_rsa или id_ed25519** |
 | Резервный метод | SSH_ASKPASS + setsid (пароль, когда ключ не работает) |
+
+**Оба ключа работают:** `~/.ssh/id_rsa` и `~/.ssh/id_ed25519`. Подключаться можно как к `172.17.0.1` (Docker gateway — чуть быстрее), так и напрямую к `91.132.57.16` (внешний IP — работает, если gateway не отвечает).
 
 ## Процедура подключения
 
 ### ✅ Основной метод — key-based SSH (единственный используемый)
 
-Ключ `id_ed25519` лежит в `/opt/data/home/.ssh/id_ed25519`, SSH-конфиг уже настроен. Подключение через `172.17.0.1` (Docker gateway) — это самый быстрый и надёжный путь к хозйству:
+Оба ключа `id_rsa` и `id_ed25519` в `/opt/data/home/.ssh/` работают для аутентификации на хосте. Подключаться можно через `172.17.0.1` (Docker gateway — быстрее, не покидает локальную сеть) или через `91.132.57.16` (внешний IP — работает когда gateway недоступен):
 
 ```bash
-ssh -i /opt/data/home/.ssh/id_ed25519 \
+# Через Docker gateway (быстрее)
+ssh -i /opt/data/home/.ssh/id_rsa \
   -o StrictHostKeyChecking=accept-new \
   -o ConnectTimeout=10 \
   root@172.17.0.1 '<команда>'
-```
 
-**Напрямую через IP и ключ:**
-```bash
-ssh -i /opt/data/home/.ssh/id_ed25519 \
-  -o StrictHostKeyChecking=accept-new \
+# Через внешний IP (работает всегда)
+ssh -i ~/.ssh/id_rsa \
+  -o StrictHostKeyChecking=no \
   -o ConnectTimeout=10 \
-  root@172.17.0.1 '<команда>'
+  root@91.132.57.16 '<команда>'
 ```
 
-**Примечание:** Host-алиас `acetennis-host` из `~/.ssh/config` может не резолвиться (`Name or service not known`). Всегда используйте прямой IP `172.17.0.1`.
+**Если ключ не принимается (Permission denied/denied):**
+1. Попробуй другой ключ (`id_ed25519` вместо `id_rsa` или наоборот) — они могут рассинхронизироваться независимо
+2. Попробуй другой адрес (`172.17.0.1` vs `91.132.57.16`)
+3. Переключиться на парольный метод (SSH_ASKPASS + setsid, см. ниже)
+
+**Примечание:** Host-алиас `acetennis-host` из `~/.ssh/config` может не резолвиться (`Name or service not known`). Всегда используйте прямой IP.
 - Не нужны `SSH_ASKPASS`, `setsid`, скрипты с паролем
 - Работает в foreground-режиме `terminal()` (не требует background)
 - Быстрее (нет задержки на ввод пароля)
@@ -240,7 +246,41 @@ docker restart hermes
 docker ps --format '{{.Names}}'
 ```
 
-### Поднять Docker на хосте (если не запущен)
+### Настроить nginx как reverse proxy (внешний доступ к внутреннему сервису)
+
+Когда нужно открыть сервис, запущенный на нестандартном порту (7777, 8765 и т.д.), через стандартный порт 80:
+
+```bash
+# 1. Посмотреть текущую конфигурацию
+ssh root@172.17.0.1 'cat /etc/nginx/sites-enabled/default'
+
+# 2. Добавить location reverse proxy (на хосте через heredoc)
+ssh root@172.17.0.1 \
+  'cat > /etc/nginx/sites-enabled/default << "NGINX"
+server {
+    listen 80 default_server;
+    server_name _;
+    
+    location /lifeos/ {
+        proxy_pass http://127.0.0.1:7777/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffering off;
+    }
+    
+    # остальные location...
+}
+NGINX'
+
+# 3. Проверить и перезагрузить
+ssh root@172.17.0.1 'nginx -t && nginx -s reload'
+
+# 4. Проверить
+curl http://91.132.57.16/lifeos/
+```
+
+**Важно:** заменить `127.0.0.1:PORT` на актуальный порт внутреннего сервиса. Убедиться, что сервис слушает на `0.0.0.0` (не только localhost).
 ```bash
 systemctl start docker
 ```
@@ -278,6 +318,26 @@ curl -s -o /dev/null -w "%{http_code}" http://localhost:8093/api/sections
 ### 🚨 Zombie-сокет: порт занят, но процесса нет
 
 **Симптом:** `OSError: [Errno 98] Address already in use` при запуске, а `kill` говорит "No such process". Порт висит в LISTEN, процесса нет.
+
+**Быстрый способ — lsof loop (предпочтительнее fuser):**
+`lsof -ti :PORT` возвращает PID процесса (или пустую строку), что позволяет убивать в цикле:
+```bash
+for i in 1 2 3 4 5; do
+  pid=$(lsof -ti :7777 2>/dev/null)
+  [ -z "$pid" ] && break
+  kill -9 $pid 2>/dev/null
+  sleep 1
+done
+```
+
+**Ещё проще — ss -tlnp (нет lsof? используй ss):**
+```bash
+# Найти PID процесса на порту
+ss -tlnp | grep :7777
+# → LISTEN 0 2048 127.0.0.1:7777 0.0.0.0:* users:(("python3",pid=318489,fd=13))
+# Убить:
+kill -9 318489
+```
 
 **Решение — найти реального держателя сокета через /proc:**
 
@@ -331,6 +391,24 @@ docker logs hermes --tail 50
 | JS/PHP файл залит с SyntaxError (кавычки обрезаны) | SSH heredoc + ssh setsid + docker exec — кавычки `'` и `"` обрезаются, JS становится невалидным | Использовать **base64-кодирование**: закодировать файл локально, скопировать base64 на хост, декодировать внутри контейнера |
 | **Файл на хосте остаётся в base64** | `cat > /var/www/file.php < /tmp/file.b64` копирует base64-строку, а не декодированный контент. Файл начинается с `PD9wa` (base64 от `<?ph`) вместо `<?php`. | После копирования base64 на хост, выполнить отдельную команду декодирования: `base64 -d /tmp/file.b64 > /var/www/target/file.php`. Или копировать сразу декодированным: `base64 -d /tmp/file.b64 \| ssh ... 'cat > /var/www/target/file.php'`. Проверка: `head -c 5 /var/www/target/file.php` должен показать `<?php`, не `PD9wa`. |
 | **PHP built-in server не видит относительные пути** | Docker-контейнер с `php -S` внутри Alpine — `__DIR__` может резолвиться в `/`, а не в директорию скрипта. | Использовать **абсолютные пути** в PHP-скриптах: `$dataFile = '/var/www/html/data/file.json'` вместо `__DIR__ . '/../data/file.json'`. |
+
+### Подстановка команд ($()) может не работать
+
+В некоторых окружениях `$(cat file)` вызывает `syntax error near unexpected token ')'`. **Используйте обратные кавычки** `` `cat file` `` или запись в промежуточный файл:
+
+```bash
+# ✅ Работает — запись в файл, потом чтение
+python3 -c "open('/tmp/btok','w').write(open('/opt/data/lifeos/bot_token.txt').read().strip())"
+TOKEN=*** /tmp/btok)
+
+# ✅ Работает — обратные кавычки
+TOKEN=*** /tmp/btok)
+
+# ❌ НЕ работает — $(cat ...)
+TOKEN=*** ...)"  # syntax error
+```
+
+**Причина:** оболочка внутри Hermes `terminal()` может быть настроена иначе, чем стандартный bash. Обратные кавычки и файловый способ универсальны.
 
 ### Порядок действий при отказе key-based auth
 

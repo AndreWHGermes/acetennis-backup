@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Робот-собака на мероприятие в СПб | RobotDog</title>
+<meta name="description" content="Аренда робота-собаки с оператором в Санкт-Петербурге. От 6 000 ₽/час. Wow-эффект для корпоративов, свадеб, дней рождения и выставок.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F8FAFC'/%3E%3Crect x='4' y='4' width='24' height='24' fill='%231A1A2E'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%23F8FAFC'/%3E%3Crect x='8' y='10' width='2' height='2' fill='%232E86C1'/%3E%3Crect x='22' y='10' width='2' height='2' fill='%232E86C1'/%3E%3Crect x='14' y='14' width='4' height='2' fill='%231A1A2E'/%3E%3Crect x='12' y='18' width='8' height='2' fill='%23E52521'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;color:#1A1A2E;background:#F8FAFC;line-height:1.6;overflow-x:hidden}
+
+/* ===== VARIABLES (Mario Palette) ===== */
+:root{
+  --red:#E52521;
+  --red-hover:#C41E1A;
+  --gold:#FBD000;
+  --blue:#2E86C1;
+  --blue-hover:#2471A3;
+  --green:#27AE60;
+  --brown:#8B4513;
+  --dark:#1A1A2E;
+  --gray:#6B7280;
+  --light-gray:#9CA3AF;
+  --bg:#F8FAFC;
+  --card:#FFFFFF;
+  --border:#C9D5E3;
+  --radius:2px;
+  --container:1200px;
+  --shadow:0 8px 24px rgba(30,30,60,.06);
+}
+
+/* ===== PIXEL CORNER ===== */
+.pixel-corner{position:relative}
+.pixel-corner::before{content:'';position:absolute;top:6px;left:6px;width:6px;height:6px;border-top:2px solid var(--brown);border-left:2px solid var(--brown);pointer-events:none}
+.pixel-corner::after{content:'';position:absolute;bottom:6px;right:6px;width:6px;height:6px;border-bottom:2px solid var(--brown);border-right:2px solid var(--brown);pointer-events:none}
+
+/* ===== CONTAINER ===== */
+.container{width:100%;max-width:var(--container);margin:0 auto;padding:0 24px}
+@media(min-width:768px){.container{padding:0 40px}}
+
+/* ===== NAV ===== */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(248,250,252,.95);backdrop-filter:blur(12px);border-bottom:2px solid var(--border);padding:0 24px}
+.nav-inner{max-width:var(--container);margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Pixelify Sans',monospace;font-size:20px;color:var(--dark)}
+.nav-logo span{color:var(--red)}
+.nav-links{display:none;align-items:center;gap:24px}
+@media(min-width:768px){.nav-links{display:flex}}
+.nav-links a{font-size:13px;font-weight:500;color:var(--gray);text-decoration:none;transition:.2s ease;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:var(--red);transition:.2s ease}
+.nav-links a:hover{color:var(--dark)}
+.nav-links a:hover::after{width:100%}
+.nav-phone{font-size:14px;font-weight:600;color:var(--dark);text-decoration:none;display:none}
+@media(min-width:768px){.nav-phone{display:block}}
+.nav-cta{font-family:'Pixelify Sans',monospace;font-size:13px;padding:10px 20px;background:var(--red);color:#fff;border:none;cursor:pointer;transition:.2s ease;text-decoration:none}
+.nav-cta:hover{background:var(--red-hover)}
+.mobile-toggle{display:flex;flex-direction:column;gap:4px;cursor:pointer;background:none;border:none;padding:8px}
+@media(min-width:768px){.mobile-toggle{display:none}}
+.mobile-toggle span{width:20px;height:2px;background:var(--dark);transition:.2s ease}
+
+/* ===== HERO ===== */
+.hero{min-height:100vh;display:flex;align-items:center;padding:80px 0 60px;position:relative;overflow:hidden;background:linear-gradient(135deg,#F8FAFC 0%,#E8EEF6 100%)}
+.hero::before{content:'';position:absolute;top:40px;right:40px;width:60px;height:60px;border:3px solid var(--gold);opacity:.3}
+.hero::after{content:'';position:absolute;bottom:40px;left:40px;width:40px;height:40px;border:3px solid var(--red);opacity:.2}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:40px;align-items:center}
+@media(min-width:992px){.hero-grid{grid-template-columns:1fr 1fr}}
+.hero-content{max-width:560px}
+.hero-badge{display:inline-block;font-family:'Pixelify Sans',monospace;font-size:11px;padding:6px 12px;background:var(--gold);color:var(--dark);margin-bottom:16px;letter-spacing:1px}
+.hero-title{font-family:'Pixelify Sans',monospace;font-size:36px;line-height:1.1;margin-bottom:16px;color:var(--dark)}
+@media(min-width:768px){.hero-title{font-size:48px}}
+.hero-title span{color:var(--red)}
+.hero-sub{font-size:17px;color:var(--gray);margin-bottom:24px;line-height:1.7;max-width:480px}
+.hero-price-wrap{display:inline-flex;align-items:center;background:var(--dark);padding:14px 20px;margin-bottom:28px;position:relative}
+.hero-price-wrap::before{content:'';position:absolute;top:4px;left:4px;width:4px;height:4px;border-top:2px solid var(--gold);border-left:2px solid var(--gold)}
+.hero-price-wrap::after{content:'';position:absolute;bottom:4px;right:4px;width:4px;height:4px;border-bottom:2px solid var(--gold);border-right:2px solid var(--gold)}
+.hero-price-old{font-size:13px;color:var(--light-gray);text-decoration:line-through;margin-right:12px}
+.hero-price-new{font-family:'Pixelify Sans',monospace;font-size:32px;color:var(--gold)}
+.hero-price-unit{font-size:13px;color:var(--light-gray);margin-left:8px}
+.hero-btns{display:flex;flex-wrap:wrap;gap:12px}
+.hero-btn{font-family:'Pixelify Sans',monospace;font-size:14px;padding:14px 32px;border:none;cursor:pointer;transition:.2s ease;letter-spacing:.5px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.hero-btn-primary{background:var(--red);color:#fff}
+.hero-btn-primary:hover{background:var(--red-hover);transform:translateY(-2px)}
+.hero-btn-secondary{background:transparent;color:var(--dark);border:2px solid var(--border)}
+.hero-btn-secondary:hover{border-color:var(--blue);color:var(--blue)}
+.hero-visual{position:relative;display:flex;align-items:center;justify-content:center}
+.hero-pixel-dog{width:100%;max-width:400px;height:auto;image-rendering:pixelated;border:3px solid var(--border);background:var(--card)}
+.hero-features-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hero-feature-tag{font-family:'Pixelify Sans',monospace;font-size:10px;padding:4px 10px;border:1px solid var(--border);color:var(--gray);letter-spacing:.5px}
+
+/* ===== SECTION ===== */
+.section{padding:80px 0}
+@media(min-width:768px){.section{padding:100px 0}}
+.section-label{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.section-label-num{font-family:'Pixelify Sans',monospace;font-size:12px;color:var(--red);border:2px solid var(--red);width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.section-label-text{font-family:'Pixelify Sans',monospace;font-size:12px;color:var(--gray);letter-spacing:1px}
+.section-label-line{flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--border) 0,var(--border) 3px,transparent 3px,transparent 6px)}
+.section-title{font-family:'Pixelify Sans',monospace;font-size:28px;margin-bottom:12px;color:var(--dark)}
+@media(min-width:768px){.section-title{font-size:36px}}
+.section-subtitle{font-size:15px;color:var(--gray);max-width:600px;line-height:1.7;margin-bottom:40px}
+.section-center{text-align:center}
+.section-center .section-subtitle{margin:0 auto 40px}
+
+/* ===== FEATURES GRID ===== */
+.features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:600px){.features-grid{grid-template-columns:repeat(3,1fr)}}
+.feature-card{background:var(--card);border:2px solid var(--border);padding:20px 16px;transition:.2s ease;position:relative}
+.feature-card:hover{box-shadow:var(--shadow);transform:translateY(-2px);border-color:var(--blue)}
+.feature-icon{width:36px;height:36px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;background:#F0F4F8;border:1px solid var(--border)}
+.feature-icon svg{width:18px;height:18px;color:var(--blue)}
+.feature-title{font-family:'Pixelify Sans',monospace;font-size:13px;margin-bottom:4px;color:var(--dark)}
+.feature-desc{font-size:12px;color:var(--gray);line-height:1.5}
+
+/* ===== SCENARIOS ===== */
+.scenarios-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:600px){.scenarios-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:992px){.scenarios-grid{grid-template-columns:repeat(3,1fr)}}
+.scenario-card{background:var(--card);border:2px solid var(--border);padding:24px;transition:.2s ease;position:relative;cursor:default}
+.scenario-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.scenario-number{font-family:'Pixelify Sans',monospace;font-size:24px;color:var(--red);opacity:.3;position:absolute;top:12px;right:16px}
+.scenario-icon{width:40px;height:40px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;background:var(--gold);border:1px solid var(--brown)}
+.scenario-icon svg{width:20px;height:20px;color:var(--dark)}
+.scenario-name{font-family:'Pixelify Sans',monospace;font-size:16px;margin-bottom:6px;color:var(--dark)}
+.scenario-desc{font-size:13px;color:var(--gray);line-height:1.6}
+
+/* ===== PRICING ===== */
+.pricing-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:600px){.pricing-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:992px){.pricing-grid{grid-template-columns:repeat(4,1fr)}}
+.pricing-card{background:var(--card);border:2px solid var(--border);padding:28px 20px;text-align:center;transition:.2s ease;position:relative}
+.pricing-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.pricing-card.popular{border-color:var(--red)}
+.pricing-popular{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-family:'Pixelify Sans',monospace;font-size:10px;padding:4px 12px;background:var(--gold);color:var(--dark);letter-spacing:1px;white-space:nowrap}
+.pricing-hours{font-family:'Pixelify Sans',monospace;font-size:14px;color:var(--gray);margin-bottom:8px}
+.pricing-old{font-size:14px;color:var(--light-gray);text-decoration:line-through;margin-bottom:4px}
+.pricing-new{font-family:'Pixelify Sans',monospace;font-size:32px;color:var(--red);margin-bottom:4px}
+.pricing-unit{font-size:13px;color:var(--gray);margin-bottom:16px}
+.pricing-save{font-size:12px;color:var(--green);font-weight:600;margin-bottom:16px}
+.pricing-btn{font-family:'Pixelify Sans',monospace;font-size:13px;padding:10px 24px;background:var(--dark);color:#fff;border:none;cursor:pointer;transition:.2s ease;width:100%}
+.pricing-btn:hover{background:var(--blue)}
+
+/* ===== DELIVERY ===== */
+.delivery-info{background:var(--card);border:2px solid var(--border);padding:24px;position:relative}
+.delivery-title{font-family:'Pixelify Sans',monospace;font-size:14px;margin-bottom:12px;color:var(--dark)}
+.delivery-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:600px){.delivery-grid{grid-template-columns:repeat(3,1fr)}}
+.delivery-item{padding:12px 16px;border:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.delivery-dot{width:8px;height:8px;flex-shrink:0}
+.delivery-label{font-size:13px;font-weight:600;color:var(--dark);flex:1}
+.delivery-price{font-family:'Pixelify Sans',monospace;font-size:13px;color:var(--red);white-space:nowrap}
+
+/* ===== HOW IT WORKS ===== */
+.steps-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:768px){.steps-grid{grid-template-columns:repeat(4,1fr)}}
+.step-card{text-align:center;padding:28px 16px;background:var(--card);border:2px solid var(--border);position:relative}
+.step-number{font-family:'Pixelify Sans',monospace;font-size:36px;color:var(--red);opacity:.15;margin-bottom:8px}
+.step-icon{width:48px;height:48px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:var(--gold);border:2px solid var(--brown)}
+.step-icon svg{width:22px;height:22px;color:var(--dark)}
+.step-title{font-family:'Pixelify Sans',monospace;font-size:14px;margin-bottom:6px;color:var(--dark)}
+.step-desc{font-size:12px;color:var(--gray);line-height:1.6}
+
+/* ===== BANNER ===== */
+.banner{background:var(--dark);padding:48px 24px;text-align:center;position:relative}
+.banner::before,.banner::after{content:'';position:absolute;width:16px;height:16px;border-color:var(--gold);border-style:solid}
+.banner::before{top:8px;left:8px;border-width:2px 0 0 2px}
+.banner::after{bottom:8px;right:8px;border-width:0 2px 2px 0}
+.banner-title{font-family:'Pixelify Sans',monospace;font-size:24px;color:#fff;margin-bottom:8px}
+@media(min-width:768px){.banner-title{font-size:32px}}
+.banner-sub{font-size:15px;color:var(--light-gray);margin-bottom:20px}
+.banner-btn{font-family:'Pixelify Sans',monospace;font-size:14px;padding:14px 36px;background:var(--red);color:#fff;border:none;cursor:pointer;transition:.2s ease}
+.banner-btn:hover{background:var(--red-hover);transform:translateY(-2px)}
+
+/* ===== FAQ ===== */
+.faq-list{display:grid;gap:8px}
+.faq-item{border:2px solid var(--border);overflow:hidden;background:var(--card)}
+.faq-q{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:.2s ease;font-size:14px;font-weight:600;color:var(--dark)}
+.faq-q:hover{background:#F0F4F8}
+.faq-arrow{width:16px;height:16px;position:relative;flex-shrink:0;transition:.3s ease}
+.faq-arrow::before,.faq-arrow::after{content:'';position:absolute;background:var(--dark)}
+.faq-arrow::before{width:2px;height:10px;top:3px;left:7px;transition:.3s ease}
+.faq-arrow::after{width:10px;height:2px;top:7px;left:3px}
+.faq-item.open .faq-arrow::before{transform:rotate(90deg)}
+.faq-a{padding:0 20px 16px;font-size:13px;color:var(--gray);line-height:1.7;display:none}
+.faq-item.open .faq-a{display:block}
+
+/* ===== CONTACT FORM ===== */
+.contact-wrap{display:grid;grid-template-columns:1fr;gap:32px}
+@media(min-width:768px){.contact-wrap{grid-template-columns:1fr 1fr}}
+.contact-info{padding:24px;background:var(--card);border:2px solid var(--border);position:relative}
+.contact-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--dark)}
+.contact-item:last-child{border-bottom:none}
+.contact-item svg{width:18px;height:18px;color:var(--red);flex-shrink:0}
+.contact-form{display:flex;flex-direction:column;gap:12px}
+.form-label{font-family:'Pixelify Sans',monospace;font-size:12px;color:var(--dark);letter-spacing:.5px}
+.form-input{padding:12px 14px;border:2px solid var(--border);font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:.2s ease;background:var(--card)}
+.form-input:focus{border-color:var(--blue)}
+.form-input::placeholder{color:var(--light-gray)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-submit{font-family:'Pixelify Sans',monospace;font-size:14px;padding:14px 32px;background:var(--red);color:#fff;border:none;cursor:pointer;transition:.2s ease;letter-spacing:.5px}
+.form-submit:hover{background:var(--red-hover);transform:translateY(-2px)}
+
+/* ===== FOOTER ===== */
+.footer{background:var(--dark);padding:40px 0;text-align:center}
+.footer-logo{font-family:'Pixelify Sans',monospace;font-size:18px;color:#fff;margin-bottom:8px}
+.footer-logo span{color:var(--red)}
+.footer-text{font-size:13px;color:var(--light-gray);margin-bottom:16px}
+.footer-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.footer-links a{font-size:12px;color:var(--light-gray);text-decoration:none;transition:.2s ease}
+.footer-links a:hover{color:var(--gold)}
+.footer-copy{font-size:11px;color:var(--gray)}
+
+/* ===== CHAT BUTTON ===== */
+.chat-btn{position:fixed;bottom:24px;right:24px;width:56px;height:56px;background:var(--red);border:none;cursor:pointer;z-index:99;box-shadow:0 4px 16px rgba(229,37,33,.3);transition:.2s ease;display:flex;align-items:center;justify-content:center}
+.chat-btn:hover{transform:scale(1.05)}
+.chat-btn svg{width:24px;height:24px;color:#fff}
+
+/* ===== PIXEL DECO ===== */
+.pixel-divider{height:4px;background:repeating-linear-gradient(90deg,var(--border) 0,var(--border) 3px,transparent 3px,transparent 6px);margin:24px 0}
+.pixel-dots{display:flex;gap:4px;justify-content:center;margin:16px 0}
+.pixel-dot{width:4px;height:4px;background:var(--brown);opacity:.3}
+
+/* ===== MOBILE NAV ===== */
+.mobile-menu{position:fixed;top:64px;left:0;right:0;background:var(--card);border-bottom:2px solid var(--border);padding:16px 24px;display:none;z-index:99}
+.mobile-menu.open{display:block}
+.mobile-menu a{display:block;padding:10px 0;font-size:14px;font-weight:500;color:var(--gray);text-decoration:none;border-bottom:1px solid var(--border)}
+.mobile-menu a:last-child{border-bottom:none}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:767px){
+  .hero-title{font-size:28px}
+  .section-title{font-size:24px}
+  .hero-price-new{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <svg width="24" height="24" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" fill="#1A1A2E" rx="2"/><rect x="6" y="6" width="20" height="20" fill="#F8FAFC" rx="1"/><rect x="8" y="10" width="2" height="2" fill="#2E86C1"/><rect x="22" y="10" width="2" height="2" fill="#2E86C1"/><rect x="14" y="14" width="4" height="2" fill="#1A1A2E"/><rect x="12" y="18" width="8" height="2" fill="#E52521"/></svg>
+      Robot<span>Dog</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Возможности</a>
+      <a href="#scenarios">Сценарии</a>
+      <a href="#pricing">Цены</a>
+      <a href="#how">Как работает</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Контакты</a>
+    </div>
+    <a href="tel:+79214089990" class="nav-phone">+7 (921) 408-99-90</a>
+    <a href="#contact" class="nav-cta">ЗАКАЗАТЬ</a>
+    <button class="mobile-toggle" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#features" onclick="toggleMenu()">Возможности</a>
+  <a href="#scenarios" onclick="toggleMenu()">Сценарии</a>
+  <a href="#pricing" onclick="toggleMenu()">Цены</a>
+  <a href="#how" onclick="toggleMenu()">Как работает</a>
+  <a href="#faq" onclick="toggleMenu()">FAQ</a>
+  <a href="#contact" onclick="toggleMenu()">Контакты</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <span class="hero-badge">АРЕНДА В СПБ</span>
+        <h1 class="hero-title">Робот-собака<br>на ваше <span>мероприятие</span></h1>
+        <p class="hero-sub">Живое управление оператором. Wow-эффект для детей и взрослых. Доставка по Санкт-Петербургу и Ленинградской области.</p>
+        <div class="hero-price-wrap">
+          <span class="hero-price-old">36 000 ₽</span>
+          <span class="hero-price-new">6 000 ₽</span>
+          <span class="hero-price-unit">/ час</span>
+        </div>
+        <div class="hero-btns">
+          <a href="#contact" class="hero-btn hero-btn-primary">ЗАБРОНИРОВАТЬ</a>
+          <a href="#scenarios" class="hero-btn hero-btn-secondary">СМОТРЕТЬ СЦЕНАРИИ</a>
+        </div>
+        <div class="hero-features-list">
+          <span class="hero-feature-tag">🐾 ДАЁТ ЛАПУ</span>
+          <span class="hero-feature-tag">🎤 ПОНИМАЕТ РЕЧЬ</span>
+          <span class="hero-feature-tag">🤸 ПРЫГАЕТ САЛЬТО</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="/robotdog_pixel.png" alt="Робот-собака" class="hero-pixel-dog" onerror="this.style.display='none'">
+        <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;gap:4px">
+          <div style="width:6px;height:6px;background:var(--gold)"></div>
+          <div style="width:6px;height:6px;background:var(--gold)"></div>
+          <div style="width:6px;height:6px;background:var(--gold)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-label">
+      <span class="section-label-num">01</span>
+      <span class="section-label-text">ВОЗМОЖНОСТИ</span>
+      <span class="section-label-line"></span>
+    </div>
+    <h2 class="section-title">Что умеет робот-собака</h2>
+    <p class="section-subtitle">Современная Unitree-робот с полным набором функций для вашего мероприятия</p>
+    <div class="features-grid">
+      <div class="feature-card pixel-corner">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7h-4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M10 7V3"/><path d="M14 7V3"/><path d="M9 14h6"/></svg></div>
+        <div class="feature-title">Даёт лапу</div>
+        <div class="feature-desc">Поздоровается с каждым гостем — дети в восторге</div>
+      </div>
+      <div class="feature-card pixel-corner">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
+        <div class="feature-title">Понимает речь</div>
+        <div class="feature-desc">Выполняет голосовые команды — сидеть, голос, кругом</div>
+      </div>
+      <div class="feature-card pixel-corner">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <div class="feature-title">Прыгает сальто</div>
+        <div class="feature-desc">Настоящее сальто назад — гости снимают на телефоны</div>
+      </div>
+      <div class="feature-card pixel-corner">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="feature-title">Безопасен для детей</div>
+        <div class="feature-desc">Датчики препятствий, мягкий корпус, полный контроль оператора</div>
+      </div>
+      <div class="feature-card pixel-corner">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="18" height="12" rx="2"/><line x1="23" y1="12" x2="19" y2="12"/></svg></div>
+        <div class="feature-title">Работает до 4 часов</div>
+        <div class="feature-desc">Сменные аккумуляторы — хватит на весь вечер</div>
+      </div>
+      <div class="feature-card pixel-corner">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <div class="feature-title">Современные технологии</div>
+        <div class="feature-desc">Unitree Go2 — передовая робототехника из Китая</div>
+      </div>
+      <div class="feature-card pixel-corner">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div class="feature-title">Любые мероприятия</div>
+        <div class="feature-desc">Корпоративы, свадьбы, ДР, выставки, съёмки — любой формат</div>
+      </div>
+      <div class="feature-card pixel-corner">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div class="feature-title">Доставка по СПб и ЛО</div>
+        <div class="feature-desc">Привозим и забираем — вы только принимаете гостей</div>
+      </div>
+      <div class="feature-card pixel-corner">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="feature-title">Работа с оператором</div>
+        <div class="feature-desc">Профессиональное управление — робот выглядит как живой</div>
+      </div>
+    </div>
+    <div class="pixel-dots"><span class="pixel-dot"></span><span class="pixel-dot"></span><span class="pixel-dot"></span><span class="pixel-dot"></span><span class="pixel-dot"></span></div>
+  </div>
+</section>
+
+<!-- ===== SCENARIOS ===== -->
+<section class="section" id="scenarios" style="background:#fff">
+  <div class="container">
+    <div class="section-label">
+      <span class="section-label-num">02</span>
+      <span class="section-label-text">СЦЕНАРИИ</span>
+      <span class="section-label-line"></span>
+    </div>
+    <h2 class="section-title">Для каких мероприятий</h2>
+    <p class="section-subtitle">Робот-собака впишется в любой формат — от дня рождения до бизнес-конференции</p>
+    <div class="scenarios-grid">
+      <div class="scenario-card pixel-corner">
+        <span class="scenario-number">01</span>
+        <div class="scenario-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <div class="scenario-name">Корпоратив</div>
+        <div class="scenario-desc">Необычное шоу для коллег. Робот поздравляет именинников, танцует, участвует в конкурсах. Сотрудники в восторге.</div>
+      </div>
+      <div class="scenario-card pixel-corner">
+        <span class="scenario-number">02</span>
+        <div class="scenario-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        <div class="scenario-name">Свадьба</div>
+        <div class="scenario-desc">Робот подаёт кольца, встречает гостей, делает эпичные фото. Незабываемый сюрприз для молодожёнов.</div>
+      </div>
+      <div class="scenario-card pixel-corner">
+        <span class="scenario-number">03</span>
+        <div class="scenario-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+        <div class="scenario-name">День рождения</div>
+        <div class="scenario-desc">Дети в полном восторге! Робот играет, даёт лапу, выполняет команды. Фото с именинником — хит соцсетей.</div>
+      </div>
+      <div class="scenario-card pixel-corner">
+        <span class="scenario-number">04</span>
+        <div class="scenario-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><path d="M9 17v3"/><path d="M15 17v3"/></svg></div>
+        <div class="scenario-name">Выставка</div>
+        <div class="scenario-desc">Привлекает внимание к стенду, собирает толпу. Гости фотографируют и выкладывают — бесплатный пиар.</div>
+      </div>
+      <div class="scenario-card pixel-corner">
+        <span class="scenario-number">05</span>
+        <div class="scenario-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+        <div class="scenario-name">Съёмки</div>
+        <div class="scenario-desc">Идеальный персонаж для фотосессий, клипов, рекламы. Полностью управляемый, делает любые кадры.</div>
+      </div>
+      <div class="scenario-card pixel-corner">
+        <span class="scenario-number">06</span>
+        <div class="scenario-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41M17.66 17.66l1.41 1.41M12 20v2"/><circle cx="12" cy="12" r="4"/></svg></div>
+        <div class="scenario-name">Детский праздник</div>
+        <div class="scenario-desc">Шоу-программа с роботом: танцы, игры, интерактив. Полная безопасность — оператор контролирует каждое движение.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PRICING ===== -->
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="section-label">
+      <span class="section-label-num">03</span>
+      <span class="section-label-text">ЦЕНЫ</span>
+      <span class="section-label-line"></span>
+    </div>
+    <h2 class="section-title">Стоимость аренды</h2>
+    <p class="section-subtitle">Чем дольше — тем выгоднее. Робот приезжает с оператором. Доставка оплачивается отдельно.</p>
+    <div class="pricing-grid">
+      <div class="pricing-card pixel-corner">
+        <div class="pricing-hours">1 ЧАС</div>
+        <div class="pricing-new">6 000 ₽</div>
+        <div class="pricing-unit">/ час</div>
+        <div class="pricing-save">Базовый тариф</div>
+        <a href="#contact" class="pricing-btn">ЗАКАЗАТЬ</a>
+      </div>
+      <div class="pricing-card popular pixel-corner">
+        <div class="pricing-popular">ВЫГОДНО</div>
+        <div class="pricing-hours">2 ЧАСА</div>
+        <div class="pricing-old">12 000 ₽</div>
+        <div class="pricing-new">10 000 ₽</div>
+        <div class="pricing-unit">5 000 ₽ / час</div>
+        <div class="pricing-save">Экономия 2 000 ₽</div>
+        <a href="#contact" class="pricing-btn" style="background:var(--red)">ЗАКАЗАТЬ</a>
+      </div>
+      <div class="pricing-card pixel-corner">
+        <div class="pricing-hours">4 ЧАСА</div>
+        <div class="pricing-old">24 000 ₽</div>
+        <div class="pricing-new">20 000 ₽</div>
+        <div class="pricing-unit">5 000 ₽ / час</div>
+        <div class="pricing-save">Экономия 4 000 ₽</div>
+        <a href="#contact" class="pricing-btn">ЗАКАЗАТЬ</a>
+      </div>
+      <div class="pricing-card pixel-corner">
+        <div class="pricing-hours">6 ЧАСОВ</div>
+        <div class="pricing-old">36 000 ₽</div>
+        <div class="pricing-new">30 000 ₽</div>
+        <div class="pricing-unit">5 000 ₽ / час</div>
+        <div class="pricing-save">Экономия 6 000 ₽</div>
+        <a href="#contact" class="pricing-btn">ЗАКАЗАТЬ</a>
+      </div>
+    </div>
+    <div style="margin-top:24px">
+      <div class="delivery-info pixel-corner">
+        <div class="delivery-title">ДОСТАВКА</div>
+        <div class="delivery-grid">
+          <div class="delivery-item">
+            <div class="delivery-dot" style="background:var(--green)"></div>
+            <span class="delivery-label">В черте города (СПб)</span>
+            <span class="delivery-price">1 000 ₽</span>
+          </div>
+          <div class="delivery-item">
+            <div class="delivery-dot" style="background:var(--gold)"></div>
+            <span class="delivery-label">Ближняя ЛО (до 30 км)</span>
+            <span class="delivery-price">2 000 ₽</span>
+          </div>
+          <div class="delivery-item">
+            <div class="delivery-dot" style="background:var(--red)"></div>
+            <span class="delivery-label">Дальняя ЛО (30-60 км)</span>
+            <span class="delivery-price">3 000 ₽</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BANNER ===== -->
+<section>
+  <div class="container">
+    <div class="banner">
+      <h2 class="banner-title">ИДЕАЛЬНЫЙ ГОСТЬ НА ЛЮБОМ ПРАЗДНИКЕ</h2>
+      <p class="banner-sub">Доставка по Санкт-Петербургу и области. Привозим, настраиваем, управляем и забираем.</p>
+      <a href="#contact" class="banner-btn">ЗАБРОНИРОВАТЬ →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="section" id="how" style="background:#fff">
+  <div class="container">
+    <div class="section-label">
+      <span class="section-label-num">04</span>
+      <span class="section-label-text">КАК РАБОТАЕТ</span>
+      <span class="section-label-line"></span>
+    </div>
+    <h2 class="section-title">Всё просто</h2>
+    <p class="section-subtitle">Четыре шага до незабываемого мероприятия</p>
+    <div class="steps-grid">
+      <div class="step-card pixel-corner">
+        <div class="step-number">01</div>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div class="step-title">Оставляете заявку</div>
+        <div class="step-desc">Выбираете дату и длительность на сайте или в Telegram</div>
+      </div>
+      <div class="step-card pixel-corner">
+        <div class="step-number">02</div>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="step-title">Уточняем детали</div>
+        <div class="step-desc">Обсуждаем формат, сценарий и особые пожелания</div>
+      </div>
+      <div class="step-card pixel-corner">
+        <div class="step-number">03</div>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div class="step-title">Мы приезжаем</div>
+        <div class="step-desc">Робот + оператор прибываем в назначенное время</div>
+      </div>
+      <div class="step-card pixel-corner">
+        <div class="step-number">04</div>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        <div class="step-title">Ваш праздник!</div>
+        <div class="step-desc">Гости в восторге, фото в соцсетях, незабываемая атмосфера</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="section" id="faq">
+  <div class="container">
+    <div class="section-label">
+      <span class="section-label-num">05</span>
+      <span class="section-label-text">ВОПРОСЫ</span>
+      <span class="section-label-line"></span>
+    </div>
+    <h2 class="section-title">Часто задаваемые вопросы</h2>
+    <p class="section-subtitle">Ответы на главные вопросы об аренде робота-собаки</p>
+    <div class="faq-list">
+      <div class="faq-item open" onclick="toggleFaq(this)">
+        <div class="faq-q">Сколько стоит аренда?<span class="faq-arrow"></span></div>
+        <div class="faq-a">1 час — 6 000 ₽, 2 часа — 10 000 ₽ (экономия 2 000 ₽), 4 часа — 20 000 ₽ (экономия 4 000 ₽), 6 часов — 30 000 ₽ (экономия 6 000 ₽). Доставка по городу 1 000 ₽, по области от 2 000 ₽.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Что умеет робот-собака?<span class="faq-arrow"></span></div>
+        <div class="faq-a">Робот ходит, бегает, даёт лапу, понимает голосовые команды, прыгает сальто, танцует под музыку, взаимодействует с гостями. Полное управление профессиональным оператором.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Безопасен ли робот для детей?<span class="faq-arrow"></span></div>
+        <div class="faq-a">Да, полностью. Робот оснащён датчиками препятствий, а оператор контролирует каждое движение. Мы работаем только под присмотром взрослого управляющего.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Как заказать?<span class="faq-arrow"></span></div>
+        <div class="faq-a">Оставьте заявку через форму ниже или напишите в Telegram @RobotDogSPbBot. Мы уточним детали и подтвердим дату.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Работаете в области?<span class="faq-arrow"></span></div>
+        <div class="faq-a">Да! Доставляем по всей Ленинградской области. До 30 км от КАД — 2 000 ₽, от 30 до 60 км — 3 000 ₽. Дальше — по договорённости.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">А если на улице дождь?<span class="faq-arrow"></span></div>
+        <div class="faq-a">Робот предназначен для помещений. В хорошую погоду можем работать на улице. Если прогноз плохой — предложим перенести или арендовать беседку/шатёр.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section class="section" id="contact" style="background:#fff;padding-bottom:120px">
+  <div class="container">
+    <div class="section-label">
+      <span class="section-label-num">06</span>
+      <span class="section-label-text">КОНТАКТЫ</span>
+      <span class="section-label-line"></span>
+    </div>
+    <h2 class="section-title">Забронировать дату</h2>
+    <p class="section-subtitle">Заполните форму — мы свяжемся с вами в течение часа</p>
+    <div class="contact-wrap">
+      <div class="contact-info pixel-corner">
+        <div style="font-family:'Pixelify Sans',monospace;font-size:14px;margin-bottom:16px;color:var(--dark)">НАШИ КОНТАКТЫ</div>
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>+7 (921) 408-99-90</span>
+        </div>
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>@RobotDogSPbBot — Telegram</span>
+        </div>
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Санкт-Петербург и ЛО</span>
+        </div>
+        <div class="pixel-dots" style="justify-content:flex-start;margin-top:16px">
+          <span class="pixel-dot" style="background:var(--red)"></span>
+          <span class="pixel-dot" style="background:var(--gold)"></span>
+          <span class="pixel-dot" style="background:var(--blue)"></span>
+          <span class="pixel-dot" style="background:var(--green)"></span>
+        </div>
+      </div>
+      <form class="contact-form" onsubmit="event.preventDefault();alert('Спасибо! Мы свяжемся с вами в течение часа.')">
+        <div class="form-row">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <label class="form-label">ВАШЕ ИМЯ</label>
+            <input class="form-input" type="text" placeholder="Иван" required>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <label class="form-label">ТЕЛЕФОН</label>
+            <input class="form-input" type="tel" placeholder="+7 (999) 123-45-67" required>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label class="form-label">ДАТА МЕРОПРИЯТИЯ</label>
+          <input class="form-input" type="date">
+        </div>
+        <div class="form-row">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <label class="form-label">ФОРМАТ</label>
+            <select class="form-input">
+              <option>Корпоратив</option>
+              <option>Свадьба</option>
+              <option>День рождения</option>
+              <option>Выставка/Конференция</option>
+              <option>Съёмка</option>
+              <option>Детский праздник</option>
+              <option>Другое</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <label class="form-label">ДЛИТЕЛЬНОСТЬ</label>
+            <select class="form-input">
+              <option>1 час</option>
+              <option>2 часа</option>
+              <option>4 часа</option>
+              <option>6 часов</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label class="form-label">АДРЕС</label>
+          <input class="form-input" type="text" placeholder="Санкт-Петербург, ул. Примерная, д. 1">
+        </div>
+        <button type="submit" class="form-submit">ЗАБРОНИРОВАТЬ</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CHAT BUTTON ===== -->
+<a href="https://t.me/RobotDogSPbBot" target="_blank" class="chat-btn">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</a>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-logo">Robot<span>Dog</span></div>
+    <div class="footer-text">Аренда робота-собаки с оператором в Санкт-Петербурге</div>
+    <div class="footer-links">
+      <a href="tel:+79214089990">+7 (921) 408-99-90</a>
+      <a href="https://t.me/RobotDogSPbBot" target="_blank">Telegram</a>
+    </div>
+    <div class="footer-copy">© 2026 RobotDog. Все права защищены.</div>
+  </div>
+</footer>
+
+<!-- ===== JS ===== -->
+<script>
+function toggleMenu(){
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+function toggleFaq(el){
+  el.classList.toggle('open');
+}
+// Nav scroll background
+window.addEventListener('scroll',function(){
+  document.querySelector('.nav').style.borderBottomColor=window.scrollY>10?'var(--border)':'transparent';
+});
+</script>
+</body>
+</html>

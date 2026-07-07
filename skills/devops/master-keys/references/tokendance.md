@@ -32,9 +32,41 @@
 - gpt-5.4, gpt-5.5 — GPT модели
 - gpt-image-2 — генерация изображений
 
-## Недоступные группы
-- `groupable` — DeepSeek V4, GLM-5 (нужен отдельный ключ)
-- `seedance` — видео-модели (doubao, dreamina)
+## Группы доступа
+
+Один и тот же API-ключ может иметь доступ к разным группам. Группа указывается через заголовок `X-Group`:
+
+| Группа | Модели | Статус |
+|--------|--------|--------|
+| `yunzhou` | Claude Opus/Sonnet/Haiku/Fable, Gemini | ✅ Работает (основная) |
+| `groupable` | DeepSeek V4 Flash/Pro, GLM-5 | ✅ **Работает** (через X-Group header) |
+| `default` | GPT-5.4, GPT-5.5, GPT-5.3-Codex | ✅ Работает |
+| `seedance` | Видео-модели (doubao, dreamina) | ❌ Нужен отдельный ключ |
+
+Пример переключения группы:
+```python
+headers = {'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}
+# Для DeepSeek через группу groupable:
+headers['X-Group'] = 'groupable'
+```
+
+## 🪙 Баланс и предоплата
+
+TokenDance использует **pre-authorization** — фиксированная сумма резервируется на балансе до выполнения запроса. 
+
+| Формат API | Pre-auth множитель |
+|:----------:|:------------------:|
+| Anthropic (`/v1/messages`) | Высокий (~3× actual cost) |
+| OpenAI (`/v1/chat/completions`) | Низкий (~1.5× actual cost) |
+
+Если баланс меньше pre-auth суммы, API возвращает:
+```
+403: "预扣费额度失败, 用户剩余额度: $X, 需要预扣费额度: $Y"
+```
+
+**Workaround:** при недостатке баланса используйте OpenAI-формат вместо Anthropic — предоплата ниже.
+
+## Текущее состояние
 
 ## Подключение в config.yaml
 ```yaml

@@ -322,9 +322,65 @@ body{
   .sidebar-overlay{display:none!important}
   .mobile-header .menu-btn{display:none}
 }
+
+/* ═══════════════════════════════════════════
+   LOGIN FORM
+   ═══════════════════════════════════════════ */
+.login-overlay {
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg, #0f1a2e 0%, #1a2a45 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Inter',sans-serif;
+}
+.login-box {
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:20px;padding:40px 36px;
+  width:320px;max-width:90vw;
+  text-align:center;
+}
+.login-box .logo{font-size:48px;margin-bottom:8px}
+.login-box h1{font-size:24px;font-weight:700;color:#fff;margin:0 0 4px}
+.login-box p{font-size:14px;color:rgba(255,255,255,0.5);margin:0 0 28px}
+.login-box input{
+  width:100%;box-sizing:border-box;
+  padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.06);color:#fff;font-size:16px;
+  outline:none;transition:border-color 0.2s;font-family:'Inter',sans-serif;
+}
+.login-box input:focus{border-color:var(--primary)}
+.login-box input::placeholder{color:rgba(255,255,255,0.3)}
+.login-box .error{color:#ef4444;font-size:13px;margin:8px 0 0;display:none}
+.login-box button{
+  width:100%;margin-top:16px;
+  padding:14px;border-radius:12px;border:none;
+  background:var(--primary);color:#fff;font-size:16px;font-weight:600;
+  cursor:pointer;transition:opacity 0.2s;font-family:'Inter',sans-serif;
+}
+.login-box button:hover{opacity:0.9}
+.login-box button:disabled{opacity:0.5;cursor:default}
+.login-box .hint{font-size:12px;color:rgba(255,255,255,0.25);margin-top:20px}
+
+@media(max-width:480px){
+  .login-box{padding:32px 24px}
+}
 </style>
 </head>
 <body>
+
+<!-- ═══ LOGIN FORM ═══ -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box">
+    <div class="logo">🌿</div>
+    <h1>LifeOS</h1>
+    <p>Введите пароль для входа</p>
+    <input type="password" id="login-password" placeholder="Пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="error" id="login-error">Неверный пароль</div>
+    <button id="login-btn" onclick="doLogin()">Войти</button>
+    <div class="hint">admin / пароль от LifeOS</div>
+  </div>
+</div>
 
 <!-- ═══ SIDEBAR ═══ -->
 <aside class="sidebar" id="sidebar">
@@ -913,26 +969,102 @@ function showOvDayEvents(dateStr) {
 }
 
 // ═══════════════════════════════════════════
-// INIT
+// AUTH CHECK & LOGIN
 // ═══════════════════════════════════════════
-loadFinance();
-loadBoard();
-loadOverview();
-loadTransactions();
-renderCalendar();
-loadProjects();
 
-setInterval(() => { loadFinance(); loadBoard(); loadOverview(); }, 30000);
+// Сохраняем оригинальный fetch
+const __origFetch = window.fetch;
 
-// ═══════════════════════════════════════════
-// TELEGRAM WEBAPP
-// ═══════════════════════════════════════════
-const tg = window.Telegram?.WebApp;
-if(tg) {
-  tg.expand();
-  tg.ready();
-  tg.enableClosingConfirmation();
-  tg.MainButton?.hide();
+function getToken() {
+  return localStorage.getItem('lifeos_token') || '';
+}
+
+function setToken(token) {
+  localStorage.setItem('lifeos_token', token);
+}
+
+// Оборачиваем fetch — добавляем токен к API запросам
+window.fetch = function(url, opts) {
+  const token = getToken();
+  if (token && typeof url === 'string' && url.startsWith('/api')) {
+    if (!opts) opts = {};
+    if (!opts.headers) opts.headers = {};
+    opts.headers['x-session-token'] = token;
+  }
+  return __origFetch.call(window, url, opts);
+};
+
+function doLogin() {
+  const pw = document.getElementById('login-password');
+  const btn = document.getElementById('login-btn');
+  const err = document.getElementById('login-error');
+  btn.disabled = true;
+  err.style.display = 'none';
+  __origFetch('/api/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({password: pw.value})
+  }).then(r => {
+    if (!r.ok) throw new Error();
+    return r.json();
+  }).then(data => {
+    setToken(data.token);
+    document.getElementById('login-overlay').style.display = 'none';
+    initApp();
+  }).catch(() => {
+    err.style.display = 'block';
+    pw.value = '';
+    pw.focus();
+    btn.disabled = false;
+  });
+}
+
+function initApp() {
+  loadFinance();
+  loadBoard();
+  loadOverview();
+  loadTransactions();
+  renderCalendar();
+  loadProjects();
+  setInterval(() => { loadFinance(); loadBoard(); loadOverview(); }, 30000);
+
+  // Telegram Mini App
+  const tg = window.Telegram?.WebApp;
+  const __initData = tg?.initData || '';
+  if (__initData) {
+    window.fetch = function(url, opts) {
+      const token = getToken();
+      if (!opts) opts = {};
+      if (!opts.headers) opts.headers = {};
+      if (token) opts.headers['x-session-token'] = token;
+      if (typeof url === 'string' && url.startsWith('/api')) {
+        const sep = url.includes('?') ? '&' : '?';
+        url = url + sep + '__init_data=' + encodeURIComponent(__initData);
+      }
+      return __origFetch.call(window, url, opts);
+    };
+  }
+  if(tg) {
+    tg.expand();
+    tg.ready();
+    tg.enableClosingConfirmation();
+    tg.MainButton?.hide();
+  }
+}
+
+// Проверяем, авторизован ли пользователь
+const token = getToken();
+if (token) {
+  __origFetch('/api/check-auth', {
+    headers: {'x-session-token': token}
+  }).then(r => {
+    if (r.ok) {
+      document.getElementById('login-overlay').style.display = 'none';
+      initApp();
+    } else {
+      localStorage.removeItem('lifeos_token');
+    }
+  }).catch(() => {});
 }
 </script>
 </body>

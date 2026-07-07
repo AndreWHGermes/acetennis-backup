@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>RobotDog — Brand Guide (Mario Edition)</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#F8FAFC;font-family:'Inter',sans-serif;color:#1A1A2E;padding:40px;min-height:100vh}
+.container{max-width:1200px;margin:0 auto}
+
+/* Header */
+.header{display:flex;align-items:center;gap:16px;margin-bottom:48px;position:relative}
+.header::after{content:'';position:absolute;bottom:-16px;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,#8B4513 0,#8B4513 6px,transparent 6px,transparent 12px)}
+.logo-pixel{width:48px;height:48px;image-rendering:pixelated;background:#E52521;border:2px solid #8B4513;position:relative;display:flex;align-items:center;justify-content:center;font-size:28px}
+.logo-text{font-family:'Pixelify Sans',monospace;font-size:28px;color:#1A1A2E}
+.logo-text span{color:#E52521}
+.subtitle{font-size:14px;color:#6B7280;margin-top:2px}
+
+/* Page title */
+.page-title{font-family:'Pixelify Sans',monospace;font-size:36px;margin-bottom:8px;color:#1A1A2E}
+.page-sub{font-size:15px;color:#6B7280;margin-bottom:40px}
+.highlight{background:#FBD000;padding:0 4px;color:#1A1A2E;font-weight:600}
+
+/* Section */
+.section{margin-bottom:48px}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.section-number{font-family:'Pixelify Sans',monospace;font-size:14px;color:#E52521;border:2px solid #E52521;width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+.section-title{font-family:'Pixelify Sans',monospace;font-size:20px;color:#1A1A2E}
+.section-line{flex:1;height:1px;background:repeating-linear-gradient(90deg,#C9D5E3 0,#C9D5E3 4px,transparent 4px,transparent 8px)}
+
+/* Color swatches */
+.colors-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-bottom:24px}
+.color-card{background:#fff;border:2px solid #C9D5E3;position:relative;overflow:hidden;transition:.2s ease}
+.color-card:hover{transform:translateY(-2px)}
+.color-card::before{content:'';position:absolute;top:4px;left:4px;width:8px;height:8px;border-top:2px solid #8B4513;border-left:2px solid #8B4513}
+.color-card::after{content:'';position:absolute;bottom:4px;right:4px;width:8px;height:8px;border-bottom:2px solid #8B4513;border-right:2px solid #8B4513}
+.color-swatch{width:100%;padding-bottom:60%;position:relative}
+.color-label{padding:12px;font-size:13px}
+.color-name{font-weight:600;font-size:14px}
+.color-hex{color:#6B7280;font-family:monospace;font-size:12px;margin-top:2px}
+.color-role{font-size:11px;color:#E52521;font-family:'Pixelify Sans',monospace;margin-top:4px}
+
+/* UI Elements preview */
+.ui-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px}
+
+.ui-card{background:#fff;border:2px solid #C9D5E3;padding:24px;position:relative;transition:.2s ease}
+.ui-card:hover{box-shadow:0 8px 24px rgba(30,30,60,.08)}
+.ui-card::before{content:'';position:absolute;top:6px;left:6px;width:6px;height:6px;border-top:2px solid #8B4513;border-left:2px solid #8B4513}
+.ui-card::after{content:'';position:absolute;bottom:6px;right:6px;width:6px;height:6px;border-bottom:2px solid #8B4513;border-right:2px solid #8B4513}
+.ui-card-title{font-family:'Pixelify Sans',monospace;font-size:12px;color:#E52521;margin-bottom:16px;letter-spacing:1px}
+
+/* Buttons */
+.btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.btn{font-family:'Pixelify Sans',monospace;font-size:14px;padding:12px 28px;border:none;cursor:pointer;position:relative;transition:.2s ease;letter-spacing:.5px}
+.btn:hover{transform:translateY(-2px)}
+.btn::before{content:'';position:absolute;top:3px;left:3px;width:4px;height:4px;border-top:1px solid rgba(255,255,255,.3);border-left:1px solid rgba(255,255,255,.3)}
+.btn::after{content:'';position:absolute;bottom:3px;right:3px;width:4px;height:4px;border-bottom:1px solid rgba(255,255,255,.3);border-right:1px solid rgba(255,255,255,.3)}
+
+.btn-primary{background:#E52521;color:#fff}
+.btn-primary:hover{background:#C41E1A}
+.btn-secondary{background:#2E86C1;color:#fff}
+.btn-secondary:hover{background:#2471A3}
+.btn-outline{background:transparent;border:2px solid #E52521;color:#E52521}
+.btn-outline:hover{background:#E52521;color:#fff}
+.btn-dark{background:#1A1A2E;color:#fff}
+.btn-dark:hover{background:#2A2A4E}
+
+/* Price tag */
+.price-tag{display:inline-flex;align-items:center;background:#1A1A2E;padding:16px 24px;position:relative;margin:8px 0}
+.price-tag::before,.price-tag::after{content:'';position:absolute;width:6px;height:6px;border-color:#FBD000;border-style:solid}
+.price-tag::before{top:4px;left:4px;border-width:2px 0 0 2px}
+.price-tag::after{bottom:4px;right:4px;border-width:0 2px 2px 0}
+.price-old{font-size:14px;color:#9CA3AF;text-decoration:line-through;margin-right:12px}
+.price-new{font-family:'Pixelify Sans',monospace;font-size:28px;color:#FBD000}
+.price-unit{font-size:13px;color:#9CA3AF;margin-left:8px}
+
+/* Card sample */
+.product-card{background:#fff;border:2px solid #C9D5E3;padding:20px;max-width:280px;position:relative}
+.product-card::before{content:'';position:absolute;top:8px;left:8px;width:8px;height:8px;border-top:2px solid #8B4513;border-left:2px solid #8B4513}
+.product-card::after{content:'';position:absolute;bottom:8px;right:8px;width:8px;height:8px;border-bottom:2px solid #8B4513;border-right:2px solid #8B4513}
+.card-badge{display:inline-block;background:#FBD000;color:#1A1A2E;font-family:'Pixelify Sans',monospace;font-size:10px;padding:4px 8px;margin-bottom:12px}
+.card-title{font-family:'Pixelify Sans',monospace;font-size:16px;margin-bottom:8px}
+.card-features{list-style:none;padding:0;margin:12px 0;font-size:13px;color:#4B5563}
+.card-features li{padding:4px 0;display:flex;align-items:center;gap:8px}
+.card-features li::before{content:'';width:4px;height:4px;background:#27AE60;display:inline-block}
+.card-price{font-family:'Pixelify Sans',monospace;font-size:22px;color:#E52521;margin-top:12px}
+.card-price small{font-size:12px;color:#6B7280}
+
+/* Tags */
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tag{font-family:'Pixelify Sans',monospace;font-size:11px;padding:4px 10px;border:1px solid;position:relative}
+.tag::before{content:'';position:absolute;top:2px;left:2px;width:3px;height:3px;border-top:1px solid;border-left:1px solid;opacity:.5}
+.tag-primary{background:#E52521;color:#fff;border-color:#E52521}
+.tag-yellow{background:#FBD000;color:#1A1A2E;border-color:#FBD000}
+.tag-outline{border-color:#8B4513;color:#8B4513}
+
+/* Pixel deco */
+.pixel-deco{display:flex;gap:4px;margin:16px 0}
+.pixel-dot{width:4px;height:4px;background:#8B4513}
+.pixel-cross{position:relative;width:12px;height:12px;display:inline-block;margin:0 8px}
+.pixel-cross::before{content:'';position:absolute;top:4px;left:0;width:12px;height:4px;background:#8B4513}
+.pixel-cross::after{content:'';position:absolute;top:0;left:4px;width:4px;height:12px;background:#8B4513}
+
+/* Typography */
+.typo-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.typo-block{padding:16px;background:#fff;border:2px solid #C9D5E3;position:relative}
+.typo-block::before{content:'';position:absolute;top:4px;left:4px;width:5px;height:5px;border-top:2px solid #8B4513;border-left:2px solid #8B4513}
+.typo-label{font-size:11px;color:#6B7280;font-family:monospace;margin-bottom:8px}
+.h1-demo{font-family:'Pixelify Sans',monospace;font-size:42px;color:#1A1A2E;line-height:1.1}
+.h2-demo{font-family:'Pixelify Sans',monospace;font-size:28px;color:#1A1A2E}
+.body-demo{font-family:'Inter',sans-serif;font-size:16px;color:#4B5563;line-height:1.6}
+.caption-demo{font-family:'Inter',sans-serif;font-size:13px;color:#6B7280}
+
+/* Input */
+.input-sample{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.input-sample label{font-family:'Pixelify Sans',monospace;font-size:12px;color:#1A1A2E;letter-spacing:.5px}
+.input-sample input{padding:10px 14px;border:2px solid #C9D5E3;font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:.2s ease}
+.input-sample input:focus{border-color:#2E86C1}
+
+/* Divider */
+.pixel-divider{height:8px;background:repeating-linear-gradient(90deg,#C9D5E3 0,#C9D5E3 4px,transparent 4px,transparent 8px);margin:20px 0}
+
+/* Hero preview */
+.hero-preview{background:#1A1A2E;padding:40px;margin-top:24px;position:relative;text-align:center}
+.hero-preview::before,.hero-preview::after{content:'';position:absolute;width:12px;height:12px;border-color:#FBD000;border-style:solid}
+.hero-preview::before{top:8px;left:8px;border-width:2px 0 0 2px}
+.hero-preview::after{bottom:8px;right:8px;border-width:0 2px 2px 0}
+.hero-title{font-family:'Pixelify Sans',monospace;font-size:36px;color:#fff;margin-bottom:8px}
+.hero-sub{font-family:'Inter',sans-serif;font-size:16px;color:#9CA3AF;margin-bottom:16px}
+.hero-price{font-family:'Pixelify Sans',monospace;font-size:24px;color:#FBD000;margin-bottom:20px}
+.hero-btn{background:#E52521;color:#fff;border:none;font-family:'Pixelify Sans',monospace;font-size:16px;padding:14px 36px;cursor:pointer;transition:.2s ease}
+.hero-btn:hover{background:#C41E1A;transform:translateY(-2px)}
+
+/* Footer */
+.footer-info{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px;padding-top:24px;border-top:2px dashed #C9D5E3;font-size:13px;color:#6B7280}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- Header -->
+<div class="header">
+  <div class="logo-pixel">🐕</div>
+  <div>
+    <div class="logo-text">Robot<span>Dog</span></div>
+    <div class="subtitle">Brand Guide — Super Mario Edition</div>
+  </div>
+</div>
+
+<h1 class="page-title">BRAND<span class="highlight">GUIDE</span></h1>
+<p class="page-sub">Дизайн-система для сайта аренды робота-собаки • Вдохновлено цветовой палитрой Super Mario</p>
+
+<!-- 1. Colors -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-number">01</div>
+    <div class="section-title">COLOR PALETTE</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="colors-grid">
+    <div class="color-card">
+      <div class="color-swatch" style="background:#E52521"></div>
+      <div class="color-label">
+        <div class="color-name">Mario Red</div>
+        <div class="color-hex">#E52521</div>
+        <div class="color-role">PRIMARY — CTA, заголовки</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#FBD000"></div>
+      <div class="color-label">
+        <div class="color-name">Coin Gold</div>
+        <div class="color-hex">#FBD000</div>
+        <div class="color-role">PRICES — цены, бейджи</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#2E86C1"></div>
+      <div class="color-label">
+        <div class="color-name">Sky Blue</div>
+        <div class="color-hex">#2E86C1</div>
+        <div class="color-role">SECONDARY — ссылки, кнопки</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#27AE60"></div>
+      <div class="color-label">
+        <div class="color-name">Pipe Green</div>
+        <div class="color-hex">#27AE60</div>
+        <div class="color-role">SUCCESS — свободно, готово</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#8B4513"></div>
+      <div class="color-label">
+        <div class="color-name">Brick Brown</div>
+        <div class="color-hex">#8B4513</div>
+        <div class="color-role">DECOR — рамки, уголки</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#1A1A2E"></div>
+      <div class="color-label">
+        <div class="color-name">Dark</div>
+        <div class="color-hex">#1A1A2E</div>
+        <div class="color-role">TEXT, FOOTER</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#F8FAFC"></div>
+      <div class="color-label">
+        <div class="color-name">Cloud White</div>
+        <div class="color-hex">#F8FAFC</div>
+        <div class="color-role">PAGE BACKGROUND</div>
+      </div>
+    </div>
+    <div class="color-card">
+      <div class="color-swatch" style="background:#FFFFFF;border:1px solid #C9D5E3"></div>
+      <div class="color-label">
+        <div class="color-name">White</div>
+        <div class="color-hex">#FFFFFF</div>
+        <div class="color-role">CARDS, SURFACES</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Typography -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-number">02</div>
+    <div class="section-title">TYPOGRAPHY</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="typo-grid">
+    <div class="typo-block">
+      <div class="typo-label">PIXELIFY SANS — Headings / Nav / Prices</div>
+      <div class="h1-demo">RobotDog H1</div>
+      <div class="h2-demo" style="margin-top:8px">Аренда робота H2</div>
+      <div style="font-family:'Pixelify Sans',monospace;font-size:14px;color:#6B7280;margin-top:12px">Навигация • Кнопки • 6000 ₽</div>
+    </div>
+    <div class="typo-block">
+      <div class="typo-label">INTER — Body text</div>
+      <div class="body-demo" style="margin-top:12px">Робот-собака с оператором для вашего мероприятия в Санкт-Петербурге. Wow-эффект для гостей любого возраста.</div>
+      <div class="caption-demo" style="margin-top:12px">Капшн: доставка по СПб и области • от 6 000 ₽/час</div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. UI Elements -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-number">03</div>
+    <div class="section-title">UI COMPONENTS</div>
+    <div class="section-line"></div>
+  </div>
+  
+  <div class="ui-grid">
+    <!-- Buttons -->
+    <div class="ui-card">
+      <div class="ui-card-title">BUTTONS</div>
+      <div class="btn-row">
+        <button class="btn btn-primary">ЗАКАЗАТЬ</button>
+        <button class="btn btn-secondary">ПОДРОБНЕЕ</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline">СМОТРЕТЬ</button>
+        <button class="btn btn-dark">ВИДЕО</button>
+      </div>
+    </div>
+
+    <!-- Price -->
+    <div class="ui-card">
+      <div class="ui-card-title">PRICE TAG</div>
+      <div class="price-tag">
+        <span class="price-old">36 000 ₽</span>
+        <span class="price-new">6 000 ₽</span>
+        <span class="price-unit">/ час</span>
+      </div>
+      <div style="font-size:13px;color:#6B7280;margin-top:8px">С оператором • Доставка включена</div>
+    </div>
+
+    <!-- Tags -->
+    <div class="ui-card">
+      <div class="ui-card-title">TAGS / BADGES</div>
+      <div class="tag-row">
+        <span class="tag tag-primary">ХИТ</span>
+        <span class="tag tag-yellow">СКИДКА 17%</span>
+        <span class="tag tag-outline">2+1</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag tag-primary">POPULAR</span>
+        <span class="tag tag-yellow">NEW</span>
+      </div>
+    </div>
+
+    <!-- Product Card -->
+    <div class="product-card">
+      <span class="card-badge">POPULAR</span>
+      <div class="card-title">RobotDog PRO</div>
+      <ul class="card-features">
+        <li>Даёт лапу</li>
+        <li>Понимает речь</li>
+        <li>Прыгает сальто</li>
+        <li>Безопасен для детей</li>
+      </ul>
+      <div class="card-price">6 000 ₽ <small>/ час</small></div>
+    </div>
+
+    <!-- Input -->
+    <div class="ui-card">
+      <div class="ui-card-title">INPUT</div>
+      <div class="input-sample">
+        <label>ВАШЕ ИМЯ</label>
+        <input type="text" placeholder="Введите имя">
+      </div>
+      <div class="input-sample">
+        <label>ДАТА МЕРОПРИЯТИЯ</label>
+        <input type="text" placeholder="ДД.ММ.ГГГГ">
+      </div>
+    </div>
+
+    <!-- Pixel Decorations -->
+    <div class="ui-card">
+      <div class="ui-card-title">PIXEL DECORATIONS</div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0">
+        <span class="pixel-cross"></span>
+        <span class="pixel-dot"></span>
+        <span class="pixel-dot"></span>
+        <span class="pixel-dot"></span>
+        <span class="pixel-cross"></span>
+      </div>
+      <div class="pixel-divider" style="margin:12px 0"></div>
+      <div style="display:flex;gap:4px;margin:8px 0">
+        <div style="width:6px;height:6px;background:#8B4513"></div>
+        <div style="width:6px;height:6px;background:#8B4513;opacity:.5"></div>
+        <div style="width:6px;height:6px;background:#E52521"></div>
+        <div style="width:6px;height:6px;background:#FBD000"></div>
+        <div style="width:6px;height:6px;background:#27AE60"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Hero Preview -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-number">04</div>
+    <div class="section-title">HERO SECTION PREVIEW</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="hero-preview">
+    <div class="hero-title">РОБОТ-СОБАКА<br>НА МЕРОПРИЯТИЕ В СПБ</div>
+    <div class="hero-sub">С оператором • Wow-эффект для ваших гостей</div>
+    <div class="hero-price">от 6 000 ₽ / час</div>
+    <button class="hero-btn">ЗАБРОНИРОВАТЬ ДАТУ</button>
+    <div style="margin-top:16px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap">
+      <span style="color:#9CA3AF;font-size:12px;display:flex;align-items:center;gap:4px"><span style="color:#27AE60">●</span> 1 час — 6 000 ₽</span>
+      <span style="color:#9CA3AF;font-size:12px;display:flex;align-items:center;gap:4px"><span style="color:#27AE60">●</span> 2 часа — <s>12 000</s> 10 000 ₽</span>
+      <span style="color:#9CA3AF;font-size:12px;display:flex;align-items:center;gap:4px"><span style="color:#27AE60">●</span> 4 часа — <s>24 000</s> 20 000 ₽</span>
+    </div>
+  </div>
+</div>
+
+<!-- 5. Usage rules -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-number">05</div>
+    <div class="section-title">USAGE RULES</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="ui-grid">
+    <div class="ui-card">
+      <div class="ui-card-title">DO ✓</div>
+      <ul style="font-size:13px;color:#4B5563;list-style:none">
+        <li style="padding:4px 0">✓ Красный #E52521 — только для CTA</li>
+        <li style="padding:4px 0">✓ Жёлтый #FBD000 — только для цен</li>
+        <li style="padding:4px 0">✓ Пиксельные уголки — на карточках</li>
+        <li style="padding:4px 0">✓ Pixelify Sans — заголовки и навигация</li>
+      </ul>
+    </div>
+    <div class="ui-card">
+      <div class="ui-card-title">DON'T ✗</div>
+      <ul style="font-size:13px;color:#4B5563;list-style:none">
+        <li style="padding:4px 0">✗ Не использовать спрайты Марио</li>
+        <li style="padding:4px 0">✗ Не делать тёмную тему</li>
+        <li style="padding:4px 0">✗ Не больше 10% пиксель-стиля</li>
+        <li style="padding:4px 0">✗ Никаких эмодзи в иконках</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="footer-info">
+  <div>
+    <strong style="font-family:'Pixelify Sans',monospace;color:#1A1A2E">ROBOTDOG</strong> — бренд-гайд 2026<br>
+    Дизайн-система вдохновлена Super Mario<br>
+    Colour palette • Pixel corners • Clean minimal
+  </div>
+  <div style="text-align:right">
+    <span style="display:inline-block;background:#E52521;color:#fff;font-family:'Pixelify Sans',monospace;font-size:10px;padding:2px 6px">v1.0</span>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

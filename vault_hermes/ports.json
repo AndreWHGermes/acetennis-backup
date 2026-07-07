@@ -1,0 +1,107 @@
+{
+  "_pm": {
+    "version": "1.0",
+    "created": "2026-06-06T20:54:18.791026+00:00",
+    "note": "Port Manager — реестр портов. Каждому сервису — свой порт.",
+    "intervals": {
+      "high": 30,
+      "medium": 60,
+      "low": 180
+    },
+    "max_restart_attempts": 1
+  },
+  "ports": {
+    "8766": {
+      "port": 8766,
+      "service": "vault",
+      "type": "http_server",
+      "priority": "high",
+      "state": "active"
+    },
+    "8642": {
+      "port": 8642,
+      "service": "hermes-gateway",
+      "type": "http_server",
+      "priority": "high",
+      "state": "error"
+    },
+    "8081": {
+      "port": 8081,
+      "service": "stairs-php",
+      "type": "web_app",
+      "priority": "medium",
+      "state": "active"
+    },
+    "8767": {
+      "port": 8767,
+      "service": "port-manager",
+      "type": "http_server",
+      "priority": "high",
+      "state": "active"
+    },
+    "8101": {
+      "port": 8101,
+      "service": "bormostats-dashboard",
+      "type": "web_app",
+      "priority": "high",
+      "state": "active",
+      "notes": "BormoStats — аналитика маркетплейсов Ozon + WB. НЕ ОТКЛЮЧАТЬ"
+    },
+    "18443": {
+      "port": 18443,
+      "service": "bormostats-https",
+      "type": "proxy",
+      "priority": "high",
+      "state": "active"
+    },
+    "13000": {
+      "port": 13000,
+      "service": "bormostats-metabase",
+      "type": "web_app",
+      "priority": "medium",
+      "state": "active"
+    },
+    "18123": {
+      "port": 18123,
+      "service": "bormostats-clickhouse",
+      "type": "database",
+      "priority": "high",
+      "state": "active"
+    },
+    "8093": {
+      "port": 8093,
+      "service": "cms-php",
+      "type": "web_app",
+      "priority": "medium",
+      "state": "active"
+    },
+    "8094": {
+      "port": 8094,
+      "service": "builder",
+      "type": "web_app",
+      "priority": "medium",
+      "state": "active"
+    },
+    "8095": {
+      "port": 8095,
+      "service": "wp-demo",
+      "type": "web_app",
+      "priority": "medium",
+      "state": "active"
+    },
+    "8100": {
+      "port": 8100,
+      "service": "cloude-test-wp",
+      "type": "web_app",
+      "priority": "medium",
+      "state": "active"
+    },
+    "8760": {
+      "port": 8760,
+      "service": "stairs-frontend",
+      "type": "web_app",
+      "priority": "medium",
+      "state": "active"
+    }
+  }
+}

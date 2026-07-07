@@ -63,6 +63,36 @@ for row in cur.fetchall():
     print(f"    Msgs: {msg_count}")
 ```
 
+## 5. Detect "dead sessions" (0 messages)
+
+After a crash or partial recovery, sessions may exist in the `sessions` table but have **no corresponding rows** in the `messages` table. These are "dead sessions" — their message content was lost.
+
+```python
+cur = conn.execute("""
+    SELECT s.id, s.title, s.started_at, s.message_count
+    FROM sessions s
+    WHERE s.id NOT IN (SELECT DISTINCT session_id FROM messages)
+    ORDER BY s.started_at DESC
+""")
+dead = cur.fetchall()
+print(f"Dead sessions (0 messages): {len(dead)}")
+for row in dead:
+    sid, title, ts, msg_count = row
+    dt = datetime.fromtimestamp(ts) if ts else "?"
+    print(f"  [{dt}] {sid[:24]}... msgs={msg_count} title={title or '(no title)'}")
+```
+
+**Interpretation:**
+- **0 dead sessions** — state.db is consistent
+- **1-3 dead sessions** — likely from a brief crash window, minor data loss
+- **10+ dead sessions** — significant crash event, the gateway registered sessions but message writes failed. The data is permanently lost from this DB snapshot.
+
+**How dead sessions arise:**
+1. Gateway creates a session row in `sessions` table
+2. Crash/gateway restart happens before any message is written to `messages`
+3. On restart, the sessions table has the row but no associated messages
+4. This pattern is most visible in **backup DBs** taken shortly after the crash
+
 ## 5. Filter by user
 
 ```python

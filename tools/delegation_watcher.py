@@ -39,6 +39,12 @@ if _PARENT not in sys.path:
 
 logger = logging.getLogger(__name__)
 
+# ── Sentinel-файлы: страховка от «зависших» сообщений при падении процесса ──
+_SENTINEL_DIR = "/tmp/hermes_watcher"
+_SENTINEL_MAX_AGE = 1800  # 30 минут — если дольше, чистим (Telegram message + файл)
+_CLEANUP_DONE = False
+_CLEANUP_LOCK = threading.Lock()
+
 # ---------------------------------------------------------------------------
 # Telegram Bot API helpers (standalone — no Hermes dependency)
 # ---------------------------------------------------------------------------
@@ -87,11 +93,16 @@ _cancel_handler_registered = False
 _cancel_handler_lock = threading.Lock()
 _retry_started = False
 _retry_lock = threading.Lock()
+_retry_attempts = 0
+_MAX_RETRY_ATTEMPTS = 12  # 12 * 5с = 60 секунд максимум
+_patch_applied = False
+_patch_lock = threading.Lock()
 
 
 def _start_retry_thread() -> None:
     """Start a background thread that retries registration every 5 seconds.
-    Only starts one thread regardless of how many times called."""
+    Only starts one thread regardless of how many times called.
+    Max 12 attempts (60 seconds), then gives up gracefully."""
     global _retry_started
     with _retry_lock:
         if _retry_started:
@@ -99,15 +110,24 @@ def _start_retry_thread() -> None:
         _retry_started = True
 
     def _retry_loop():
-        while True:
+        global _retry_attempts, _cancel_handler_registered
+        while _retry_attempts < _MAX_RETRY_ATTEMPTS:
             time.sleep(5)
             with _cancel_handler_lock:
                 if _cancel_handler_registered:
                     return
+            _retry_attempts += 1
             try:
                 _register_cancel_handler()
             except Exception:
                 pass
+        # Exhausted retries — give up gracefully
+        logger.warning(
+            "[delegation_watcher] Cancel handler registration failed after %d attempts — giving up",
+            _MAX_RETRY_ATTEMPTS,
+        )
+        with _cancel_handler_lock:
+            _cancel_handler_registered = True
 
     t = threading.Thread(target=_retry_loop, daemon=True)
     t.start()
@@ -141,9 +161,8 @@ def _register_cancel_handler() -> None:
     from gateway.config import Platform
     adapter = runner.adapters.get(Platform.TELEGRAM)
     if adapter is None:
-        logger.warning("[delegation_watcher] No Telegram adapter found")
-        with _cancel_handler_lock:
-            _cancel_handler_registered = True
+        logger.warning("[delegation_watcher] No Telegram adapter found — will retry in background")
+        _start_retry_thread()
         return
 
     app = getattr(adapter, "_app", None)
@@ -199,7 +218,6 @@ def _register_cancel_handler() -> None:
                     # Update message via direct API
                     chat_id = getattr(query.message, "chat_id", None)
                     msg_id = getattr(query.message, "message_id", None)
-                    thread_id = getattr(query.message, "message_thread_id", None)
                     if chat_id and msg_id:
                         _tg_call("editMessageText", {
                             "chat_id": chat_id,
@@ -208,11 +226,6 @@ def _register_cancel_handler() -> None:
                             "parse_mode": "HTML",
                             "reply_markup": json.dumps({"inline_keyboard": []}),
                         })
-                    await query.edit_message_text(
-                        text="❌ Task cancelled.",
-                        parse_mode="HTML",
-                        reply_markup=None,
-                    )
                 except Exception as exc:
                     logger.debug("[cancel] fallback interrupt failed: %s", exc)
 
@@ -220,7 +233,9 @@ def _register_cancel_handler() -> None:
         logger.info("[delegation_watcher] Cancel callback handler registered on Telegram adapter")
 
         # ── Monkey-patch delegate_task to auto-start watcher ─────────
-        _patch_delegate_task(runner, adapter)
+        with _patch_lock:
+            if not _patch_applied:
+                _patch_delegate_task(runner, adapter)
 
         with _cancel_handler_lock:
             _cancel_handler_registered = True
@@ -271,6 +286,10 @@ def _patch_delegate_task(runner, adapter) -> None:
 
     _dt.delegate_task = _wrapped_fn
     logger.info("[delegation_watcher] delegate_task monkey-patched — auto watcher active")
+
+    global _patch_applied
+    with _patch_lock:
+        _patch_applied = True
 
 
 def _auto_start_watchers_for(result: str, parent_agent, runner, goal: Optional[str] = None) -> None:
@@ -378,6 +397,92 @@ def _fmt_time(secs: int) -> str:
     return f"{m}.{s:02d}с"
 
 
+# ── Sentinel-файлы: «живучесть» таймера ──
+
+def _sentinel_path(delegation_id: str) -> str:
+    """Get sentinel file path for a delegation ID."""
+    return os.path.join(_SENTINEL_DIR, f"{delegation_id}.json")
+
+
+def _write_sentinel(chat_id: int, message_id: int, delegation_id: str, thread_id: Optional[int] = None) -> None:
+    """Write a sentinel file so we can detect orphaned watcher messages on crash."""
+    try:
+        os.makedirs(_SENTINEL_DIR, exist_ok=True)
+        with open(_sentinel_path(delegation_id), "w") as f:
+            json.dump({
+                "chat_id": chat_id,
+                "message_id": message_id,
+                "thread_id": thread_id,
+                "delegation_id": delegation_id,
+                "start_time": time.time(),
+            }, f)
+    except Exception as exc:
+        logger.debug("[sentinel] Failed to write sentinel: %s", exc)
+
+
+def _remove_sentinel(delegation_id: str) -> None:
+    """Remove sentinel file when delegation completes or is cancelled."""
+    try:
+        path = _sentinel_path(delegation_id)
+        if os.path.exists(path):
+            os.unlink(path)
+    except Exception as exc:
+        logger.debug("[sentinel] Failed to remove sentinel: %s", exc)
+
+
+def _cleanup_stale_sentinels() -> None:
+    """Scan sentinel directory and delete Telegram messages for stale (>30 min) entries.
+    
+    This handles the crash scenario: if Hermes dies while a timer is running,
+    the sentinel file remains. On next start, we find it and delete the
+    orphaned Telegram message so the chat stays clean.
+    """
+    global _CLEANUP_DONE
+    with _CLEANUP_LOCK:
+        if _CLEANUP_DONE:
+            return
+        _CLEANUP_DONE = True
+
+    if not os.path.isdir(_SENTINEL_DIR):
+        return
+
+    now = time.time()
+    cleaned = 0
+    for fname in os.listdir(_SENTINEL_DIR):
+        if not fname.endswith(".json"):
+            continue
+        path = os.path.join(_SENTINEL_DIR, fname)
+        try:
+            age = now - os.path.getmtime(path)
+            if age < _SENTINEL_MAX_AGE:
+                continue  # still within grace period
+
+            with open(path) as f:
+                data = json.load(f)
+
+            chat_id = data.get("chat_id")
+            message_id = data.get("message_id")
+            if chat_id and message_id:
+                _tg_call("deleteMessage", {
+                    "chat_id": chat_id,
+                    "message_id": message_id,
+                })
+                logger.info("[sentinel] Cleaned orphaned timer message %s in chat %s", message_id, chat_id)
+
+            os.unlink(path)
+            cleaned += 1
+        except Exception as exc:
+            logger.debug("[sentinel] Stale cleanup error for %s: %s", fname, exc)
+            # Remove corrupt files regardless
+            try:
+                os.unlink(path)
+            except Exception:
+                pass
+
+    if cleaned:
+        logger.info("[sentinel] Cleaned %d orphaned timer messages", cleaned)
+
+
 def _looks_like_telegram_chat_id(val: int) -> bool:
     """Rough check: Telegram chat IDs are typically 9-13 digit integers.
     Positive = user DM (9-10 digits). Negative = group/supergroup (13 digits)."""
@@ -459,6 +564,9 @@ class DelegationWatcher:
         with self._lock:
             self._active[delegation_id] = watch
 
+        # ── Sentinel-файл: страховка от «зависших» сообщений при краше ──
+        _write_sentinel(chat_id, message_id, delegation_id, thread_id)
+
         # Start background watcher thread (daemon = auto-kill on exit)
         watcher = threading.Thread(
             target=self._watcher_loop,
@@ -482,12 +590,18 @@ class DelegationWatcher:
             "message_id": watch["message_id"],
         })
 
+        # ── Удаляем sentinel — задачу завершена, страховка не нужна ──
+        _remove_sentinel(delegation_id)
+
         with self._lock:
             if delegation_id in self._active:
                 self._active[delegation_id]["status"] = "completed"
 
     def cancel(self, delegation_id: str) -> bool:
         """Cancel a running delegation — interrupt subagent, update message.
+
+        Changes the message text to show cancelled status instead of deleting it,
+        so the user sees visual feedback of the cancellation.
 
         Returns True if found and cancelled.
         """
@@ -506,11 +620,17 @@ class DelegationWatcher:
             except Exception as e:
                 logger.warning("Failed to interrupt subagent %s: %s", subagent_id, e)
 
-        # ── Удаляем сообщение с таймером ──
-        _tg_call("deleteMessage", {
+        # ── Меняем текст на «отменено», не удаляем — пользователь видит фидбек ──
+        _tg_call("editMessageText", {
             "chat_id": watch["chat_id"],
             "message_id": watch["message_id"],
+            "text": "❌ Задача отменена",
+            "parse_mode": "HTML",
+            "reply_markup": json.dumps({"inline_keyboard": []}),
         })
+
+        # ── Удаляем sentinel — задача отменена, страховка не нужна ──
+        _remove_sentinel(delegation_id)
 
         with self._lock:
             if delegation_id in self._active:
@@ -566,6 +686,8 @@ class DelegationWatcher:
         max_duration = 600  # 10 minutes max
         last_phrase_idx = -1
         last_text = ""
+        sentinel_heartbeat_interval = 10  # обновляем sentinel каждые 10с
+        _last_heartbeat = 0
 
         while True:
             elapsed = int(time.time() - start_time)
@@ -593,6 +715,7 @@ class DelegationWatcher:
                     "chat_id": chat_id,
                     "message_id": message_id,
                 })
+                _remove_sentinel(delegation_id)
                 with self._lock:
                     if delegation_id in self._active:
                         self._active[delegation_id]["status"] = "timeout"
@@ -616,6 +739,17 @@ class DelegationWatcher:
                 except Exception:
                     pass
 
+            # ── Sentinel heartbeat: обновляем mtime файла каждые 10с ──
+            now_t = time.time()
+            if now_t - _last_heartbeat >= sentinel_heartbeat_interval:
+                _last_heartbeat = now_t
+                try:
+                    path = _sentinel_path(delegation_id)
+                    if os.path.exists(path):
+                        os.utime(path, None)  # обновляем mtime
+                except Exception:
+                    pass
+
             time.sleep(3)
 
 
@@ -629,6 +763,8 @@ def get_watcher() -> DelegationWatcher:
     """Get or create the singleton DelegationWatcher."""
     global _watcher_instance
     if _watcher_instance is None:
+        # Clean up orphaned timer messages from previous crashes
+        _cleanup_stale_sentinels()
         _watcher_instance = DelegationWatcher()
     # Retry registration if not yet successful
     _register_cancel_handler()

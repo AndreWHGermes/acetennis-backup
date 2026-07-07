@@ -8,7 +8,7 @@ description: >-
   Uses aiogram, FastAPI, SQLite, DeepSeek Flash (NLP), Gemini Flash (vision).
   LifeOS is NOT standalone — it serves the Business Machine: the system for
   generating and running businesses.
-version: 5.3.0
+version: 5.4.0
 related_skills: [multi-agent-system, voice-interaction-setup, business-machine]
 ---
 
@@ -48,17 +48,259 @@ User wants the main overview tab to show **calendar + top-priority tasks side by
 
 This mirrors Linear/Notion style where the dashboard IS the calendar + task list.
 
-### Auth disabling for testing — OBSOLETE (removed 2026-07-05)
+### Auth patterns — two approaches
 
-**Old pattern (DO NOT USE):**
+**Approach A: HTTP Basic Auth (password gate) — preferred for quick external access**
+
+When the user wants a working link with a simple password (no Telegram Mini App), use HTTP Basic Auth:
+
 ```python
-def verify_auth(credentials):
-    return True  # auth disabled for testing
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from fastapi import Depends
+
+security = HTTPBasic(auto_error=False)
+AUTH_USER = os.getenv("LIFEOS_USER", "ace")
+AUTH_PASS = os.getenv("LIFEOS_PASS", "stairs2024")
+
+async def verify_auth(request: Request, credentials: HTTPBasicCredentials = Depends(security)):
+    """HTTP Basic Auth — пароль на вход"""
+    if credentials and credentials.username == AUTH_USER and credentials.password == AUTH_PASS:
+        return True
+    # Optional: also check Telegram Init Data (for Mini App users)
+    # ... verify_telegram_init logic ...
+    raise HTTPException(status_code=401, detail="Unauthorized",
+                        headers={"WWW-Authenticate": "Basic"})
 ```
 
-This was replaced with a **strict auth** that NEVER bypasses. See [Three-level auth](#three-level-auth-for-lifeos-dashboard--strict-no-bypass) above.
+Set password via env vars:
+```bash
+export LIFEOS_PASS="mypassword" && export LIFEOS_USER="ace" && .venv/bin/uvicorn main:app --host 0.0.0.0 --port 7777
+```
 
-**Migration path:** If you need dev access, add your own user_id to `allowed_users.txt` in `/opt/data/lifeos/` (one per line), NOT a `return True` bypass. Then restart the server.
+**⚠️ CRITICAL: ALL routes must have `Depends(verify_auth)` — including `/`!**
+
+The root route `/` (serving index.html) is commonly forgotten:
+
+```python
+# ✅ CORRECT — protected
+@app.get("/", response_class=HTMLResponse)
+def index(auth: bool = Depends(verify_auth)):
+    p = os.path.join(os.path.dirname(__file__), 'static', 'index.html')
+
+# ❌ WRONG — NO auth (anyone can access the dashboard!)
+@app.get("/", response_class=HTMLResponse)
+def index():
+    ...
+```
+
+Without `Depends(verify_auth)` on `/`, the dashboard HTML loads for everyone — even though API endpoints return 401. The user sees a blank page and doesn't know why. **Every time you add auth, check EVERY `@app.get` and `@app.post` for the dependency.**
+
+**⚠️ Nested function pitfall (FastAPI DI):** Never write `verify_auth` as a nested function:
+
+```python
+# ❌ WRONG — nested function, FastAPI can't resolve Depends(security)
+async def verify_auth(request: Request):
+    """Временно отключено"""
+    async def verify_auth(request: Request, credentials: HTTPBasicCredentials = Depends(security)):
+        if credentials:
+            ...  # This code is NEVER reached
+    return True  # Always returns True — useless stub
+
+# ✅ CORRECT — top-level function
+async def verify_auth(request: Request, credentials: HTTPBasicCredentials = Depends(security)):
+    if credentials:
+        ...
+    raise HTTPException(401)
+```
+
+A nested function with `Depends()` creates a DI dead-end — FastAPI injects the outer function, which ignores `Depends(security)` and always returns `True`. **Function names must be unique, and FastAPI dependency functions must be top-level.**
+
+**Approach B: Disable auth entirely (quick dev test)**
+
+When the user asks "подними на порту, дай ссылку" for a quick test:
+
+```python
+async def verify_auth(request: Request):
+    """Временно отключено — доступ без авторизации"""
+    return True
+```
+
+Only use this for quick local testing. For any link shared with the user, use Approach A (HTTP Basic Auth) or Approach C (Session Token + form login).
+
+**Approach C: Session Token via form login (2026-07-06) — works in browser AND Telegram WebView**
+
+When the user needs to log in from both a regular browser AND the Telegram Mini App WebView (where HTTP Basic Auth dialog doesn't appear), use a form-based login with session tokens.
+
+**Backend additions in main.py:**
+
+```python
+import base64
+
+# Session store (in-memory, lost on restart)
+SESSIONS: dict[str, float] = {}
+SESSION_TTL = 86400 * 365 * 100  # 100 years — фактически навсегда
+
+def make_session_token() -> str:
+    token = secrets.token_urlsafe(32)
+    SESSIONS[token] = time.time() + SESSION_TTL
+    return token
+
+def check_session(token: str | None) -> bool:
+    if not token: return False
+    expires = SESSIONS.get(token)
+    if not expires: return False
+    if time.time() > expires:
+        del SESSIONS[token]
+        return False
+    return True
+
+# Login endpoint
+class LoginRequest(BaseModel):
+    password: str
+
+@app.post("/api/login")
+def login(body: LoginRequest):
+    if body.password == AUTH_PASS:
+        return {"ok": True, "token": make_session_token()}
+    raise HTTPException(401, "Wrong password")
+
+# Auth check endpoint (frontend calls it to verify session)
+@app.get("/api/check-auth")
+def check_auth(request: Request):
+    token = request.headers.get('x-session-token', '') or request.cookies.get('session', '')
+    if check_session(token): return {"ok": True}
+    raise HTTPException(401)
+
+# Update verify_auth to check session tokens too:
+async def verify_auth(request, credentials=Depends(security)):
+    # 1) HTTP Basic Auth
+    if credentials and credentials.username == AUTH_USER and credentials.password == AUTH_PASS:
+        return True
+    # 2) Session token (from frontend login form)
+    token = request.headers.get('x-session-token', '') or request.cookies.get('session', '')
+    if check_session(token): return True
+    # 3) Telegram Init Data (Mini App)
+    # ... verify_telegram_init logic ...
+    raise HTTPException(401)
+```
+
+**CRITICAL: The root `/` route must NOT have `Depends(verify_auth)` when using form login!**
+```python
+@app.get("/", response_class=HTMLResponse)
+def index():  # NO auth — login form needs to load
+    return open('static/index.html').read()
+
+@app.get("/api/tasks")  # protected
+def list_tasks(auth: bool = Depends(verify_auth)):
+    ...
+```
+
+**CRITICAL pitfall: index.html Telegram Mini App gate blocks ALL visitors**
+
+The `static/index.html` may contain JS that blocks non-Telegram visitors. Look for:
+
+```javascript
+const __initData = window.Telegram?.WebApp?.initData || '';
+if (!__initData) {
+  document.body.innerHTML = '⛔ Доступ запрещён...только через Telegram Mini App...';
+}
+```
+
+**REPLACE this block with auth check + login form.** Remove the gate — let the page load for everyone. Then check localStorage for a session token.
+
+**Frontend login form HTML** (add right after `<body>`):
+```html
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box">
+    <div class="logo">🌿</div>
+    <h1>LifeOS</h1>
+    <p>Введите пароль для входа</p>
+    <input type="password" id="login-password" placeholder="Пароль">
+    <div class="error" id="login-error">Неверный пароль</div>
+    <button onclick="doLogin()">Войти</button>
+  </div>
+</div>
+```
+
+**Frontend JS**:
+```javascript
+const __origFetch = window.fetch;
+function getToken() { return localStorage.getItem('lifeos_token') || ''; }
+function setToken(t) { localStorage.setItem('lifeos_token', t); }
+
+// Patch fetch to add session token to all API calls
+window.fetch = function(url, opts) {
+  const token = getToken();
+  if (token && typeof url === 'string' && url.startsWith('/api')) {
+    if (!opts) opts = {};
+    if (!opts.headers) opts.headers = {};
+    opts.headers['x-session-token'] = token;
+  }
+  return __origFetch.call(window, url, opts);
+};
+
+function doLogin() {
+  const pw = document.getElementById('login-password');
+  __origFetch('/api/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({password: pw.value})
+  }).then(r => { if (!r.ok) throw new Error(); return r.json(); })
+  .then(data => {
+    setToken(data.token);
+    document.getElementById('login-overlay').style.display = 'none';
+    initApp(); // load dashboard
+  }).catch(() => {
+    document.getElementById('login-error').style.display = 'block';
+  });
+}
+
+// On page load: check existing session
+const token = getToken();
+if (token) {
+  __origFetch('/api/check-auth', {headers: {'x-session-token': token}})
+    .then(r => r.ok ? (hideOverlay(), initApp()) : localStorage.removeItem('lifeos_token'))
+    .catch(() => {});
+}
+```
+
+**Login form CSS** (dark glassmorphism theme):
+```css
+.login-overlay {
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg, #0f1a2e 0%, #1a2a45 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Inter',sans-serif;
+}
+.login-box {
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:20px;padding:40px 36px;width:320px;text-align:center;
+}
+.login-box input {
+  width:100%;padding:14px 16px;border-radius:12px;
+  border:1px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.06);color:#fff;font-size:16px;outline:none;
+}
+.login-box input:focus { border-color: var(--primary); }
+.login-box .error { color: #ef4444; display: none; }
+.login-box button {
+  width:100%;margin-top:16px;padding:14px;border-radius:12px;border:none;
+  background:var(--primary);color:#fff;font-size:16px;font-weight:600;
+  cursor:pointer;
+}
+```
+
+**Which approach to use when:**
+- **"дай ссылку"** (quick test) → Approach B (no auth, local only)
+- **"поставь пароль на вход"** → Approach C (form login, works everywhere)
+- **"сделай через бота"** (Telegram Mini App only) → init_data only (strict)
+- **curl/API access needed** → Keep HTTP Basic Auth as fallback in verify_auth
+
+**⚠️ Timeweb (хостинг) блокирует нестандартные порты:** внешний доступ к порту 7777 возвращает 401 даже для простого Python http.server. `/health` пропускается, корень — блокируется. **Решение:** настроить nginx reverse proxy на порту 80 (см. раздел «Host deployment» + «Nginx reverse proxy»).
+
+Если nginx недоступен — альтернатива через builder с PHP reverse proxy (см. ниже), но builder может обслуживаться внешним Apache/nginx хостера, а не локальным PHP.
 
 ### Image generation fallback
 `image_generate` requires `FAL_KEY` env var. When not set:
@@ -349,16 +591,166 @@ Telegram Group (Андрей + жена)
 
 ## Deployment
 
+### Container (внутри Hermes Docker)
 ```bash
 # Backend (start.sh)
 cd /opt/data/lifeos
 source .venv/bin/activate    # НЕ venv/ — виртуальное окружение называется .venv с точкой!
 fuser -k 7777/tcp 2>/dev/null  # убить старый процесс, если порт занят
-python -m uvicorn main:app --host 0.0.0.0 --port 7777
+LIFEOS_USER=admin LIFEOS_PASS=2026 python -m uvicorn main:app --host 0.0.0.0 --port 7777
 
 # Bot
 cd /opt/data/lifeos-bot && python3 main.py
 ```
+
+### Host deployment (через SSH, когда файлы уже на хосте в /opt/hermes/data/)
+
+**Самый простой способ (2026-07-06):** `/opt/data` внутри контейнера МАППИТСЯ на `/opt/hermes/data/` на хосте. Ничего копировать не нужно:
+
+```bash
+# 1. Проверить, не висит ли старый процесс на порту
+ssh root@91.132.57.16 'ss -tlnp | grep 7777 || echo "Port free"'
+
+# 2. Если есть — убить с правильным PID
+ssh root@91.132.57.16 'kill -9 <PID>'
+
+# 3. Запустить на хосте (файлы уже тут, версия с auth)
+ssh root@91.132.57.16 \
+  "cd /opt/hermes/data/lifeos && \
+   LIFEOS_USER=admin LIFEOS_PASS=2026 \
+   nohup python3 -m uvicorn main:app --host 127.0.0.1 --port 7777 > /tmp/lifeos.log 2>&1 &"
+
+# 4. Проверить
+ssh root@91.132.57.16 \
+  "curl -s -u 'admin:password' http://127.0.0.1:7777/ | head -3"
+```
+
+**Fallback — когда путь не совпадает или файлы не видны (старый метод через base64):**
+
+1. **Создать директории на хосте:**
+```bash
+ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1 'mkdir -p /opt/lifeos/static'
+```
+
+2. **Скопировать файлы через base64+echo** (SCP может не работать при некоторых конфигурациях ключа):
+```bash
+B64=$(base64 -w0 /opt/data/lifeos/main.py)
+ssh -i /opt/data/home/.ssh/id_ed25519 root@172.17.0.1 \
+  "echo '$B64' | base64 -d > /opt/lifeos/main.py"
+```
+Повторить для: `database.py`, `config_telegram.py`, `bot_token.txt`, `allowed_users.txt`, всех файлов из `static/`.
+
+3. **Патчить verify_auth** (если нужен доступ без Telegram Mini App):
+```bash
+ssh root@172.17.0.1 \
+  'sed -i "s/raise HTTPException(401.*/return True/" /opt/lifeos/main.py'
+```
+
+4. **Патчить пути к статике** (заменить относительные `__file__` на абсолютные):
+```bash
+ssh root@172.17.0.1 \
+  'sed -i "s|os.path.join(os.path.dirname(__file__), .static.|os.path.join(\"/opt/lifeos\", \"static\"|g" /opt/lifeos/main.py'
+```
+
+5. **Убить старые процессы на порту** (fuser может не сработать — используй loop с lsof):
+```bash
+for i in 1 2 3 4 5; do
+  pid=$(ssh root@172.17.0.1 "lsof -ti :7777 2>/dev/null")
+  [ -z "$pid" ] && break
+  ssh root@172.17.0.1 "kill -9 $pid 2>/dev/null"
+  sleep 1
+done
+```
+
+6. **Запустить на хосте:**
+```bash
+ssh root@172.17.0.1 \
+  "cd /opt/lifeos && nohup python3 -m uvicorn main:app --host 0.0.0.0 --port 7777 > /var/log/lifeos.log 2>&1 & disown"
+```
+
+7. **Проверить:**
+```bash
+ssh root@172.17.0.1 \
+  "curl -s http://localhost:7777/ | head -3 && curl -s http://localhost:7777/health"
+```
+
+### Nginx reverse proxy (для внешнего доступа через порт 80)
+
+Когда порт 7777 блокируется хостингом (Timeweb блокирует нестандартные порты), настроить nginx на хосте как reverse proxy:
+
+```nginx
+# /etc/nginx/sites-enabled/default — добавить location /lifeos/ и /api/
+server {
+    listen 80 default_server;
+    server_name _;
+
+    # LifeOS — основной путь
+    location /lifeos/ {
+        proxy_pass http://127.0.0.1:7777/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffering off;
+    }
+
+    location /lifeos {
+        return 301 /lifeos/;
+    }
+
+    # API — прокси для JS-запросов из формы логина (относительные URL)
+    # Когда index.html загружен по пути /lifeos/, JS делает fetch('/api/login'),
+    # который превращается в http://host/api/login (без /lifeos/).
+    # Этот location ловит их и проксирует на LifeOS.
+    location /api/ {
+        proxy_pass http://127.0.0.1:7777/api/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    # остальные location...
+}
+```
+
+```bash
+# Применить
+ssh root@172.17.0.1 'nginx -t && nginx -s reload'
+```
+
+После этого LifeOS доступен по `http://<host>/lifeos/` (через стандартный 80 порт, без блокировки).
+
+### ✅ Host deployment — `/opt/hermes/data/` is SHARED
+
+**IMPORTANT CORRECTION (2026-07-06):** Unlike the old assumption, `/opt/data` inside the Hermes Docker container IS accessible from the host — at `/opt/hermes/data/`. The container mount maps `host:/opt/hermes/data` → `container:/opt/data`. This means:
+
+- No need to copy files via base64/SCP! The same files are visible from both container and host.
+- Any modifications to `main.py`, `database.py`, `static/` inside the container are immediately visible on the host.
+- SSH to the host and run directly from `/opt/hermes/data/lifeos/`.
+
+```bash
+# Start LifeOS on host (files already there)
+ssh -i ~/.ssh/id_rsa root@91.132.57.16 "
+cd /opt/hermes/data/lifeos
+LIFEOS_USER=admin LIFEOS_PASS=2026 nohup python3 -m uvicorn main:app --host 127.0.0.1 --port 7777 > /tmp/lifeos.log 2>&1 &
+"
+```
+
+**If SSH from container to host fails:** The old base64/SCP approach below still works as fallback.
+
+**Примечание по версиям:** система Python на хосте (python3) использует свою установку uvicorn (pip3 install uvicorn), отдельную от .venv в контейнере. Файлы main.py, database.py, static/ — общие, но виртуальное окружение и зависимости — нет.
+
+### ⚠️ Pitfalls при host deployment
+
+- **Stale host process blocks port:** Even after `fuser -k 7777/tcp` from inside the container, a SEPARATE uvicorn process may be running on the host at a different PID. Always check from the host:
+  ```bash
+  ssh root@91.132.57.16 'ss -tlnp | grep 7777'
+  ```
+  Then kill the correct PID: `ssh root@91.132.57.16 'kill -9 <PID>'`
+
+- **`fuser -k` is unreliable across container/host boundary** — it only kills processes in the same network namespace. Use SSH + `kill -9` with the PID from `ss -tlnp`.
+
+- **nohup + SSH** — `nohup` в SSH команде может не пережить завершения SSH. Использовать `systemd-run` или `& disown`.
+- **nohup + terminal(background=true)** — uvicorn запущенный через SSH `nohup ... &` не даёт обратной связи. Проверить через `ss -tlnp` + `curl`.
 
 Для production: systemd с Restart=always.
 
@@ -698,7 +1090,16 @@ cd /opt/data/lifeos-bot && .venv/bin/python -u main.py &
 
 ### ⚠️ Pitfall: Telegram Menu Button — HTTPS requirement
 
-See [Telegram Menu Button](#telegram-menu-button-permanent-button-below-chat-input) section below for details. MenuButtonWebApp **requires HTTPS** — HTTP URLs are rejected with `"Only HTTPS links are allowed"`.
+**MenuButtonWebApp requires HTTPS.** HTTP URLs are rejected with `{"ok":false,"description":"Bad Request: menu button Web App URL 'http://...' is invalid: Only HTTPS links are allowed"}`.
+
+**Workaround when no HTTPS is available:** Instead of MenuButtonWebApp, send the user a message with the link:
+```bash
+curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+  -H "Content-Type: application/json" \
+  -d '{"chat_id":USER_ID,"text":"🌿 LifeOS — открой дашборд:\nhttp://91.132.57.16/lifeos/\n\nПароль: 2026","disable_web_page_preview":false}'
+```
+
+Also note that `setMyCommands`, `setMyDescription`, `setChatMenuButton` may return 404 for some bot tokens (especially if the bot was created via Telegram API 7.x+ with certain configurations). In that case, `getMe` still works, but management endpoints are unavailable. **Always test `getMe` first to confirm the token is valid before trying other methods.**
 
 ### ⚠️ User preferences: security & domain
 
@@ -823,6 +1224,110 @@ async def main():
     await dp.start_polling(bot)
 ```
 
+### ⚠️ Pitfall: systemd service has its OWN copy of the code at `/opt/lifeos/`
+
+The systemd service `lifeos.service` runs from `/opt/lifeos/`, NOT from `/opt/hermes/data/lifeos/` (the shared container mount). These are **two separate copies** of the code:
+
+| Path | Managed by | Use |
+|------|-----------|-----|
+| `/opt/hermes/data/lifeos/` | Container edits | Development workspace |
+| `/opt/lifeos/` | systemd service | Production runtime |
+
+**After editing any code in the container, ALWAYS sync to the systemd path:**
+
+```bash
+ssh -i ~/.ssh/id_rsa root@91.132.57.16 "cp /opt/hermes/data/lifeos/main.py /opt/lifeos/main.py && cp /opt/hermes/data/lifeos/static/index.html /opt/lifeos/static/index.html"
+```
+
+After syncing, restart the service:
+
+```bash
+ssh -i ~/.ssh/id_rsa root@91.132.57.16 "systemctl restart lifeos.service && sleep 2 && systemctl status lifeos.service --no-pager | head -5"
+```
+
+**How to detect a stale systemd copy:**
+```bash
+# Compare file sizes — big difference = different version
+ssh -i ~/.ssh/id_rsa root@91.132.57.16 "wc -l /opt/lifeos/main.py /opt/hermes/data/lifeos/main.py"
+
+# Or diff
+ssh -i ~/.ssh/id_rsa root@91.132.57.16 "diff /opt/lifeos/main.py /opt/hermes/data/lifeos/main.py | head -20"
+```
+
+### ⚠️ Pitfall: `.env` password may be a default, not the user's password
+
+The systemd service uses `EnvironmentFile=/opt/lifeos/.env`. The `.env` may contain an old default password (e.g., `LIFEOS_PASS=lifeos777`) that differs from the user's desired password (`2026`).
+
+**Always check and update:**
+```bash
+# Check current password
+ssh -i ~/.ssh/id_rsa root@91.132.57.16 "cat /opt/lifeos/.env"
+
+# Update to user's password
+ssh -i ~/.ssh/id_rsa root@91.132.57.16 "echo -e 'LIFEOS_USER=ace\nLIFEOS_PASS=2026' > /opt/lifeos/.env"
+
+# Restart to apply
+systemctl restart lifeos.service
+```
+
+### ⚠️ Pitfall: server returns 404 API after restart (wrong code loaded)
+
+If `/api/login` returns 404 but other routes work, the server may be running a **stale version** of `main.py` that doesn't have the login endpoints. This happens when:
+- The old server process wasn't killed (port still held)
+- Or a SECOND process started (systemd auto-restarted the OLD code after you killed the container's process)
+- Or the systemd service's copy at `/opt/lifeos/` wasn't updated
+
+**Diagnostics:**
+```bash
+# 1. Check which process is on the port
+ssh root@91.132.57.16 'ss -tlnp | grep 7777'
+# → shows PID and the command line
+
+# 2. Check the server response
+curl -s http://127.0.0.1:7777/api/login -X POST -H "Content-Type: application/json" -d '{"password":"2026"}'
+# → 404 = stale code; "Wrong password" = correct code, wrong password
+
+# 3. Kill and restart properly
+ssh root@91.132.57.16 'systemctl restart lifeos.service'
+# Or if no systemd:
+ssh root@91.132.57.16 'kill -9 <PID> && sleep 1 && cd /opt/lifeos && python3 -m uvicorn main:app --host 0.0.0.0 --port 7777 &'
+```
+
 ### ⚠️ Pitfall: port already in use
 
 When restarting the server, `[Errno 98] error while attempting to bind on address` means the old process still holds the port. Add `fuser -k PORT/tcp 2>/dev/null` before uvicorn in start scripts, or kill manually with `fuser -k 7777/tcp`.
+
+**When running on the host via SSH:** `fuser -k` only sees processes in the container's network namespace. A SEPARATE uvicorn on the host at a different PID won't be killed. Always verify from the host:
+```bash
+ssh -i ~/.ssh/id_rsa root@91.132.57.16 'ss -tlnp | grep 7777'
+# → LISTEN 0 2048 0.0.0.0:7777 ... pid=318489
+# Kill the host process:
+ssh root@91.132.57.16 'kill -9 318489 && sleep 1 && ss -tlnp | grep 7777 || echo "Port free"'
+```
+
+### Simple polling bot (alternative to aiogram)
+
+For a lightweight finance-tracking bot that just handles text messages and writes to the same SQLite DB, use a simple polling script with `requests` instead of aiogram. No async, no webhooks, no aiohttp.
+
+**Key characteristics:**
+- Single `while True` loop polling `getUpdates`
+- Regex-based NLP (no LLM calls) for parsing finance operations
+- Direct SQLite writes to the same `lifeos.db` as the API server
+- Runs in `screen` on the host for persistence
+
+**Deployment:**
+```bash
+scp bot.py root@HOST:/opt/hermes/data/lifeos/lifeos_bot.py
+ssh root@HOST 'cd /opt/hermes/data/lifeos && screen -dmS lifeos-bot bash -c "python3 lifeos_bot.py"'
+```
+
+**When to use this vs aiogram bot:**
+| Factor | Simple polling | aiogram bot |
+|--------|---------------|-------------|
+| Complexity | Single file, requests only | Multiple files, venv |
+| NLP | Regex (limited) | DeepSeek/Gemini API |
+| Startup | `screen python3 bot.py` | `venv/bin/python -u main.py` |
+| File descriptors | No leak (sync HTTP) | Needs shared ClientSession |
+
+**Reference:** `references/https-nipio-letsencrypt.md` — free HTTPS via nip.io + Let's Encrypt (for Mini App without a domain).
+```

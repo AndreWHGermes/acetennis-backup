@@ -1,0 +1,502 @@
+{
+  "_vault": {
+    "version": "1.0",
+    "created": "2026-06-06T20:18:44.357615+00:00",
+    "updated": "2026-07-06T07:18:56.019625+00:00",
+    "note": "Сейф — единое хранилище секретов. Никогда не читать напрямую агентам."
+  },
+  "_audit": [],
+  "keys": {
+    "ea01": {
+      "value": "value=sk-gJKl8fcLcO3aSDSNEYQXcb5JxsRo7DLIDtoAmuj9r5jBo4GP",
+      "owner": "andrey",
+      "meta": {
+        "description": "EastAI GPT-4o ключ",
+        "type": "api_key",
+        "provider": "eastai",
+        "projects": [
+          "hermes-agent"
+        ],
+        "created_by": "Андрей",
+        "created_at": "2026-06-06T20:19:15.516685+00:00",
+        "updated_at": "2026-06-11T05:21:29.904092+00:00",
+        "comment": "Ключ 51 символ, нужно передать заново через 🔑 ea01=..."
+      },
+      "status": "active",
+      "status_history": [
+        {
+          "status": "inactive",
+          "date": "2026-06-06T20:19:15.516685+00:00",
+          "note": "Статус изменён на inactive"
+        },
+        {
+          "status": "active",
+          "date": "2026-06-06T20:19:30.485621+00:00",
+          "note": "Статус изменён на active"
+        }
+      ]
+    },
+    "tg_main": {
+      "value": "8751647587:***",
+      "meta": {
+        "description": "@GermesMCP_bot — основной бот Hermes Оркестратор. Общение с Hermes",
+        "type": "bot_token",
+        "provider": "telegram",
+        "projects": [
+          "hermes-agent"
+        ],
+        "created_by": "Андрей",
+        "created_at": "2026-06-06T20:19:30.476099+00:00",
+        "updated_at": "2026-06-06T20:25:34.741290+00:00",
+        "comment": "Основной бот Telegram для Hermes. Создан Андреем. Активен, используется."
+      },
+      "status": "active",
+      "status_history": [
+        {
+          "status": "inactive",
+          "date": "2026-06-06T20:19:30.476099+00:00",
+          "note": "Статус изменён на inactive"
+        },
+        {
+          "status": "active",
+          "date": "2026-06-06T20:25:34.741290+00:00",
+          "note": "Статус изменён на active"
+        }
+      ],
+      "owner": "andrey"
+    },
+    "tg_voice": {
+      "value": "PLACEHOLDER_VOICE_BOT",
+      "meta": {
+        "description": "@hermvois_bot — голосовой бот для Hermes Voice App",
+        "type": "bot_token",
+        "provider": "telegram",
+        "projects": [
+          "hermes-voice-app"
+        ],
+        "created_by": "Андрей",
+        "created_at": "2026-06-06T20:19:30.478921+00:00",
+        "updated_at": "2026-06-06T20:19:30.478921+00:00",
+        "comment": "Токен: 8887199277:..., статус неизвестен"
+      },
+      "status": "inactive",
+      "owner": "andrey"
+    },
+    "server_root": {
+      "value": "PLACEHOLDER_ROOT_PWD",
+      "meta": {
+        "description": "root доступ к серверу 91.132.57.16 (acetennis.ru)",
+        "type": "password",
+        "provider": "ssh",
+        "projects": [
+          "infrastructure"
+        ],
+        "created_by": "Андрей",
+        "created_at": "2026-06-06T20:19:30.480732+00:00",
+        "updated_at": "2026-06-06T20:19:30.480732+00:00",
+        "comment": "IP: 91.132.57.16, логин: root"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "ds01": {
+      "value": "sk-49eba07c7cc541fe9c6514e3a12401b1",
+      "owner": "fedor",
+      "meta": {
+        "description": "DeepSeek API key (основной LLM + Cloud Code)",
+        "type": "api",
+        "provider": "deepseek",
+        "projects": [
+          "all",
+          "cloud-code"
+        ],
+        "created_by": "fedor",
+        "created_at": "2026-06-06T20:19:30.481951+00:00",
+        "updated_at": "2026-06-19T23:31:51.521637+00:00",
+        "comment": "Починен 19.06.2026 — полный ключ 35 символов"
+      },
+      "status": "active",
+      "status_history": []
+    },
+    "gh01": {
+      "value": "ghp_Jm...jX2I",
+      "meta": {
+        "description": "GitHub Personal Access Token — доступ к репозиториям AndrewWHGermes",
+        "type": "api_key",
+        "provider": "github",
+        "projects": [
+          "hermes-voice-app",
+          "stair-bot",
+          "hermes-agent"
+        ],
+        "created_by": "Андрей",
+        "created_at": "2026-06-07",
+        "scopes": "repo, workflow",
+        "expiration": "no_expiration"
+      }
+    },
+    "tg_office": {
+      "value": "8745439816:***",
+      "meta": {
+        "description": "@GermesVizar_bot — офисный бот для супергруппы Hermes Office. Параллельная обработка.",
+        "type": "bot_token",
+        "provider": "telegram",
+        "projects": [
+          "hermes-office"
+        ],
+        "created_by": "Андрей",
+        "created_at": "2026-06-09T11:07:24.100572+00:00",
+        "updated_at": "2026-06-09T11:09:50.137956+00:00",
+        "comment": "Токен активен."
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "td00": {
+      "value": "type=api_key",
+      "owner": "unknown",
+      "meta": {
+        "description": "",
+        "type": "generic",
+        "provider": "",
+        "projects": [],
+        "created_by": "unknown",
+        "created_at": "2026-06-11T06:24:05.190373+00:00",
+        "updated_at": "2026-06-11T06:24:05.190373+00:00",
+        "comment": ""
+      },
+      "status": "active",
+      "status_history": [
+        {
+          "status": "active",
+          "date": "2026-06-11T06:24:05.190373+00:00",
+          "note": "Статус изменён на active"
+        }
+      ]
+    },
+    "td01": {
+      "value": "type=api_key",
+      "owner": "unknown",
+      "meta": {
+        "description": "",
+        "type": "generic",
+        "provider": "",
+        "projects": [],
+        "created_by": "unknown",
+        "created_at": "2026-06-11T06:24:10.136787+00:00",
+        "updated_at": "2026-06-11T06:24:10.136787+00:00",
+        "comment": ""
+      },
+      "status": "active",
+      "status_history": [
+        {
+          "status": "active",
+          "date": "2026-06-11T06:24:10.136787+00:00",
+          "note": "Статус изменён на active"
+        }
+      ]
+    },
+    "td02": {
+      "value": "type=api_key",
+      "owner": "unknown",
+      "meta": {
+        "description": "",
+        "type": "generic",
+        "provider": "",
+        "projects": [],
+        "created_by": "unknown",
+        "created_at": "2026-06-11T06:24:10.215477+00:00",
+        "updated_at": "2026-06-11T06:24:10.215477+00:00",
+        "comment": ""
+      },
+      "status": "active",
+      "status_history": [
+        {
+          "status": "active",
+          "date": "2026-06-11T06:24:10.215477+00:00",
+          "note": "Статус изменён на active"
+        }
+      ]
+    },
+    "td03": {
+      "value": "type=api_key",
+      "owner": "unknown",
+      "meta": {
+        "description": "",
+        "type": "generic",
+        "provider": "",
+        "projects": [],
+        "created_by": "unknown",
+        "created_at": "2026-06-11T06:24:10.286984+00:00",
+        "updated_at": "2026-06-11T06:24:10.286984+00:00",
+        "comment": ""
+      },
+      "status": "active",
+      "status_history": [
+        {
+          "status": "active",
+          "date": "2026-06-11T06:24:10.286984+00:00",
+          "note": "Статус изменён на active"
+        }
+      ]
+    },
+    "td04": {
+      "value": "type=api_key",
+      "owner": "unknown",
+      "meta": {
+        "description": "",
+        "type": "generic",
+        "provider": "",
+        "projects": [],
+        "created_by": "unknown",
+        "created_at": "2026-06-11T06:24:10.356363+00:00",
+        "updated_at": "2026-06-11T06:24:10.356363+00:00",
+        "comment": ""
+      },
+      "status": "active",
+      "status_history": [
+        {
+          "status": "active",
+          "date": "2026-06-11T06:24:10.356363+00:00",
+          "note": "Статус изменён на active"
+        }
+      ]
+    },
+    "td05": {
+      "value": "type=api_key",
+      "owner": "unknown",
+      "meta": {
+        "description": "",
+        "type": "generic",
+        "provider": "",
+        "projects": [],
+        "created_by": "unknown",
+        "created_at": "2026-06-11T06:24:10.430603+00:00",
+        "updated_at": "2026-06-11T06:24:10.430603+00:00",
+        "comment": ""
+      },
+      "status": "active",
+      "status_history": [
+        {
+          "status": "active",
+          "date": "2026-06-11T06:24:10.430603+00:00",
+          "note": "Статус изменён на active"
+        }
+      ]
+    },
+    "td06": {
+      "value": "type=api_key",
+      "owner": "unknown",
+      "meta": {
+        "description": "",
+        "type": "generic",
+        "provider": "",
+        "projects": [],
+        "created_by": "unknown",
+        "created_at": "2026-06-11T06:24:10.498001+00:00",
+        "updated_at": "2026-06-11T06:24:10.498001+00:00",
+        "comment": ""
+      },
+      "status": "active",
+      "status_history": [
+        {
+          "status": "active",
+          "date": "2026-06-11T06:24:10.498001+00:00",
+          "note": "Статус изменён на active"
+        }
+      ]
+    },
+    "wb_account_1": {
+      "value": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYwMzAydjEiLCJ0eXAiOiJKV1QifQ.eyJhY2MiOjMsImVudCI6MSwiZXhwIjoxNzk5MDI5MDkwLCJmb3IiOiJzZWxmIiwiaWQiOiIwMTlmMzJhNC1kMjBhLTdhYmUtYTgxNC00Y2FiOTc0MzkwOGUiLCJpaWQiOjMzMTA2NTk0LCJvaWQiOjQzMDAwNjMsInMiOjMzMjYsInNpZCI6IjQ4MTBiNDBjLWEzMmEtNDFjYy1iZGFiLTk5ZWUxZWUzOGNkMyIsInQiOmZhbHNlLCJ1aWQiOjMzMTA2NTk0fQ.YyPLUfFTUrQIR3GIl9BFB_v7J_3y56Sg9Fx2Kgbt0G_n39VdJKVmjo8eBhSittbJzxkGDyYxeKyAP_BjR_7HIg",
+      "meta": {
+        "description": "Wildberries — Аймо (ООО)",
+        "type": "api_key",
+        "provider": "wildberries",
+        "projects": [
+          "bormostats"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-05T17:04:45.701598+00:00",
+        "updated_at": "2026-07-05T17:04:45.701598+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "wb_account_2": {
+      "value": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYwMzAydjEiLCJ0eXAiOiJKV1QifQ.eyJhY2MiOjMsImVudCI6MSwiZXhwIjoxNzk5MDM3MjgxLCJmb3IiOiJzZWxmIiwiaWQiOiIwMTlmMzMyMS1jZjQ4LTc0YTYtOWQ4Yi01ZmNjMGE4ODI1M2EiLCJpaWQiOjI1NzcxOTI2LCJvaWQiOjQyNDkyNiwicyI6ODE2NjIsInNpZCI6IjM3MjE0Njc3LTQ5ZDktNDYwZS1hM2FmLTVhODcwOGFjYTEzYyIsInQiOmZhbHNlLCJ1aWQiOjI1NzcxOTI2fQ.G0N8WZSApHfmwnu4eIez0wCvSxpW8J2Y8z8HJTuB9yUnLB166ZQSz-i-8k9m7Zmt4D8rwoX4c1mF2ucceQSNrQ",
+      "meta": {
+        "description": "Wildberries — ИП Вишня",
+        "type": "api_key",
+        "provider": "wildberries",
+        "projects": [
+          "bormostats"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-05T17:04:45.704418+00:00",
+        "updated_at": "2026-07-05T17:04:45.704418+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "wb_aimo": {
+      "value": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYwMzAydjEiLCJ0eXAiOiJKV1QifQ.eyJhY2MiOjMsImVudCI6MSwiZXhwIjoxNzk5MDI5MDkwLCJmb3IiOiJzZWxmIiwiaWQiOiIwMTlmMzJhNC1kMjBhLTdhYmUtYTgxNC00Y2FiOTc0MzkwOGUiLCJpaWQiOjMzMTA2NTk0LCJvaWQiOjQzMDAwNjMsInMiOjMzMjYsInNpZCI6IjQ4MTBiNDBjLWEzMmEtNDFjYy1iZGFiLTk5ZWUxZWUzOGNkMyIsInQiOmZhbHNlLCJ1aWQiOjMzMTA2NTk0fQ.YyPLUfFTUrQIR3GIl9BFB_v7J_3y56Sg9Fx2Kgbt0G_n39VdJKVmjo8eBhSittbJzxkGDyYxeKyAP_BjR_7HIg",
+      "meta": {
+        "description": "Wildberries — ООО Аймо (статистика)",
+        "type": "api_key",
+        "provider": "wildberries",
+        "projects": [
+          "bormostats"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-06T07:18:13.983578+00:00",
+        "updated_at": "2026-07-06T07:18:13.983578+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "wb_ip": {
+      "value": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYwMzAydjEiLCJ0eXAiOiJKV1QifQ.eyJhY2MiOjMsImVudCI6MSwiZXhwIjoxNzk5MDM3MjgxLCJmb3IiOiJzZWxmIiwiaWQiOiIwMTlmMzMyMS1jZjQ4LTc0YTYtOWQ4Yi01ZmNjMGE4ODI1M2EiLCJpaWQiOjI1NzcxOTI2LCJvaWQiOjQyNDkyNiwicyI6ODE2NjIsInNpZCI6IjM3MjE0Njc3LTQ5ZDktNDYwZS1hM2FmLTVhODcwOGFjYTEzYyIsInQiOmZhbHNlLCJ1aWQiOjI1NzcxOTI2fQ.G0N8WZSApHfmwnu4eIez0wCvSxpW8J2Y8z8HJTuB9yUnLB166ZQSz-i-8k9m7Zmt4D8rwoX4c1mF2ucceQSNrQ",
+      "meta": {
+        "description": "Wildberries — ИП Вишня (статистика)",
+        "type": "api_key",
+        "provider": "wildberries",
+        "projects": [
+          "bormostats"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-06T07:18:14.008236+00:00",
+        "updated_at": "2026-07-06T07:18:14.008236+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "ozon_aimo_cid": {
+      "value": "2404214",
+      "meta": {
+        "description": "Ozon — ООО Аймо Client ID",
+        "type": "client_id",
+        "provider": "ozon",
+        "projects": [
+          "bormostats"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-06T07:18:55.994359+00:00",
+        "updated_at": "2026-07-06T07:18:55.994359+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "ozon_aimo_key": {
+      "value": "4d7b1377-3a51-4f08-83ac-2d872976ddb8",
+      "meta": {
+        "description": "Ozon — ООО Аймо API Key",
+        "type": "api_key",
+        "provider": "ozon",
+        "projects": [
+          "bormostats"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-06T07:18:55.996899+00:00",
+        "updated_at": "2026-07-06T07:18:55.996899+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "ozon_ip_cid": {
+      "value": "4413392",
+      "meta": {
+        "description": "Ozon — ИП Вишня Client ID",
+        "type": "client_id",
+        "provider": "ozon",
+        "projects": [
+          "bormostats"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-06T07:18:55.999186+00:00",
+        "updated_at": "2026-07-06T07:18:55.999186+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "ozon_ip_key": {
+      "value": "1c474686-7675-42bf-bd2e-3c76a2817f02",
+      "meta": {
+        "description": "Ozon — ИП Вишня API Key",
+        "type": "api_key",
+        "provider": "ozon",
+        "projects": [
+          "bormostats"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-06T07:18:56.002980+00:00",
+        "updated_at": "2026-07-06T07:18:56.002980+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "ozon_aimo_perf_cid": {
+      "value": "94624668",
+      "meta": {
+        "description": "Ozon — ООО Аймо Performance API Client ID",
+        "type": "client_id",
+        "provider": "ozon",
+        "projects": [
+          "bormostats"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-06T07:18:56.005980+00:00",
+        "updated_at": "2026-07-06T07:18:56.005980+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "ozon_aimo_perf_key": {
+      "value": "eSrVloyAvm8oVVAgAZWtz_ja9uGMR8LTyHdgPXL4T2jIXXZ3-zGEMj_VXWDafY63Qb5YCNPn7gVx1d2d1w",
+      "meta": {
+        "description": "Ozon — ООО Аймо Performance API Key",
+        "type": "api_key",
+        "provider": "ozon",
+        "projects": [
+          "bormostats"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-06T07:18:56.008303+00:00",
+        "updated_at": "2026-07-06T07:18:56.008303+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "ozon_ip_perf_cid": {
+      "value": "96511273",
+      "meta": {
+        "description": "Ozon — ИП Вишня Performance API Client ID",
+        "type": "client_id",
+        "provider": "ozon",
+        "projects": [
+          "bormostats"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-06T07:18:56.010560+00:00",
+        "updated_at": "2026-07-06T07:18:56.010560+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "ozon_ip_perf_key": {
+      "value": "mEqfhTJFKT05hFqZIouJM1B4PriNu2Hw8Wy2AVO53Vl--nM0nloV3YGdRhTEcLgv-71xcIPinMJuN64Ltw",
+      "meta": {
+        "description": "Ozon — ИП Вишня Performance API Key",
+        "type": "api_key",
+        "provider": "ozon",
+        "projects": [
+          "bormostats"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-06T07:18:56.019625+00:00",
+        "updated_at": "2026-07-06T07:18:56.019625+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    }
+  }
+}

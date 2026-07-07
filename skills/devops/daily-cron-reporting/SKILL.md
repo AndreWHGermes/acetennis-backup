@@ -51,7 +51,12 @@ Key observations from the schema:
 curl -s "https://www.cbr-xml-daily.ru/daily_json.js" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['Valute']['USD']['Value'])"
 ```
 
-Fallback: `⸺` if unavailable.
+Fallback (when cbr-xml-daily.ru is unreachable):
+```bash
+curl -s "https://open.er-api.com/v6/latest/USD" | python3 -c "import sys,json; d=json.load(sys.stdin); r=d.get('rates',{}).get('RUB','?'); print(r)"
+```
+
+If both fail: `⸺` if unavailable.
 
 ### 3. Get disk details
 
@@ -161,20 +166,7 @@ curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
 - The `.env` file contains `TELEGRAM_BOT_TOKEN` — source it with `source /opt/data/.env` first.
 - Find the target chat_id in `TELEGRAM_ALLOWED_USER_IDS` or `TELEGRAM_HOME_CHANNEL` env vars.
 
-**3. Create Learning Tasks for degraded agents**
-
-For each problematic agent from the audit, create a Learning Task:
-```python
-import importlib.util, sys
-spec = importlib.util.spec_from_file_location('lt', '/opt/data/tools/learning-task.py')
-lt = importlib.util.module_from_spec(spec)
-sys.modules['lt'] = lt
-spec.loader.exec_module(lt)
-lt.create('agent-id', 'Причина снижения качества', 'Действие по обучению', 'weekly-audit')
-```
-- Tasks are stored in `/opt/data/state/learning_tasks.json`
-- List tasks: `lt.list_tasks()`
-- **Known issue**: Running `python3 tools/learning-task.py create ...` via terminal() may produce no stdout output and silently fail. Use the importlib approach above instead.
+**3. Create Learning Tasks for degraded agents**\n\nFor each problematic agent from the audit, create a Learning Task:\n```python\nimport importlib.util, sys\nspec = importlib.util.spec_from_file_location('lt', '/opt/data/tools/learning-task.py')\nlt = importlib.util.module_from_spec(spec)\nsys.modules['lt'] = lt\nspec.loader.exec_module(lt)\nlt.create('agent-id', 'Причина снижения качества', 'Действие по обучению', 'weekly-audit')\n```\n- Tasks are stored in `/opt/data/state/learning_tasks.json`\n- List tasks: `lt.list_tasks()`\n- **Known issue**: Running `python3 tools/learning-task.py create ...` via terminal() may produce no stdout output and silently fail. Use the importlib approach above instead.\n\n**⚠️ Critical: Check existing LTs before creating new ones.**\nRead `/opt/data/state/learning_tasks.json` first. If tasks for the same agents already exist with `status: "open"`, do NOT create duplicates. Instead:\n- Report that LTs already exist and are still open\n- Suggest closing stale LTs if the quality issue has been resolved, or escalating if it hasn't\n- The previous audit (e.g. 29.06) may have already created LTs that are still pending
 
 **4. Check Golden Library and suggest Scout**
 
@@ -192,8 +184,13 @@ If 3+ directories are empty, suggest Scout start populating them. Check if Scout
 
 | Pitfall | Workaround |
 |---------|------------|
-| **MTProto session stale** | Don't attempt to re-auth — use Bot API (`curl + .env`). MTProto requires user interaction for auth. |
-| **learning-task.py CLI produces no output** | Use importlib approach (see Step 3 above). The `__main__` guard works but terminal() doesn't capture its stdout reliably. |
+| **MTProto session stale** | Don't attempt to re-auth — use Bot API via Python `requests.post` reading `.env` directly. MTProto requires user interaction. The shell-based `source /opt/data/.env` + `curl` approach has token masking issues (Hermes masks tokens in terminal output). Better: write a small Python script that opens `.env`, extracts `TELEGRAM_BOT_TOKEN=...` via string split, and calls `requests.post(url, json=payload)`. See `references/telegram-bot-delivery.md` for a ready-to-use template. |
+| **Bot token masked in terminal output** | Hermes security layer masks `875164...zRAg` in both `grep` and Python print. Don't rely on echoing the token — just use it programmatically. The actual value is the full 46-char token (`bot_id:AAH...hash`). |
+| **`TELEGRAM_BOT_TOKEN` line may be masked in .env** | Even `.env` shows `875164...zRAg` on terminal grep. Python `open('/opt/data/.env').read()` reads the real token. Use that in scripts; ignore what terminal echoes. |
+| **Bot API user for delivery** | Andrey's chat_id: `399924132`. Bot: `@GermesMCP_bot` (id: `8751647587`). |
+| **learning-task.py CLI produces no output** | Use importlib approach (see Step 3 above). The `__main__` guard works but terminal() doesn't capture its stdout reliably. Also check `/opt/data/state/learning_tasks.json` directly to confirm. |
+| **Existing LTs not checked before creating new ones** | Always read `learning_tasks.json` first. If open LTs exist for the same agents, don't create duplicates — report them as still pending. |
+| **Bot token masked in terminal** | Don't rely on echoing the token for debugging — use Python's `open().read()` which gets the real value. See `references/telegram-bot-delivery.md`. |
 | **Report too long for Telegram** | Split into multiple messages or truncate to essential data. Telegram has ~4096 char limit. |
 | **Scout doesn't exist as cron yet** | Note the gap in your report; don't try to create the cron job without user direction. |
 | **No sessions on a given day** | The state.db only records days with agent activity. If a day has zero sessions, report transparently — don't fabricate data from adjacent days. Check all profile DBs (`/opt/data/profiles/*/state.db`) before concluding no activity. |
@@ -209,7 +206,6 @@ If 3+ directories are empty, suggest Scout start populating them. Check if Scout
 📋 **ОТЧЁТ — ДД Месяц**  
 Курс: $1 = XX₽
 
-═══
 ⚡️ **РАБОТА ЗА ДЕНЬ**
 
 🔴 Тема — X₽ (Y%)
@@ -220,13 +216,11 @@ N вызовов · XM токенов · Модели
 _что делали — 1 строка курсивом_
 N вызовов · XM токенов · Модели
 
-═══
 💊 **ЗДОРОВЬЕ**
 ✅ Vault · ✅ Порты
 ⚠️ RAM: свободно XMB (Y%)
 ⚠️ Диск: свободно XGB из YGB
 
-═══
 📊 **ИТОГО:** N вызовов · XM токенов · X₽ ($Y)
 V4 Pro: X% · V4 Flash: Y% · Кэш: Z%
 
@@ -234,15 +228,18 @@ V4 Pro: X% · V4 Flash: Y% · Кэш: Z%
 • Проблема — что происходит и как исправили/планируем
 ```
 
+Notice: no `═══` dividers between interior sections — only use them sparingly (e.g. between major blocks) or omit them. The template above is the tested format.
+
 ### Formatting Rules
 
 | Rule | Detail |
 |------|--------|
 | Format | Telegram Markdown: `**жирный**`, `_курсив_`, `` `моноширинный` `` |
-| Dividers | `═══` (three equals signs) |
+| Dividers | `═══` (three equals signs) — use between major blocks only, not every section |
 | Statuses | ✅ норма, ⚠️ внимание, ❌ проблема |
 | Cost emoji | 🔴 >40%, 🟡 10-40%, 🔵 1-10%, ⚪ <1% |
 | Per topic | Exactly ONE italic line per task — what was done |
+| "N вызовов" | Use `api_call_count` (LLM API requests), NOT `tool_call_count` (function calls) |
 | Numbers | 141.1M, 3 600 (разряды через пробел) |
 | No problems | Omit the ПРОБЛЕМЫ section entirely |
 | Delivery | ONE message, self-contained, no extra commentary |

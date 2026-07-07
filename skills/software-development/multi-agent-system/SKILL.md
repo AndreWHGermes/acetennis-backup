@@ -969,6 +969,232 @@ This applies to ALL task classes. The user tolerates silence during thought but 
 
 ---
 
+## System Design Deep-Dive («Собери команду, продумай систему»)
+
+When the user asks to design a new system from scratch — «собери команду суп-агентов и продумай систему», «спроектируй архитектуру», «сделай глубокий анализ» — do NOT answer alone. **Spawn 3-4 parallel agents** to analyze different facets simultaneously, then synthesize their outputs.
+
+### Trigger phrases
+- «собери команду и продумай / проанализируй / спроектируй»
+- «собери суп-агентов и продумай / проанализируй / спроектируй»
+- «надо глубоко проработать систему»
+- «продумай эту систему какие компоненты понадобятся какие есть сложности»
+
+### Parallel agents to dispatch
+
+| Agent | Focus | Toolsets |
+|---|---|---|
+| 🏗️ **Architect Agent** | Компонентная архитектура, схема данных, интеграции, деплой, Docker | `[terminal, file]` |
+| 👨‍💻 **Chief Programmer** | Технические сложности, стек, API endpoints, узкие места, альтернативы | `[terminal, file, web]` |
+| 📊 **RLM Analyst** | Бизнес-логика, риски, приоритеты, MVP, метрики успеха, кто будет пользоваться | `[terminal, file]` |
+| 🔍 **Scout** | Поиск готовых open-source решений (не изобретать велосипед), оценка адаптации vs написание с нуля | `[web, terminal, file]` |
+
+### ⚠️ Critic — обязательный 5-й шаг после синтеза
+
+После того как Architect + Chief Programmer + RLM Analyst + Scout вернули свои отчёты и ты сделал синтез — **обязательно запусти Critic** с контекстом всех 4 отчётов + твоего синтеза.
+
+Пользователь явно попросил Critic после получения сводки от первых 4 агентов («запусти критика пусть проанализирует эту систему»). Это не опциональный шаг — это EXPECTED часть процесса проектирования.
+
+### 🔄 Итеративный цикл Critic-исправление
+
+После получения замечаний Critic — НЕ переходи сразу к кодингу. Исправь блокеры и **повторно запусти Critic** на проверку.
+
+**Цикл:** Spec → Critic → Fix 🔴 блокеры → Critic re-check → Fix 🟡 → Critic re-check → ✅ Code-ready
+
+**Пример из практики (06.07.2026):** Первый запуск Critic: 5.5/10, 4 красных блокера. После исправлений — повторный запуск Critic.
+
+### 📚 Enterprise Specification Volume Format
+
+Когда внешняя система возвращает обратную связь в формате enterprise-спецификации — используй томную структуру:
+
+Том 1-2: Project Goals + Database
+Том 3: Backend Architecture (Clean Architecture + DDD-lite)
+Том 4: Telegram Subsystem (Inline Keyboard + FSM)
+Том 5: Deployment & Infrastructure (Docker, DR, bootstrap)
+Том 6: Testing & QA (5 уровней, CI gate)
+Том 7: API & OpenAPI (endpoints, callback data, error catalog)
+
+Каждый том: Назначение → Спецификация → Definition of Done → Architectural notes.
+
+### 🔗 Source-of-Truth Hierarchy
+
+При получении спецификаций из разных источников:
+1. **Main spec** — главный, содержит бизнес-логику, роли, статусы, БД
+2. **API spec** — вторичен, следует main spec
+3. **Telegram spec** — третичен, описывает интерфейс
+
+Правило: при противоречии main spec побеждает. Исправляй подчинённые spec под main.
+
+### 📦 External Feedback Loop (новый этап)
+
+После синтеза + финального .md:
+1. Передать spec во внешнюю систему
+2. Получить структурированную обратную связь (в enterprise-формате)
+3. Создать таблицу «Было → Стало» для каждого изменения
+4. Применить изменения ко всем spec
+5. Запустить Critic на финальную проверку
+6. Только после вердикта Critic ≥ 8/10 — начинать кодинг
+
+**Контекст для критического анализа:**
+- Полный бриф системы (от пользователя)
+- Все 4 отчёта (Architect, Chief, RLM, Scout)
+- Твой синтез (что уже решил, какие сроки, какой подход)
+
+**Задачи Critic:**
+1. Найти стратегические ошибки и противоречия
+2. Указать пропущенные требования (backup, audit log, user management, error recovery)
+3. Определить overengineering — что выкинуть/упростить
+4. Оценить реалистичность рекомендованного подхода (с нуля vs адаптация)
+5. Дать чеклист что должно быть готово ДО запуска vs что можно отложить
+
+### 🎯 Финальный .md спецификации — обязательный артефакт
+
+После синтеза всех 5 агентов (Architect + Chief + RLM + Scout + Critic) и принятия решений — **создай единый .md файл спецификации** системы.
+
+Файл должен быть самодостаточным — содержать ВСЁ, что нужно для понимания и реализации системы. Не ссылаться на другие документы.
+
+**Структура финального .md:**
+1. Общая концепция (роль Hermes, ключевые принципы)
+2. Стек технологий (итоговый, с обоснованием)
+3. Участники и роли (кто, что видит, какой интерфейс)
+4. Жизненный цикл (статусы, флаги, доп. статусы)
+5. Структура БД (схема, ключевые таблицы, telegram_mapping, event_log)
+6. Telegram-инфраструктура (супергруппы, бот, топики, Telethon)
+7. Веб-интерфейс (только админ)
+8. Google Tables (4 листа, синхронизация)
+9. Фоновые агенты (напоминания, синхронизация, уведомления)
+10. Docker-развёртывание
+11. Этапы реализации (что отложено)
+12. Критерии готовности
+13. Итоговые сроки
+
+**Почему это важно:** пользователь может передать этот файл в другую систему для получения обратной связи («я передам этот файл в другую систему для получения обратной связи»). Файл должен читаться машиной и человеком. Сохрани его в `/opt/data/builder/<project>-crm-spec.md`.
+
+### Переработка плана по замечаниям Critic
+
+Когда Critic вернул свой анализ, а пользователь принял корректировки — **явно переработай план** с учётом критики:
+
+1. Сократи статусы (15 → 8), вынеси под-статусы в флаги
+2. Упрости интерфейсы (канбан → таблица, Гант → чек-лист)
+3. Отложи overengineering (PDF-генератор, Google Tables real-time)
+4. Добавь пропущенное (backup, audit log, управление пользователями)
+5. Пересчитай сроки (было 13 недель → стало 4-5 недель)
+6. Покажи таблицу «Было → Стало» — что изменилось против исходного плана
+
+### Pipeline
+
+1. **Dispatch all 4 agents in parallel** via `delegate_task(tasks=[{...}, {...}, {...}, {...}])` — each gets the full system brief and their specific angle
+2. **Wait for all to complete** — their results arrive as independent messages
+3. **Synthesize** — collect the outputs into a unified plan with:
+   - Recommended approach (build vs adapt vs buy)
+   - Component architecture (from Architect)
+   - Technical risks and solutions (from Chief Programmer)
+   - Business priorities and MVP (from RLM Analyst)
+   - Ready-made solutions found (from Scout)
+
+### Context for delegates
+
+Pass to EACH delegate the full system description (from user) plus:
+
+**For Architect:**
+```
+Спроектируй архитектуру: компоненты, схему данных, API endpoints, интеграции с TG/Google Sheets/Docker. Опиши как всё связано.
+```
+
+**For Chief Programmer:**
+```
+Проанализируй технические сложности: Telegram-бот (один на все группы), Telethon (управление топиками), маскировка контактов, синхронизация с Google Tables, генерация PDF. Оцени каждую сложность 1-5 и предложи решения.
+```
+
+**For RLM Analyst:**
+```
+Оцени бизнес-риски, приоритеты, MVP (минимальный набор функций дающий ценность), метрики успеха. Кто будет пользоваться, как обучать, сложности внедрения.
+```
+
+**For Scout:**
+```
+Найди готовые open-source решения (ERPNext, Odoo, EspoCRM и др.), которые можно адаптировать. Оцени каждое 1-10 по совместимости с требованиями. Дай время адаптации vs написание с нуля.
+→ МЕТОДОЛОГИЯ: Сначала изучи ТОП-5 коммерческих продуктов (чтобы знать планку), потом ищи open-source аналоги. Отчёт с таблицей сравнения.
+```
+
+### Enterprise External Feedback Loop (proven 06.07.2026)
+
+После создания финальной .md спецификации — система может быть передана в **стороннюю enterprise-систему** для получения профессиональной обратной связи. Это даёт уровень детализации, недостижимый силами одних агентов.
+
+**Процесс:**
+1. Создать самодостаточный .md спецификации (по шаблону выше)
+2. Пользователь передаёт файл в стороннюю систему
+3. Система возвращает **многотомную enterprise-спецификацию** в формате:
+   - Том N — домен/компонент
+   - Каждый том: Назначение → Архитектура → Детали → Definition of Done → Architectural Notes
+4. Если какого-то тома не хватает — **синтезировать его самостоятельно** по логике всех остальных томов
+5. Обновить основную спецификацию с учётом enterprise-правок
+
+**Как обрабатывать входящие enterprise-документы (zip/docx/md):** извлечь → прочитать → сравнить с текущей спецификацией → найти расхождения → обновить → спроектировать недостающие тома самостоятельно → запустить Critic.
+
+**Типичные изменения от внешней системы:** замена стека, ужесточение архитектуры (DDD-lite, Clean Architecture), формализация деплоя (требования к серверу, DR, bootstrap, безопасность), формализация тестов (уровни, coverage, CI gate), добавление ролей/статусов/правил.
+
+**Когда использовать:** при проектировании сложных business-critical систем, где enterprise-стандарты важны.
+
+### 🔗 Source-of-Truth Hierarchy
+
+При получении спецификаций из разных источников (собственная spec + enterprise-тома):
+1. **Main spec** — главный документ, содержит бизнес-логику, роли, статусы, БД. Побеждает при противоречиях.
+2. **API spec** — вторичен, должен следовать main spec. Если расходится — исправлять под main.
+3. **Telegram spec** — третичен, описывает интерфейс. Следует API spec.
+
+**Правило:** при противоречии main spec побеждает. Исправляй подчинённые spec под main. Запускай Critic после каждого цикла правок.
+
+### 🔄 Iterative User Correction Handling
+
+После получения обратной связи от пользователя (2+ волны правок):
+1. **Зафиксировать правки** в отдельном файле (`updates-YYYYMMDD.md`)
+2. **Обновить основной .md:** версия +0.1, роли, статусы, БД, архитектура, API, Telegram
+3. **Обновить вспомогательные тома** (Tom 4, Tom 7 и т.д.)
+4. **Запустить Critic повторно** на проверку
+5. **Доложить:** таблица «Что изменилось» и вердикт Critic
+
+**Категории правок (из практики):**
+- Ролевая модель (один человек — несколько учёток под разные роли)
+- Финансовая модель (трёхэтапная оплата с гибкостью процентов)
+- Жизненный цикл (добавление/объединение/переименование статусов)
+- Внутренняя бухгалтерия (себестоимость, монтаж как услуга, маржа исполнителя)
+- Дополнительные сущности (допсоглашения, расписки о получении наличных)
+- Настройки исполнителя (длительность монтажа, реквизиты)
+
+**Главное правило:** не кодить, пока Critic не оценит готовность ≥ 8/10. Каждый цикл правок — новый запуск Critic. Документы должны быть согласованы между собой до первой строчки кода.
+
+### Iterative User Correction Handling (proven 06.07.2026)
+
+После получения обратной связи от пользователя:
+
+1. **Зафиксировать правки** в отдельном файле (updates-YYYYMMDD.md)
+2. **Обновить основной .md:** версия +0.1, роли, статусы, БД, архитектура, API, Telegram
+3. **Обновить вспомогательные тома** (Tom 4, Tom 7 и т.д.)
+4. **Запустить Critic повторно**
+5. **Доложить:** что изменилось и что осталось
+
+**Категории правок:** ролевая модель (один человек — несколько учёток), финансовая модель (total - commissions = contractor), жизненный цикл (добавление/объединение статусов), внутренняя бухгалтерия (себестоимость, монтаж, маржа).
+
+### When Scout finds a viable ready-made solution
+
+If Scout reports that an existing system covers 70%+ of requirements (like ERPNext 9/10):
+- Include in the synthesis: adaptation timeline vs from-scratch timeline
+- The user can decide: adapt (2-3 weeks) vs build (5-8 weeks)
+- Note what needs custom development (TG integration, contact masking, custom workflows)
+
+### Case study: CRM for staircases
+
+This pattern was proven on 06.07.2026 for a distributed CRM system for interfloor staircase manufacturing:
+- 4 parallel agents dispatched simultaneously (Architect, Chief Programmer, RLM Analyst, Scout)
+- Scout found ERPNext (9/10) as the best ready-made base — 2-3 weeks adaptation vs 5-8 weeks from scratch
+- Architect and Chief Programmer identified the same technical challenges independently
+- RLM Analyst contributed business risk analysis and MVP priorities
+- Result: unified recommendation with component architecture, technical risks, and build-vs-adapt decision
+
+See `references/crm-research-report.md` for the Scout's full analysis.
+
+---
+
 ## 🗺️ Topic-Aware Routing (2026-07-05)
 
 **Главное правило: всегда проверяй откуда пришло сообщение и направляй в нужный контекст.**

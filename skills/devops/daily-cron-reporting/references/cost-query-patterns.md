@@ -17,7 +17,8 @@ Hermes stores cost data in the `sessions` table of `/opt/data/state.db`. Query i
 | `cache_read_tokens` | INTEGER | |
 | `cache_write_tokens` | INTEGER | |
 | `reasoning_tokens` | INTEGER | |
-| `tool_call_count` | INTEGER | |
+| `tool_call_count` | INTEGER | Function invocations within API requests |
+| `api_call_count` | INTEGER | Raw LLM API requests (use for "N вызовов" in report) |
 | `estimated_cost_usd` | REAL | Populated for paid models (v4-pro), $0 for flash |
 | `actual_cost_usd` | REAL | May be null |
 
@@ -39,7 +40,7 @@ c = conn.cursor()
 c.execute("""
     SELECT source, model, title, estimated_cost_usd,
            input_tokens + output_tokens + cache_read_tokens + cache_write_tokens AS tokens,
-           tool_call_count
+           tool_call_count, api_call_count
     FROM sessions
     WHERE started_at >= ? AND started_at < ?
     ORDER BY estimated_cost_usd DESC
@@ -55,7 +56,8 @@ c.execute("""
     SELECT source,
            SUM(estimated_cost_usd) AS total_cost,
            SUM(input_tokens + output_tokens) AS total_tokens,
-           SUM(tool_call_count) AS total_calls,
+           SUM(api_call_count) AS total_api_calls,
+           SUM(tool_call_count) AS total_tool_calls,
            COUNT(*) AS sessions
     FROM sessions
     WHERE started_at >= ? AND started_at < ?
@@ -71,6 +73,7 @@ c.execute("""
     SELECT model,
            SUM(estimated_cost_usd) AS total_cost,
            SUM(input_tokens + output_tokens) AS total_tokens,
+           SUM(api_call_count) AS total_api_calls,
            SUM(tool_call_count) AS total_calls,
            COUNT(*) AS sessions
     FROM sessions
@@ -80,11 +83,27 @@ c.execute("""
 """, (yesterday_start.timestamp(), today_start.timestamp()))
 ```
 
+### Get all session details ordered by work volume
+
+```python
+c.execute("""
+    SELECT id, title, source, started_at, model,
+           api_call_count, tool_call_count, message_count,
+           input_tokens, output_tokens, cache_read_tokens,
+           estimated_cost_usd
+    FROM sessions
+    WHERE started_at >= ? AND started_at < ? AND archived = 0
+    ORDER BY input_tokens + output_tokens DESC
+""", (yesterday_start.timestamp(), today_start.timestamp()))
+```
+
 ### Get session titles for work descriptions
 
 ```python
 c.execute("""
-    SELECT title, source, estimated_cost_usd, input_tokens + output_tokens, tool_call_count
+    SELECT title, source, model, estimated_cost_usd,
+           input_tokens + output_tokens AS total_tokens,
+           api_call_count, tool_call_count
     FROM sessions
     WHERE started_at >= ? AND started_at < ?
       AND title IS NOT NULL AND title != ''
@@ -98,6 +117,9 @@ c.execute("""
 - **DeepSeek V4 Flash shows $0 cost**: only `deepseek-v4-pro` gets `estimated_cost_usd` populated. Flash sessions have real token counts but zero cost. Report real numbers, note the limitation.
 - **Multiple profile databases**: check `/opt/data/profiles/<name>/state.db` for other profiles' activity — each profile has its own session DB.
 - **sqlite3 not in PATH**: use Python stdlib `sqlite3` module instead of the CLI binary.
+- **Subagent sessions have no title**: `title` is always NULL for subagent sessions. Group them by time proximity to their parent session (same hour window). The `parent_session_id` column links subagents to parents but may not always be populated.
+- **api_call_count vs tool_call_count**: `api_call_count` = raw LLM API requests (what the user pays for). `tool_call_count` = function invocations within those requests. For "N вызовов" in the report, use `api_call_count`. For activity-level context, use `tool_call_count`.
+- **Cost emoji when all costs are $0**: Fall back to token-volume share. Compute each topic's token percentage and assign 🔴 (>40%), 🟡 (10-40%), 🔵 (1-10%), ⚪ (<1%). This gives meaningful visual grouping even without dollar costs.
 
 ### Topic grouping by session title (for report categorization)
 
@@ -126,13 +148,28 @@ conn.close()
 # Manual topic classification by title keywords
 def classify(title):
     t = (title or '').lower()
-    if any(k in t for k in ['теннис', 'школ', 'cms', 'grapes', 'сайт', 'страниц', 'стартов']):
+    # Marketplace analytics (BormoStats)
+    if any(k in t for k in ['bormo', 'ozon', 'wildberries', 'маркетплейс', 'wb ', 'marketplace', 'продаж', 'магазин', 'аналитик']):
+        return 'Маркетплейсы'
+    # Web/theme development
+    if any(k in t for k in ['теннис', 'школ', 'cms', 'grapes', 'сайт', 'страниц', 'стартов', 'ace', 'визуальн', 'gutenberg', 'wordpress', 'wp']):
         return 'Веб-разработка'
-    if any(k in t for k in ['ключей', 'keeper', 'бэкап', 'backup', 'хранител']):
+    # Commercial proposals / offers
+    if any(k in t for k in ['оффер', 'робот-собак', 'робот собак', 'предложен', 'коммерческ', 'агентств', 'agency', 'offer']):
+        return 'Коммерческие предложения'
+    # Research / analysis
+    if any(k in t for k in ['исследован', 'research', 'анализ', 'аналит', 'обзор']):
+        return 'Исследования'
+    # Client communication / bot projects
+    if any(k in t for k in ['чат-бот', 'bot', 'телеграм', 'telegram', 'клиент', 'client', 'консульта', 'chatwoot', 'business-machine', 'biznes']):
+        return 'Клиентские сервисы'
+    # System maintenance
+    if any(k in t for k in ['ключей', 'keeper', 'бэкап', 'backup', 'хранител', 'мастер ключ']):
         return 'Системное обслуживание'
-    if any(k in t for k in ['wiki', 'yonote', 'скаут', 'scout', 'мониторинг', 'memory-hygiene', 'уборк', 'отчёт', 'daily']):
+    if any(k in t for k in ['wiki', 'yonote', 'скаут', 'scout', 'мониторинг', 'monitoring', 'memory-hygiene', 'уборк', 'отчёт', 'daily', 'cron', 'cleanup', 'guard']):
         return 'Системное обслуживание'
-    if any(k in t for k in ['фёдор', 'fedor', 'андре', 'проверк', 'статус', 'сбой', 'цифр']):
+    # Communication with Fedor
+    if any(k in t for k in ['фёдор', 'fedor', 'андре', 'проверк', 'статус', 'сбой', 'цифр', 'приветств', 'help', 'помощ']):
         return 'Коммуникация'
     return 'Прочее'
 

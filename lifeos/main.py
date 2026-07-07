@@ -1,33 +1,102 @@
 """
 LifeOS — REST API + Dashboard
+Telegram Mini App: аутентификация через Telegram Init Data + HTTP Basic (запасной)
 """
-import json, os, secrets
+import json, os, secrets, hmac, hashlib, urllib.parse, uuid, time, base64
 from datetime import datetime, date
-from fastapi import FastAPI, HTTPException, Query, Depends
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException, Query, Depends, Request
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel
 from typing import Optional
 from database import get_db
+from config_telegram import _grab_lifeos_key, _grab_allowed_tg_ids
 
 # ── АУТЕНТИФИКАЦИЯ ────────────────────────────────
+
+ALLOWED_TG_IDS = _grab_allowed_tg_ids()
+BOT_TOKEN = _grab_lifeos_key()
+
+def verify_telegram_init(init_data: str) -> Optional[int]:
+    """
+    Проверяет Telegram WebApp Init Data и возвращает user_id, если валидно.
+    Формат init_data: query_string с параметрами auth_date, hash, user, etc.
+    """
+    if not init_data or not BOT_TOKEN:
+        return None
+    try:
+        params = dict(urllib.parse.parse_qsl(init_data))
+        if 'hash' not in params or 'auth_date' not in params:
+            return None
+        tg_hash = params.pop('hash')
+        # Сортируем параметры по ключам (кроме hash)
+        sorted_params = sorted(params.items())
+        check_str = '\n'.join(f"{k}={v}" for k, v in sorted_params)
+        # HMAC-SHA256: secret = HMAC("WebAppData", bot_token)
+        secret_key = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
+        computed_hash = hmac.new(secret_key, check_str.encode(), hashlib.sha256).hexdigest()
+        if computed_hash != tg_hash:
+            return None
+        # Проверяем, что auth_date не старше 1 дня
+        auth_date = int(params.get('auth_date', 0))
+        if datetime.now().timestamp() - auth_date > 86400:
+            return None
+        # Извлекаем user_id
+        user_data = json.loads(params.get('user', '{}'))
+        return user_data.get('id')
+    except Exception:
+        return None
+
 security = HTTPBasic(auto_error=False)
 AUTH_USER = os.getenv("LIFEOS_USER", "ace")
 AUTH_PASS = os.getenv("LIFEOS_PASS", secrets.token_urlsafe(8))
 
-def verify_auth(credentials: HTTPBasicCredentials = Depends(security)):
-    return True  # auth disabled for testing
-    if os.getenv("LIFEOS_AUTH_DISABLE") == "***":
-        return True
-    if not credentials:
-        raise HTTPException(401, "Unauthorized", headers={"WWW-Authenticate": "Basic"})
-    ok = secrets.compare_digest(credentials.username, AUTH_USER) and \
-         secrets.compare_digest(credentials.password, AUTH_PASS)
-    if not ok:
-        raise HTTPException(401, "Unauthorized", headers={"WWW-Authenticate": "Basic"})
+# ── СЕССИИ (simple in-memory token store) ──
+SESSIONS: dict[str, float] = {}  # token -> expires_at
+SESSION_TTL = 86400 * 365 * 100  # 100 years — фактически навсегда
+
+def make_session_token() -> str:
+    token = secrets.token_urlsafe(32)
+    SESSIONS[token] = time.time() + SESSION_TTL
+    return token
+
+def check_session(token: str | None) -> bool:
+    if not token:
+        return False
+    expires = SESSIONS.get(token)
+    if not expires:
+        return False
+    if time.time() > expires:
+        del SESSIONS[token]
+        return False
     return True
 
 app = FastAPI(title="LifeOS")
+
+async def verify_auth(request: Request, credentials: HTTPBasicCredentials = Depends(security)):
+    """Проверка HTTP Basic Auth + Session Token + Telegram Init Data"""
+    # 1) HTTP Basic Auth
+    if credentials:
+        if credentials.username == AUTH_USER and credentials.password == AUTH_PASS:
+            return True
+    # 2) Session token (из заголовка или cookie)
+    session_token = request.headers.get('x-session-token', '')
+    if not session_token:
+        session_token = request.cookies.get('session', '')
+    if check_session(session_token):
+        return True
+    # 3) Telegram Init Data (для Telegram Mini App)
+    init_data = request.headers.get('x-telegram-init-data', '')
+    tg_id = verify_telegram_init(init_data)
+    if tg_id and tg_id in ALLOWED_TG_IDS:
+        return True
+    # 4) Telegram auth через query параметр
+    q_init = request.query_params.get('tg_init', '')
+    tg_id2 = verify_telegram_init(q_init)
+    if tg_id2 and tg_id2 in ALLOWED_TG_IDS:
+        return True
+    raise HTTPException(status_code=401, detail="Unauthorized",
+                        headers={"WWW-Authenticate": "Basic"})
 
 # ── Pydantic ──
 class TaskCreate(BaseModel):
@@ -273,18 +342,55 @@ def get_advice(auth: bool = Depends(verify_auth)):
         adv.append(f"💰 «{t['title']}» — {t['finance_amount']:.0f} ₽")
     return {"advice": adv}
 
+# ── АУТЕНТИФИКАЦИЯ (форма логина) ──
+
+class LoginRequest(BaseModel):
+    password: str
+
+@app.post("/api/login")
+def login(body: LoginRequest, response_class=JSONResponse):
+    if body.password == AUTH_PASS:
+        token = make_session_token()
+        return {"ok": True, "token": token}
+    raise HTTPException(status_code=401, detail="Wrong password")
+
+@app.get("/api/check-auth")
+def check_auth(request: Request):
+    """Проверяет, авторизован ли пользователь (без выброса 401)"""
+    session_token = request.headers.get('x-session-token', '') or request.cookies.get('session', '')
+    if check_session(session_token):
+        return {"ok": True}
+    # Also check Basic auth header
+    auth = request.headers.get('authorization', '')
+    if auth.startswith('Basic '):
+        try:
+            decoded = base64.b64decode(auth[6:]).decode()
+            user, pw = decoded.split(':', 1)
+            if user == AUTH_USER and pw == AUTH_PASS:
+                return {"ok": True}
+        except Exception:
+            pass
+    raise HTTPException(status_code=401)
+
 # ── СТАТИКА ──
 
 @app.get("/", response_class=HTMLResponse)
-def index(auth: bool = Depends(verify_auth)):
+def index():
     p = os.path.join(os.path.dirname(__file__), 'static', 'index.html')
     with open(p) as f:
         return f.read()
 
 @app.get("/style")
-def style_mockup(auth: bool = Depends(verify_auth)):
+def style_mockup():
     """Стилевой макет дашборда"""
     p = os.path.join(os.path.dirname(__file__), 'static', 'style-mockup.html')
+    with open(p) as f:
+        return HTMLResponse(f.read())
+
+@app.get("/brand-guide")
+def brand_guide():
+    """Brand guide for robot dog website"""
+    p = os.path.join(os.path.dirname(__file__), 'static', 'brand-guide.html')
     with open(p) as f:
         return HTMLResponse(f.read())
 

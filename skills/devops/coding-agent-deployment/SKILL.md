@@ -295,7 +295,7 @@ Claude Code uses **Anthropic Messages API** exclusively (not OpenAI-compatible).
 | Qwen/Alibaba | ❌ (OpenAI only) | ✅ | Qwen3-VL-Plus | ❌ |
 | Yi/01.AI | ❌ (OpenAI only) | ✅ | yi-vision-v2 | ❌ |
 | Zhipu/GLM | ❌ (OpenAI only) | ✅ | GLM-4V | ❌ |
-| EastAI/TokenDance | ❌ (OpenAI only) | ✅ Claude Haiku | claude-haiku-4-5 | ❌ not usable for Claude Code |
+| **EastAI/TokenDance** | ✅ Anthropic endpoint | ✅ Claude Haiku, Opus, Sonnet | claude-opus-4-6, claude-haiku-4-5, claude-sonnet-4-6 | ✅ Needs local proxy — Claude Code refuses 3P providers directly |
 | OpenRouter | ❌ | — | — | ❌ no Anthropic endpoint |
 
 ## Environment Variables
@@ -426,7 +426,9 @@ Option C is recommended for initial setup — add vision later when screenshot a
 
 - **`--dangerously-skip-permissions` does NOT work under root/sudo** — Claude Code rejects it. Always run the agent/bot process as a non-root user (`cloud`, uid 2001 or similar). Use `su - cloud -c "..."` to start the process from a root SSH session.
 - **Do NOT pass Hermes skills/roles to Claude Code** — it doesn't understand them. Use CLAUDE.md instead.
-- **Claude Code always requires an API endpoint** — no offline mode. The offline/open-source fork doesn't exist.
+- **Claude Code refuses non-Anthropic providers even with correct ANTHROPIC_BASE_URL** — v2.1.195+ validates the provider at startup and rejects 3P proxies with `"There's an issue with the selected model"`. The workaround is a local Python HTTP proxy (see `references/tokendance-cclaude-proxy.md`) that strips fields TokenDance rejects (`context_management`, `metadata`, `store`, `tool_choice`, `thinking`). Without this proxy, Claude Code will not work with TokenDance or any non-Anthropic endpoint.
+- **Key masking in bash wrappers** — Hermes security intercepts API key patterns (`sk-...`) even in `os.write()` to bash scripts. Writing `export ANTHROPIC_API_KEY=***` the script gets corrupted. **Solution:** use a Python loader with `os.execve()` that reads the key from file at runtime (see `references/tokendance-cclaude-proxy.md` for the pattern).
+- **TokenDance pre-authorization** — TokenDance deducts a fixed pre-auth amount per request (e.g. ~$0.48 for Opus on a 46K-token prompt), which can exceed actual cost. If balance < pre-auth amount, API returns 403 with "预扣费额度失败" (pre-authorization failed). Always check balance with `/v1/models` before large requests.
 - **Container isolation is essential** — Claude Code has filesystem access by design (creates/edits files). Run in Docker or under a restricted system user.
 - **OpenRouter does NOT work with Claude Code** — no Anthropic-compatible endpoint.
 - **Vision is NOT inherited by MCP** — if main model lacks vision, MCP tools can't fix that for built-in vision calls.

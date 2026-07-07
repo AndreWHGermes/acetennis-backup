@@ -10,7 +10,7 @@ from telethon import TelegramClient
 
 API_ID = 29627607
 API_HASH = "31f56454685ca3c8b5ada285f8db7473"
-REPORT_PATH = "/opt/data/reports/audit_2026-06-29.md"
+REPORT_PATH = "/opt/data/reports/audit_2026-07-06.md"
 TARGET_USER = 399924132  # Андрей
 SESSION_NAME = "main"
 
@@ -36,7 +36,7 @@ async def main():
 
     # Build report
     report = (
-        "🏛️ **Еженедельный аудит системы** — 29.06.2026\n\n"
+        "🏛️ **Еженедельный аудит системы** — 06.07.2026\n\n"
         "🏆 **Лучшие цепочки:**\n"
         "• KITAS SEO сайт (БА→Scout→Designer→Copy→Chief→Critic→Synth) — 4.8 (0 запусков)\n"
         "• Padel School — 4.0 (1 запуск)\n\n"

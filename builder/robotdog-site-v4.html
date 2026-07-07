@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>РОБОПЁС — робот-собака на мероприятие в СПб</title>
+<meta name="description" content="Аренда робота-собаки Unitree Go2 с оператором в Санкт-Петербурге. От 8 000 ₽. Детские праздники, корпоративы, выставки.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Crect x='4' y='4' width='24' height='24' fill='%231a1a2e' rx='3'/%3E%3Crect x='7' y='7' width='18' height='18' fill='%23fff' rx='2'/%3E%3Crect x='9' y='11' width='2' height='2' fill='%230066FF'/%3E%3Crect x='21' y='11' width='2' height='2' fill='%230066FF'/%3E%3Crect x='13' y='15' width='6' height='2' fill='%231a1a2e'/%3E%3Crect x='11' y='19' width='10' height='2' fill='%230066FF'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',Arial,sans-serif;color:#1a1a1a;background:#fff;line-height:1.6;overflow-x:hidden}
+:root{--blue:#0066FF;--blue-hover:#0052CC;--dark:#001A4D;--gray:#4D4D4D;--lgray:#F5F7FA;--border:#E0E0E0;--container:1200px;--shadow:0 4px 12px rgba(0,102,255,.3)}
+.container{width:100%;max-width:var(--container);margin:0 auto;padding:0 40px}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:70px;max-width:var(--container);margin:0 auto;padding:0 40px}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:16px;color:var(--dark);white-space:nowrap}
+.nav-logo svg{width:42px;height:42px;flex-shrink:0}
+.nav-logo span{color:var(--blue)}
+.nav-links{display:none;gap:35px}
+@media(min-width:1000px){.nav-links{display:flex}}
+.nav-links a{font-size:14px;font-weight:500;color:var(--gray);text-decoration:none;transition:.2s}
+.nav-links a:hover{color:var(--blue)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-phone{font-size:14px;font-weight:600;color:var(--blue);text-decoration:none}
+.nav-cta{font-size:13px;font-weight:600;padding:11px 22px;background:var(--blue);color:#fff;border:none;border-radius:8px;cursor:pointer;transition:.2s;text-decoration:none}
+.nav-cta:hover{background:var(--blue-hover);box-shadow:var(--shadow)}
+.mobile-toggle{display:flex;flex-direction:column;gap:4px;cursor:pointer;background:none;border:none;padding:6px}
+@media(min-width:1000px){.mobile-toggle{display:none}}
+.mobile-toggle span{width:20px;height:2px;background:var(--dark);transition:.2s;border-radius:2px}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;background:#fff}
+@media(min-width:1000px){
+  .hero{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+}
+.hero-text-wrap{display:flex;align-items:center;padding:90px 40px 60px;min-height:100vh}
+@media(min-width:1200px){.hero-text-wrap{padding-left:calc((100vw - 1200px)/2 + 40px);padding-right:60px}}
+.hero-text{max-width:580px;width:100%}
+
+.hero-label{font-size:12px;font-weight:600;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px}
+.hero-title{font-size:36px;font-weight:900;line-height:1.2;margin-bottom:20px}
+@media(min-width:768px){.hero-title{font-size:56px}}
+@media(min-width:1000px){.hero-title{font-size:72px}}
+.hero-title .grad-dark{color:var(--dark)}
+.hero-title .grad-pink{color:#FF1493}
+.hero-desc{font-size:15px;color:#333;line-height:1.7;margin-bottom:32px;max-width:480px}
+.hero-btns{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:40px}
+.hero-btn{font-size:14px;font-weight:600;padding:14px 30px;border-radius:8px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+.hero-btn-primary{background:var(--blue);color:#fff;border:none;box-shadow:0 4px 12px rgba(0,102,255,.3)}
+.hero-btn-primary:hover{background:var(--blue-hover);transform:translateY(-1px)}
+.hero-btn-secondary{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.hero-btn-secondary:hover{background:#F0F7FF}
+
+/* Desktop image — 50vw from center to right edge */
+.hero-image-wrap{display:none;position:relative;overflow:hidden;background:var(--lgray);min-height:100vh}
+@media(min-width:1000px){
+  .hero-image-wrap{display:block}
+}
+.hero-image-wrap img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+
+/* Decorative elements — positioned over the image */
+.deco{position:absolute;pointer-events:none;z-index:3}
+.deco-star{width:35px;height:35px;color:#FFD700}
+.deco-heart{width:40px;height:40px;color:#FFB6D9}
+.deco-lightning{width:32px;height:32px;color:#FFD700}
+.hero-bg-circle{position:absolute;width:600px;height:600px;background:#E3F2FF;border-radius:50%;opacity:.4;top:50%;right:50%;transform:translate(50%,-50%);pointer-events:none;z-index:0}
+
+/* Mobile hero image — below text */
+.hero-mobile-img{display:block;width:100%;max-height:45vh;overflow:hidden}
+@media(min-width:1000px){.hero-mobile-img{display:none}}
+.hero-mobile-img img{width:100%;height:45vh;object-fit:cover;display:block}
+
+
+/* FEATURES BADGES */
+.features-badges{display:flex;flex-wrap:wrap;gap:40px 60px;max-width:700px}
+.feature-badge{text-align:center;width:100px}
+.feature-circle{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.feature-circle svg{width:36px;height:36px;color:#fff}
+.feature-badge-text{font-size:14px;font-weight:600;color:#1A1A1A;line-height:1.3}
+.circle-blue{background:var(--blue)}
+.circle-green{background:#2ECC71}
+.circle-yellow{background:#FFD700}
+.circle-purple{background:#9B59B6}
+
+/* SECTIONS */
+.section{padding:80px 0}
+@media(min-width:768px){.section{padding:100px 0}}
+.section-title{font-size:32px;font-weight:800;text-align:center;margin-bottom:8px;color:var(--dark)}
+.section-sub{font-size:14px;color:#888;text-align:center;max-width:480px;margin:0 auto 48px;line-height:1.7}
+.section.light{background:var(--lgray)}
+
+/* SERVICES */
+.serv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+@media(min-width:600px){.serv-grid{grid-template-columns:repeat(3,1fr)}}
+.serv-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:28px 24px;text-align:center;transition:.2s;cursor:default}
+.serv-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.08);transform:translateY(-2px)}
+.serv-icon{width:48px;height:48px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;background:#F0F7FF;border-radius:8px}
+.serv-icon svg{width:24px;height:24px;color:var(--blue)}
+.serv-name{font-size:14px;font-weight:700;margin-bottom:6px;color:var(--dark)}
+.serv-desc{font-size:12px;color:#666;line-height:1.5}
+
+/* BENEFITS */
+.ben-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+@media(min-width:600px){.ben-grid{grid-template-columns:repeat(5,1fr)}}
+.ben-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:24px 16px;text-align:center;transition:.2s}
+.ben-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.ben-icon{width:40px;height:40px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
+.ben-icon svg{width:22px;height:22px;color:var(--blue)}
+.ben-text{font-size:12px;font-weight:600;line-height:1.4;color:var(--dark)}
+
+/* GALLERY */
+.gal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(min-width:600px){.gal-grid{grid-template-columns:repeat(4,1fr)}}
+.gal-item{aspect-ratio:4/3;border-radius:8px;overflow:hidden;position:relative;background:var(--lgray);display:flex;align-items:center;justify-content:center;border:1px solid var(--border)}
+.gal-item svg{width:40px;height:40px;color:#ccc}
+.gal-label{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.5);color:#fff;font-size:12px;padding:8px 12px;font-weight:500}
+
+/* PRICING */
+.price-wrap{max-width:720px;margin:0 auto}
+.price-card{display:grid;grid-template-columns:1fr;gap:28px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:36px 32px}
+@media(min-width:600px){.price-card{grid-template-columns:1fr 1fr}}
+.price-left{text-align:center;border-right:1px solid var(--border);padding-right:24px}
+@media(min-width:600px){.price-left{padding-right:28px}}
+.price-label{font-size:12px;color:#999;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.price-amount{font-size:42px;font-weight:800;color:var(--blue);margin-bottom:4px}
+.price-period{font-size:13px;color:#888;margin-bottom:16px}
+.price-badge{display:inline-block;font-size:11px;padding:5px 14px;background:#F0F7FF;color:var(--blue);font-weight:600;border-radius:4px;margin-bottom:8px}
+.price-include{list-style:none;padding:0}
+.price-include li{font-size:13px;padding:7px 0;display:flex;align-items:center;gap:10px;color:var(--dark);border-bottom:1px solid var(--lgray)}
+.price-include li:last-child{border-bottom:none}
+.price-include li::before{content:'✓';color:#2ECC71;font-weight:700;font-size:15px}
+.price-btn{font-size:14px;font-weight:600;padding:14px;background:var(--blue);color:#fff;border:none;border-radius:8px;cursor:pointer;transition:.2s;width:100%;text-align:center;display:inline-block;text-decoration:none;box-shadow:0 4px 12px rgba(0,102,255,.3)}
+.price-btn:hover{background:var(--blue-hover)}
+.price-delivery{margin-top:16px;padding:16px 20px;background:var(--lgray);border:1px solid var(--border);border-radius:8px;font-size:12px;color:#666;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.price-delivery span{display:flex;align-items:center;gap:8px}
+.price-extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:16px}
+.price-extra{padding:10px;border:1px dashed var(--border);border-radius:6px;text-align:center;font-size:12px;color:#666}
+.price-extra strong{color:var(--blue);font-weight:700}
+
+/* CONSULT */
+.consult-wrap{max-width:560px;margin:0 auto;background:#fff;border:1px solid var(--border);border-radius:8px;padding:36px 32px}
+.consult-title{font-size:22px;font-weight:800;text-align:center;margin-bottom:4px;color:var(--dark)}
+.consult-sub{font-size:13px;color:#888;text-align:center;margin-bottom:28px}
+.consult-form{display:flex;flex-direction:column;gap:16px}
+.consult-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.consult-label{font-size:12px;font-weight:600;color:#333;margin-bottom:4px;display:block}
+.consult-input{padding:12px 14px;border:1px solid #D0D0D0;border-radius:6px;font-family:'Inter',Arial,sans-serif;font-size:13px;outline:none;transition:.2s;width:100%}
+.consult-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,102,255,.1)}
+.consult-btn{font-size:14px;font-weight:600;padding:14px;background:#27AE60;color:#fff;border:none;border-radius:8px;cursor:pointer;transition:.2s;width:100%}
+.consult-btn:hover{background:#1E8449}
+
+/* TRUST */
+.trust-wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:30px 48px}
+.trust-item{font-size:13px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:1px;transition:.2s;cursor:default}
+.trust-item:hover{color:#666}
+
+/* FOOTER */
+.footer{background:#1A1A1A;padding:48px 0 32px}
+.footer-grid{display:grid;grid-template-columns:1fr;gap:32px}
+@media(min-width:768px){.footer-grid{grid-template-columns:2fr 1fr 1fr 2fr}}
+.footer-logo{font-size:16px;font-weight:800;color:#fff;margin-bottom:10px}
+.footer-logo span{color:var(--blue)}
+.footer-desc{font-size:12px;color:rgba(255,255,255,.4);line-height:1.7;max-width:280px}
+.footer-title{font-size:12px;font-weight:700;color:#fff;margin-bottom:12px;letter-spacing:.3px}
+.footer-links{list-style:none}
+.footer-links li{padding:5px 0}
+.footer-links a{font-size:12px;color:rgba(255,255,255,.4);text-decoration:none;transition:.2s}
+.footer-links a:hover{color:var(--blue)}
+.footer-contact{font-size:13px;color:rgba(255,255,255,.7);margin-bottom:4px}
+.footer-social{display:flex;gap:8px;margin-top:12px}
+.footer-social a{width:34px;height:34px;border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;transition:.2s;border-radius:4px}
+.footer-social a:hover{border-color:var(--blue)}
+.footer-social a svg{width:15px;height:15px;color:rgba(255,255,255,.5)}
+.footer-subscribe{display:flex;border:1px solid rgba(255,255,255,.15);overflow:hidden;border-radius:4px}
+.footer-subscribe input{flex:1;padding:10px 14px;border:none;background:transparent;font-family:'Inter',Arial,sans-serif;font-size:12px;color:#fff;outline:none}
+.footer-subscribe input::placeholder{color:rgba(255,255,255,.3)}
+.footer-subscribe button{padding:10px 16px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:14px;font-weight:600}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);margin-top:32px;padding-top:16px;text-align:center;font-size:11px;color:rgba(255,255,255,.25)}
+
+/* CHAT FAB */
+.chat-fab{position:fixed;bottom:24px;right:24px;width:52px;height:52px;background:var(--blue);border:none;cursor:pointer;z-index:99;box-shadow:0 4px 16px rgba(0,102,255,.3);transition:.2s;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.chat-fab:hover{transform:scale(1.05)}
+.chat-fab svg{width:22px;height:22px;color:#fff}
+
+.mobile-menu{position:fixed;top:70px;left:0;right:0;background:#fff;border-bottom:1px solid var(--border);padding:16px 24px;display:none;z-index:99}
+.mobile-menu.open{display:block}
+.mobile-menu a{display:block;padding:10px 0;font-size:14px;color:var(--gray);text-decoration:none;border-bottom:1px solid var(--lgray)}
+
+@media(max-width:999px){
+  .hero-title{font-size:36px}
+  .deco{display:none}
+  .features-badges{gap:24px 32px}
+}
+@media(max-width:767px){
+  .hero-title{font-size:28px}
+  .hero{padding:100px 0 40px}
+  .hero-robot-img{max-width:240px}
+  .feature-badge{width:80px}
+  .feature-circle{width:64px;height:64px}
+  .feature-circle svg{width:28px;height:28px}
+  .feature-badge-text{font-size:11px}
+  .price-amount{font-size:32px}
+  .section-title{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <svg width="42" height="42" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" fill="#001A4D" rx="6"/><rect x="10" y="10" width="28" height="28" fill="#fff" rx="4"/><rect x="14" y="16" width="4" height="4" fill="#0066FF" rx="1"/><rect x="30" y="16" width="4" height="4" fill="#0066FF" rx="1"/><rect x="20" y="22" width="8" height="3" fill="#001A4D" rx="1"/><rect x="16" y="28" width="16" height="4" fill="#0066FF" rx="1"/></svg>
+      РОБО<span>ПЁС</span>
+    </a>
+    <div class="nav-links">
+      <a href="#services">Услуги</a>
+      <a href="#benefits">Почему мы</a>
+      <a href="#gallery">Галерея</a>
+      <a href="#pricing">Цены</a>
+      <a href="#consult">Консультация</a>
+      <a href="#contact">Контакты</a>
+    </div>
+    <div class="nav-right">
+      <a href="tel:+792****9990" class="nav-phone">+7 (921) 408-99-90</a>
+      <a href="#consult" class="nav-cta">ЗАКАЗАТЬ РОБОПЁСА</a>
+      <button class="mobile-toggle" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#services" onclick="toggleMenu()">Услуги</a>
+  <a href="#benefits" onclick="toggleMenu()">Почему мы</a>
+  <a href="#gallery" onclick="toggleMenu()">Галерея</a>
+  <a href="#pricing" onclick="toggleMenu()">Цены</a>
+  <a href="#consult" onclick="toggleMenu()">Консультация</a>
+  <a href="#contact" onclick="toggleMenu()">Контакты</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text-wrap">
+    <div class="hero-text">
+      <div class="hero-label">✦ ИНТЕРАКТИВНЫЙ РОБОТ-КОМПАНЬОН</div>
+      <h1 class="hero-title">
+        <span class="grad-dark">РОБОПЁС</span><br>
+        <span class="grad-pink">НА ВАШЕМ ПРАЗДНИКЕ!</span>
+      </h1>
+      <p class="hero-desc">Удивите гостей и подарите детям незабываемые эмоции с самым уникальным четвероногим роботом Unitree Go2</p>
+      <div class="hero-btns">
+        <a href="#consult" class="hero-btn hero-btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7h-4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M10 7V3"/><path d="M14 7V3"/></svg>
+          ЗАКАЗАТЬ РОБОПЁСА
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="#" class="hero-btn hero-btn-secondary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          СМОТРЕТЬ ВИДЕО
+        </a>
+      </div>
+      <div class="features-badges">
+        <div class="feature-badge">
+          <div class="feature-circle circle-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7h-4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M10 7V3"/><path d="M14 7V3"/></svg>
+          </div>
+          <div class="feature-badge-text">Движется как настоящий</div>
+        </div>
+        <div class="feature-badge">
+          <div class="feature-circle circle-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </div>
+          <div class="feature-badge-text">Понимает голос</div>
+        </div>
+        <div class="feature-badge">
+          <div class="feature-circle circle-yellow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="18" height="12" rx="2"/><line x1="23" y1="12" x2="19" y2="12"/></svg>
+          </div>
+          <div class="feature-badge-text">До 2 часов работы</div>
+        </div>
+        <div class="feature-badge">
+          <div class="feature-circle circle-purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="feature-badge-text">Безопасен для детей</div>
+        </div>
+      </div>
+      <!-- Mobile image -->
+      <div class="hero-mobile-img">
+        <img src="/robotdog-real.jpg" alt="РОБОПЁС Unitree Go2">
+      </div>
+    </div>
+  </div>
+  <div class="hero-image-wrap">
+    <div class="hero-bg-circle"></div>
+    <img src="/robotdog-real.jpg" alt="РОБОПЁС Unitree Go2">
+    <!-- Decorative elements -->
+    <svg class="deco deco-star" style="top:12%;right:15%"><polygon points="0,12 4,4 12,0 4,-4 0,-12 -4,-4 -12,0 -4,4" fill="#FFD700"/></svg>
+    <svg class="deco deco-heart" style="bottom:20%;left:10%"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#FFB6D9"/></svg>
+    <svg class="deco deco-lightning" style="top:25%;left:15%"><polygon points="13,2 4,14 10,14 8,22 18,10 12,10" fill="#FFD700"/></svg>
+    <svg class="deco deco-star" style="width:24px;height:24px;bottom:30%;right:20%"><polygon points="0,10 3,3 10,0 3,-3 0,-10 -3,-3 -10,0 -3,3" fill="#FFD700"/></svg>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section light" id="services">
+  <div class="container">
+    <h2 class="section-title">ЧТО ПРЕДЛАГАЕМ</h2>
+    <p class="section-sub">РОБОПЁС для ярких событий любого формата</p>
+    <div class="serv-grid">
+      <div class="serv-card"><div class="serv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div class="serv-name">ДЕТСКИЕ ПРАЗДНИКИ</div><div class="serv-desc">Дети в восторге от живого робота</div></div>
+      <div class="serv-card"><div class="serv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="serv-name">ВЫСТАВКИ И ШОУ</div><div class="serv-desc">Привлекает внимание к стенду</div></div>
+      <div class="serv-card"><div class="serv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><div class="serv-name">КОРПОРАТИВЫ</div><div class="serv-desc">Wow-эффект для коллег</div></div>
+      <div class="serv-card"><div class="serv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><div class="serv-name">ОБРАЗОВАТЕЛЬНЫЕ</div><div class="serv-desc">Мастер-классы и лекции</div></div>
+      <div class="serv-card"><div class="serv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div><div class="serv-name">СЪЁМКИ И РЕКЛАМА</div><div class="serv-desc">Идеальный персонаж для контента</div></div>
+      <div class="serv-card"><div class="serv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div><div class="serv-name">ДРУГИЕ СОБЫТИЯ</div><div class="serv-desc">Любой формат — обсудим</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section class="section" id="benefits">
+  <div class="container">
+    <h2 class="section-title">ПОЧЕМУ ВЫБИРАЮТ НАС</h2>
+    <p class="section-sub">РОБОПЁС — это надёжность, безопасность и эмоции</p>
+    <div class="ben-grid">
+      <div class="ben-card"><div class="ben-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="ben-text">БЕЗОПАСЕН<br>ДЛЯ ДЕТЕЙ</div></div>
+      <div class="ben-card"><div class="ben-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg></div><div class="ben-text">ПРОСТ<br>В УПРАВЛЕНИИ</div></div>
+      <div class="ben-card"><div class="ben-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div class="ben-text">ИНТЕРАКТИВНЫЙ</div></div>
+      <div class="ben-card"><div class="ben-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="18" height="12" rx="2"/><line x1="23" y1="12" x2="19" y2="12"/></svg></div><div class="ben-text">ДО 2 ЧАСОВ<br>РАБОТЫ</div></div>
+      <div class="ben-card"><div class="ben-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><div class="ben-text">ПОДДЕРЖКА<br>24/7</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="section light" id="gallery">
+  <div class="container">
+    <h2 class="section-title">ФОТОГАЛЕРЕЯ</h2>
+    <p class="section-sub">РОБОПЁС в деле — эмоции наших гостей</p>
+    <div class="gal-grid">
+      <div class="gal-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span class="gal-label">Детский праздник</span></div>
+      <div class="gal-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span class="gal-label">Корпоратив</span></div>
+      <div class="gal-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span class="gal-label">Выставка</span></div>
+      <div class="gal-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span class="gal-label">День рождения</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="price-wrap">
+      <h2 class="section-title">АРЕНДА РОБОПЁСА</h2>
+      <p class="section-sub">Всё включено. Никаких скрытых платежей.</p>
+      <div class="price-card">
+        <div class="price-left">
+          <div class="price-label">СТОИМОСТЬ</div>
+          <div class="price-amount">8 000 ₽</div>
+          <div class="price-period">за мероприятие (до 2 часов)</div>
+          <div class="price-badge">▸ ОПЕРАТОР ВКЛЮЧЁН</div>
+        </div>
+        <div>
+          <ul class="price-include">
+            <li>Робопёс Unitree Go2</li>
+            <li>Специалист-оператор</li>
+            <li>Доставка и настройка</li>
+            <li>До 2 часов работы</li>
+            <li>Техническая поддержка</li>
+          </ul>
+          <div style="margin-top:16px"><a href="#consult" class="price-btn">ЗАКАЗАТЬ РОБОПЁСА</a></div>
+        </div>
+      </div>
+      <div class="price-delivery">
+        <span><span style="display:inline-block;width:8px;height:8px;background:#2ECC71;border-radius:50%"></span> В черте города — 1 000 ₽</span>
+        <span><span style="display:inline-block;width:8px;height:8px;background:#FFD700;border-radius:50%"></span> Ближняя ЛО (до 30 км) — 2 000 ₽</span>
+        <span><span style="display:inline-block;width:8px;height:8px;background:#FF1493;border-radius:50%"></span> Дальняя ЛО (30-60 км) — 3 000 ₽</span>
+      </div>
+      <div class="price-extras">
+        <div class="price-extra"><strong>2 часа</strong> — 10 000 ₽ <span style="text-decoration:line-through;color:#ccc">12 000</span></div>
+        <div class="price-extra"><strong>4 часа</strong> — 20 000 ₽ <span style="text-decoration:line-through;color:#ccc">24 000</span></div>
+        <div class="price-extra"><strong>6 часов</strong> — 30 000 ₽ <span style="text-decoration:line-through;color:#ccc">36 000</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONSULT -->
+<section class="section light" id="consult">
+  <div class="container">
+    <div class="consult-wrap">
+      <div class="consult-title">ОСТАЛИСЬ ВОПРОСЫ?<br>ПОЛУЧИТЕ КОНСУЛЬТАЦИЮ</div>
+      <p class="consult-sub">Мы свяжемся с вами в ближайшее время</p>
+      <form class="consult-form" onsubmit="event.preventDefault();alert('Спасибо! Мы свяжемся с вами в ближайшее время.')">
+        <div class="consult-row">
+          <div><label class="consult-label">ВАШЕ ИМЯ</label><input class="consult-input" type="text" placeholder="Иван" required></div>
+          <div><label class="consult-label">ТИП МЕРОПРИЯТИЯ</label><select class="consult-input"><option>Детский праздник</option><option>Корпоратив</option><option>Выставка</option><option>Свадьба</option><option>Съёмка</option><option>Другое</option></select></div>
+        </div>
+        <div><label class="consult-label">ТЕЛЕФОН</label><input class="consult-input" type="tel" placeholder="+7 (999) 123-45-67" required></div>
+        <button type="submit" class="consult-btn">ПОЛУЧИТЬ КОНСУЛЬТАЦИЮ</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section style="padding:50px 0">
+  <div class="container">
+    <p class="section-sub" style="margin-bottom:24px">НАМ ДОВЕРЯЮТ</p>
+    <div class="trust-wrap">
+      <span class="trust-item">СБЕР</span><span class="trust-item">Яндекс</span><span class="trust-item">VK</span>
+      <span class="trust-item">Газпром</span><span class="trust-item">Kaspersky</span><span class="trust-item">РЖД</span>
+      <span class="trust-item" style="opacity:.4">+ другие</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer" id="contact">
+  <div class="container">
+    <div class="footer-grid">
+      <div><div class="footer-logo">РОБО<span>ПЁС</span></div><p class="footer-desc">Аренда робота-собаки Unitree Go2 с профессиональным оператором в Санкт-Петербурге.</p></div>
+      <div><div class="footer-title">УСЛУГИ</div><ul class="footer-links"><li><a href="#">Детские праздники</a></li><li><a href="#">Выставки и шоу</a></li><li><a href="#">Корпоративы</a></li><li><a href="#">Съёмки и реклама</a></li></ul></div>
+      <div><div class="footer-title">КОНТАКТЫ</div><div class="footer-contact">+7 (921) 408-99-90</div><div class="footer-contact" style="font-size:12px;color:rgba(255,255,255,.4)">Санкт-Петербург</div><div class="footer-social"><a href="#" aria-label="VK"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.684 0H8.316C3.71 0 0 3.71 0 8.316v7.368C0 20.29 3.71 24 8.316 24h7.368C20.29 24 24 20.29 24 15.684V8.316C24 3.71 20.29 0 15.684 0z"/></svg></a><a href="#" aria-label="Telegram"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0z"/></svg></a><a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069z"/></svg></a></div></div>
+      <div><div class="footer-title">ПОДПИШИТЕСЬ НА НОВОСТИ</div><div class="footer-subscribe"><input type="email" placeholder="Ваш email"><button>→</button></div></div>
+    </div>
+    <div class="footer-bottom">© 2026 РОБОПЁС. Все права защищены. Санкт-Петербург.</div>
+  </div>
+</footer>
+
+<a href="https://t.me/RobotDogSPbBot" target="_blank" class="chat-fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></a>
+
+<script>
+function toggleMenu(){
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+</script>
+</body>
+</html>

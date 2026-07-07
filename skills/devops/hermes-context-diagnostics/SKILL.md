@@ -203,6 +203,34 @@ conn.close()
 **Normal:** 0 sessions with None (all sessions linked to a user).
 **Suspicious:** 1+ sessions with None — gateway may have created sessions before user identity was resolved (common after crash recovery). This usually self-heals after a gateway restart.
 
+### Step 5.6: Check for "dead sessions" (sessions table rows with 0 messages)
+
+After a crash/partial recovery, sessions may exist in the `sessions` table but have **0 messages** in the `messages` table. These are "dead sessions" — the session was registered but its message content was lost.
+
+```python
+import sqlite3
+conn = sqlite3.connect('/opt/data/state.db')
+# Sessions with 0 messages
+dead = conn.execute("""
+    SELECT s.id, s.title, datetime(s.started_at, 'unixepoch'), s.message_count
+    FROM sessions s
+    WHERE s.id NOT IN (SELECT DISTINCT session_id FROM messages)
+    ORDER BY s.started_at DESC
+""").fetchall()
+print(f'Dead sessions (0 messages): {len(dead)}')
+for r in dead:
+    print(f'  [{r[2]}] {r[0][:24]}... msgs={r[3]} title={r[1] or "(no title)"}')
+conn.close()
+```
+
+**Normal:** 0 dead sessions.
+**Suspicious:** Multiple dead sessions, especially clustered around a crash time — the gateway registered sessions but the message writes never completed.
+
+**Recovery:** Dead sessions cannot be restored from the current state.db. Check backups:
+1. Copy backup state.db from `/opt/data/backups/state.db.YYYYMMDD_HHMMSS`
+2. Query the same analysis on the backup — if the backup has the messages, the data was lost during crash recovery, not during the original crash
+3. If even the backup has 0 messages for those session IDs, the content was never written to disk
+
 ### Step 6: Check for the model losing context
 
 Sometimes the problem is the model itself, not the session infrastructure. Symptoms:
@@ -327,7 +355,158 @@ When a user reports "Hermes не помнит контекст":
 6. ✅ Check for model-level context loss (Step 6)
 7. ✅ Check for provider authentication failure → session reset (Step 7)
 8. ✅ Check for unlinked user sessions (Step 5.5)
-9. ✅ Restart gateway after all fixes: `hermes gateway restart`
+9. ✅ Check for dead sessions with 0 messages (Step 5.6)
+10. ✅ Check old state.db backups for lost session data (Step 5.7)
+11. ✅ Restart gateway after all fixes: `hermes gateway restart`
+
+## Multi-source post-crash recovery technique
+
+When the user reports that a project discussion is **completely lost** (no matching sessions in current state.db), and you suspect it was before the last crash. **Do NOT stop at state.db backups** — the actual project artifacts may survive in other locations even when sessions are gone.
+
+### Phase 1: Search state.db backups
+
+1. **List available backups:**
+   ```bash
+   ls -lhS /opt/data/backups/state.db.* 2>/dev/null
+   ```
+   Check MULTIPLE backup dates — the oldest may have pre-crash sessions, the newest may have more sessions overall. Compare across dates.
+
+2. **Copy and open each backup:**
+   ```python
+   import sqlite3, shutil
+   for bp in backups:
+       local = f"/tmp/s_{os.path.basename(bp)}.db"
+       shutil.copy2(bp, local)
+       conn = sqlite3.connect(local)
+       # Search both by title and FTS5
+   ```
+
+3. **List all sessions with meaningful titles:**
+   ```python
+   cur = conn.execute("""
+       SELECT id, title, datetime(started_at, 'unixepoch'), message_count
+       FROM sessions ORDER BY started_at DESC LIMIT 200
+   """)
+   ```
+
+4. **Search messages by keyword via FTS5:**
+   ```python
+   cur = conn.execute("""
+       SELECT s.id, s.title, datetime(s.started_at, 'unixepoch'), substr(m.content, 1, 200)
+       FROM messages_fts f
+       JOIN messages m ON f.rowid = m.id
+       JOIN sessions s ON m.session_id = s.id
+       WHERE messages_fts MATCH 'keyword1 OR keyword2'
+       GROUP BY s.id
+   """)
+   ```
+
+5. **Extract session content:**
+   ```python
+   cur = conn.execute("""
+       SELECT m.id, m.role, substr(m.content, 1, 500), m.timestamp
+       FROM messages m
+       WHERE m.session_id = 'SESSION_ID'
+       ORDER BY m.id LIMIT 50
+   """)
+   ```
+
+6. **Check for "dead sessions"** — sessions with metadata but 0 messages:
+   ```python
+   dead = conn.execute("""
+       SELECT s.id, s.title, datetime(s.started_at, 'unixepoch')
+       FROM sessions s
+       WHERE s.id NOT IN (SELECT DISTINCT session_id FROM messages)
+       ORDER BY s.started_at DESC
+   """).fetchall()
+   ```
+   Dead sessions are unrecoverable even from backups — the message writes never completed before the crash.
+
+7. **Caveat:** Backup DB files are copies of state.db at that point in time. If the crash happened before the backup was made, even the oldest backup won't have the lost sessions.
+
+### Phase 2: Search RAG (ChromaDB) — project documents survive here
+
+When sessions are lost, RAG often retains project artifacts that were loaded into it:
+
+```python
+import sys
+sys.path.insert(0, '/opt/data/rag/.venv/lib/python3.13/site-packages')
+from fastembed import TextEmbedding
+import chromadb
+
+embedder = TextEmbedding(model_name="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+client = chromadb.PersistentClient(path="/opt/data/rag/chroma_db")
+collection = client.get_collection(name="business_machine")
+
+# Search by semantic meaning
+queries = ["проект лестницы", "заказы", "CRM", "dashboard orders"]
+for q in queries:
+    emb = list(embedder.embed([q]))
+    results = collection.query(query_embeddings=emb, n_results=5)
+    for doc, meta in zip(results['documents'][0], results['metadatas'][0]):
+        source = meta.get('source', 'unknown')
+        print(f"[{source}] {doc[:300]}")
+```
+
+**What to look for:** File names like `site-plan-lesnitsy.md`, `rlm-analysis-wooden-stairs.md`, `copywriter-texts.md`, `dashboard-structure-plan.md` — these are project documents that define the product even when sessions are gone.
+
+### Phase 3: Search filesystem for project artifacts
+
+Look for surviving code, sketches, and configs:
+
+```bash
+# Sketches (HTML mockups)
+find /opt/data/sketches -type f | head -30
+
+# Project-specific directories 
+find /opt/data -maxdepth 4 -type d -iname "*project*" -o -type d -iname "*stairs*" 2>/dev/null
+
+# CRM/dashboard code
+find /opt/data -maxdepth 4 -type d -iname "*crm*" -o -type d -iname "*dashboard*" 2>/dev/null
+```
+
+Key search targets:
+- `/opt/data/sketches/` — surviving HTML mockups
+- `/opt/data/dashboard/` — dashboard code
+- `/opt/data/builder/` — deployed static content
+- Project directories with `package.json`, `index.html`, `api.php`
+
+### Phase 4: Search port registry
+
+When Docker containers are lost (post-crash), the port registry at `/opt/data/registry/ports.md` often documents what was deployed:
+
+```
+app.spbstairs.info → port 8760 (Docker)
+crm-old.spbstairs.info → port 8081 (localhost)  
+mock.spbstairs.info → port 8762 (localhost)
+```
+
+Cross-reference registry entries with:
+- Current listening ports: `cat /proc/net/tcp | awk '{print $2}' | grep -v local`
+- Docker images: `docker images`
+- DNS resolution of registered domains
+
+### Phase 5: Search Docker remnants
+
+Even if containers are gone, Docker images or compose files may survive:
+
+```bash
+docker images --format "{{.Repository}}:{{.Tag}}"
+find /opt -maxdepth 4 -name "docker-compose*" -o -name "Dockerfile*" 2>/dev/null
+find / -maxdepth 4 -type d -iname "*stairs*" -o -type d -iname "*crm*" 2>/dev/null | grep -v node_modules | grep -v ".cache"
+```
+
+### Complete recovery checklist
+
+When a project is reported as completely lost:
+
+1. ✅ Check current state.db for matching titles
+2. ✅ Check RAG/ChromaDB for project documents
+3. ✅ Check filesystem for sketches, code, configs
+4. ✅ Check port registry for deployment records
+5. ✅ Check Docker images
+6. ✅ Search ALL state.db backups across dates
+7. ✅ Report exact recovery yield: what was found, what was permanently lost
 
 ## Related skills
 

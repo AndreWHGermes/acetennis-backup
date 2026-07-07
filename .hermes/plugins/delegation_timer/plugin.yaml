@@ -1,0 +1,10 @@
+name: delegation_timer
+version: "1.3.0"
+description: "Живой таймер ⏳ + inline-кнопка ❌ Отмена. При нажатии Отмена — агент РЕАЛЬНО прерывается через interrupt_subagent(). Работает во всех топиках супергруппы и личных чатах."
+author: "Hermes Agent"
+requires_env:
+  - TELEGRAM_BOT_TOKEN
+hooks:
+  - pre_gateway_dispatch
+  - subagent_start
+  - subagent_stop

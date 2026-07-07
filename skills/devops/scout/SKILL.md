@@ -303,21 +303,67 @@ When the user asks for "life management" or "lifeos" or "personal agent for fina
 
 ### Batch all searches via execute_code for cron mode
 
-When running Daily Cron (Mode A), **batch all independent searches into a single `execute_code()` call** instead of sequential `terminal()` calls. This cuts execution time from ~30s to ~5s and avoids context-window bloat from intermediate tool outputs:
+When running Daily Cron (Mode A), **batch all independent searches into a single `execute_code()` call** instead of sequential `terminal()` calls. This cuts execution time from ~30s to ~5s and avoids context-window bloat from intermediate tool outputs.
+
+**PREFERRED: copy `references/github-batch-search.py`** into the execute_code body. It handles GH_TOKEN extraction, rate-limit detection, and structured output. Key design:
+
+1. GH_TOKEN is extracted via `grep + sed` in a shell command and exported as a shell env var
+2. The auth header uses `$GH_TOKEN` inside the curl command string — the shell resolves it at runtime, NOT via Python f-string interpolation
+3. A 1.2s `time.sleep()` between calls keeps the burst under API limits
 
 ```python
 from hermes_tools import terminal
+from datetime import datetime, timedelta
+import json, time
 
-# All independent API calls in one execute_code run
-results = {}
-r = terminal('curl -s "https://api.github.com/search/..."')
-results['q1'] = r['output']
-r = terminal('curl -s "https://api.github.com/search/..."')
-results['q2'] = r['output']
-# ... parse, filter, print final result to stdout
+# Paste the body of references/github-batch-search.py here
 ```
 
-Only serialize calls that genuinely depend on prior results (e.g., starred-repo detail lookup needs the search result first).
+⚠️ **CRITICAL: Never build auth headers with f-strings in execute_code.**
+❌ DANGEROUS — breaks on tokens with special chars:
+```python
+# DO NOT DO THIS. Token chars (+, /, =) break shell quoting:
+cmd = f'curl -s -H "Authorization: token *** "https://api.github.com/..."'
+```
+✅ SAFE — shell env var:
+```python
+# The shell resolves $GH_TOKEN at runtime, bypassing Python quoting issues:
+cmd = f'curl -s -H "Authorization: token *** "$GH_TOKEN" "https://api.github.com/..."'
+```
+
+⚠️ **GitHub API rate limiting in batch mode:** Unauthenticated GitHub API is limited to 60 req/hour. When firing 5+ `curl` calls in rapid succession via `execute_code`, the limit can be exhausted mid-batch — the first requests return data, later ones return empty `{"items":[]}` with a 403/rate-limit error. Three mitigations:
+- **PREFERRED — use `references/github-batch-search.py`**: it extracts and uses GH_TOKEN, sleeps 1.2s between calls, and reports rate limits explicitly.
+- **With GH_TOKEN** (5,000 req/hour): Export as shell env var, reference via `$GH_TOKEN` in curl.
+- **Without token:** Add a 2-second `time.sleep(2)` between API calls in the execute_code batch. Or split into two rounds (GitHub searches first; HN+HF+version checks after a 30s gap).
+
+**Detection:** If a search returns `total_count: 0` or empty `items: []` but the query is not absurd — re-check with a single `terminal()` call a few seconds later. If the second call returns data, the batch hit a rate limit, not a real empty result.
+
+**Fallback when execute_code batch fails:** If the execute_code script has syntax errors or produces no output, fall back to individual `terminal()` calls for each search (one at a time). The overhead is higher but reliability is guaranteed.
+
+### Follow-up on HN stories referencing GitHub repos
+
+When an HN Algolia result mentions a GitHub repo (has a `github.com/...` URL), **always do a follow-up metadata lookup** on that repo:
+```bash
+curl -s "https://api.github.com/repos/{owner}/{repo}"
+```
+Extract: stars, created_at, updated_at, language, topics, description, license.
+Log the result if the tool has ≥500⭐ or the HN story has ≥50 points.
+
+### Log new findings to innovation-watch.md
+
+After building the report (step 9) and before verifying (step 10), **explicitly append** new findings to `/opt/data/innovation-watch.md`:
+- Use `read_file` first to get the current content
+- Use `patch` or `write_file` to append new entries at the end
+- Each entry follows the same format as the report:
+  ```
+  ## [YYYY-MM-DD] — <Source Category>
+
+  **Что:** <Tool Name> — <one-liner>
+  **Источник:** <URL>
+  **Суть:** <description, stars, language, key facts>
+  **Применимость к БМ:** <why it matters for BM>
+  ```
+- Deduplicate by tool name + date before appending (checked in step 8)
 
 ### Pitfalls
 
@@ -331,8 +377,11 @@ Only serialize calls that genuinely depend on prior results (e.g., starred-repo 
 - **False novelty**: Generic AI news ("new GPT version released") without a concrete application to BM is not useful. Hold to the BM applicability criterion.
 - **Delivery**: Output IS the delivery. Use `[SILENT]` for no-news, or report text for findings. Do NOT use `send_message`.
 - **«Шкаф» — не SQL-таблица.** В БМ нет таблицы `skills_registry`. Под «сверкой со Шкафом» понимается проверка по `skills_list()` — текущему списку установленных скиллов. Не трать время на поиск skills_registry в .db файлах или запуск sqlite3.
+- **execute_code f-string auth breakage:** Никогда не встраивай GitHub токен в f-строку, которая передаётся в `terminal()`. Спецсимволы в токене (+, /, =) ломают экранирование оболочки. Вместо этого экспортируй токен как переменную окружения и ссылайся через `$GH_TOKEN` внутри curl. См. `references/github-batch-search.py` — там правильный pattern.
+- **Fallback когда execute_code ломается:** Если execute_code-скрипт выдал syntax error, пустой вывод или `NameError` — не пытайся чинить его на ходу. Переключись на последовательные `terminal()` вызовы (по одному запросу за раз). Это медленнее (~30с вместо 5с), но гарантированно работает. После успешного обхода — зафиксируй исправление в `references/github-batch-search.py`.
 - **db_config.sh — не часть скаута.** Этот файл с permission denied не является источником данных для мониторинга. Не пытайся его source/читать — он относится к другой подсистеме.
 - **Fallback при пустой ленте (Mode A):** Если `innovation-feed.md` пуст/отсутствует — не уходи в `[SILENT]` сразу. Выполни полный обход GitHub + HN + HuggingFace + Hermes version check. Только после этого решай, есть ли что сообщить.
+- **date-filtered query uses dynamic date:** The 5th GitHub query uses `$(date -d '7 days ago' +%Y-%m-%d)`. This works in `terminal()` calls since they run in a shell. When batching via `execute_code`, embed the date in the Python code: `from datetime import datetime, timedelta; past = (datetime.now() - timedelta(days=7)).strftime('%Y-%m-%d')` and interpolate into the URL string.
 - **Verify after logging (Mode A):** После записи в `innovation-watch.md` всегда проверяй содержимое файла (не полагайся на exit code write_file). Используй ad-hoc python скрипт с префиксом `hermes-verify-` во временной директории, и удали его после проверки.
 - **HN Algolia often sparse for BM-relevant queries:** Поиски по `deepseek`, `claude`, `hermes`, `mcp` часто возвращают 0-2 результата с низкими очками (<10). Это нормально — основная аудитория HN не совпадает с нишей BM. Не расценивай как ошибку или признак того, что источник упал. Просто отметь в отчёте «HN: X результатов» и двигайся дальше.
 - **Hermes version check: handle gracefully when pip/git unavailable:** Если `pip show hermes-agent` возвращает пустоту (pip не установлен) и git log тоже не работает (не git-репозиторий), не паникуй. Проверь `/opt/data` на наличие hermes-файлов, или выполни `hermes --version 2>/dev/null`. Если ничего не работает — отметь `Hermes: установлена из source (версия не определена)` и продолжай. GitHub release check всегда доступен и даёт актуальную информацию.

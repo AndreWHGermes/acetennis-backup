@@ -540,6 +540,90 @@ ssh root@172.17.0.1 'grep -E "OZON|WB_ACCOUNT|CLIENT_ID|API_KEY" /opt/bormostats
 
 ---
 
+## WB Multi-Account Key Duplication — Critical Diagnostic
+
+When the user reports "одинаковые данные по Аймо и ИП" (identical data for both WB accounts):
+
+### Root Cause
+The Celery pipeline's `_wb_client()` function in `workers/app/tasks/wb_collect.py` hardcodes `WB_TOKEN_STATISTICS` — it does NOT read per-account tokens (`WB_ACCOUNT_1_TOKEN`, `WB_ACCOUNT_2_TOKEN`). So even if separate tokens exist in `.env`, ALL accounts collect data from the same WB API key.
+
+### Quick Detection
+```bash
+# Compare last 12 chars of all WB tokens to spot duplicates:
+python3 -c "
+with open('.env') as f:
+    for line in f:
+        line = line.strip()
+        if line.startswith('WB_') and '=' in line:
+            k, v = line.split('=', 1)
+            if len(v) > 10: print(f'{k:35s} ...{v[-12:]}')
+"
+```
+If `WB_TOKEN_STATISTICS`, `WB_TOKEN_ANALYTICS`, `WB_ACCOUNT_1_TOKEN`, `WB_ACCOUNT_2_TOKEN` share the same suffix — data is duplicated.
+
+### Fix (implemented 2026-07-06 — `__all__` iteration pattern)
+
+1. **Workers переписаны** — `wb_collect.py` и `ozon_collect.py` теперь итерируют по `discover_*_accounts()` при `account_id="__all__"`
+2. **Каждый аккаунт получает свой клиент** с персональным токеном, lock'и и watermarks per-account
+3. **`beat_schedule.py` не менялся** — одна задача на тип, но задача пробегает все аккаунты внутри
+4. **`.env`** — добавлены `WB_ACCOUNT_ID=__all__` и `OZON_ACCOUNT_ID=__all__`
+5. **`WB_TOKEN_STATISTICS`** = токен Аймо (основной), `WB_ACCOUNT_1_TOKEN` = Аймо, `WB_ACCOUNT_2_TOKEN` = ИП
+
+Подробности: `references/bormostats-multi-account-setup.md`.
+
+### Verification After Fix
+Check ClickHouse data per account:
+```sql
+SELECT account_id, count(), round(sum(payout_rub),2)
+FROM raw_wb_sales GROUP BY account_id;
+```
+If account_ids have wildly different row counts (not identical), the fix worked.
+
+### Ozon Same Problem (fixed 2026-07-06)
+
+The identical pattern affected Ozon: `_ozon_client()` in `workers/app/tasks/ozon_collect.py` reads global `OZON_CLIENT_ID` / `OZON_API_KEY`, ignoring per-account keys (`OZON_ACCOUNT_1_*`, `OZON_ACCOUNT_2_*`). Now uses the same `__all__` pattern as WB — `_resolve_ozon_accounts()` iterates over `discover_ozon_accounts()` with per-account credentials.
+
+### Pitfall: Не проверять все метрики при верификации ключей
+
+Когда пользователь сообщает о проблеме с данными — проверяй **все релевантные метрики** каждого кабинета, а не только то, что API отвечает:
+
+| Что нужно проверить | Ozon | WB |
+|---------------------|------|----|
+| Аутентификация | `/v3/product/list` — список товаров | `statistics-api.wildberries.ru/api/v1/supplier/sales` |
+| Выручка за период | `/v1/analytics/data` с metrics=`["revenue"]` | `supplier/sales` + sum payout |
+| Продажи (шт) | `/v1/analytics/data` с metrics=`["ordered_units"]` | `supplier/sales` + sum quantity |
+| Остатки | `/v3/product/list` + `/v1/product/info/stocks` | `supplier/stocks` |
+
+Пример: в этой сессии пользователь спросил «почему по Ozon не написал продажи и остатки?» — потому что я проверил только `/v3/product/list` (список товаров), но не дёрнул analytics API для выручки и количества. **Правило:** при верификации marketplace-ключей показывай пользователю конкретные цифры (выручка, продажи, остатки) по каждому кабинету, а не только статус «API OK».
+
+### Ozon Analytics API
+
+Для получения выручки, продаж и остатков через Ozon API используй `/v1/analytics/data`:
+
+```python
+# Выручка за 30 дней
+POST https://api-seller.ozon.ru/v1/analytics/data
+Headers: Client-Id, Api-Key
+Body: {
+    "date_from": "2026-06-06",
+    "date_to": "2026-07-06",
+    "metrics": ["revenue"],
+    "dimension": ["day"],
+    "limit": 1000
+}
+# Ответ: {"result": {"data": [{"dimensions": [...], "metrics": [55604]}, ...]}}
+
+# Продажи (шт) за 30 дней — metrics: ["ordered_units"]
+# Остатки — metrics: ["stocks_available"] (может возвращать 0, зависит от настроек)
+```
+
+Получение списка товаров: `/v3/product/list` (не работает через analytics).
+Для остатков по конкретному товару: `/v1/product/info/stocks` (требуется offer_id или product_id).
+
+### BormoStats Instance Reference
+
+Подробная конфигурация развёрнутого инстанса — см. `references/bormostats-instance-config.md`.
+
 ## Known State Verification Pitfalls (from practice)
 
 | Ситуация | Ошибка | Реальность | Урок |
@@ -615,7 +699,8 @@ See `references/wb-api-integration.md` for complete endpoint docs, request/respo
 - references/open-source-landscape.md — Обзор open-source экосистемы для РФ маркетплейсов
 - references/bormostats-deployment.md — Пошаговый деплой BormoStats на хост через SSH + Docker
 - references/bormostats-wms-design.md — Полный проект WMS-модуля: ClickHouse DDL, Pydantic модели, API endpoints, Celery задачи, React компоненты, 10-фазный план внедрения, интеграция Ozon/WB FBS
-- references/bormostats-multi-account-setup.md — Расширение BormoStats с 1 до N магазинов: модификация кода, env-формат, .env примеры, ClickHouse пользователь, порты, vault
+- `references/bormostats-multi-account-setup.md` — Расширение BormoStats с 1 до N магазинов: модификация кода, env-формат, .env примеры, ClickHouse пользователь, порты, vault
+- `references/product-database-from-pdf.md` — Сбор структурированной БД товаров из PDF-каталогов поставщиков: pypdf парсинг, SQLite, обогащение комиссиями WB/Ozon, известные проблемы (backtick в JWT, текст в картинках)
 - references/bormostats-dwh-schema.md — Схема ClickHouse DWH: все таблицы (raw/stg/mrt/dim/sys), типовые SQL-запросы для аналитики, ключевые метрики и связи
 - references/bormostats-proxy-setup.md — Настройка nginx proxy для BormoStats: basic auth, фронтенд, порт, healthcheck, read_only container, известные проблемы и решения
 - `references/bormostats-data-operations.md` — **Runbook**: ручной запуск сбора, верификация данных в ClickHouse, диагностика проблем (очереди, Ozon Ads 404, WB ads отсутствует), типовые SQL-запросы для проверки

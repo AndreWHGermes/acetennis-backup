@@ -61,7 +61,8 @@ doc = data['data'][0]['document']
 
 ```python
 # POST /api/documents.update
-payload = json.dumps({"id": "<document-uuid>", "text": "new markdown content"}, ensure_ascii=False)
+# Always include "publish": true — without it, updates may become invisible drafts
+payload = json.dumps({"id": "<document-uuid>", "text": "new markdown content", "publish": True}, ensure_ascii=False)
 result = subprocess.run(["curl", "-s", "-X", "POST",
     "https://expobaza.yonote.ru/api/documents.update",
     "-H", auth_header, "-H", "Content-Type: application/json",
@@ -71,6 +72,24 @@ resp = json.loads(result.stdout)
 # {"data": {"id": "...", "revision": 29, "title": "...", ...}}
 doc_data = resp.get("data", resp)
 success = bool(doc_data.get("id"))
+```
+
+### Verify Update
+
+After updating, verify using POST `documents.info` (NOT GET — GET doesn't return text):
+
+```python
+# POST /api/documents.info — returns full text
+verify_payload = json.dumps({"id": doc_id}).encode()
+req = urllib.request.Request(
+    f"{API}/documents.info", data=verify_payload,
+    headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+resp = json.loads(urllib.request.urlopen(req).read())
+doc = resp["data"]  # top-level data key
+revision = doc.get("revision")
+updated = doc.get("updatedAt")
+has_marker = "06.07.2026" in doc.get("text", "")
+print(f"OK rev={revision} updated={updated} marker={has_marker}")
 ```
 
 ### Batch document update via execute_code (preferred for 2+ docs)

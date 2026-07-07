@@ -24,6 +24,32 @@ Do NOT use when:
 - The audit is specifically about multi-agent AI system spec verification (use `system-audit` instead)
 - The user only needs to check a single service's health
 
+## Phase 0: Registry — supplementary truth (before Docker is available)
+
+When Docker is down or containers have crashed, use **port registries** as the best surviving source of what was deployed and on what ports.
+
+**Check for a port registry file:**
+```bash
+cat /opt/data/registry/ports.md 2>/dev/null || cat ~/registry/ports.md 2>/dev/null
+```
+
+**What to extract from port registry:**
+- Every domain → port mapping (e.g. `app.spbstairs.info → port 8760`)
+- Alternative service names (e.g. `crm-old.spbstairs.info → port 8081`)
+- Whether the service ran in Docker or as a host process (e.g. `Docker контейнер` vs `localhost`)
+- Stack labels: `CRUD`, `DASHBOARD`, `SITE`, `CMS`, `DB`
+
+**Cross-reference registry with reality:**
+| Declared in registry | Found on port | Status |
+|---|---|---|
+| app.spbstairs.info :8760 | Nothing listening | ❌ dead container |
+| bormostats.example :8101 | Service responding | ✅ alive |
+| mock.spbstairs.info :8762 | Nothing | ❌ dead |
+
+**Important:** The registry may be stale — treat it as the *design intent*, not current state. Flag discrepancies between registry and reality as findings.
+
+Use the registry to produce a **must-rebuild list** — containers declared in registry that no longer exist after a crash.
+
 ## Phased reconnaissance methodology
 
 Work through these phases in order. Each phase depends on the previous one.
@@ -256,8 +282,9 @@ Also include:
 | **Compose file declares secrets but they don't exist** | Check volume mounts and `.env` files — missing secrets cause silent failures |
 | **Old Traefik v2.x with Docker Engine 29+** | Docker API version mismatch (v1.24 vs needed 1.40+) — upgrade Traefik or migrate away |
 | **Traefik at 100%+ CPU, too many open files** | Traefik exhausted its file descriptor limit, common on v2.x with icecast / long-lived streaming connections (port 8000). Check `docker logs traefik_container 2>&1 | grep 'too many open files'`. Fix: `docker service update traefik_service --force` and increase ulimit. Icecast entryPoint is a common culprit — if unused, remove it. |
-| **`ss` command not found in container** | Use `/proc/net/tcp` fallback: `cat /proc/net/tcp | awk 'NR>1 && $4 ~ /0A$/' | while read line; do local=$(echo "$line" | awk '{print $2}'); port=$(printf "%d" "0x${local##*:}"); echo "LISTEN:$port"; done`. State `0A` = LISTEN. Also try `netstat -tlnp` if available. |
-| **Port verification without `ss` on host via SSH** | `ssh root@host "cat /proc/net/tcp"` and parse locally, or `ssh root@host "python3 -c \"...\""` for structured output. |
+| **`ss` command not found in container** | Use `/proc/net/tcp` fallback: `cat /proc/net/tcp | awk 'NR>1 && $4 ~ /0A$/' | while read line; do local=$(echo \"$line\" | awk '{print $2}'); port=$(printf \"%d\" \"0x${local##*:}\"); echo \"LISTEN:$port\"; done`. State `0A` = LISTEN. Also try `netstat -tlnp` if available. |
+| **Container code loss — session recovery from backups** | When a Docker container crashes and the code is lost, the only surviving evidence is in (a) port registry, (b) DNS records, (c) session history. If the session DB was also lost in the same crash, check `/opt/data/backups/state.db.*` backups — they may contain old sessions with context about what was deployed. See `references/session-recovery-from-state-backups.md` for SQLite query patterns. |
+| **Port verification without `ss` on host via SSH** | `ssh root@host \"cat /proc/net/tcp\"` and parse locally, or `ssh root@host \"python3 -c \\\"...\\\"\"` for structured output. |
 | **CPU shows 100% but real usage is low** | Dashboard may calculate CPU via `load_average / cores * 100` which is WRONG — load average includes I/O wait, not just CPU. Real CPU usage: read `/proc/stat` twice with 0.5s interval, compute `100 - (idle_delta / total_delta * 100)`. Or use `vmstat 1 2`. Load average is useful for queue detection but NEVER use it as CPU% on a dashboard. |
 | **`docker update --memory` fails with \"Memory limit should be smaller than already set memoryswap limit\"** | Container started without `--memory-swap` → Docker sets MemorySwap=0 internally, but `docker update` checks that new memory ≤ existing swap. **Fix**: always set both: `docker update --memory="6G" --memory-swap="6G" <container>`. Use equal values to disable swap extension. Check: `docker inspect <container> --format '{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}}'`. |
 | **systemd-udevd eating CPU (12% + N clones at 3-5% each)** | **Symptom**: `ps aux --sort=-%cpu` shows many `systemd-udevd` processes with non-trivial CPU each. **Cause**: kernel flooding udev with device events — often a bad disk, USB loop, or stuck kernel module. **Diagnose**: `udevadm monitor` on the host (watch for rapid add/remove events) + `journalctl -u systemd-udevd --since '5 min ago'`. **Quick fix**: `systemctl restart systemd-udevd` (resets the daemon, may break the loop). **Permanent fix**: identify the noisy device (often a block device or DRM) and blacklist the kernel module or fix the udev rule. See `references/systemd-udevd-high-cpu.md`. |

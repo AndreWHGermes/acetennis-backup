@@ -34,11 +34,23 @@ Key fields in document:
 
 ### POST /api/documents.info (GET also works)
 
-Get document metadata. **Does NOT return `text` field.**
+Get document metadata and content.
 
-Query param: `id=<uuid>`
+**GET** `?id=<uuid>` — returns metadata only (title, revision, timestamps). **No `text` field.**
 
-Returns: title, revision, timestamps, collection info, but no content.
+**POST** with `{"id": "<uuid>"}` in body — returns the FULL document including the `text` field. The response nests under a top-level `data` key (NOT `document`).
+
+```python
+# POST returns full text — use for verification after updates
+payload = json.dumps({"id": doc_id}).encode()
+req = urllib.request.Request(f"{API}/documents.info", data=payload, ...)
+resp = json.loads(urllib.request.urlopen(req).read())
+doc = resp["data"]  # top-level data key, not data[].document
+full_text = doc["text"]
+has_marker = "06.07.2026" in full_text  # verify update took effect
+```
+
+Returns: id, title, text, revision, updatedAt, createdAt, publishedAt, collectionId, urlId, url, and all other document fields.
 
 ### POST /api/documents.update
 
@@ -100,7 +112,8 @@ Create a new document.
 
 ## Known Quirks
 
-1. **documents.info does NOT return text** — despite having a `text` field in the schema, it returns empty. Always use `documents.search` to get full content.
+1. **documents.info GET vs POST** — GET `?id=<uuid>` returns NO text content. POST with `{"id": "<uuid>"}` in body DOES return the full text including the `text` field. Use POST when you need content.
 2. **documents.search returns ALL matching docs** — results include documents from other collections too. Always filter by `collectionId`.
 3. **Token auth is JWT-based** — 401 with "Unable to decode JWT token" means the Authorization header value was truncated or corrupted during transmission.
 4. **Text is a full replacement** — there's no append/patch mode. You must send the complete desired content each time.
+5. **publish flag** — `documents.update` with `"publish": true` immediately publishes changes. Without it, updates may create a draft that isn't visible until manually published.
