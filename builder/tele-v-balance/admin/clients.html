@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>👥 Клиенты — Тело в балансе</title>
+  <link rel="stylesheet" href="admin-style.css">
+  <script src="../app.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .client-avatar-name { display:flex; align-items:center; gap:10px; }
+    .client-avatar-name .cname { font-weight:600; font-size:14px; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">ТБ</div>
+      <div>
+        <div class="logo-text">Тело в балансе</div>
+        <div class="logo-sub">CRM</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Навигация</div>
+      <a href="dashboard.html" data-icon="calendar"><i data-lucide="calendar-days"></i> Расписание</a>
+      <a href="clients.html" class="active" data-icon="users"><i data-lucide="users"></i> Клиенты</a>
+      <a href="teachers.html" data-icon="graduation-cap"><i data-lucide="graduation-cap"></i> Тренеры</a>
+      <a href="settings.html" data-icon="settings"><i data-lucide="settings"></i> Настройки</a>
+      <a href="technical.html" id="techLink" class="hidden" data-icon="wrench"><i data-lucide="wrench"></i> Технические</a>
+      <div class="nav-spacer"></div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()"><i data-lucide="log-out"></i> Выйти</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <header class="main-header">
+      <div class="header-left" style="display:flex;align-items:center;gap:12px;">
+        <button class="btn btn-ghost btn-small" onclick="toggleSidebar()" style="display:none;" id="menuBtn"><i data-lucide="menu"></i></button>
+        <h1 class="page-title">👥 Клиенты</h1>
+      </div>
+      <div class="header-right">
+        <span class="admin-badge" id="headerInfo">Admin</span>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="loading-state" id="loading">
+        <div class="loading-spinner"></div>
+        <p>Loading...</p>
+      </div>
+
+      <!-- List View -->
+      <div id="listView" class="hidden">
+        <!-- Toolbar -->
+        <div class="filters-row">
+          <button class="btn btn-primary btn-small" onclick="showAddClientForm()">
+            <i data-lucide="plus" style="width:16px;height:16px;"></i> Add Client
+          </button>
+          <button class="btn btn-secondary btn-small" onclick="showToast('Import coming soon', 'info')">
+            <i data-lucide="file-down" style="width:16px;height:16px;"></i> Import
+          </button>
+          <button class="btn btn-secondary btn-small" onclick="showToast('Export coming soon', 'info')">
+            <i data-lucide="file-up" style="width:16px;height:16px;"></i> Export
+          </button>
+          <div style="flex:1;min-width:200px;">
+            <input type="text" id="searchInput" class="input-field" placeholder="🔍 Search by name or phone..." oninput="debounceFilter()" style="width:100%;">
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-row">
+          <span class="filter-chip active" id="filterAll" onclick="setFilter('all')">All</span>
+          <span class="filter-chip" id="filterActive" onclick="setFilter('active')">Active</span>
+          <span class="filter-chip" id="filterExpired" onclick="setFilter('expired')">Expired</span>
+          <span class="filter-chip" id="filterTrial" onclick="setFilter('trial')">Trial</span>
+          <span class="filter-chip" id="filterBirthday" onclick="toggleBirthdayFilter()">🎂 Birthday</span>
+          <span class="filter-chip" id="filterInactive" onclick="toggleInactiveFilter()">🔴 Inactive 30d</span>
+        </div>
+
+        <!-- Table -->
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div id="clientsTableContainer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (!isLoggedIn() || !(isAdmin() || isDirector())) { window.location.href = '/booking/'; return; }
+      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Admin';
+      if (isDirector()) document.getElementById('techLink').classList.remove('hidden');
+      toggleMobileMenu();
+      loadClients();
+    });
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('active');
+    }
+
+    function toggleMobileMenu() {
+      const btn = document.getElementById('menuBtn');
+      if (window.innerWidth <= 768) btn.style.display = 'flex';
+    }
+
+    window.addEventListener('resize', toggleMobileMenu);
+
+    let allClients = [];
+    let settings = null;
+    let filterStatus = 'all';
+    let filterBirthday = false;
+    let filterInactive = false;
+    let searchQuery = '';
+
+    async function loadClients() {
+      document.getElementById('loading').classList.remove('hidden');
+      document.getElementById('listView').classList.add('hidden');
+      try {
+        if (!settings) settings = await apiGet('/admin/settings');
+        allClients = await apiGet('/admin/clients');
+        renderClients();
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('listView').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('listView').classList.remove('hidden');
+        showToast('Error loading: ' + err.message, 'error');
+      }
+    }
+
+    function setFilter(status) {
+      filterStatus = status;
+      document.querySelectorAll('.filter-chip[id^="filter"]').forEach(function(el) { el.classList.remove('active'); });
+      document.getElementById('filter' + status.charAt(0).toUpperCase() + status.slice(1)).classList.add('active');
+      filterBirthday = false;
+      filterInactive = false;
+      document.getElementById('filterBirthday').classList.remove('active');
+      document.getElementById('filterInactive').classList.remove('active');
+      renderClients();
+    }
+
+    function getFilteredClients() {
+      let list = allClients;
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        list = list.filter(function(c) {
+          return (c.name && c.name.toLowerCase().includes(q)) || (c.phone && c.phone.includes(q));
+        });
+      }
+      if (filterStatus === 'active') {
+        list = list.filter(function(c) { return c.abonement_type && c.abonement_sessions_left > 0; });
+      } else if (filterStatus === 'expired') {
+        list = list.filter(function(c) { return !c.abonement_type || c.abonement_sessions_left <= 0; });
+      } else if (filterStatus === 'trial') {
+        list = list.filter(function(c) { return c.is_trial; });
+      }
+      if (filterBirthday) {
+        const today = new Date();
+        const todayMD = String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+        list = list.filter(function(c) {
+          if (!c.birthday) return false;
+          const bd = c.birthday.slice(5);
+          return bd === todayMD || Math.abs(parseInt(bd.slice(0,2)) - parseInt(todayMD.slice(0,2))) <= 1;
+        });
+      }
+      if (filterInactive) {
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        list = list.filter(function(c) {
+          return !c.last_visit || new Date(c.last_visit) < thirtyDaysAgo;
+        });
+      }
+      return list;
+    }
+
+    function renderClients() {
+      const filtered = getFilteredClients();
+      const container = document.getElementById('clientsTableContainer');
+      if (!filtered || !filtered.length) {
+        container.innerHTML = '<div class="empty-state"><p>No clients found</p></div>';
+        return;
+      }
+
+      const colors = ['avatar-orange','avatar-green','avatar-purple','avatar-blue'];
+      let html = '<table class="data-table"><thead><tr>' +
+        '<th>Client</th><th>Phone</th><th>Balance</th><th>Last Visit</th><th>Rating</th><th>Status</th></tr></thead><tbody>';
+
+      filtered.forEach(function(c) {
+        const balance = c.abonement_sessions_left != null ? c.abonement_sessions_left + '/' + (c.abonement_sessions_total || '—') : '—';
+        const stars = '⭐'.repeat(Math.min(Math.round(c.rating || 0), 5)) || '—';
+        let statusCls, statusLabel;
+        if (c.is_trial) { statusCls = 'badge-warning'; statusLabel = 'Trial'; }
+        else if (c.abonement_type && c.abonement_sessions_left > 0) { statusCls = 'badge-success'; statusLabel = 'Active'; }
+        else { statusCls = 'badge-muted'; statusLabel = 'Expired'; }
+        const lastVisit = c.last_visit ? formatDate(c.last_visit) : '—';
+        const isBday = c.birthday && isNearBirthday(c.birthday);
+        const colorIdx = Math.abs(hashStr(c.id || c.name || '')) % 4;
+
+        html += '<tr class="clickable" onclick="window.location.href=\'client-profile.html?id=' + c.id + '\'">' +
+          '<td><div class="client-avatar-name">' +
+          '<div class="avatar avatar-sm ' + colors[colorIdx] + '">' + (c.name ? c.name[0].toUpperCase() : '?') + '</div>' +
+          '<div><div class="cname">' + escapeHtml(c.name || '—') + (isBday ? ' 🎂' : '') + '</div></div></div></td>' +
+          '<td>' + formatPhone(c.phone) + '</td>' +
+          '<td><strong>' + balance + '</strong></td>' +
+          '<td style="color:var(--text-secondary);font-size:13px;">' + lastVisit + '</td>' +
+          '<td style="color:#ff9500;">' + stars + '</td>' +
+          '<td><span class="badge ' + statusCls + '">' + statusLabel + '</span></td></tr>';
+      });
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function hashStr(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        const chr = str.charCodeAt(i);
+        hash = ((hash << 5) - hash) + chr;
+        hash |= 0;
+      }
+      return hash;
+    }
+
+    function isNearBirthday(birthday) {
+      if (!birthday) return false;
+      const today = new Date();
+      const bd = new Date(birthday + (birthday.includes('T') ? '' : 'T00:00:00'));
+      const diff = Math.abs((today - bd) / (1000 * 60 * 60 * 24));
+      return diff <= 7;
+    }
+
+    function formatPhone(phone) {
+      if (!phone) return '—';
+      return phone;
+    }
+
+    function debounceFilter() {
+      clearTimeout(window._filterTimer);
+      window._filterTimer = setTimeout(applyFilters, 300);
+    }
+
+    function applyFilters() {
+      searchQuery = document.getElementById('searchInput').value;
+      renderClients();
+    }
+
+    function toggleBirthdayFilter() {
+      filterBirthday = !filterBirthday;
+      document.getElementById('filterBirthday').classList.toggle('active', filterBirthday);
+      if (filterBirthday) {
+        filterInactive = false;
+        document.getElementById('filterInactive').classList.remove('active');
+        document.querySelectorAll('.filter-chip[id^="filter"]').forEach(function(el) {
+          if (el.id !== 'filterBirthday') el.classList.remove('active');
+        });
+      }
+      renderClients();
+    }
+
+    function toggleInactiveFilter() {
+      filterInactive = !filterInactive;
+      document.getElementById('filterInactive').classList.toggle('active', filterInactive);
+      if (filterInactive) {
+        filterBirthday = false;
+        document.getElementById('filterBirthday').classList.remove('active');
+        document.querySelectorAll('.filter-chip[id^="filter"]').forEach(function(el) {
+          if (el.id !== 'filterInactive') el.classList.remove('active');
+        });
+      }
+      renderClients();
+    }
+
+    function showAddClientForm() {
+      openModal(
+        '<h3>➕ Add Client</h3>' +
+        '<div class="input-group"><label>Name</label><input type="text" id="newClientName" class="input-field" placeholder="Client name"></div>' +
+        '<div class="input-group"><label>Phone</label><input type="text" id="newClientPhone" class="input-field" placeholder="+7 (XXX) XXX-XX-XX"></div>' +
+        '<div class="input-group"><label>Birthday</label><input type="date" id="newClientBirthday" class="input-field"></div>' +
+        '<div class="input-group"><label>Notes</label><textarea id="newClientNotes" class="input-field" placeholder="Internal notes..." style="resize:vertical;min-height:60px;"></textarea></div>' +
+        '<div class="modal-actions">' +
+        '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>' +
+        '<button class="btn btn-primary" onclick="addClient()">Add</button></div>'
+      );
+    }
+
+    async function addClient() {
+      const name = document.getElementById('newClientName').value.trim();
+      const phone = document.getElementById('newClientPhone').value.trim();
+      const birthday = document.getElementById('newClientBirthday').value;
+      const notes = document.getElementById('newClientNotes').value.trim();
+      if (!name) { showToast('Enter name', 'error'); return; }
+      try {
+        await apiPost('/admin/clients', { name: name, phone: phone, birthday: birthday || undefined, notes: notes || undefined });
+        closeModal();
+        showToast('Client added', 'success');
+        await loadClients();
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

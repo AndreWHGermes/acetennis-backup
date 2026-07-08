@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Запись — Тело в балансе</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .page { padding-bottom: 80px; }
+    .header { background: linear-gradient(135deg, #5f498f, #d62445); color: #fff; padding: 20px; display: flex; align-items: center; justify-content: space-between; }
+    .header h1 { margin: 0; font-size: 1.5rem; }
+    .logout-btn { background: rgba(255,255,255,0.2); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-family: 'Comfortaa', sans-serif; cursor: pointer; }
+    .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 16px; }
+    .calendar-day { padding: 12px 8px; text-align: center; border-radius: 12px; background: #f5f5f5; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+    .calendar-day:hover { background: #e8e0f0; }
+    .calendar-day.selected { background: #5f498f; color: #fff; }
+    .calendar-day.closed { background: #fde8e8; color: #d62445; cursor: not-allowed; }
+    .calendar-day.past { opacity: 0.4; cursor: not-allowed; }
+    .slots { padding: 0 16px 16px; }
+    .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+    .slot { padding: 10px; text-align: center; border-radius: 10px; background: #f0ecf6; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+    .slot:hover { background: #5f498f; color: #fff; }
+    .slot.selected { background: #5f498f; color: #fff; }
+    .slot.taken { background: #fde8e8; color: #d62445; cursor: not-allowed; }
+    .equipment { padding: 0 16px 16px; }
+    .equip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .equip-item { padding: 8px 16px; border-radius: 20px; background: #f0ecf6; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+    .equip-item:hover { background: #5f498f; color: #fff; }
+    .equip-item.selected { background: #5f498f; color: #fff; }
+    .btn-primary { display: block; width: calc(100% - 32px); margin: 16px; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(135deg, #5f498f, #d62445); color: #fff; font-family: 'Comfortaa', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .message { margin: 16px; padding: 12px; border-radius: 10px; text-align: center; }
+    .message.success { background: #e8f5e9; color: #2e7d32; }
+    .message.error { background: #fde8e8; color: #d62445; }
+    .section-title { padding: 16px 16px 8px; font-weight: 700; color: #5f498f; font-size: 1rem; }
+    .weekday-header { text-align: center; font-weight: 700; font-size: 0.75rem; color: #888; padding: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="page" id="app">
+    <div class="header">
+      <h1>📅 Запись</h1>
+      <button class="logout-btn" onclick="logout()">Выход</button>
+    </div>
+
+    <div class="section-title">Выберите дату</div>
+    <div class="calendar" id="calendar"></div>
+
+    <div class="section-title">Доступное время</div>
+    <div class="slots" id="slotsContainer">
+      <p style="padding:0 16px;color:#888;font-size:0.85rem;">Выберите дату, чтобы увидеть слоты</p>
+    </div>
+
+    <div class="section-title">Оборудование</div>
+    <div class="equipment" id="equipmentContainer"></div>
+
+    <button class="btn-primary" id="bookBtn" disabled>Записаться</button>
+    <div id="messageContainer"></div>
+  </div>
+
+  <nav class="tab-bar">
+    <a href="booking.html" class="tab-item active">📅</a>
+    <a href="abonement.html" class="tab-item">🎫</a>
+    <a href="contacts.html" class="tab-item">📞</a>
+    <a href="buy.html" class="tab-item">🛒</a>
+  </nav>
+
+  <script src="../app.js"></script>
+  <script>
+    const API_BASE = '/booking/api/v1';
+
+    if (!isLoggedIn()) { window.location.href = '/booking/'; return; }
+    if (isAdmin() || isDirector()) { window.location.href = '/booking/admin/dashboard.html'; return; }
+
+    let settings = null;
+    let selectedDate = null;
+    let selectedTime = null;
+    let selectedEquip = null;
+    let slotsData = [];
+
+    const weekdays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+    async function loadSettings() {
+      try {
+        const res = await fetch(API_BASE + '/client/settings');
+        if (!res.ok) throw new Error('Ошибка загрузки настроек');
+        settings = await res.json();
+        renderCalendar();
+        renderEquipment();
+      } catch (e) {
+        showMessage(e.message, 'error');
+      }
+    }
+
+    function renderCalendar() {
+      const cal = document.getElementById('calendar');
+      cal.innerHTML = '';
+      const closedDays = settings.closedDays || [];
+      const today = new Date();
+
+      // weekday headers
+      for (let w = 0; w < 7; w++) {
+        const h = document.createElement('div');
+        h.className = 'weekday-header';
+        h.textContent = weekdays[w];
+        cal.appendChild(h);
+      }
+
+      // find Monday of the current week (or today) for proper alignment
+      const start = new Date(today);
+      start.setDate(today.getDate());
+
+      for (let i = 0; i < 14; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        const day = document.createElement('div');
+        day.className = 'calendar-day';
+
+        const dayOfWeek = d.getDay();
+        const isClosed = closedDays.includes(dayOfWeek);
+        const dateStr = formatDate(d);
+        const isPast = d <= today && dateStr !== formatDate(today);
+
+        if (isPast) day.classList.add('past');
+        if (isClosed) day.classList.add('closed');
+
+        day.textContent = d.getDate() + ' ' + months[d.getMonth()];
+        day.dataset.date = dateStr;
+
+        if (dateStr === selectedDate) day.classList.add('selected');
+
+        if (!isPast && !isClosed) {
+          day.addEventListener('click', () => selectDate(dateStr));
+        }
+
+        cal.appendChild(day);
+      }
+    }
+
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+
+    async function selectDate(dateStr) {
+      selectedDate = dateStr;
+      selectedTime = null;
+      selectedEquip = null;
+      document.getElementById('bookBtn').disabled = true;
+
+      // update calendar
+      document.querySelectorAll('.calendar-day').forEach(el => {
+        el.classList.toggle('selected', el.dataset.date === dateStr);
+      });
+
+      await loadSlots(dateStr);
+    }
+
+    async function loadSlots(dateStr) {
+      try {
+        const res = await fetch(API_BASE + '/calendar?date=' + dateStr);
+        if (!res.ok) throw new Error('Ошибка загрузки расписания');
+        slotsData = await res.json();
+        renderSlots();
+      } catch (e) {
+        showMessage(e.message, 'error');
+      }
+    }
+
+    function renderSlots() {
+      const container = document.getElementById('slotsContainer');
+      container.innerHTML = '';
+
+      if (!settings || !slotsData) {
+        container.innerHTML = '<p style="padding:0 16px;color:#888;font-size:0.85rem;">Нет данных</p>';
+        return;
+      }
+
+      const workStart = settings.workStart || '09:00';
+      const workEnd = settings.workEnd || '21:00';
+      const slotDuration = settings.slotDuration || 60;
+
+      const [startH, startM] = workStart.split(':').map(Number);
+      const [endH, endM] = workEnd.split(':').map(Number);
+      const startMin = startH * 60 + startM;
+      const endMin = endH * 60 + endM;
+
+      const grid = document.createElement('div');
+      grid.className = 'slot-grid';
+
+      const bookedSlots = slotsData.booked || [];
+      const bookedTimes = new Set(bookedSlots.map(b => b.time));
+
+      for (let m = startMin; m < endMin; m += slotDuration) {
+        const h = Math.floor(m / 60);
+        const min = m % 60;
+        const timeStr = String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        slot.textContent = timeStr;
+        slot.dataset.time = timeStr;
+
+        if (bookedTimes.has(timeStr)) {
+          slot.classList.add('taken');
+        } else {
+          slot.addEventListener('click', () => selectSlot(timeStr));
+        }
+
+        if (selectedTime === timeStr) slot.classList.add('selected');
+        grid.appendChild(slot);
+      }
+
+      container.appendChild(grid);
+    }
+
+    function selectSlot(timeStr) {
+      selectedTime = timeStr;
+      document.querySelectorAll('.slot').forEach(el => {
+        el.classList.toggle('selected', el.dataset.time === timeStr);
+      });
+      updateBookBtn();
+    }
+
+    function renderEquipment() {
+      const container = document.getElementById('equipmentContainer');
+      container.innerHTML = '';
+      const equipment = settings.equipment || [];
+      if (equipment.length === 0) {
+        container.innerHTML = '<p style="padding:0 16px;color:#888;font-size:0.85rem;">Нет оборудования</p>';
+        return;
+      }
+      const grid = document.createElement('div');
+      grid.className = 'equip-grid';
+      equipment.forEach((eq, idx) => {
+        const item = document.createElement('div');
+        item.className = 'equip-item';
+        item.textContent = (eq.icon || '') + ' ' + eq.name;
+        item.dataset.idx = idx;
+        item.addEventListener('click', () => selectEquip(idx, eq));
+        if (selectedEquip && selectedEquip.idx === idx) item.classList.add('selected');
+        grid.appendChild(item);
+      });
+      container.appendChild(grid);
+    }
+
+    function selectEquip(idx, eq) {
+      selectedEquip = { idx, id: eq.id, name: eq.name };
+      document.querySelectorAll('.equip-item').forEach(el => {
+        el.classList.toggle('selected', parseInt(el.dataset.idx) === idx);
+      });
+      updateBookBtn();
+    }
+
+    function updateBookBtn() {
+      const btn = document.getElementById('bookBtn');
+      btn.disabled = !(selectedDate && selectedTime);
+    }
+
+    async function bookSession() {
+      if (!selectedDate || !selectedTime) return;
+      const btn = document.getElementById('bookBtn');
+      btn.disabled = true;
+      btn.textContent = 'Запись...';
+
+      try {
+        const body = {
+          date: selectedDate,
+          time: selectedTime
+        };
+        if (selectedEquip) {
+          body.equip_id = selectedEquip.id;
+          body.equip_name = selectedEquip.name;
+        }
+
+        const res = await fetch(API_BASE + '/client/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || 'Ошибка записи');
+        }
+        showMessage('✅ Вы успешно записаны!', 'success');
+        // refresh slots
+        await loadSlots(selectedDate);
+        selectedTime = null;
+        selectedEquip = null;
+        document.querySelectorAll('.slot.selected').forEach(el => el.classList.remove('selected'));
+        document.querySelectorAll('.equip-item.selected').forEach(el => el.classList.remove('selected'));
+        updateBookBtn();
+      } catch (e) {
+        showMessage(e.message, 'error');
+      } finally {
+        btn.textContent = 'Записаться';
+        btn.disabled = !(selectedDate && selectedTime);
+      }
+    }
+
+    function showMessage(text, type) {
+      const container = document.getElementById('messageContainer');
+      container.innerHTML = '<div class="message ' + type + '">' + text + '</div>';
+      setTimeout(() => { container.innerHTML = ''; }, 5000);
+    }
+
+    document.getElementById('bookBtn').addEventListener('click', bookSession);
+
+    loadSettings();
+  </script>
+</body>
+</html>

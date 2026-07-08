@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Тело в балансе — Настройки</title>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ===== DARK THEME FOR ADMIN ===== */
+    .admin-page {
+      background: #121218;
+      color: #e8ecf1;
+    }
+    .admin-page .card {
+      background: #1a1a24;
+      border-color: #2a2a38;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+    }
+    .admin-page .card__header {
+      border-bottom-color: #2a2a38;
+    }
+    .admin-page .card__header h2 {
+      color: #e8ecf1;
+    }
+    .admin-page .input {
+      background: #0e0e14;
+      border-color: #2a2a38;
+      color: #e8ecf1;
+    }
+    .admin-page .input:focus {
+      border-color: var(--color-purple);
+    }
+    .admin-page select.input option {
+      background: #1a1a24;
+      color: #e8ecf1;
+    }
+    .admin-page .equip-item,
+    .admin-page .pass-item {
+      background: #0e0e14;
+      border-color: #2a2a38;
+    }
+    .admin-page .equip-name,
+    .admin-page .pass-item__info {
+      color: #e8ecf1;
+    }
+    .admin-page .day-cb {
+      background: #0e0e14;
+      border-color: #2a2a38;
+      color: #e8ecf1;
+    }
+    .admin-page .day-cb:has(input:checked) {
+      background: var(--color-purple);
+      color: #fff;
+      border-color: var(--color-purple);
+    }
+    .admin-page .admin-save {
+      background: #1a1a24;
+      box-shadow: 0 -2px 16px rgba(0,0,0,0.4);
+    }
+    .admin-page .toggle__slider {
+      background: #2a2a38;
+    }
+    .admin-page .form-row label {
+      color: #8f99ab;
+    }
+    .admin-page .toggle-row {
+      color: #e8ecf1;
+    }
+
+    /* ===== TAB BAR ===== */
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      background: rgba(255,255,255,0.05);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+    }
+    .tab-bar a {
+      text-decoration: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.6);
+      transition: all 0.2s;
+    }
+    .tab-bar a:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.1);
+    }
+    .tab-bar a.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--color-purple), var(--color-red));
+    }
+  </style>
+</head>
+<body class="admin-page">
+  <header class="header">
+    <div class="header__inner">
+      <div class="header__logo">
+        <svg width="32" height="32" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="15" fill="url(#g)"/>
+          <path d="M10 20 Q16 8 22 20" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5f498f"/><stop offset="100%" stop-color="#d62445"/></linearGradient></defs>
+        </svg>
+        <span>Тело в балансе</span>
+      </div>
+      <nav class="header__nav">
+        <div class="tab-bar">
+          <a href="dashboard.html">📊 Дашборд</a>
+          <a href="admin/clients.html">👥 Клиенты</a>
+          <a href="admin/bookings.html">📋 Брони</a>
+          <a href="admin.html" class="active">⚙️ Настройки</a>
+        </div>
+        <a href="index.html" style="margin-left:12px;opacity:0.6;">Сайт</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="admin-grid">
+      <!-- КАРТОЧКА: Качели -->
+      <section class="card">
+        <div class="card__header">
+          <span class="card__icon">🏋️</span>
+          <h2>Качели (оборудование)</h2>
+        </div>
+        <div class="card__body">
+          <div id="equipment-list">
+            <!-- Данные загружаются из API -->
+          </div>
+          <div class="add-row">
+            <input type="text" id="new-equip-name" placeholder="Название качели..." class="input">
+            <button class="btn btn--outline" onclick="addEquip()">+ Добавить</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- КАРТОЧКА: Режим работы -->
+      <section class="card">
+        <div class="card__header">
+          <span class="card__icon">⏰</span>
+          <h2>Режим работы</h2>
+        </div>
+        <div class="card__body">
+          <div class="form-row">
+            <label>Начало</label>
+            <input type="time" id="work-start" value="09:00" class="input">
+          </div>
+          <div class="form-row">
+            <label>Конец</label>
+            <input type="time" id="work-end" value="22:00" class="input">
+          </div>
+          <div class="form-row">
+            <label>Шаг бронирования</label>
+            <select id="slot-duration" class="input">
+              <option value="30">30 мин</option>
+              <option value="60" selected>1 час</option>
+              <option value="90">1.5 часа</option>
+              <option value="120">2 часа</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Макс. дней вперёд</label>
+            <select id="max-days" class="input">
+              <option value="7">7 дней</option>
+              <option value="14" selected>14 дней</option>
+              <option value="30">30 дней</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Выходные дни</label>
+            <div class="days-grid">
+              <label class="day-cb"><input type="checkbox" value="1"> Пн</label>
+              <label class="day-cb"><input type="checkbox" value="2"> Вт</label>
+              <label class="day-cb"><input type="checkbox" value="3"> Ср</label>
+              <label class="day-cb"><input type="checkbox" value="4"> Чт</label>
+              <label class="day-cb"><input type="checkbox" value="5"> Пт</label>
+              <label class="day-cb"><input type="checkbox" value="6"> Сб</label>
+              <label class="day-cb"><input type="checkbox" value="0"> Вс</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- КАРТОЧКА: Абонементы -->
+      <section class="card">
+        <div class="card__header">
+          <span class="card__icon">🎫</span>
+          <h2>Абонементы</h2>
+        </div>
+        <div class="card__body">
+          <div id="pass-list">
+            <!-- Данные загружаются из API -->
+          </div>
+          <div class="add-row">
+            <input type="text" id="new-pass-name" placeholder="Название..." class="input" style="flex:1">
+            <input type="number" id="new-pass-days" placeholder="Дней" class="input" style="width:90px">
+            <button class="btn btn--outline" onclick="addPass()">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- КАРТОЧКА: Пробная запись -->
+      <section class="card">
+        <div class="card__header">
+          <span class="card__icon">🌟</span>
+          <h2>Пробное занятие</h2>
+        </div>
+        <div class="card__body">
+          <label class="toggle-row">
+            <span>Разрешить запись без регистрации</span>
+            <label class="toggle">
+              <input type="checkbox" id="trial-no-reg" checked>
+              <span class="toggle__slider"></span>
+            </label>
+          </label>
+          <label class="toggle-row">
+            <span>Отправлять SMS-напоминание</span>
+            <label class="toggle">
+              <input type="checkbox" id="trial-sms" checked>
+              <span class="toggle__slider"></span>
+            </label>
+          </label>
+          <div class="form-row">
+            <label>Текст подтверждения для клиента</label>
+            <textarea id="trial-confirm-text" class="input" rows="3" placeholder="Текст, который увидит клиент после записи...">Спасибо! Вы записаны на пробное занятие. Ждём вас!</textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="admin-save">
+      <button class="btn btn--gradient" onclick="saveSettings()">💾 Сохранить настройки</button>
+    </div>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>

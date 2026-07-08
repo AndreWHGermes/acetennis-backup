@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Profile — Тело в балансе</title>
+  <link rel="stylesheet" href="admin-style.css">
+  <script src="../app.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .client-card-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .client-card-header .client-main h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .client-card-header .client-main .client-phone {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .info-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .info-card .ic-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+    .info-card .ic-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 14px;
+    }
+    .info-card .ic-row .label { color: var(--text-secondary); }
+    .info-card .ic-row .value { font-weight: 600; text-align: right; }
+    .action-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .action-btns .btn { flex: 1; min-width: 140px; }
+    .h-status { font-size: 12px; font-weight: 600; }
+    .h-status.completed { color: var(--success); }
+    .h-status.cancelled { color: var(--danger); }
+    .h-status.confirmed { color: var(--primary); }
+    @media (max-width: 900px) { .info-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .info-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">ТБ</div>
+      <div>
+        <div class="logo-text">Тело в балансе</div>
+        <div class="logo-sub">CRM</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Навигация</div>
+      <a href="dashboard.html" data-icon="calendar"><i data-lucide="calendar-days"></i> Расписание</a>
+      <a href="clients.html" class="active" data-icon="users"><i data-lucide="users"></i> Клиенты</a>
+      <a href="teachers.html" data-icon="graduation-cap"><i data-lucide="graduation-cap"></i> Тренеры</a>
+      <a href="settings.html" data-icon="settings"><i data-lucide="settings"></i> Настройки</a>
+      <a href="technical.html" id="techLink" class="hidden" data-icon="wrench"><i data-lucide="wrench"></i> Технические</a>
+      <div class="nav-spacer"></div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()"><i data-lucide="log-out"></i> Выйти</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <header class="main-header">
+      <div class="header-left" style="display:flex;align-items:center;gap:12px;">
+        <button class="btn btn-ghost btn-small" onclick="toggleSidebar()" style="display:none;" id="menuBtn"><i data-lucide="menu"></i></button>
+        <h1 class="page-title">👤 Client Profile</h1>
+      </div>
+      <div class="header-right">
+        <span class="admin-badge" id="headerInfo">Admin</span>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <a href="clients.html" class="btn btn-ghost btn-small" style="margin-bottom:16px;">
+        <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Назад к клиентам
+      </a>
+
+      <div class="loading-state" id="loading">
+        <div class="loading-spinner"></div>
+        <p>Loading client data...</p>
+      </div>
+
+      <div id="cardContent"></div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (!isLoggedIn() || !(isAdmin() || isDirector())) { window.location.href = '/booking/'; return; }
+      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Admin';
+      if (isDirector()) document.getElementById('techLink').classList.remove('hidden');
+      toggleMobileMenu();
+      loadClientProfile();
+    });
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('active');
+    }
+
+    function toggleMobileMenu() {
+      const btn = document.getElementById('menuBtn');
+      if (window.innerWidth <= 768) btn.style.display = 'flex';
+    }
+
+    window.addEventListener('resize', toggleMobileMenu);
+
+    let settings = null;
+
+    async function loadClientProfile() {
+      const params = new URLSearchParams(window.location.search);
+      const clientId = params.get('id');
+      if (!clientId) {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('cardContent').innerHTML = '<div class="empty-state"><p>Client ID not specified. <a href="clients.html" style="color:var(--primary);">Go to client list</a></p></div>';
+        return;
+      }
+
+      try {
+        if (!settings) settings = await apiGet('/admin/settings');
+        const data = await apiGet('/admin/clients/' + clientId);
+        document.getElementById('loading').classList.add('hidden');
+        renderClientCard(data);
+        lucide.createIcons();
+      } catch (err) {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('cardContent').innerHTML = '<div class="empty-state"><p>Error: ' + escapeHtml(err.message) + '</p></div>';
+      }
+    }
+
+    function renderClientCard(data) {
+      const u = data.user || data;
+      const ab = data.abonement || {};
+      const history = data.history || [];
+
+      let html = '<div class="client-card-header">' +
+        '<div class="avatar avatar-lg avatar-orange">' + (u.name ? u.name[0].toUpperCase() : '?') + '</div>' +
+        '<div class="client-main">' +
+        '<h2>' + escapeHtml(u.name || '—') + '</h2>' +
+        '<div class="client-phone">📞 ' + formatPhone(u.phone) + '</div></div>' +
+        '<div style="margin-left:auto;"><button class="btn btn-success btn-small" onclick="callClient(\'' + u.phone + '\')">📞 Call Client</button></div></div>';
+
+      // 3 info cards in a row
+      html += '<div class="info-grid">';
+
+      // Personal Information
+      html += '<div class="info-card"><div class="ic-title">Personal Information</div>';
+      html += '<div class="ic-row"><span class="label">🎂 Birthday</span><span class="value">' + (u.birthday ? formatDate(u.birthday) + (isNearBirthday(u.birthday) ? ' 🎂' : '') : '—') + '</span></div>';
+      html += '<div class="ic-row"><span class="label">📅 Registration</span><span class="value">' + (u.created_at ? formatDate(u.created_at) : '—') + '</span></div>';
+      html += '</div>';
+
+      // Finance
+      html += '<div class="info-card"><div class="ic-title">Finance</div>';
+      if (ab.type) {
+        html += '<div class="ic-row"><span class="label">Membership</span><span class="value">' + escapeHtml(ab.type) + '</span></div>';
+        html += '<div class="ic-row"><span class="label">Remaining Visits</span><span class="value">' + (ab.sessions_left != null ? ab.sessions_left : '—') + '</span></div>';
+        html += '<div class="ic-row"><span class="label">Expiration</span><span class="value">' + (ab.end_date || ab.end ? formatDate(ab.end_date || ab.end) : '—') + '</span></div>';
+      } else {
+        html += '<div class="empty-state" style="padding:8px 0;"><p>No active membership</p></div>';
+      }
+      html += '</div>';
+
+      // Statistics
+      html += '<div class="info-card"><div class="ic-title">Statistics</div>';
+      html += '<div class="ic-row"><span class="label">Total Visits</span><span class="value">' + (data.total_visits || u.total_visits || 0) + '</span></div>';
+      html += '<div class="ic-row"><span class="label">Rating</span><span class="value" style="color:#ff9500;">' + '⭐'.repeat(Math.min(Math.round(u.rating || data.rating || 0), 5)) + '</span></div>';
+      html += '</div>';
+
+      html += '</div>';
+
+      // History Table
+      html += '<div class="card"><div class="card-title">📋 History</div>';
+      if (history.length) {
+        html += '<div class="table-responsive"><table class="data-table"><thead><tr><th>Date</th><th>Time</th><th>Coach</th><th>Status</th></tr></thead><tbody>';
+        history.forEach(function(h) {
+          const statusCls = h.status === 'completed' ? 'badge-success' : (h.status === 'cancelled' ? 'badge-danger' : 'badge-info');
+          const statusLbl = h.status === 'completed' ? 'Completed' : (h.status === 'cancelled' ? 'Cancelled' : 'Confirmed');
+          html += '<tr><td>' + formatDate(h.date) + '</td><td>' + formatTime(h.time) + '</td><td>' + escapeHtml(h.coach || h.teacher_name || '—') + '</td><td><span class="badge ' + statusCls + '">' + statusLbl + '</span></td></tr>';
+        });
+        html += '</tbody></table></div>';
+      } else {
+        html += '<div class="empty-state" style="padding:8px 0;"><p>No history yet</p></div>';
+      }
+      html += '</div>';
+
+      // Comments
+      html += '<div class="card"><div class="card-title">📝 Comments</div>' +
+        '<textarea class="input-field" id="clientComment" placeholder="Internal notes..." onchange="saveComment(\'' + u.id + '\')" style="min-height:80px;resize:vertical;">' + escapeHtml(u.notes || data.notes || '') + '</textarea></div>';
+
+      // Action Buttons
+      html += '<div class="action-btns">' +
+        '<button class="btn btn-primary" onclick="showAssignAbonement(\'' + u.id + '\')">💳 Add Membership</button>' +
+        '<button class="btn btn-success" onclick="assignTrial(\'' + u.id + '\')">🎁 Assign Trial</button>' +
+        '<button class="btn btn-secondary" onclick="callClient(\'' + u.phone + '\')">📞 Call Client</button>' +
+        '</div>';
+
+      document.getElementById('cardContent').innerHTML = html;
+    }
+
+    function isNearBirthday(birthday) {
+      if (!birthday) return false;
+      const today = new Date();
+      const bd = new Date(birthday + (birthday.includes('T') ? '' : 'T00:00:00'));
+      const diff = Math.abs((today - bd) / (1000 * 60 * 60 * 24));
+      return diff <= 7;
+    }
+
+    function formatPhone(phone) {
+      if (!phone) return '—';
+      return phone;
+    }
+
+    function callClient(phone) {
+      if (!phone) { showToast('No phone number', 'error'); return; }
+      window.location.href = 'tel:' + phone;
+    }
+
+    async function saveComment(userId) {
+      const comment = document.getElementById('clientComment').value.trim();
+      try {
+        await apiPost('/admin/clients/' + userId + '/profile', { notes: comment });
+      } catch (err) { /* silent */ }
+    }
+
+    async function assignTrial(userId) {
+      if (!confirm('Assign a trial session?')) return;
+      try {
+        await apiPost('/admin/clients/' + userId + '/trial');
+        showToast('Trial assigned', 'success');
+        loadClientProfile();
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
+    }
+
+    function showAssignAbonement(userId) {
+      const passes = (settings && settings.passes) || [];
+      let optionsHtml = passes.map(function(p, idx) {
+        return '<option value="' + idx + '">' + escapeHtml(p.name) + ' — ' + (p.sessions || p.sessions_total) + ' ses, ' + (p.days || 30) + ' days, ' + (p.price || 0) + ' ₽</option>';
+      }).join('') || '<option value="">No passes available</option>';
+
+      openModal(
+        '<h3>💳 Add Membership</h3>' +
+        '<div class="input-group"><label>Plan</label><select id="assignPassSelect" class="input-field">' + optionsHtml + '</select></div>' +
+        '<div class="input-group"><label>Start Date</label><input type="date" id="assignPassDate" class="input-field" value="' + todayStr() + '"></div>' +
+        '<div class="modal-actions">' +
+        '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>' +
+        '<button class="btn btn-primary" onclick="assignAbonement(\'' + userId + '\')">Assign</button></div>'
+      );
+    }
+
+    async function assignAbonement(userId) {
+      const select = document.getElementById('assignPassSelect');
+      const idx = select.value;
+      if (idx === '' || idx === 'No passes available') { showToast('Select a plan', 'error'); return; }
+      const pass = settings.passes[idx];
+      try {
+        await apiPost('/admin/clients/' + userId + '/abonement', {
+          abonement_type: pass.name,
+          sessions_total: pass.sessions || pass.sessions_total || 1,
+          days: pass.days || 30
+        });
+        closeModal();
+        showToast('Membership assigned', 'success');
+        loadClientProfile();
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

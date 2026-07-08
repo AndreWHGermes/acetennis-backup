@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Контакты — Тело в балансе</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .page { padding-bottom: 80px; }
+    .header { background: linear-gradient(135deg, #5f498f, #d62445); color: #fff; padding: 20px; display: flex; align-items: center; justify-content: space-between; }
+    .header h1 { margin: 0; font-size: 1.5rem; }
+    .logout-btn { background: rgba(255,255,255,0.2); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-family: 'Comfortaa', sans-serif; cursor: pointer; }
+    .section { margin: 16px; }
+    .section-title { font-weight: 700; color: #5f498f; font-size: 1rem; margin-bottom: 12px; }
+    .info-card { padding: 16px; border-radius: 14px; background: #f9f9f9; margin-bottom: 12px; }
+    .info-card p { margin: 8px 0; font-size: 0.95rem; }
+    .info-card .label { color: #888; font-size: 0.8rem; }
+    .info-card .value { font-weight: 500; color: #333; }
+    .info-card a { color: #5f498f; text-decoration: none; font-weight: 500; }
+    .info-card a:hover { text-decoration: underline; }
+    .teacher-card { padding: 16px; border-radius: 14px; background: linear-gradient(135deg, #f0ecf6, #fce4e8); margin-bottom: 12px; }
+    .teacher-card h3 { margin: 0 0 6px; color: #5f498f; font-size: 1rem; }
+    .teacher-card p { margin: 4px 0; font-size: 0.9rem; color: #444; }
+    .teacher-card a { color: #5f498f; text-decoration: none; font-weight: 500; }
+    .teacher-card a:hover { text-decoration: underline; }
+    .teacher-card .desc { color: #666; font-size: 0.85rem; margin-top: 8px; font-style: italic; }
+    .schedule { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+    .schedule-day { text-align: center; padding: 4px; border-radius: 6px; font-size: 0.75rem; }
+    .schedule-day.work { background: #e8f5e9; }
+    .schedule-day.dayoff { background: #fde8e8; color: #d62445; }
+    .schedule-day .name { font-weight: 700; font-size: 0.7rem; }
+  </style>
+</head>
+<body>
+  <div class="page" id="app">
+    <div class="header">
+      <h1>📞 Контакты</h1>
+      <button class="logout-btn" onclick="logout()">Выход</button>
+    </div>
+
+    <div class="section" id="contactInfo">
+      <p style="color:#888;">Загрузка...</p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">👨‍🏫 Наши преподаватели</div>
+      <div id="teachersList"></div>
+    </div>
+  </div>
+
+  <nav class="tab-bar">
+    <a href="booking.html" class="tab-item">📅</a>
+    <a href="abonement.html" class="tab-item">🎫</a>
+    <a href="contacts.html" class="tab-item active">📞</a>
+    <a href="buy.html" class="tab-item">🛒</a>
+  </nav>
+
+  <script src="../app.js"></script>
+  <script>
+    const API_BASE = '/booking/api/v1';
+
+    if (!isLoggedIn()) { window.location.href = '/booking/'; return; }
+    if (isAdmin() || isDirector()) { window.location.href = '/booking/admin/dashboard.html'; return; }
+
+    const weekdays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+
+    async function loadData() {
+      try {
+        const [settingsRes, teachersRes] = await Promise.all([
+          fetch(API_BASE + '/client/settings'),
+          fetch(API_BASE + '/client/teachers')
+        ]);
+
+        if (!settingsRes.ok) throw new Error('Ошибка загрузки настроек');
+        if (!teachersRes.ok) throw new Error('Ошибка загрузки преподавателей');
+
+        const settings = await settingsRes.json();
+        const teachers = await teachersRes.json();
+
+        renderContacts(settings);
+        renderTeachers(teachers);
+      } catch (e) {
+        document.getElementById('contactInfo').innerHTML = '<div style="color:#d62445;">Ошибка: ' + e.message + '</div>';
+      }
+    }
+
+    function renderContacts(settings) {
+      const container = document.getElementById('contactInfo');
+      container.innerHTML = '';
+
+      // Club info card
+      const card = document.createElement('div');
+      card.className = 'info-card';
+
+      let html = '';
+      if (settings.phone) {
+        html += '<p><span class="label">📞 Телефон:</span></p><p><a href="tel:' + settings.phone + '">' + settings.phone + '</a></p>';
+      }
+      if (settings.address) {
+        html += '<p><span class="label">📍 Адрес:</span></p><p class="value">' + settings.address + '</p>';
+      }
+      if (settings.workStart && settings.workEnd) {
+        html += '<p><span class="label">🕐 Часы работы:</span></p><p class="value">' + settings.workStart + ' — ' + settings.workEnd + '</p>';
+      }
+
+      // Work schedule
+      const closedDays = settings.closedDays || [];
+      html += '<div class="schedule">';
+      for (let i = 0; i < 7; i++) {
+        const isClosed = closedDays.includes(i);
+        html += '<div class="schedule-day ' + (isClosed ? 'dayoff' : 'work') + '">';
+        html += '<div class="name">' + weekdays[i] + '</div>';
+        html += isClosed ? '🚫' : settings.workStart + '-' + settings.workEnd;
+        html += '</div>';
+      }
+      html += '</div>';
+
+      card.innerHTML = html;
+      container.appendChild(card);
+    }
+
+    function renderTeachers(teachers) {
+      const container = document.getElementById('teachersList');
+      container.innerHTML = '';
+
+      if (!teachers || teachers.length === 0) {
+        container.innerHTML = '<p style="color:#888;font-size:0.85rem;">Нет данных о преподавателях</p>';
+        return;
+      }
+
+      teachers.forEach(t => {
+        const card = document.createElement('div');
+        card.className = 'teacher-card';
+        let html = '<h3>' + (t.icon || '') + ' ' + t.name + '</h3>';
+        if (t.phone) {
+          html += '<p>📞 <a href="tel:' + t.phone + '">' + t.phone + '</a></p>';
+        }
+        if (t.description) {
+          html += '<p class="desc">' + t.description + '</p>';
+        }
+        card.innerHTML = html;
+        container.appendChild(card);
+      });
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

@@ -141,6 +141,14 @@ for r in all_findings:
 
 if not all_findings:
     print('(no repos met the threshold)')
+    # Check if ALL 5 queries genuinely returned 0 total_count
+    all_zero = all(info['total'] == 0 and not info['error'] for info in per_query.values())
+    if all_zero:
+        print()
+        print('⚠️  SUSPICIOUS: ALL 5 queries returned 0 total_count.')
+        print('   This is likely a token/auth issue, not genuinely empty GitHub.')
+        print('   Suggested action: fall back to individual terminal() calls')
+        print('   without auth (60 req/h limit handles the full run).')
 
 if rate_limited:
     print()

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Купить абонемент — Тело в балансе</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .page { padding-bottom: 80px; }
+    .header { background: linear-gradient(135deg, #5f498f, #d62445); color: #fff; padding: 20px; display: flex; align-items: center; justify-content: space-between; }
+    .header h1 { margin: 0; font-size: 1.5rem; }
+    .logout-btn { background: rgba(255,255,255,0.2); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-family: 'Comfortaa', sans-serif; cursor: pointer; }
+    .pass-grid { padding: 16px; display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .pass-card { border-radius: 16px; padding: 24px 20px; background: linear-gradient(135deg, #f0ecf6, #fce4e8); position: relative; overflow: hidden; transition: transform 0.2s; }
+    .pass-card:hover { transform: translateY(-2px); }
+    .pass-card.popular { border: 2px solid #d62445; }
+    .pass-card .badge { position: absolute; top: 12px; right: 12px; background: #d62445; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; }
+    .pass-card h2 { margin: 0 0 8px; color: #5f498f; font-size: 1.3rem; }
+    .pass-card .price { font-size: 2rem; font-weight: 700; color: #333; margin: 12px 0; }
+    .pass-card .price span { font-size: 1rem; color: #888; font-weight: 400; }
+    .pass-card .features { margin: 12px 0; }
+    .pass-card .features p { margin: 6px 0; font-size: 0.9rem; color: #555; }
+    .pass-card .features p::before { content: '✓ '; color: #5f498f; font-weight: 700; }
+    .btn-buy-pass { display: block; width: 100%; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(135deg, #5f498f, #d62445); color: #fff; font-family: 'Comfortaa', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 12px; }
+    .btn-buy-pass:hover { opacity: 0.9; }
+    .btn-buy-pass:disabled { opacity: 0.5; cursor: not-allowed; }
+    .message { margin: 16px; padding: 12px; border-radius: 10px; text-align: center; }
+    .message.success { background: #e8f5e9; color: #2e7d32; }
+    .message.error { background: #fde8e8; color: #d62445; }
+  </style>
+</head>
+<body>
+  <div class="page" id="app">
+    <div class="header">
+      <h1>🛒 Абонементы</h1>
+      <button class="logout-btn" onclick="logout()">Выход</button>
+    </div>
+
+    <div class="pass-grid" id="passGrid"></div>
+    <div id="messageContainer"></div>
+  </div>
+
+  <nav class="tab-bar">
+    <a href="booking.html" class="tab-item">📅</a>
+    <a href="abonement.html" class="tab-item">🎫</a>
+    <a href="contacts.html" class="tab-item">📞</a>
+    <a href="buy.html" class="tab-item active">🛒</a>
+  </nav>
+
+  <script src="../app.js"></script>
+  <script>
+    const API_BASE = '/booking/api/v1';
+
+    if (!isLoggedIn()) { window.location.href = '/booking/'; return; }
+    if (isAdmin() || isDirector()) { window.location.href = '/booking/admin/dashboard.html'; return; }
+
+    async function loadPasses() {
+      const grid = document.getElementById('passGrid');
+      grid.innerHTML = '<p style="color:#888;grid-column:1/-1;text-align:center;">Загрузка...</p>';
+
+      try {
+        const res = await fetch(API_BASE + '/settings');
+        if (!res.ok) throw new Error('Ошибка загрузки');
+        const data = await res.json();
+        const passes = data.passes || [];
+        renderPasses(passes);
+      } catch (e) {
+        grid.innerHTML = '<p style="color:#d62445;grid-column:1/-1;text-align:center;">Ошибка: ' + e.message + '</p>';
+      }
+    }
+
+    function renderPasses(passes) {
+      const grid = document.getElementById('passGrid');
+      grid.innerHTML = '';
+
+      if (passes.length === 0) {
+        grid.innerHTML = '<p style="color:#888;grid-column:1/-1;text-align:center;">Нет доступных абонементов</p>';
+        return;
+      }
+
+      passes.forEach((pass, idx) => {
+        const card = document.createElement('div');
+        card.className = 'pass-card' + (pass.popular ? ' popular' : '');
+
+        let html = '';
+        if (pass.popular) html += '<div class="badge">Популярное</div>';
+
+        html += '<h2>' + (pass.icon || '') + ' ' + pass.name + '</h2>';
+        html += '<div class="price">' + pass.price + ' <span>₽</span></div>';
+        html += '<div class="features">';
+        if (pass.lessons) html += '<p>' + pass.lessons + ' занятий</p>';
+        if (pass.duration) html += '<p>Срок: ' + pass.duration + '</p>';
+        if (pass.description) html += '<p>' + pass.description + '</p>';
+        html += '</div>';
+        html += '<button class="btn-buy-pass" data-idx="' + idx + '">Купить</button>';
+
+        card.innerHTML = html;
+        grid.appendChild(card);
+
+        card.querySelector('.btn-buy-pass').addEventListener('click', () => buyPass(idx));
+      });
+    }
+
+    async function buyPass(passIndex) {
+      const btn = document.querySelector('.btn-buy-pass[data-idx="' + passIndex + '"]');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Обработка...';
+      }
+
+      try {
+        const res = await fetch(API_BASE + '/client/buy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pass_index: passIndex })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || 'Ошибка покупки');
+        }
+
+        showMessage('✅ Абонемент приобретён!', 'success');
+      } catch (e) {
+        showMessage('❌ ' + e.message + '. Обратитесь к администратору', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Купить';
+        }
+      }
+    }
+
+    function showMessage(text, type) {
+      const container = document.getElementById('messageContainer');
+      container.innerHTML = '<div class="message ' + type + '">' + text + '</div>';
+      setTimeout(() => { container.innerHTML = ''; }, 5000);
+    }
+
+    loadPasses();
+  </script>
+</body>
+</html>

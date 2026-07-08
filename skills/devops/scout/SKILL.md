@@ -11,6 +11,12 @@ triggers:
   - "check @chat_neuro @incubeai_pro @kbaranova_bot"
   - "ежедневный мониторинг новинок"
   - "скаут отчет"
+  - "stashit k sebe na server"
+  - "стащить систему"
+  - "self-hosting feasibility"
+  - "can we steal this SaaS"
+  - "copy this system"
+  - "mobile app analysis for backend"
 ---
 
 # Scout — Innovation Monitoring + Active Solution Research Agent
@@ -138,6 +144,24 @@ When the user asks to "исследуй готовые решения" / "изу
    ```
    Always use the `hermes-verify-` tempfile approach (not inline `python3 -c`) for substantial checks. Clean up temporary verification scripts afterwards.
 
+   **Extra check — markdown artifacts in innovation-watch.md:** The file can accumulate trailing pipe `|` characters (residual from the markdown table format of the original read_file output). Run this additional check:
+   ```bash
+   python3 -c "
+   with open('/opt/data/innovation-watch.md','rb') as f:
+       data = bytearray(f.read())
+   # Remove trailing pipes
+   while data and data[-1] == ord('|'):
+       data = data[:-1]
+   # Ensure file ends with exactly one newline
+   while data and data[-1] == ord('\n'):
+       data = data[:-1]
+   data.append(ord('\n'))
+   with open('/opt/data/innovation-watch.md','wb') as f:
+       f.write(data)
+   print(f'Cleaned: {len(data)} bytes, ends with newline: {data[-1]==10}')
+   "
+   ```
+
 11. **If genuinely nothing new across ALL sources** → `[SILENT]`
    (Rare — usually there's at least a Hermes version check result.)
 
@@ -208,6 +232,30 @@ Something is useful if it:
 ## Mode C: Active Solution Research
 
 When the user asks to research ready-made tools/solutions for a specific problem.
+
+### Sub-mode C2: Self-hosting feasibility evaluation
+
+When the user asks if a specific known SaaS/CRM tool (e.g., "can we steal/copy this system?") can be self-hosted. Workflow:
+
+1. **Identify the actual product** — check for typos: "Spor Priority" → "Sport Priority" (sportpriority.com). Search the exact name, domain, Google.
+2. **Is it open source?** Check GitHub, npm, GitLab. If the site has no download/install option and no open-source repo → it's a closed SaaS.
+3. **If mobile app exists** (APK/XAPK from APKPure, Google Play, Rustore):
+   - Extract XAPK: `zipfile.ZipFile` → multiple split APKs inside
+   - Read `manifest.json` for package name, version, permissions
+   - Extract main APK (e.g., `com.sportpriority.app.apk`)
+   - Look for `capacitor.config.json` → it's an Ionic/Capacitor hybrid app (HTML/JS wrapped in native)
+   - Analyze the main JS bundle (`assets/public/main.*.js` — can be 3MB+ minified):
+     - Extract API URLs: `re.findall(r'[\"\'](https?://[^\"\' ]*)[\"\']', data)`
+     - Extract Firebase config: `apiKey`, `authDomain`, `projectId`
+     - Extract app routes (Angular/Ionic): `re.findall(r'path:\s*"([^"]+)"', data)`
+   - Key endpoints to look for: API base URL, WebSocket gateway, media server, payment gateway, web app URL
+4. **If closed SaaS** — answer clearly: "Нет, это закрытый коммерческий продукт. Исходников нет, скачать и установить к себе нельзя."
+5. **Recommend alternative**:
+   - Open-source alternatives (Easy!Appointments, Booked Scheduler, MRBS)
+   - Or build custom (FastAPI + FullCalendar.js + SQLite/PostgreSQL)
+   - Reference existing patterns: LifeOS, StairsOS (FastAPI + Telegram + calendar)
+6. **Key decision factors**: need payment integration? AI/ML? User auth? Admin panel? Mobile app? Russian language?
+7. **See also**: `references/apk-analysis-for-saas-evaluation.md` — full workflow for extracting backend info from Android APK/XAPK files (API endpoints, Firebase config, app routes).
 
 ### Workflow
 
@@ -380,6 +428,7 @@ After building the report (step 9) and before verifying (step 10), **explicitly 
 - **execute_code f-string auth breakage:** Никогда не встраивай GitHub токен в f-строку, которая передаётся в `terminal()`. Спецсимволы в токене (+, /, =) ломают экранирование оболочки. Вместо этого экспортируй токен как переменную окружения и ссылайся через `$GH_TOKEN` внутри curl. См. `references/github-batch-search.py` — там правильный pattern.
 - **Fallback когда execute_code ломается:** Если execute_code-скрипт выдал syntax error, пустой вывод или `NameError` — не пытайся чинить его на ходу. Переключись на последовательные `terminal()` вызовы (по одному запросу за раз). Это медленнее (~30с вместо 5с), но гарантированно работает. После успешного обхода — зафиксируй исправление в `references/github-batch-search.py`.
 - **db_config.sh — не часть скаута.** Этот файл с permission denied не является источником данных для мониторинга. Не пытайся его source/читать — он относится к другой подсистеме.
+- **execute_code batch fails when GH_TOKEN extraction misses:** The batch script (`references/github-batch-search.py`) searches `~/.hermes/config.yaml` for a `github_token` key. If the token is stored in another file (`.env`, profile-specific config, or not present), all 5 searches return empty `total_count: 0` with no error message. **Detection:** when ALL 5 queries return 0 results, it's almost certainly a token extraction failure, not genuinely empty GitHub. **Fix:** Fall back immediately to individual `terminal()` calls (no auth) — the 60 req/h unauthenticated limit handles the full scout run (5 queries × 1 call each = 5 req). If individual calls also return 0, then GitHub is truly empty for those terms.
 - **Fallback при пустой ленте (Mode A):** Если `innovation-feed.md` пуст/отсутствует — не уходи в `[SILENT]` сразу. Выполни полный обход GitHub + HN + HuggingFace + Hermes version check. Только после этого решай, есть ли что сообщить.
 - **date-filtered query uses dynamic date:** The 5th GitHub query uses `$(date -d '7 days ago' +%Y-%m-%d)`. This works in `terminal()` calls since they run in a shell. When batching via `execute_code`, embed the date in the Python code: `from datetime import datetime, timedelta; past = (datetime.now() - timedelta(days=7)).strftime('%Y-%m-%d')` and interpolate into the URL string.
 - **Verify after logging (Mode A):** После записи в `innovation-watch.md` всегда проверяй содержимое файла (не полагайся на exit code write_file). Используй ad-hoc python скрипт с префиксом `hermes-verify-` во временной директории, и удали его после проверки.

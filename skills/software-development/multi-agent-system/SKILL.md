@@ -763,6 +763,31 @@ For sourcing free website images without an API key: use direct Unsplash CDN URL
 3. **Presentation phase.** After all agents finish, summarize what was produced and where files are. Ask for approval before the final execution step (production deploy, payment, etc.).
 4. **Pipeline length.** 2-3 phases max per user interaction. Longer pipelines should be broken into separate interactions with user feedback between phases.
 
+## Parallel Multi-Layer Build Pattern (proven 07.07.2026)
+
+When building a **multi-component system** (e.g. booking system, CRM, admin panel + client interface), dispatch 3 parallel subagents each responsible for ONE layer of the same system:
+
+| Subagent | Layer | Deliverable |
+|---|---|---|
+| **Backend** | API + Database | FastAPI/Python server, SQLite/PostgreSQL schema, all REST endpoints, validation, conflict detection |
+| **Client UI** | Frontend (public) | Calendar, booking flow, form (name+phone, no registration), confirmation screen |
+| **Admin UI** | Frontend (private) | Dashboard (stats, today's bookings), settings panel (equipment, hours, passes), gradient design |
+
+**Architecture pattern:**
+- All three agents work from the SAME `style.css` (shared design system)
+- Backend provides REST API at `/api/...`
+- Client and Admin UIs are static HTML+JS that consume the same API
+- The server mounts both frontends from subdirectories via `StaticFiles`
+
+**When to use this pattern:**
+- The system has distinct user-facing and admin-facing interfaces
+- The backend, client, and admin layers have NO mutual code dependencies
+- Each layer is complex enough to warrant a dedicated agent
+
+**Important:** Give each subagent the full context of what the OTHER agents are building so they design their output to be compatible (same API contract, same CSS variables, same data model).
+
+**Pitfall:** This pattern does NOT work for pipelines where a Critic quality gate is needed between layers. Use the sequential pipeline pattern instead.
+
 ### 📦 Phase 7 — Post-Deployment: Visual Editor for Client Editing
 
 After deploying a site, the client may need to edit content themselves. For this, **GrapesJS** is the chosen page builder in Бизнес-Машина.

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тело в балансе — Брони</title>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .admin-page { background: #121218; color: #e8ecf1; }
+    .admin-page .card { background: #1a1a24; border-color: #2a2a38; box-shadow: 0 2px 16px rgba(0,0,0,0.3); }
+    .admin-page .card__header { border-bottom-color: #2a2a38; }
+    .admin-page .card__header h2 { color: #e8ecf1; }
+    .admin-page .input { background: #0e0e14; border-color: #2a2a38; color: #e8ecf1; }
+    .admin-page .input:focus { border-color: var(--color-purple); }
+    .admin-page select.input option { background: #1a1a24; color: #e8ecf1; }
+    .admin-page .admin-save { background: #1a1a24; box-shadow: 0 -2px 16px rgba(0,0,0,0.4); }
+    .admin-page .form-row label { color: #8f99ab; }
+    .tab-bar {
+      display: flex; gap: 4px; background: rgba(255,255,255,0.05);
+      border-radius: var(--radius-sm); padding: 4px;
+    }
+    .tab-bar a {
+      text-decoration: none; padding: 8px 18px; border-radius: 8px;
+      font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.6); transition: all 0.2s;
+    }
+    .tab-bar a:hover { color: #fff; background: rgba(255,255,255,0.1); }
+    .tab-bar a.active { color: #fff; background: linear-gradient(135deg, var(--color-purple), var(--color-red)); }
+
+    /* Bookings specific */
+    .toolbar {
+      display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+      padding: 16px 20px;
+    }
+    .toolbar .input { max-width: 200px; }
+
+    .bookings-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .bookings-table th {
+      text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 700;
+      color: #8f99ab; text-transform: uppercase; letter-spacing: 0.5px;
+      border-bottom: 1px solid #2a2a38;
+    }
+    .bookings-table td {
+      padding: 12px 14px; border-bottom: 1px solid #2a2a38;
+    }
+    .bookings-table tr:hover td { background: rgba(95,73,143,0.08); }
+    .bookings-table tr:last-child td { border-bottom: none; }
+
+    .booking-date { font-weight: 700; color: #fff; white-space: nowrap; }
+    .booking-time {
+      font-weight: 700; color: var(--color-purple); white-space: nowrap;
+    }
+    .booking-client-name { font-weight: 700; color: #fff; }
+    .booking-client-phone { color: #8f99ab; font-size: 12px; }
+    .booking-equip-name { color: #e8ecf1; }
+
+    .action-btns { display: flex; gap: 6px; }
+    .action-btns .btn { padding: 6px 12px; font-size: 11px; white-space: nowrap; }
+    .btn--success {
+      background: var(--color-green); color: #fff; border: none;
+    }
+    .btn--success:hover { opacity: 0.85; }
+    .btn--danger {
+      background: var(--color-danger); color: #fff; border: none;
+    }
+    .btn--danger:hover { opacity: 0.85; }
+    .btn--outline-sm {
+      background: transparent; border: 1.5px solid #2a2a38; color: #8f99ab;
+    }
+    .btn--outline-sm:hover { border-color: var(--color-purple); color: #fff; }
+
+    .status-badge {
+      display: inline-block; padding: 3px 12px; border-radius: 20px;
+      font-size: 11px; font-weight: 700;
+    }
+    .status--confirmed { background: rgba(34,186,110,0.15); color: var(--color-green); }
+    .status--cancelled { background: rgba(240,65,65,0.15); color: var(--color-danger); }
+    .status--completed { background: rgba(0,170,231,0.15); color: var(--color-blue); }
+    .status--visited { background: rgba(34,186,110,0.15); color: var(--color-green); }
+    .status--trial { background: rgba(0,170,231,0.15); color: var(--color-blue); }
+
+    .status-filter { min-width: 150px; }
+
+    .empty-state {
+      text-align: center; padding: 40px 20px; color: #5a5a6a; font-size: 14px;
+    }
+    .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+
+    .toast {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      background: var(--color-green); color: #fff; padding: 12px 24px;
+      border-radius: var(--radius-sm); font-weight: 700; font-size: 13px;
+      z-index: 300; opacity: 0; transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .toast.error { background: var(--color-danger); }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .bookings-table { font-size: 12px; }
+      .bookings-table th, .bookings-table td { padding: 8px 8px; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar .input { max-width: 100%; }
+      .action-btns { flex-direction: column; }
+      .header__nav { display: none; }
+    }
+  </style>
+</head>
+<body class="admin-page">
+  <header class="header">
+    <div class="header__inner">
+      <div class="header__logo">
+        <svg width="32" height="32" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="15" fill="url(#g)"/>
+          <path d="M10 20 Q16 8 22 20" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5f498f"/><stop offset="100%" stop-color="#d62445"/></linearGradient></defs>
+        </svg>
+        <span>Тело в балансе</span>
+      </div>
+      <nav class="header__nav">
+        <div class="tab-bar">
+          <a href="../dashboard.html">📊 Дашборд</a>
+          <a href="clients.html">👥 Клиенты</a>
+          <a href="bookings.html" class="active">📋 Брони</a>
+          <a href="../admin.html">⚙️ Настройки</a>
+        </div>
+        <a href="../index.html" style="margin-left:12px;opacity:0.6;">Сайт</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="card card--wide">
+      <div class="card__header">
+        <span class="card__icon">📋</span>
+        <h2>Все брони</h2>
+      </div>
+      <div class="toolbar">
+        <input type="date" id="date-filter" class="input" onchange="loadAndFilterBookings()">
+        <select id="status-filter" class="input status-filter" onchange="loadAndFilterBookings()">
+          <option value="">Все статусы</option>
+          <option value="confirmed">Подтверждено</option>
+          <option value="trial">Пробное</option>
+          <option value="completed">Выполнено</option>
+          <option value="visited">Посетил</option>
+          <option value="cancelled">Отменено</option>
+        </select>
+        <button class="btn btn--outline" onclick="resetFilters()" style="margin-left:auto;">🔄 Сбросить</button>
+      </div>
+      <div class="card__body" style="padding:0;overflow-x:auto;">
+        <table class="bookings-table" id="bookings-table">
+          <thead>
+            <tr>
+              <th>Дата</th>
+              <th>Время</th>
+              <th>Клиент</th>
+              <th>Телефон</th>
+              <th>Качеля</th>
+              <th>Статус</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-tbody">
+            <tr><td colspan="7" class="empty-state">Загрузка...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_BASE = '/booking/api/v1';
+    let allBookings = [];
+
+    // ===== Load bookings =====
+    async function loadAndFilterBookings() {
+      try {
+        const resp = await fetch(API_BASE + '/bookings/all');
+        if (!resp.ok) throw new Error('API error');
+        const data = await resp.json();
+        allBookings = data.bookings || [];
+      } catch(e) {
+        console.error('Bookings load error:', e);
+        document.getElementById('bookings-tbody').innerHTML =
+          `<tr><td colspan="7" class="empty-state">❌ Ошибка загрузки</td></tr>`;
+        return;
+      }
+      renderBookings();
+    }
+
+    // ===== Render with filters =====
+    function renderBookings() {
+      const dateFilter = document.getElementById('date-filter').value;
+      const statusFilter = document.getElementById('status-filter').value;
+
+      let filtered = allBookings;
+
+      if (dateFilter) {
+        filtered = filtered.filter(b => b.date === dateFilter);
+      }
+      if (statusFilter) {
+        filtered = filtered.filter(b => b.status === statusFilter);
+      }
+
+      // Sort by date desc, time asc
+      filtered.sort((a, b) => {
+        if (a.date !== b.date) return b.date.localeCompare(a.date);
+        return a.time.localeCompare(b.time);
+      });
+
+      const tbody = document.getElementById('bookings-tbody');
+      if (!filtered || filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">
+          <div class="icon">📋</div>
+          <div>Нет броней</div>
+        </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(b => {
+        const statusLabel = formatStatus(b.status);
+        const statusClass = 'status--' + (b.status || 'confirmed');
+        return `<tr>
+          <td><span class="booking-date">${escapeHtml(b.date)}</span></td>
+          <td><span class="booking-time">${escapeHtml(b.time)}</span></td>
+          <td><span class="booking-client-name">${escapeHtml(b.client_name)}</span></td>
+          <td><span class="booking-client-phone">${escapeHtml(b.client_phone)}</span></td>
+          <td><span class="booking-equip-name">${escapeHtml(b.equip_name || '—')}</span></td>
+          <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
+          <td>
+            <div class="action-btns">
+              ${b.status !== 'visited' && b.status !== 'completed' ? `
+                <button class="btn btn--success" onclick="markVisited('${escapeHtml(b.id)}')">✅ Посетил</button>
+              ` : ''}
+              ${b.status !== 'cancelled' && b.status !== 'completed' ? `
+                <button class="btn btn--danger" onclick="cancelBooking('${escapeHtml(b.id)}')">✕ Отменить</button>
+              ` : ''}
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ===== Actions =====
+    async function markVisited(bookingId) {
+      try {
+        const resp = await fetch(`${API_BASE}/bookings/${bookingId}/status`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'visited' })
+        });
+        if (resp.ok) {
+          showToast('✅ Посещение отмечено!');
+          loadAndFilterBookings();
+        } else {
+          const err = await resp.text();
+          showToast('❌ ' + err, true);
+        }
+      } catch(e) {
+        showToast('❌ Ошибка сети', true);
+        console.error(e);
+      }
+    }
+
+    async function cancelBooking(bookingId) {
+      if (!confirm('Отменить бронь?')) return;
+      try {
+        const resp = await fetch(`${API_BASE}/bookings/${bookingId}/status`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'cancelled' })
+        });
+        if (resp.ok) {
+          showToast('✕ Бронь отменена');
+          loadAndFilterBookings();
+        } else {
+          const err = await resp.text();
+          showToast('❌ ' + err, true);
+        }
+      } catch(e) {
+        showToast('❌ Ошибка сети', true);
+        console.error(e);
+      }
+    }
+
+    // ===== Helpers =====
+    function formatStatus(status) {
+      const map = {
+        'confirmed': 'Подтверждено',
+        'trial': 'Пробное',
+        'completed': 'Выполнено',
+        'visited': 'Посетил',
+        'cancelled': 'Отменено'
+      };
+      return map[status] || status;
+    }
+
+    function resetFilters() {
+      document.getElementById('date-filter').value = '';
+      document.getElementById('status-filter').value = '';
+      renderBookings();
+    }
+
+    function showToast(msg, isError) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'toast' + (isError ? ' error' : '') + ' show';
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAndFilterBookings);
+  </script>
+</body>
+</html>

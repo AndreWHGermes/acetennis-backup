@@ -111,6 +111,26 @@ rm -f /opt/data/state.db.backup* 2>/dev/null || true
 rm -rf /opt/data/hermes-pre-restart-backup/ 2>/dev/null || true
 ```
 
+### 2b. Old daily cron backups — state.db + configs-golden
+
+Keeper cron generates daily `state.db.YYYYMMDD_HHMMSS` backups (grows to 30–193 MB each) and `configs-golden-*.tar.gz` (49 MB each) in `/opt/data/backups/`. Left unchecked, this single directory can reach 800+ MB.
+
+**Strategy — keep only the 2 most recent of each type:**
+
+```bash
+backup_dir="/opt/data/backups"
+
+# Keep last 2 state.db backups
+ls -1t "$backup_dir"/state.db.* 2>/dev/null | tail -n +3 | xargs rm -f
+
+# Keep last 2 configs-golden backups
+ls -1t "$backup_dir"/configs-golden-*.tar.gz 2>/dev/null | tail -n +3 | xargs rm -f
+```
+
+The `cleanup.sh` script now does this automatically via `cleanup_old_backups()`.
+
+**Pitfall:** The `business_machine_*.sql.gz` backups (314 bytes each, empty) should also be cleaned when they're proven empty (header-only). Check their size: if < 1 KB, they're useless — delete them.
+
 ### 3. Pre-migration backup directories
 
 After a successful Hermes migration, the pre-migration snapshot can be 5GB+.
@@ -252,6 +272,29 @@ Hermes and related tooling install multiple independent `node_modules` trees. Ea
 
 **Before removing any non-core node_modules, confirm with user.**
 
+**Optimisation — built frontends (dist/ exists) can lose node_modules:**
+
+If a frontend project has a `dist/` directory already built and served, its `node_modules/` is only needed for re-building. Reclaim safely:
+
+```bash
+# Check: if dist/ exists with real content, node_modules is optional
+for d in /opt/data/*/node_modules; do
+  dir=$(dirname "$d")
+  if [ -d "$dir/dist" ] && [ "$(ls -A "$dir/dist" 2>/dev/null)" ]; then
+    echo "Built dist/ found: du -sh \"$d\""
+  fi
+done
+
+# Actual cleanup (only after confirming with user):
+# rm -rf /opt/data/bormostats/frontend/node_modules  # dist/ exists, can be reinstalled via npm ci
+# rm -rf /opt/data/grapesjs-demo/node_modules         # likely not actively developed
+```
+
+**Real-world finds:**
+- `bormostats/frontend/node_modules` (195 MB) — React + Vite, `dist/` is only 1 KB (small index.html + assets). Frontend likely needs rebuilds, so keep unless workflow uses prebuilt.
+- `grapesjs-demo/node_modules` (55 MB) — Demo project, not actively developed.
+- `tools/node_modules` (142 MB) — Only depends on `@openai/codex` (deprecated CLI). No active process uses it.
+
 ### 7d. Old development artifacts (host-only)
 ```bash
 # .hermes.bak — leftover from migration (500MB+)
@@ -266,6 +309,125 @@ rm -rf ~/.cursor-server 2>/dev/null || true
 #     && echo "$repo:$tag ($id)" && docker rmi "$id" 2>/dev/null
 # done
 ```
+
+### 7e. Massive unused statically-linked binaries in `.local/bin/` (700 MB+)
+
+Statically-linked binaries downloaded for one-off tasks (ClickHouse, old kubectl versions, etc.) silently consume hundreds of MB in `~/.local/bin/` long after they're last used. **This is the #1 silent space hog on Hermes container setups.**
+
+**Detection:**
+```bash
+# Find large binaries (50 MB+)
+find "$HOME/.local/bin" -type f -size +50M -ls 2>/dev/null
+find /opt/data/home/.local/bin -type f -size +50M -ls 2>/dev/null
+
+# Check if they're actually running
+for bin in $(find "$HOME/.local/bin" -type f -size +50M 2>/dev/null | head -5); do
+  name=$(basename "$bin")
+  pgrep -x "$name" >/dev/null 2>&1 && echo "$name: RUNNING" || echo "$name: NOT RUNNING"
+done
+```
+
+**Real-world find:** `clickhouse` binary — 695 MB sitting in `/opt/data/home/.local/bin/`, never used, no ClickHouse process running. It was downloaded for a test and forgotten.
+
+**Cleanup (only for confirmed-not-running binaries):**
+```bash
+# List candidates first
+ls -lh "$HOME/.local/bin" 2>/dev/null
+# Remove only after confirming the binary is not in use
+# rm -f "$HOME/.local/bin/clickhouse"  # example
+```
+
+**Pitfall:** Only remove ~/.local/bin/ binaries you can positively identify as unused. Some binaries are needed by cron jobs or other services (e.g. cloudflared at 39 MB may be intentional). The safe pattern is: verify no process is running → ask user → delete.
+
+### 7h. Git repository bloat — daily-backup repos (500 MB+)
+
+When git is used for daily backups (git add -A + git commit), the `.git` directory grows quickly — every daily commit snapshots the entire working tree. Large tracked files (state.db at 193 MB, configs-golden at 49 MB) compound this. A repo that's only 30 days old can already hit 675 MB.
+
+**Detection:**
+```bash
+# Check git size
+git -C /opt/data count-objects -vH 2>/dev/null
+du -sh /opt/data/.git 2>/dev/null
+
+# Find largest objects in pack files
+git -C /opt/data verify-pack -v .git/objects/pack/pack-*.idx 2>/dev/null | sort -k3 -rn | head -10
+
+# Largest blobs by name
+git -C /opt/data rev-list --objects --all 2>/dev/null | \
+  git -C /opt/data cat-file --batch-check='%(objecttype) %(objectname) %(objectsize) %(rest)' 2>/dev/null | \
+  grep '^blob' | sort -k3 -rn | head -10
+```
+
+**Cleanup options (in order of aggression):**
+
+**A) Git GC (gentle, ~100-200 MB reclaimed):**
+```bash
+git -C /opt/data gc --aggressive --prune=now
+```
+
+**B) Rewrite history to keep only last N days (destructive, irreversible):**
+```bash
+# Keep only last 7 days of snapshots; rewrites all SHAs
+git -C /opt/data checkout --orphan temp main
+git -C /opt/data commit -m "Squashed: clean history from $(date +%Y-%m-%d)"
+git -C /opt/data branch -D main
+git -C /opt/data branch -m main
+git -C /opt/data reflog expire --expire=now --all
+git -C /opt/data gc --aggressive --prune=now
+```
+
+**C) Stop using git for daily backups entirely (for very large state.db files):**
+State.db grows by ~30 MB/day. A monthly git history will reach 1+ GB. Consider switching to rotating file-based backups (keep last 2 copies) instead of git.
+
+**Real-world find:** `/opt/data/.git` at 675 MB after 10 daily backups (June 28 → July 7). Largest objects are state.db snapshots (~193 MB each) and configs-golden archives (~49 MB each) committed daily. A simple `git gc` freed ~200 MB.
+
+**Pitfall:** `git gc --aggressive` is CPU-intensive on large repos (can take 30-60 seconds). Don't run during peak load. Option B rewrites ALL SHAs — anyone with a clone will need a fresh fetch.
+
+### 7f. Profile logs directories (120 MB+)
+
+Each Hermes agent profile may accumulate logs at `profiles/<name>/logs/`. These are outside the standard `$HOME/*.log` scan range (step 10), and the cleanup script's `-maxdepth 3` from `$HOME` doesn't reach them at `$ROOT_DIR/profiles/`.
+
+**Detection:**
+```bash
+find "$ROOT_DIR/profiles" -maxdepth 3 -type d -name logs -exec du -sh {} \; 2>/dev/null | sort -rh
+```
+
+**Cleanup (remove logs older than 14 days):**
+```bash
+find "$ROOT_DIR/profiles" -maxdepth 4 -type d -name logs -exec sh -c 'find "$1" -type f -mtime +14 -delete' _ {} \; 2>/dev/null
+```
+
+Pitfall: Some profiles store critical operational data alongside logs. Only delete files matching `*.log` or files in a `logs/` subdirectory — never touch other dirs.
+
+### 7g. Stale one-off Python virtual environments (300 MB+)
+
+Python environments created for one-off analysis tasks (trends, playwright, pytrends, etc.) silently consume 100–170 MB each and are never cleaned up. Unlike active service venvs (lifeos, rag, bormostats), these are standalone — no cron job or process references them.
+
+**Detection:**
+```bash
+# Find all venvs and their last-modified date
+find /opt/data -maxdepth 3 -type d \( -name ".venv" -o -name "venv" -o -name "env" -o -name ".btn-venv" -o -name "*_venv" \) \
+  -exec sh -c 'echo "$(du -sh "$1" 2>/dev/null | cut -f1)\t$(stat -c "%y" "$1/bin/python3" 2>/dev/null | cut -d. -f1)\t$1"' _ {} \; 2>/dev/null | sort -rh
+
+# Check if anything references them (scripts, cron)
+for v in /opt/data/trends_venv /opt/data/.btn-venv /opt/data/marketplace/.venv; do
+  [ -d "$v" ] || continue
+  refs=$(grep -rl "$(basename "$v")" /opt/data/scripts/ /opt/data/cron/ 2>/dev/null | wc -l)
+  echo "$v: $refs references"
+done
+```
+
+**Real-world finds:**
+- `trends_venv` (171 MB) — Google Trends analysis, pytrends + pandas + numpy + lxml. No cron or service references it.
+- `.btn-venv` (138 MB) — Playwright browser automation, only has playwright + greenlet + pyee. No references, stale since creation.
+
+**Cleanup (only after confirming no cron/process references):**
+```bash
+# For a dead one-off venv
+rm -rf /opt/data/trends_venv /opt/data/.btn-venv
+```
+
+**Pitfall:** Never remove `.venv` dirs of actively running services (lifeos, rag, bormostats) — their systemd/tmux/cron jobs depend on them. Cross-reference with `ps aux` and cron jobs before deleting. The one-off pattern is: the venv was created by hand for `pip install <analysis-tool>`, used once, never touched again.
 
 ### 8. Journald logs (non-container)
 ```bash

@@ -48,8 +48,9 @@ Build a lightweight CMS where GrapesJS edits individual sections/pages of a site
       "title": "Первое занятие",
       "category": "main",
       "order": 1,
-      "is_published": true,
-      "html_content": "<div class=\"fullscreen-content\">...</div>"
+      \"is_published\": true,
+      \"html_content\": \"<div class=\\\"fullscreen-content\\\">...</div>\",
+      \"openMode\": \"fullscreen\"
     }
   ],
   "menu": [
@@ -405,6 +406,377 @@ Pro: fast, works without JS (after build). Cons: needs rebuild after each edit.
 
 POST `/api/site/build` regenerates `index.html` from a template + all sections' content.
 
+## Section display modes: fullscreen vs bottom-sheet
+
+Each section can be displayed in two modes, controlled by the `openMode` field (`fullscreen` or `bottom-sheet`):
+
+- **`fullscreen`** (default) — overlay slides in from the right, fills the viewport. Best for primary content sections.
+- **`bottom-sheet`** — panel slides up from the bottom with a dimmed backdrop. Best for secondary/utility sections (contacts, booking references).
+
+### Data model
+
+```json
+{
+  "id": "fs-contacts",
+  "title": "Контакты",
+  "openMode": "bottom-sheet",
+  "html": "<h2 class=\"section-title\">Контакты</h2>..."
+}
+```
+
+Add `openMode` to existing sections via API:
+```python
+payload = json.dumps({'id': section_id, 'openMode': 'fullscreen'}).encode('utf-8')
+req = urllib.request.Request('http://HOST:PORT/api/sections.php', data=payload,
+                             headers={'Content-Type': 'application/json'}, method='PUT')
+```
+
+### Build script — generating bottom-sheet overlays
+
+In the build script (build.php or build.py), read `openMode` and generate different HTML:
+
+```php
+$openMode = $s["openMode"] ?? "fullscreen";
+if ($openMode === "bottom-sheet") {
+    $blocksHtml .= '<div class="bottom-sheet-overlay" id="' . $sid . '">';
+    $blocksHtml .= '<div class="bottom-sheet-handle"></div>';
+    $blocksHtml .= '<div class="bottom-sheet-bar">';
+    $blocksHtml .= '<span class="bottom-sheet-bar-title">' . $title . '</span>';
+    $blocksHtml .= '<span class="bottom-sheet-close" onclick="closeBottomSheet(\'' . $sid . '\')"><i data-lucide="x"></i></span>';
+    $blocksHtml .= '</div>';
+    $blocksHtml .= '<div class="bottom-sheet-content">' . $html . '</div>';
+    $blocksHtml .= '</div>';
+} else {
+    // standard fullscreen overlay
+}
+```
+
+### Menu generation based on openMode
+
+Each menu item calls the right function based on the section's openMode:
+
+```php
+$openFn = ($openMode === "bottom-sheet") ? "openBottomSheet" : "openFullscreen";
+$menuHtml .= '<li onclick="' . $openFn . "('" . $s["id"] . "')\">...';
+```
+
+### Admin UI — edit modal with openMode selector
+
+In the section edit modal (admin.php), add a `<select>`:
+
+```html
+<div class="config-field" style="margin-top:12px">
+  <label>Режим открытия</label>
+  <select id="edit-openMode" class="cfg-input">
+    <option value="fullscreen">Горизонтально (fullscreen)</option>
+    <option value="bottom-sheet">Снизу (bottom-sheet)</option>
+  </select>
+</div>
+```
+
+JS — load current value:
+```js
+document.getElementById('edit-openMode').value = s.openMode || 'fullscreen';
+```
+
+JS — save with PUT:
+```js
+const openMode = document.getElementById('edit-openMode').value;
+await fetch('./api/sections.php', { method: 'PUT',
+  body: JSON.stringify({id, title, icon, menuDesc, openMode})
+});
+```
+
+### JS runtime — openSection() routes to correct mode
+
+In the build script, generate a section lookup map and a unified `openSection()` function:
+
+```js
+// Generated from section data:
+window._sectionModes = [
+  {"id":"fs-first","mode":"fullscreen"},
+  {"id":"fs-contacts","mode":"bottom-sheet"},
+  // ...
+];
+
+window.openSection = function(id) {
+  var m = window._sectionModes || [];
+  var f = m.find(function(x) { return x.id === id; });
+  if (f && f.mode === 'bottom-sheet') { openBottomSheet(id); }
+  else { openFullscreen(id); }
+};
+
+// Keep backward-compatible helpers:
+window.openBookingPanel = function() { openSection('fs-booking-panel'); return false; };
+window.openContactsPanel = function() { openSection('fs-contacts'); return false; };
+```
+
+**🚨 closeBottomSheet without args:** When called without arguments (e.g. from backdrop `onclick="closeBottomSheet()"`), the function must still work. Use `querySelectorAll` to find any open bottom-sheet:
+
+```js
+window.closeBottomSheet = function(e) {
+  if (e) {
+    var t = D(e);
+    if (t) t.classList.remove('open');
+  } else {
+    document.querySelectorAll('.bottom-sheet-overlay.open').forEach(function(el) {
+      el.classList.remove('open');
+    });
+  }
+  var b = D('bottomSheetBackdrop');
+  if (b) b.classList.remove('open');
+  document.body.style.overflow = '';
+};
+```
+
+### Anchor link interception
+
+Add a global click handler so that `<a href="#section-id">` links also open sections with the correct mode:
+
+```js
+document.addEventListener('click', function(e) {
+  var a = e.target.closest('a[href^="#"]');
+  if (!a) return;
+  var id = a.getAttribute('href').substring(1);
+  if (window._sectionModes && window._sectionModes.some(function(s) { return s.id === id; })) {
+    e.preventDefault();
+    window.openSection(id);
+  }
+});
+```
+
+This catches ANY link on the page that points to a section ID — even those created inside GrapesJS content that lack inline onclick handlers.
+
+### Complete CSS for bottom-sheet
+
+Required CSS classes (inline in build script or separate CSS):
+
+```css
+.bottom-sheet-backdrop {
+  position: fixed; inset: 0; z-index: 2500; /* ABOVE fullscreen (2000) */
+  background: rgba(0,0,0,0.4);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.bottom-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+.bottom-sheet-overlay {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 2501; /* ABOVE fullscreen (2000) */
+  background: var(--bg); border-radius: 16px 16px 0 0;
+  box-shadow: 0 -4px 32px rgba(0,0,0,0.15);
+  transform: translateY(100%);
+  transition: transform 0.4s cubic-bezier(0.32,0.72,0,1);
+  max-height: 85vh; overflow-y: auto;
+}
+.bottom-sheet-overlay.open { transform: translateY(0); }
+
+.bottom-sheet-handle {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: var(--border2); margin: 8px auto 0;
+  flex-shrink: 0;
+}
+
+.bottom-sheet-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--bg); z-index: 2;
+}
+
+.bottom-sheet-content {
+  padding: 20px;
+}
+```
+
+**🚨 z-index critical:** Bottom-sheet z-index MUST be higher than fullscreen overlay z-index (2000). Fullscreen z-index=2000, bottom-sheet z-index=2500/2501. Otherwise bottom-sheet opens BEHIND the fullscreen overlay when opened from inside a fullscreen section.
+
+### JS runtime — bottom-sheet opens OVER fullscreen without closing it
+
+**User preference (Фёдор):** bottom-sheet opens on top of an open fullscreen section — does NOT close it.
+Fullscreen DOES close any open bottom-sheet first (since fullscreen takes the whole viewport).
+
+When closing either type, guard body overflow: don't reset it if the other type is still open.
+
+```js
+window.closeAllFullscreen = function() {
+  document.querySelectorAll('.fullscreen-overlay.open').forEach(function(el) {
+    el.classList.remove('open');
+  });
+  // Guard: if bottom-sheet is open, don't reset body overflow
+  if (!document.querySelector('.bottom-sheet-overlay.open')) {
+    document.body.style.overflow = '';
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+  }
+};
+
+window.openFullscreen = function(e) {
+  closeBottomSheet(); // close bottom-sheet first
+  var t = D(e);
+  if (t) {
+    _sp = window.scrollY;
+    document.body.style.overflow = 'hidden';
+    document.body.style.position = 'fixed';
+    document.body.style.top = '-' + _sp + 'px';
+    document.body.style.width = '100%';
+    t.classList.add('open');
+  }
+};
+
+window.openBottomSheet = function(e) {
+  // Do NOT close fullscreen — opens on top
+  var t = D(e);
+  var b = D('bottomSheetBackdrop');
+  if (t && b) {
+    b.classList.add('open');
+    t.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+};
+
+window.closeBottomSheet = function(e) {
+  if (e) {
+    var t = D(e);
+    if (t) t.classList.remove('open');
+  } else {
+    document.querySelectorAll('.bottom-sheet-overlay.open').forEach(function(el) {
+      el.classList.remove('open');
+    });
+  }
+  var b = D('bottomSheetBackdrop');
+  if (b) b.classList.remove('open');
+  // Guard: if fullscreen is still open, don't reset overflow
+  if (!document.querySelector('.fullscreen-overlay.open')) {
+    document.body.style.overflow = '';
+  }
+};
+
+window.closeFullscreen = function(e) {
+  var t = D(e);
+  if (t) {
+    t.classList.remove('open');
+    // Guard: if bottom-sheet is still open, don't reset overflow
+    if (!document.querySelector('.bottom-sheet-overlay.open')) {
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.width = '';
+    }
+  }
+};
+```
+
+z-index: fullscreen overlay = 2000, bottom-sheet backdrop = 2500, bottom-sheet overlay = 2501 (above fullscreen).
+
+### Swipe-down gesture to close bottom-sheet (mobile)
+
+Add touch handlers so users can swipe the bottom-sheet down to dismiss it:
+
+```js
+document.querySelectorAll('.bottom-sheet-overlay').forEach(function(el) {
+  var sy = 0, dy = 0, swiping = false;
+  el.addEventListener('touchstart', function(e) {
+    sy = e.touches[0].clientY;
+    dy = 0;
+    swiping = false;
+  }, {passive: true});
+  el.addEventListener('touchmove', function(e) {
+    dy = e.touches[0].clientY - sy;
+    if (dy > 0 && el.scrollTop <= 0) {
+      swiping = true;
+      el.style.transform = 'translateY(' + dy + 'px)';
+      el.style.transition = 'none';
+      var b = D('bottomSheetBackdrop');
+      if (b) b.style.opacity = 0.6 + (1 - Math.min(1, dy / 300)) * 0.4;
+    }
+  }, {passive: true});
+  el.addEventListener('touchend', function() {
+    if (swiping && dy > 80) {
+      closeBottomSheet(el.id);
+    }
+    el.style.transition = '';
+    el.style.transform = '';
+    var b = D('bottomSheetBackdrop');
+    if (b) b.style.opacity = '';
+    swiping = false;
+  }, {passive: true});
+});
+```
+
+Key details:
+- Only activates on **downward** swipe (`dy > 0`)
+- Only when content is scrolled to top (`scrollTop <= 0`) — doesn't conflict with vertical scrolling inside the sheet
+- Visual feedback: sheet follows the finger (`translateY`), backdrop fades out proportionally
+- Threshold: **80px** — below that, sheet snaps back; above, it closes
+- Added AFTER `closeBottomSheet` definition so the function exists
+- Must be inside the build script's generated JS (not in external file) so it runs on every page load
+
+### Close bottom-sheet without arguments (from backdrop)
+
+The backdrop element has `onclick="closeBottomSheet()"` — must handle the no-argument case by querying all open sheets:
+
+```js
+window.closeBottomSheet = function(e) {
+  if (e) {
+    var t = D(e);
+    if (t) t.classList.remove('open');
+  } else {
+    document.querySelectorAll('.bottom-sheet-overlay.open').forEach(function(el) {
+      el.classList.remove('open');
+    });
+  }
+  var b = D('bottomSheetBackdrop');
+  if (b) b.classList.remove('open');
+  document.body.style.overflow = '';
+};
+```
+
+### 🚨 Brace balance in PHP-string-concatenated JS
+
+When building JS inside PHP strings, **count braces** before deploying. An extra `}` in the JS concatenation produces a cryptic `SyntaxError: Unexpected token '}'` and breaks ALL JS — menu clicks fail with `openFullscreen is not defined`.
+
+**Pattern for safe concatenation:**
+
+```php
+// Trace: { function body // { if(e) // } no extra brace
+. "window.closeBottomSheet=function(e){if(e){var t=D(e);if(t)t.classList.remove('open')}"
+. "else{document.querySelectorAll('.bottom-sheet-overlay.open').forEach(function(el){el.classList.remove('open')})}"
+. "var b=D('bottomSheetBackdrop');if(b)b.classList.remove('open');document.body.style.overflow=''};"
+//                                                                                          ^ one } closes function body, then ;  ← NOT }}
+```
+
+**Diagnostic (Python):**
+```python
+opens = js.count('{')
+closes = js.count('}')
+print(f'{opens} opens, {closes} closes, balanced={opens==closes}')
+if opens != closes:
+    depth = 0
+    for i, c in enumerate(js):
+        if c == '{': depth += 1
+        elif c == '}': depth -= 1
+        if depth < 0:
+            print(f'Extra }} at position {i}')
+```
+
+### Anchor link interception
+
+Add a global click handler so `<a href="#section-id">` links inside GrapesJS content (which lack inline onclick since GrapesJS strips them) still open the section with the correct mode:
+
+```js
+document.addEventListener('click', function(e) {
+  var a = e.target.closest('a[href^="#"]');
+  if (!a) return;
+  var id = a.getAttribute('href').substring(1);
+  if (window._sectionModes && window._sectionModes.some(function(s) { return s.id === id; })) {
+    e.preventDefault();
+    window.openSection(id);
+  }
+});
+```
+
+This catches ANY link on the page that points to a section ID — including those created inside GrapesJS content that lack inline onclick handlers.
+
 ## Pitfalls
 
 ### 🚨 Partial update затирает поля секции
@@ -574,6 +946,67 @@ document.addEventListener('click', function(e) {
 });
 ```
 Replace `onclick="openBookingPanel()"` with `data-action="booking"`.
+
+#### Как обнаружить и восстановить уже потерянные onclick
+
+**Симптом:** Ссылки вида `<a href="#" class="booking-link">текст</a>` без onclick — клик ничего не делает (бросает на #).
+
+**Диагностика:** Сравнить содержимое секций через API с ожидаемым:
+```bash
+curl -s http://HOST:PORT/api/sections.php | python3 -c "
+import json, sys, re
+data = json.load(sys.stdin)
+for s in data:
+    links = re.findall(r'<a[^>]*class=\"booking-link\"[^>]*>[^<]+</a>', s['html'])
+    for l in links:
+        has_onclick = 'onclick=' in l
+        if not has_onclick:
+            print(f'❌ {s[\"id\"]}: пропущен onclick: {l}')
+"
+```
+
+**Восстановление (через API):** POST напрямую в `api/sections.php` с исправленным HTML. API принимает `{id, html, css}`, обновляет только переданные поля:
+
+```python
+import urllib.request, json
+
+fixes = [
+    # Система бронирования → openBookingPanel
+    ('<a href="#" class="booking-link">системе бронирования</a>',
+     '<a class="booking-link" href="#" onclick="openBookingPanel(); return false;">системе бронирования</a>'),
+    ('<a href="#" class="booking-link">систему бронирования</a>',
+     '<a class="booking-link" href="#" onclick="openBookingPanel(); return false;">систему бронирования</a>'),
+    # Администратор → openContactsPanel
+    ('<a href="#" class="booking-link">обратитесь к администратору</a>',
+     '<a class="booking-link" href="#" onclick="openContactsPanel(); return false;">обратитесь к администратору</a>'),
+    ('<a href="#" class="booking-link">напишите администратору</a>',
+     '<a class="booking-link" href="#" onclick="openContactsPanel(); return false;">напишите администратору</a>'),
+]
+
+data = json.load(sys.stdin)
+for section in data:
+    sid = section['id']
+    html = section['html']
+    changed = False
+    for old, new in fixes:
+        if old in html:
+            html = html.replace(old, new)
+            changed = True
+    if changed:
+        payload = json.dumps({'id': sid, 'html': html, 'css': section.get('css', '')}).encode()
+        req = urllib.request.Request('http://HOST:PORT/api/sections.php', data=payload,
+                                     headers={'Content-Type': 'application/json'})
+        resp = json.loads(urllib.request.urlopen(req).read())
+        if resp.get('ok'):
+            print(f'✅ {sid}: fixed')
+```
+
+После исправления всех секций — пересобрать сайт:
+```bash
+curl -s http://HOST:PORT/api/build.php
+```
+
+**Как предотвратить:** Использовать data-атрибуты вместо onclick (рекомендация выше). Если нужно сохранить существующие onclick — не открывать секцию в GrapJS editor; править HTML напрямую через API.
 
 ### 🚨 Fullscreen overlay structure
 The editor might break the fullscreen overlay wrapper div. **Save only the `.fullscreen-content` inner HTML**, not the full overlay wrapper. The wrapper is structural — it shouldn't be editable.

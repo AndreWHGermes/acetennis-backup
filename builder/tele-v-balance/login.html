@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Тело в балансе — Вход</title>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ===== LOGIN PAGE ===== */
+    .login-page {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #5f498f 0%, #d62445 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: var(--color-card, #f8fafe);
+      border-radius: var(--radius, 16px);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 400px;
+      overflow: hidden;
+    }
+
+    .login-card__header {
+      padding: 32px 24px 0;
+      text-align: center;
+    }
+
+    .login-card__logo {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+    }
+
+    .login-card__logo svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .login-card__title {
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--color-purple, #5f498f), var(--color-red, #d62445));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 4px;
+    }
+
+    .login-card__subtitle {
+      font-size: 13px;
+      color: var(--color-text-secondary, #8f99ab);
+      margin-bottom: 24px;
+    }
+
+    .login-card__body {
+      padding: 0 24px 24px;
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .login-form .input {
+      font-size: 15px;
+      padding: 14px 16px;
+      text-align: center;
+      letter-spacing: 1px;
+      font-family: var(--font, 'Comfortaa', sans-serif);
+    }
+
+    .login-form .btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      font-family: var(--font, 'Comfortaa', sans-serif);
+    }
+
+    .login-form .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* Name field — hidden by default, appears with animation */
+    .name-field-wrap {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: max-height 0.4s ease, opacity 0.4s ease, margin-bottom 0.4s ease;
+      margin-bottom: 0;
+    }
+
+    .name-field-wrap.visible {
+      max-height: 100px;
+      opacity: 1;
+      margin-bottom: 14px;
+    }
+
+    .login-error {
+      background: rgba(214, 36, 69, 0.1);
+      color: var(--color-danger, #f04141);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm, 10px);
+      text-align: center;
+      display: none;
+    }
+
+    .login-error.visible {
+      display: block;
+    }
+
+    /* Admin section */
+    .admin-toggle {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--color-text-secondary, #8f99ab);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.2s;
+      font-weight: 700;
+    }
+
+    .admin-toggle:hover {
+      color: var(--color-purple, #5f498f);
+    }
+
+    .admin-section {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: max-height 0.4s ease, opacity 0.4s ease, margin-top 0.4s ease;
+      margin-top: 0;
+    }
+
+    .admin-section.visible {
+      max-height: 200px;
+      opacity: 1;
+      margin-top: 14px;
+    }
+
+    .admin-section .input {
+      text-align: center;
+      font-size: 22px;
+      letter-spacing: 8px;
+      font-weight: 700;
+      padding: 14px 16px;
+    }
+
+    @media (max-width: 480px) {
+      .login-card__header {
+        padding-top: 24px;
+      }
+      .login-card__body {
+        padding: 0 16px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-card__header">
+        <div class="login-card__logo">
+          <svg viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="15" fill="url(#g)"/>
+            <path d="M10 20 Q16 8 22 20" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5f498f"/><stop offset="100%" stop-color="#d62445"/></linearGradient></defs>
+          </svg>
+        </div>
+        <div class="login-card__title">Тело в балансе</div>
+        <div class="login-card__subtitle">Войдите в личный кабинет</div>
+      </div>
+
+      <div class="login-card__body">
+        <!-- Error message -->
+        <div class="login-error" id="login-error"></div>
+
+        <!-- Login form -->
+        <div class="login-form" id="login-form">
+          <label class="form-row">
+            <span style="font-size:12px;font-weight:700;color:var(--color-text-secondary,#8f99ab);text-transform:uppercase;letter-spacing:0.5px;">Номер телефона</span>
+            <input type="tel" id="phone-input" class="input" placeholder="+7 (___) ___-__-__" maxlength="18" autocomplete="tel" inputmode="numeric">
+          </label>
+
+          <!-- Name field — shown only if user is new -->
+          <div class="name-field-wrap" id="name-field-wrap">
+            <label class="form-row">
+              <span style="font-size:12px;font-weight:700;color:var(--color-text-secondary,#8f99ab);text-transform:uppercase;letter-spacing:0.5px;">Как вас зовут?</span>
+              <input type="text" id="name-input" class="input" placeholder="Имя и фамилия" autocomplete="name">
+            </label>
+          </div>
+
+          <button class="btn btn--gradient" id="btn-submit" disabled>Войти</button>
+
+          <!-- Admin toggle -->
+          <a class="admin-toggle" id="admin-toggle">Вход для администратора</a>
+
+          <!-- Admin code section -->
+          <div class="admin-section" id="admin-section">
+            <label class="form-row">
+              <span style="font-size:12px;font-weight:700;color:var(--color-text-secondary,#8f99ab);text-transform:uppercase;letter-spacing:0.5px;">Код администратора</span>
+              <input type="text" id="admin-code-input" class="input" placeholder="✱ ✱ ✱ ✱" maxlength="4" inputmode="numeric" pattern="[0-9]*">
+            </label>
+            <button class="btn btn--gradient" id="btn-admin-login" disabled>Войти как администратор</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== STATE =====
+    var state = {
+      phoneDigits: '',
+      isExistingUser: null,  // null = unknown, true/false
+      nameFieldVisible: false
+    };
+
+    // ===== DOM REFS =====
+    var phoneInput = document.getElementById('phone-input');
+    var nameFieldWrap = document.getElementById('name-field-wrap');
+    var nameInput = document.getElementById('name-input');
+    var btnSubmit = document.getElementById('btn-submit');
+    var errorEl = document.getElementById('login-error');
+    var adminToggle = document.getElementById('admin-toggle');
+    var adminSection = document.getElementById('admin-section');
+    var adminCodeInput = document.getElementById('admin-code-input');
+    var btnAdminLogin = document.getElementById('btn-admin-login');
+
+    // ===== PHONE MASK =====
+    phoneInput.addEventListener('input', function () {
+      hideError();
+
+      var digits = this.value.replace(/\D/g, '');
+
+      // Always starts with 7
+      if (digits.length === 0) {
+        this.value = '';
+        return;
+      }
+      if (digits[0] !== '7') {
+        digits = '7' + digits.replace(/^7?/, '');
+      }
+
+      var formatted = '+7';
+      if (digits.length > 1) {
+        formatted += ' (' + digits.substring(1, Math.min(4, digits.length));
+      }
+      if (digits.length > 4) {
+        formatted += ') ' + digits.substring(4, Math.min(7, digits.length));
+      }
+      if (digits.length > 7) {
+        formatted += '-' + digits.substring(7, Math.min(9, digits.length));
+      }
+      if (digits.length > 9) {
+        formatted += '-' + digits.substring(9, Math.min(11, digits.length));
+      }
+
+      this.value = formatted;
+
+      // Reset user status when phone changes
+      state.isExistingUser = null;
+      hideNameField();
+      updateButton();
+    });
+
+    phoneInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!btnSubmit.disabled) {
+          handleSubmit();
+        }
+      }
+    });
+
+    nameInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!btnSubmit.disabled) {
+          handleSubmit();
+        }
+      }
+    });
+
+    adminCodeInput.addEventListener('input', function () {
+      this.value = this.value.replace(/\D/g, '').substring(0, 4);
+      btnAdminLogin.disabled = this.value.length < 4;
+    });
+
+    adminCodeInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!btnAdminLogin.disabled) {
+          handleAdminLogin();
+        }
+      }
+    });
+
+    // ===== ADMIN TOGGLE =====
+    adminToggle.addEventListener('click', function (e) {
+      e.preventDefault();
+      var isVisible = adminSection.classList.toggle('visible');
+      if (isVisible) {
+        adminCodeInput.focus();
+      }
+    });
+
+    // ===== ERROR HANDLING =====
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.classList.add('visible');
+    }
+
+    function hideError() {
+      errorEl.classList.remove('visible');
+    }
+
+    // ===== NAME FIELD =====
+    function showNameField() {
+      if (state.nameFieldVisible) return;
+      state.nameFieldVisible = true;
+      nameFieldWrap.classList.add('visible');
+      // Focus name after animation
+      setTimeout(function () { nameInput.focus(); }, 450);
+    }
+
+    function hideNameField() {
+      state.nameFieldVisible = false;
+      nameFieldWrap.classList.remove('visible');
+    }
+
+    // ===== BUTTON STATE =====
+    function updateButton() {
+      var digits = phoneInput.value.replace(/\D/g, '');
+      var phoneComplete = digits.length === 11;
+
+      if (state.isExistingUser === true) {
+        // Existing user — just need phone
+        btnSubmit.textContent = 'Войти';
+        btnSubmit.disabled = !phoneComplete;
+      } else if (state.isExistingUser === false) {
+        // New user — need phone + name
+        var nameFilled = nameInput.value.trim().length > 0;
+        btnSubmit.textContent = 'Записаться';
+        btnSubmit.disabled = !(phoneComplete && nameFilled);
+      } else {
+        // Unknown — just phone, but disabled until we check
+        btnSubmit.textContent = 'Войти';
+        btnSubmit.disabled = !phoneComplete;
+      }
+    }
+
+    nameInput.addEventListener('input', function () {
+      updateButton();
+    });
+
+    // ===== AUTO-DETECT API BASE (works behind nginx /booking/ proxy) =====
+    const API_BASE = '/booking';
+
+    // ===== MAIN SUBMIT =====
+    async function handleSubmit() {
+      hideError();
+
+      var digits = phoneInput.value.replace(/\D/g, '');
+      if (digits.length !== 11) {
+        showError('Введите полный номер телефона');
+        phoneInput.focus();
+        return;
+      }
+
+      var phone = '+7' + digits.substring(1);
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = '⏳ Проверка...';
+
+      try {
+        if (state.isExistingUser === null) {
+          // First step — check if user exists
+          var loginRes = await fetch(API_BASE + '/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: phone })
+          });
+
+          var loginData;
+          try { loginData = await loginRes.json(); } catch (_) { loginData = {}; }
+
+          if (!loginRes.ok) {
+            btnSubmit.disabled = false;
+            updateButton();
+            showError(loginData.error || loginData.detail || 'Ошибка сервера');
+            return;
+          }
+
+          if (loginData.exists === true) {
+            // Existing user — save token and redirect
+            if (loginData.token) {
+              localStorage.setItem('auth_token', loginData.token);
+            }
+            window.location.href = '/booking/';
+            return;
+          } else {
+            // New user — show name field
+            state.isExistingUser = false;
+            showNameField();
+            btnSubmit.disabled = false;
+            updateButton();
+            return;
+          }
+        } else if (state.isExistingUser === false) {
+          // Second step — register new user
+          var name = nameInput.value.trim();
+          if (!name) {
+            showError('Пожалуйста, введите ваше имя');
+            nameInput.focus();
+            btnSubmit.disabled = false;
+            updateButton();
+            return;
+          }
+
+          btnSubmit.textContent = '⏳ Регистрация...';
+
+          var registerRes = await fetch(API_BASE + '/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: phone, name: name })
+          });
+
+          var registerData;
+          try { registerData = await registerRes.json(); } catch (_) { registerData = {}; }
+
+          if (!registerRes.ok) {
+            btnSubmit.disabled = false;
+            updateButton();
+            showError(registerData.error || registerData.detail || 'Ошибка регистрации');
+            return;
+          }
+
+          if (registerData.token) {
+            localStorage.setItem('auth_token', registerData.token);
+          }
+          window.location.href = '/booking/';
+        }
+      } catch (e) {
+        console.error(e);
+        btnSubmit.disabled = false;
+        updateButton();
+        showError('Не удалось соединиться с сервером. Проверьте подключение.');
+      }
+    }
+
+    btnSubmit.addEventListener('click', function (e) {
+      e.preventDefault();
+      handleSubmit();
+    });
+
+    // ===== ADMIN LOGIN =====
+    async function handleAdminLogin() {
+      hideError();
+
+      var code = adminCodeInput.value;
+      if (code.length !== 4) {
+        showError('Введите полный код');
+        return;
+      }
+
+      btnAdminLogin.disabled = true;
+      btnAdminLogin.textContent = '⏳ Вход...';
+
+      try {
+        var res = await fetch(API_BASE + '/api/auth/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: code })
+        });
+
+        var data;
+        try { data = await res.json(); } catch (_) { data = {}; }
+
+        if (res.ok) {
+          if (data.token) {
+            localStorage.setItem('auth_token', data.token);
+          }
+          window.location.href = '/booking/admin.html';
+        } else {
+          btnAdminLogin.disabled = false;
+          btnAdminLogin.textContent = 'Войти как администратор';
+          showError(data.error || data.detail || 'Неверный код администратора');
+        }
+      } catch (e) {
+        console.error(e);
+        btnAdminLogin.disabled = false;
+        btnAdminLogin.textContent = 'Войти как администратор';
+        showError('Не удалось соединиться с сервером');
+      }
+    }
+
+    btnAdminLogin.addEventListener('click', function (e) {
+      e.preventDefault();
+      handleAdminLogin();
+    });
+
+    // ===== CHECK EXISTING TOKEN ON LOAD =====
+    (async function checkExistingAuth() {
+      var token = localStorage.getItem('auth_token');
+      if (!token) return;
+
+      try {
+        var res = await fetch(API_BASE + '/api/auth/verify', {
+          method: 'GET',
+          headers: {
+            'Authorization': 'Bearer ' + token
+          }
+        });
+
+        if (res.ok) {
+          // Token is valid — redirect to calendar
+          window.location.href = '/booking/';
+        }
+        // If not ok, just show the login page (token invalid/expired)
+      } catch (e) {
+        // Network error — stay on login page
+        console.warn('Auth check failed, staying on login page:', e);
+      }
+    })();
+  </script>
+</body>
+</html>

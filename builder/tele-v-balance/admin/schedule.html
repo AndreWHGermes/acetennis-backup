@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#5f498f">
+  <title>Календарь — Тело в балансе</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../app.js"></script>
+  <style>
+    .hidden { display: none; }
+    .admin-topnav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      padding: 8px 16px;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-topnav a {
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .admin-topnav a:hover { background: rgba(95,73,143,0.08); color: var(--primary); }
+    .admin-topnav a.active { background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); color: #fff; }
+    .admin-topnav .spacer { flex: 1; }
+    .admin-topnav .logout-btn {
+      background: none; border: 1px solid var(--border); cursor: pointer;
+      font-family: var(--font); font-size: 0.85rem; font-weight: 600;
+      padding: 6px 14px; border-radius: var(--radius-sm); color: var(--danger);
+      transition: all 0.2s;
+    }
+    .admin-topnav .logout-btn:hover { background: var(--danger); color: #fff; }
+
+    .date-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .date-header h3 { font-size: 1rem; font-weight: 600; }
+    .date-nav-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--primary); padding: 8px; }
+    .date-nav-btn:hover { opacity: 0.7; }
+
+    .equip-header { font-weight: 600; font-size: 0.85rem; text-align: center; padding: 8px 4px; color: var(--text-secondary); }
+
+    .legend { display: flex; gap: 16px; margin-bottom: 12px; font-size: 0.75rem; color: var(--text-secondary); }
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+    .legend-dot.booked-dot { background: linear-gradient(135deg, rgba(95,73,143,0.3), rgba(214,36,69,0.3)); border: 1px solid var(--primary); }
+    .legend-dot.free-dot { background: var(--bg); border: 1px solid var(--border); }
+
+    .slot-detail { font-size: 0.8rem; }
+    .slot-detail .slot-client { font-weight: 600; }
+    .slot-detail .slot-info { color: var(--text-secondary); font-size: 0.7rem; }
+
+    @media (max-width: 480px) {
+      .admin-topnav { overflow-x: auto; flex-wrap: nowrap; }
+      .admin-topnav a { font-size: 0.75rem; padding: 4px 10px; }
+      .calendar-grid { grid-template-columns: 50px repeat(auto-fill, minmax(70px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="gradient-header">
+    <div class="logo">📅 Календарь</div>
+    <div>
+      <span class="header-info" id="headerInfo">Админ</span>
+    </div>
+  </div>
+
+  <nav class="admin-topnav">
+    <a href="dashboard.html">🗓️ Расписание</a>
+    <a href="clients.html">👥 Клиенты</a>
+    <a href="teachers.html">👨‍🏫 Преподаватели</a>
+    <a href="settings.html">⚙️ Настройки</a>
+    <a href="schedule.html" class="active">📅 Календарь</a>
+    <a href="technical.html" id="techLink" class="hidden">🔧 Технические</a>
+    <span class="spacer"></span>
+    <button class="logout-btn" onclick="logout()">🚪 Выйти</button>
+  </nav>
+
+  <div class="page" id="app">
+    <div class="card">
+      <div class="date-header">
+        <button class="date-nav-btn" onclick="changeDate(-1)">‹</button>
+        <h3 id="dateTitle">Сегодня</h3>
+        <button class="date-nav-btn" onclick="changeDate(1)">›</button>
+      </div>
+      <div style="text-align:center;margin-bottom:8px;">
+        <button class="btn btn-secondary btn-small" onclick="goToday()">Сегодня</button>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot booked-dot"></span> Занято</span>
+      <span class="legend-item"><span class="legend-dot free-dot"></span> Свободно</span>
+    </div>
+
+    <div class="loading" id="loading"><div class="loading-spinner"></div><p>Загрузка...</p></div>
+    <div id="calendarContent" class="hidden">
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+    <div class="empty-state hidden" id="emptyState">
+      <p>На этот день нет расписания</p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (!isLoggedIn() || !(isAdmin() || isDirector())) { window.location.href = '/booking/'; return; }
+      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Админ';
+      if (isDirector()) document.getElementById('techLink').classList.remove('hidden');
+      initCalendar();
+    });
+
+    let currentDate = todayStr();
+    let settings = null;
+    let bookings = [];
+    let allTeachers = [];
+
+    async function initCalendar() {
+      document.getElementById('loading').classList.remove('hidden');
+      document.getElementById('calendarContent').classList.add('hidden');
+      document.getElementById('emptyState').classList.add('hidden');
+
+      try {
+        if (!settings) settings = await apiGet('/admin/settings');
+        allTeachers = await apiGet('/admin/teachers');
+        loadDay();
+      } catch (err) {
+        document.getElementById('loading').classList.add('hidden');
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    }
+
+    async function loadDay() {
+      document.getElementById('dateTitle').textContent = formatDate(currentDate) + ' (' + getDayName(currentDate) + ')';
+      document.getElementById('loading').classList.remove('hidden');
+      document.getElementById('calendarContent').classList.add('hidden');
+      document.getElementById('emptyState').classList.add('hidden');
+
+      try {
+        bookings = await apiGet('/admin/calendar?date=' + currentDate);
+        renderCalendar();
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('calendarContent').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('loading').classList.add('hidden');
+        showToast('Ошибка загрузки: ' + err.message, 'error');
+      }
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      const equipment = settings.equipment || [];
+      const workStart = settings.workStart || '09:00';
+      const workEnd = settings.workEnd || '21:00';
+      const slotDur = settings.slotDuration || 60;
+
+      if (!equipment.length) {
+        document.getElementById('emptyState').classList.remove('hidden');
+        document.getElementById('emptyState').querySelector('p').textContent = 'Нет оборудования. Добавьте в настройках.';
+        return;
+      }
+
+      // Header row
+      grid.innerHTML = '<div></div>';
+      equipment.forEach(function(eq) {
+        grid.innerHTML += '<div class="equip-header">' + escapeHtml(eq.name) + '</div>';
+      });
+
+      // Time slots
+      const times = generateTimeSlots(workStart, workEnd, slotDur);
+      if (!times.length) {
+        document.getElementById('emptyState').classList.remove('hidden');
+        return;
+      }
+
+      times.forEach(function(time) {
+        grid.innerHTML += '<div class="calendar-time">' + time + '</div>';
+        equipment.forEach(function(eq) {
+          const booking = findBooking(time, eq.id);
+          if (booking) {
+            const teacherName = booking.teacher_name || '';
+            grid.innerHTML += '<div class="calendar-slot booked" onclick="showBookingDetail(\'' + booking.id + '\')">' +
+              '<span class="slot-client">' + escapeHtml(booking.client_name || '—') + '</span>' +
+              (teacherName ? '<span class="slot-name">' + escapeHtml(teacherName) + '</span>' : '') +
+              '</div>';
+          } else {
+            grid.innerHTML += '<div class="calendar-slot free" onclick="showAddBookingForm(\'' + time + '\', \'' + eq.id + '\')">+</div>';
+          }
+        });
+      });
+    }
+
+    function generateTimeSlots(start, end, duration) {
+      const slots = [];
+      const [sh, sm] = start.split(':').map(Number);
+      const [eh, em] = end.split(':').map(Number);
+      let h = sh, m = sm;
+      while (h * 60 + m < eh * 60 + em) {
+        slots.push(String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'));
+        m += duration;
+        if (m >= 60) { h += Math.floor(m / 60); m = m % 60; }
+      }
+      return slots;
+    }
+
+    function findBooking(time, equipId) {
+      return bookings.find(function(b) { return b.time === time && String(b.equip_id) === String(equipId); });
+    }
+
+    function showBookingDetail(bookingId) {
+      const booking = bookings.find(function(b) { return String(b.id) === String(bookingId); });
+      if (!booking) return;
+      const statusText = booking.is_trial ? 'Пробное' : 'По абонементу';
+      openModal(
+        '<h3>Детали брони</h3>' +
+        '<div class="input-group"><label>Клиент</label><p><strong>' + escapeHtml(booking.client_name || '—') + '</strong></p></div>' +
+        '<div class="input-group"><label>Телефон</label><p>' + formatPhone(booking.client_phone || '—') + '</p></div>' +
+        '<div class="input-group"><label>Дата и время</label><p>' + formatDate(booking.date) + ' в ' + formatTime(booking.time) + '</p></div>' +
+        '<div class="input-group"><label>Оборудование</label><p>' + escapeHtml(booking.equip_name || '—') + '</p></div>' +
+        '<div class="input-group"><label>Тип</label><p>' + statusText + '</p></div>' +
+        '<div class="modal-actions">' +
+        '<button class="btn btn-secondary btn-small" onclick="closeModal()">Закрыть</button>' +
+        (booking.status !== 'cancelled' ? '<button class="btn btn-danger btn-small" onclick="cancelBooking(\'' + booking.id + '\')">Отменить бронь</button>' : '') +
+        '</div>'
+      );
+    }
+
+    function showAddBookingForm(time, equipId) {
+      openModal(
+        '<h3>➕ Добавить запись</h3>' +
+        '<div class="input-group"><label>Дата</label><p>' + formatDate(currentDate) + '</p></div>' +
+        '<div class="input-group"><label>Время</label><p><strong>' + time + '</strong></p></div>' +
+        '<div class="input-group"><label>Клиент</label><input type="text" id="quickClientName" class="input-field" placeholder="Имя клиента"></div>' +
+        '<div class="input-group"><label>Телефон</label><input type="text" id="quickClientPhone" class="input-field" placeholder="+7 ..."></div>' +
+        '<div class="input-group"><label>Преподаватель</label><select id="quickTeacher" class="input-field">' +
+        '<option value="">— Не выбран —</option>' +
+        (allTeachers || []).map(function(t) {
+          return '<option value="' + t.id + '">' + escapeHtml(t.name) + '</option>';
+        }).join('') +
+        '</select></div>' +
+        '<div class="input-group"><label>Тип</label><select id="quickBookingType" class="input-field">' +
+        '<option value="regular">По абонементу</option>' +
+        '<option value="trial">Пробное</option></select></div>' +
+        '<div class="modal-actions">' +
+        '<button class="btn btn-secondary" onclick="closeModal()">Отмена</button>' +
+        '<button class="btn btn-primary" onclick="quickAddBooking(\'' + time + '\')">Добавить</button></div>'
+      );
+    }
+
+    async function quickAddBooking(time) {
+      const name = document.getElementById('quickClientName').value.trim();
+      const phone = document.getElementById('quickClientPhone').value.trim();
+      if (!name) { showToast('Введите имя клиента', 'error'); return; }
+
+      try {
+        // First create or find client
+        const client = await apiPost('/admin/clients', { name: name, phone: phone || '' });
+        showToast('Запись добавлена', 'success');
+        closeModal();
+        await loadDay();
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    }
+
+    async function cancelBooking(bookingId) {
+      if (!confirm('Отменить эту бронь?')) return;
+      try {
+        await apiPost('/admin/booking/' + bookingId + '/cancel');
+        closeModal();
+        showToast('Бронь отменена', 'success');
+        await loadDay();
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    }
+
+    function formatPhone(phone) {
+      if (!phone) return '—';
+      return phone;
+    }
+
+    function getDayName(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const names = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+      return names[d.getDay()];
+    }
+
+    function changeDate(delta) {
+      const d = new Date(currentDate + 'T00:00:00');
+      d.setDate(d.getDate() + delta);
+      currentDate = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      loadDay();
+    }
+
+    function goToday() {
+      currentDate = todayStr();
+      loadDay();
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

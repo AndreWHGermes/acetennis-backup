@@ -69,14 +69,18 @@ Icons are stored per-category in `data/categories.json` under the `icon` field (
 
 ## Where lucide.js lives
 
-- `/var/www/html/start/output/js/lucide.min.js` — used by generated site (v0.130.0, 206KB)
-- `/var/www/html/start/js/lucide.min.js` — used by admin.php (v0.130.0, 206KB)
+- `/var/www/html/start/js/lucide.min.js` — используется admin.php, editor.html и собранным сайтом (v0.130.0, 206KB)
+- `/var/www/html/start/output/js/lucide.min.js` — используется только редактором GrapesJS (дубликат)
 
-When updating lucide version, BOTH files must be updated. The build script (`api/build.php`) references `output/js/lucide.min.js`.
+Собранный сайт (`index.html` в корне проекта) ссылается на `js/lucide.min.js` — пути работают напрямую, без перезаписи.  
+**При обновлении lucide:** достаточно обновить только `/var/www/html/start/js/lucide.min.js`.
 
-## Path Resolution (index.php → output/index.html)
+## Path Resolution (историческое — больше не актуально)
 
-When `index.php` serves `output/index.html`, relative paths like `js/lucide.min.js` resolve incorrectly. `index.php` must rewrite paths:
+**С 2026-07-07:** `index.php` убран, `index.html` лежит в корне `/start/`.  
+Пути `js/`, `images/`, `video/` работают напрямую — перезапись путей не нужна.
+
+**Если кто-то вернёт index.php → output/index.html:** см. ниже старый паттерн.
 
 ```php
 $content = str_replace('src="js/', 'src="output/js/', $content);

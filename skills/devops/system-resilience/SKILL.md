@@ -266,6 +266,27 @@ tail -20 /opt/data/logs/load-watchdog.log 2>/dev/null
 
 **Важно:** если падение было на стороне хостинга, в gateway.log могут быть сообщения от других пользователей, которые уже всё выяснили и обсудили. Проверь последние сообщения в gateway.log — они покажут, знает ли команда о причине. Полный пример такого кейса — см. `references/host-reboot-docker-daemon-down.md`.
 
+### Каскадный эффект переполненного диска (97%+)
+
+Когда диск заполняется до 97%+, падения выглядят неочевидно — ошибки идут каскадом через разные подсистемы:
+
+1. **Первичная причина:** диск полон → SQLite не может писать WAL
+2. **Симптом в gateway.log:** `sqlite3.OperationalError: disk I/O error` (kanban, state.db)
+3. **Вторичные симптомы:**
+   - `model provider failed after retries` — API-вызовы к LLM падают, т.к. сессия не может сохранить контекст
+   - `Transient agent failure` — гейтвей пытается сохранить сообщение, но не может
+   - `Skipping transcript persistence for context-overflow failure` — сессия застревает в цикле
+4. **Пользователь видит:** «Не отвечает», «Ошибка 502», «⚠️ The model provider failed»
+
+**Лечение (в порядке действий):**
+
+1. Освободить диск (см. `server-cleanup` skill)
+2. Перезапустить гейтвей (`s6-supervise/service-manager` или `hermes gateway run --replace`)
+3. Восстановить «залипшие» сессии (см. раздел «Восстановление залипшей сессии после краша» выше)
+4. Проверить что Cron-задачи не застряли с `disk I/O error`
+
+**Ключевой урок:** Ошибка модели ≠ проблема с моделью. При падении API всегда проверяй диск в первую очередь (`df -h`).
+
 ### База данных (state.db)
 ```bash
 # Размер и целостность
@@ -311,3 +332,61 @@ ssh root@host "docker ps -a --format 'table {{.Names}}\t{{.Status}}'"
 # Проверить какие с ошибками
 python3 -c "import json; data=json.load(open('/opt/data/cron/jobs.json')); [print(j.get('name',''), j.get('last_status','')) for j in data.get('jobs',[]) if j.get('last_status') == 'error']"
 ```
+
+### Восстановление «залипшей» сессии после краша (context-overflow loop)
+
+После переполнения диска или жёсткого краша гейтвея сессия может войти в бесконечный цикл: каждое новое сообщение в топике падает с `"Skipping transcript persistence for context-overflow failure"`. Гейтвей не может сохранить контекст, агент не отвечает, сессия заблокирована.
+
+**Причина:** Сессия осталась с `resume_pending: true` и `resume_reason: restart_interrupted`, но контекст раздут (1.2+ MB дампов) и не помещается в transcript. Каждая попытка ответить обваливается, гейтвей падает в тот же цикл.
+
+**Признаки в гейтвей-логах:**
+```
+Skipping transcript persistence for context-overflow failure in session <id> to prevent session growth loop.
+```
+
+**Восстановление:**
+
+1. **Проверить состояние сессии:**
+```bash
+python3 -c "
+import json
+with open('/opt/data/sessions/sessions.json') as f:
+    data = json.load(f)
+# Найти по chat_id:thread_id
+key = 'agent:main:telegram:group:-1003989457196:7295'
+if key in data:
+    s = data[key]
+    print(f'session_id: {s.get(\"session_id\")}')
+    print(f'resume_pending: {s.get(\"resume_pending\")}')
+    print(f'resume_reason: {s.get(\"resume_reason\")}')
+    print(f'expiry_finalized: {s.get(\"expiry_finalized\")}')
+    print(f'suspended: {s.get(\"suspended\")}')
+    print(f'last_prompt_tokens: {s.get(\"last_prompt_tokens\")}')
+"
+```
+
+2. **Отметить сессию как завершённую (expired + suspended):**
+```python
+import json
+with open('/opt/data/sessions/sessions.json') as f:
+    data = json.load(f)
+key = 'agent:main:telegram:group:-1003989457196:7295'
+if key in data:
+    data[key]['expiry_finalized'] = True
+    data[key]['suspended'] = True
+    data[key]['resume_pending'] = False
+with open('/opt/data/sessions/sessions.json', 'w') as f:
+    json.dump(data, f, indent=2)
+```
+
+3. **Удалить дампы «залипшей» сессии:**
+```bash
+# Найти их:
+ls -lh /opt/data/sessions/request_dump_<session_id>_*.json
+# Удалить:
+rm -f /opt/data/sessions/request_dump_<session_id>_*.json
+```
+
+4. **Результат:** При следующем сообщении в топике стартует **новая чистая сессия**. Данные предыдущего диалога (state.db, session_search) не теряются — сбрасывается только активная сессия в памяти.
+
+**Pitfall:** Не удаляй весь `sessions.json` — только конкретную залипшую запись (или отметь её как expired). В `sessions.json` живут и другие активные сессии.

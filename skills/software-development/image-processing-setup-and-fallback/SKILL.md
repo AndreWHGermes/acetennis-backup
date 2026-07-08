@@ -122,7 +122,66 @@ print(text)
 "
 ```
 
-Note: Without root access, OCR is harder to set up. Consider static binaries or EasyOCR (pure Python, but slow).
+Note: Without root access, tesseract is unavailable via apt. Consider the alternatives below.
+
+### 4. Online OCR API (free, no install, no root) — RECOMMENDED FALLBACK
+
+When vision is unavailable AND tesseract can't be installed, use OCR.space free API. It requires no registration (free tier uses `apikey: helloworld`) and works from any Python environment.
+
+**Engine choice:** Engine 2 (OCREngine=2) gives better results for Russian text in complex layouts (tables, spreadsheets). Engine 1 is the default but handles Russian less reliably.
+
+**Image enhancement:** Pre-process with Pillow (contrast + sharpness boost) before sending:
+
+```python
+from PIL import Image, ImageEnhance
+import base64, json, urllib.request, urllib.parse
+import io
+
+# Open image
+img = Image.open("image.jpg")
+
+# Enhance for OCR
+gray = img.convert("L")
+enhancer = ImageEnhance.Contrast(gray)
+enhanced = enhancer.enhance(2.0)
+enhancer2 = ImageEnhance.Sharpness(enhanced)
+enhanced = enhancer2.enhance(2.0)
+
+# Encode to base64
+buf = io.BytesIO()
+enhanced.save(buf, format="JPEG", quality=95)
+img_b64 = base64.b64encode(buf.getvalue()).decode()
+
+# Send to OCR.space (Engine 2 for better Russian/table OCR)
+url = "https://api.ocr.space/parse/image"
+payload = {
+    "base64Image": f"data:image/jpeg;base64,{img_b64}",
+    "language": "rus",
+    "OCREngine": "2",           # ← Engine 2 for tables/mixed content
+    "detectOrientation": "true",
+    "scale": "true"
+}
+data = urllib.parse.urlencode(payload).encode()
+req = urllib.request.Request(url, data=data)
+req.add_header("apikey", "helloworld")  # free tier key
+
+resp = urllib.request.urlopen(req, timeout=30)
+result = json.loads(resp.read())
+text = result.get("ParsedResults", [{}])[0].get("ParsedText", "")
+
+# Print each line
+for line in text.split('\n'):
+    if line.strip():
+        print(line)
+```
+
+**Limitations:**
+- ~2 second processing time per image
+- For spreadsheets, OCR reads column-by-column, so quantities and prices may appear on separate lines from their item names. Post-processing (manual matching) is usually required.
+- Free tier rate-limited (no official cap, but don't spam)
+- English OCR is higher quality than Russian; expect ~70-80% accuracy for complex Russian tables
+
+**Best for:** Complex table/spreadsheet images where you need structured data extracted. The output is raw text lines — you'll need to organize into rows/columns manually based on context and position.
 
 ## Setting up a vision provider
 

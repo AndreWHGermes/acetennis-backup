@@ -202,4 +202,24 @@
 **Источник:** https://github.com/TimmyOVO/deepseek-ocr.rs
 **Суть:** Rust (2166⭐). Мульти-бэкенд OCR/VLM движок: DeepSeek-OCR-1/2, PaddleOCR-VL, DotsOCR. DSQ квантизация, OpenAI-совместимый сервер и CLI. Работает локально без Python. Обновлён 6 июля 2026.
 **Применимость к БМ:** BM обрабатывает скриншоты, чеки, документы (LifeOS receipt scanning, commercial-proposal-recalculation). Rust-движок может заменить/дополнить vision-пайплайн для OCR-задач. Поддержка множества бэкендов — гибкость выбора. 2.1k⭐ — зрелый проект.
-|
+
+## [2026-07-07] — GitHub (Token Efficiency)
+
+**Что:** token-diet — Always-on token-efficiency skill for coding agents (~31% cost reduction)
+**Источник:** https://github.com/Kulaxyz/token-diet
+**Суть:** Shell (601⭐, created 2026-07-03, обновлён 7 июля). Всегда-включённый навык снижения токенов для кодинг-агентов (Claude Code, Codex, Cursor, Windsurf, Cline). В среднем -31% к счёту, без потери корректности.
+**Применимость к БМ:** Прямая экономия на API-запросах Hermes (DeepSeek V4 Flash). BM может внедрить как skill для Hermes agent — снижение стоимости каждого вызова на ~30%. Shell-based — легко адаптировать.
+
+## [2026-07-07] — GitHub (MCP / LLM Routing)
+
+**Что:** just-prompt — MCP server providing unified interface to top LLM providers
+**Источник:** https://github.com/disler/just-prompt
+**Суть:** Python (733⭐, updated 2026-06-30). MCP-сервер, объединяющий OpenAI, Anthropic, Google Gemini, Groq, DeepSeek, Ollama под единым интерфейсом.
+**Применимость к БМ:** Прямое дополнение к MCP-стекам BM. Может служить роутером между LLM-провайдерами через MCP — альтернатива/дополнение к model-selector и workweave/router. DeepSeek support встроен.
+
+## [2026-07-07] — GitHub (Hermes ecosystem)
+
+**Что:** hermes-desktop (dodo-reach) — SSH-native Hermes Mac desktop
+**Источник:** https://github.com/dodo-reach/hermes-desktop
+**Суть:** Swift/SwiftUI (1951⭐, MIT). Чистый SSH для управления Hermes с Mac — без gateway, без открытых портов, без браузера. Topics: hermes, ssh, remote-development, swiftui. Обновлён 7 июля 2026.
+**Применимость к БМ:** Альтернатива cc-switch/hermes-desktop/hermex для Mac-пользователей. SSH-native подход безопаснее (не требует открытых портов). Полезно, если Андрей использует Mac.

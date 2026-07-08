@@ -191,15 +191,10 @@ proc = subprocess.run(['ssh', ... , 'docker exec -i cms-php sh -c "cat > build.p
     input=content, ...)
 ```
 
-### После обновления lucide — не забыть output/js/
+### После обновления lucide
 
-При пересборке сайта `build.php` не копирует lucide.min.js в output. После обновления lucide в `start/js/` надо вручную скопировать в `output/js/`:
-
-```bash
-docker exec cms-php cp /var/www/html/start/js/lucide.min.js /var/www/html/start/output/js/lucide.min.js
-```
-
-Без этого output/index.html будет ссылаться на старую версию.
+При пересборке сайта `build.php` генерирует `index.html` в корень проекта.
+Путь `js/lucide.min.js` работает напрямую — `output/js/` НЕ используется для сайта.
 
 ## Расширенный список ALL_ICONS (265 иконок)
 

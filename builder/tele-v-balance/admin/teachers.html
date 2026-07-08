@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>👨‍🏫 Тренеры — Тело в балансе</title>
+  <link rel="stylesheet" href="admin-style.css">
+  <script src="../app.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">ТБ</div>
+      <div>
+        <div class="logo-text">Тело в балансе</div>
+        <div class="logo-sub">CRM</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Навигация</div>
+      <a href="dashboard.html" data-icon="calendar"><i data-lucide="calendar-days"></i> Расписание</a>
+      <a href="clients.html" data-icon="users"><i data-lucide="users"></i> Клиенты</a>
+      <a href="teachers.html" class="active" data-icon="graduation-cap"><i data-lucide="graduation-cap"></i> Тренеры</a>
+      <a href="settings.html" data-icon="settings"><i data-lucide="settings"></i> Настройки</a>
+      <a href="technical.html" id="techLink" class="hidden" data-icon="wrench"><i data-lucide="wrench"></i> Технические</a>
+      <div class="nav-spacer"></div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()"><i data-lucide="log-out"></i> Выйти</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <header class="main-header">
+      <div class="header-left" style="display:flex;align-items:center;gap:12px;">
+        <button class="btn btn-ghost btn-small" onclick="toggleSidebar()" style="display:none;" id="menuBtn"><i data-lucide="menu"></i></button>
+        <h1 class="page-title">👨‍🏫 Тренеры</h1>
+      </div>
+      <div class="header-right">
+        <span class="admin-badge" id="headerInfo">Admin</span>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="loading-state" id="loading">
+        <div class="loading-spinner"></div>
+        <p>Loading...</p>
+      </div>
+      <div id="teachersList" class="hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (!isLoggedIn() || !(isAdmin() || isDirector())) { window.location.href = '/booking/'; return; }
+      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Admin';
+      if (isDirector()) document.getElementById('techLink').classList.remove('hidden');
+      toggleMobileMenu();
+      loadTeachers();
+    });
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('active');
+    }
+
+    function toggleMobileMenu() {
+      const btn = document.getElementById('menuBtn');
+      if (window.innerWidth <= 768) btn.style.display = 'flex';
+    }
+
+    window.addEventListener('resize', toggleMobileMenu);
+
+    let allTeachers = [];
+    const currentUserId = localStorage.getItem(LS_USER);
+
+    async function loadTeachers() {
+      document.getElementById('loading').classList.remove('hidden');
+      try {
+        allTeachers = await apiGet('/admin/teachers');
+        renderTeachers();
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('teachersList').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('loading').classList.add('hidden');
+        showToast('Error loading: ' + err.message, 'error');
+      }
+    }
+
+    function renderTeachers() {
+      const container = document.getElementById('teachersList');
+      const colors = ['avatar-orange','avatar-green','avatar-purple','avatar-blue'];
+
+      if (!allTeachers || !allTeachers.length) {
+        container.innerHTML = '<div class="empty-state"><p>No teachers yet</p></div>';
+        return;
+      }
+
+      let html = '';
+      allTeachers.forEach(function(t) {
+        const canEdit = isDirector() || String(t.id) === currentUserId;
+        const statusCls = t.is_active !== false ? 'badge-success' : 'badge-danger';
+        const statusLbl = t.is_active !== false ? 'Active' : 'Fired';
+        const colorIdx = Math.abs(hashStr(t.id || t.name || '')) % 4;
+
+        html += '<div class="teacher-card">' +
+          '<div class="avatar avatar-lg ' + colors[colorIdx] + '">' +
+          (t.photo_url ? '<img src="' + escapeHtml(t.photo_url) + '" alt="photo">' : (t.name ? t.name[0].toUpperCase() : '?')) +
+          '</div>' +
+          '<div class="teacher-info">' +
+          '<div class="t-name">' + escapeHtml(t.name || '—') + '</div>' +
+          '<div class="t-phone">' + formatPhone(t.phone) + '</div>' +
+          (t.description ? '<div class="t-desc">' + escapeHtml(t.description) + '</div>' : '') +
+          '</div>' +
+          '<span class="badge ' + statusCls + '">' + statusLbl + '</span>' +
+          '<div class="teacher-actions">' +
+          (canEdit ? '<button class="btn btn-secondary btn-small" onclick="editTeacher(\'' + t.id + '\')">✏️ Edit</button>' : '') +
+          '</div></div>';
+      });
+
+      container.innerHTML = html;
+    }
+
+    function hashStr(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        const chr = str.charCodeAt(i);
+        hash = ((hash << 5) - hash) + chr;
+        hash |= 0;
+      }
+      return hash;
+    }
+
+    function formatPhone(phone) {
+      if (!phone) return '—';
+      return phone;
+    }
+
+    function editTeacher(teacherId) {
+      const teacher = allTeachers.find(function(t) { return String(t.id) === String(teacherId); });
+      if (!teacher) return;
+
+      openModal(
+        '<h3>✏️ Edit Profile</h3>' +
+        '<p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">' + escapeHtml(teacher.name || '') + '</p>' +
+        '<div class="input-group"><label>Photo URL</label>' +
+        '<input type="url" id="editPhotoUrl" class="input-field" placeholder="https://..." value="' + escapeHtml(teacher.photo_url || '') + '"></div>' +
+        '<div class="input-group"><label>Description</label>' +
+        '<textarea id="editDescription" class="input-field" placeholder="Brief info about the teacher..." style="resize:vertical;min-height:80px;">' + escapeHtml(teacher.description || '') + '</textarea></div>' +
+        '<div class="modal-actions">' +
+        '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>' +
+        '<button class="btn btn-primary" onclick="saveTeacherProfile(\'' + teacherId + '\')">Save</button></div>'
+      );
+    }
+
+    async function saveTeacherProfile(teacherId) {
+      const photoUrl = document.getElementById('editPhotoUrl').value.trim();
+      const description = document.getElementById('editDescription').value.trim();
+
+      try {
+        await apiPost('/admin/teachers/' + teacherId + '/profile', {
+          photo_url: photoUrl || undefined,
+          description: description || undefined
+        });
+        closeModal();
+        showToast('Profile updated', 'success');
+        await loadTeachers();
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

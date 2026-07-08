@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚙️ Настройки — Тело в балансе</title>
+  <link rel="stylesheet" href="admin-style.css">
+  <script src="../app.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .sett-row { display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+    .sett-row label { font-size:14px; font-weight:500; color:var(--text-secondary); min-width:90px; }
+    .sett-row input, .sett-row select { max-width:200px; }
+    .closed-day-tag {
+      display:inline-flex; align-items:center; gap:6px;
+      background:var(--bg); padding:4px 12px; border-radius:16px;
+      font-size:13px; margin:2px;
+    }
+    .closed-day-tag .remove-day {
+      cursor:pointer; color:var(--danger); background:none; border:none;
+      font-size:16px; line-height:1; padding:0;
+    }
+    .add-pass-form {
+      border:2px dashed var(--border); border-radius:var(--radius);
+      padding:16px; margin-top:12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">ТБ</div>
+      <div>
+        <div class="logo-text">Тело в балансе</div>
+        <div class="logo-sub">CRM</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Навигация</div>
+      <a href="dashboard.html" data-icon="calendar"><i data-lucide="calendar-days"></i> Расписание</a>
+      <a href="clients.html" data-icon="users"><i data-lucide="users"></i> Клиенты</a>
+      <a href="teachers.html" data-icon="graduation-cap"><i data-lucide="graduation-cap"></i> Тренеры</a>
+      <a href="settings.html" class="active" data-icon="settings"><i data-lucide="settings"></i> Настройки</a>
+      <a href="technical.html" id="techLink" class="hidden" data-icon="wrench"><i data-lucide="wrench"></i> Технические</a>
+      <div class="nav-spacer"></div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()"><i data-lucide="log-out"></i> Выйти</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <header class="main-header">
+      <div class="header-left" style="display:flex;align-items:center;gap:12px;">
+        <button class="btn btn-ghost btn-small" onclick="toggleSidebar()" style="display:none;" id="menuBtn"><i data-lucide="menu"></i></button>
+        <h1 class="page-title">⚙️ Настройки</h1>
+      </div>
+      <div class="header-right">
+        <span class="admin-badge" id="headerInfo">Admin</span>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="loading-state" id="loading">
+        <div class="loading-spinner"></div>
+        <p>Loading...</p>
+      </div>
+
+      <div id="settingsContent" class="hidden">
+
+        <!-- Work Hours -->
+        <div class="card">
+          <div class="card-title">🕐 Work Hours</div>
+          <div class="sett-row">
+            <label>From</label>
+            <input type="time" id="workStart" class="input-field" value="09:00">
+            <label>To</label>
+            <input type="time" id="workEnd" class="input-field" value="21:00">
+          </div>
+        </div>
+
+        <!-- Cancel Rule -->
+        <div class="card">
+          <div class="card-title">⏰ Cancel Rule</div>
+          <div class="sett-row">
+            <label>Cancel within</label>
+            <input type="number" id="cancelHours" class="input-field" value="24" min="1" style="width:100px;">
+            <span style="font-size:14px;color:var(--text-secondary);">hours</span>
+          </div>
+        </div>
+
+        <!-- Memberships -->
+        <div class="card">
+          <div class="card-title">💳 Memberships</div>
+          <div class="table-responsive">
+            <table class="data-table" id="passesTable">
+              <thead><tr><th>Name</th><th>Sessions</th><th>Price</th><th>Actions</th></tr></thead>
+              <tbody id="passesBody"></tbody>
+            </table>
+          </div>
+          <div class="add-pass-form" id="addPassForm">
+            <div class="sett-row">
+              <input type="text" id="newPassName" class="input-field" placeholder="Plan name" style="flex:1;">
+            </div>
+            <div class="sett-row">
+              <input type="number" id="newPassSessions" class="input-field" placeholder="Sessions" style="width:100px;" min="1">
+              <input type="number" id="newPassDays" class="input-field" placeholder="Days" style="width:100px;" min="1">
+              <input type="number" id="newPassPrice" class="input-field" placeholder="Price ₽" style="width:110px;" min="0">
+            </div>
+            <button class="btn btn-primary btn-small" onclick="addPass()">+ Add Membership</button>
+          </div>
+        </div>
+
+        <!-- Contacts -->
+        <div class="card">
+          <div class="card-title">📞 Contacts</div>
+          <div class="sett-row">
+            <label>Phone</label>
+            <input type="text" id="clubPhone" class="input-field" style="flex:1;max-width:300px;" placeholder="+7 (XXX) XXX-XX-XX">
+          </div>
+          <div class="sett-row">
+            <label>Address</label>
+            <input type="text" id="clubAddress" class="input-field" style="flex:1;max-width:400px;" placeholder="Street, building">
+          </div>
+        </div>
+
+        <!-- Closed Days -->
+        <div class="card">
+          <div class="card-title">📅 Closed Days</div>
+          <div class="sett-row">
+            <input type="date" id="newClosedDay" class="input-field" style="max-width:200px;">
+            <button class="btn btn-primary btn-small" onclick="addClosedDay()">Add</button>
+          </div>
+          <div id="closedDaysList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="saveSettings()" style="max-width:300px;">
+          <i data-lucide="save" style="width:18px;height:18px;"></i> Сохранить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (!isLoggedIn() || !(isAdmin() || isDirector())) { window.location.href = '/booking/'; return; }
+      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Admin';
+      if (isDirector()) document.getElementById('techLink').classList.remove('hidden');
+      toggleMobileMenu();
+      initSettings();
+    });
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('active');
+    }
+
+    function toggleMobileMenu() {
+      const btn = document.getElementById('menuBtn');
+      if (window.innerWidth <= 768) btn.style.display = 'flex';
+    }
+
+    window.addEventListener('resize', toggleMobileMenu);
+
+    let settings = {};
+
+    async function initSettings() {
+      try {
+        settings = await apiGet('/admin/settings');
+        renderSettings();
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('settingsContent').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('settingsContent').classList.remove('hidden');
+        showToast('Could not load settings: ' + err.message, 'info');
+      }
+    }
+
+    function renderSettings() {
+      document.getElementById('workStart').value = settings.workStart || '09:00';
+      document.getElementById('workEnd').value = settings.workEnd || '21:00';
+      document.getElementById('cancelHours').value = settings.cancelHours || settings.cancel_hours || 24;
+      document.getElementById('clubPhone').value = settings.clubPhone || settings.club_phone || '';
+      document.getElementById('clubAddress').value = settings.clubAddress || settings.club_address || '';
+      renderPasses();
+      renderClosedDays();
+    }
+
+    function renderPasses() {
+      const body = document.getElementById('passesBody');
+      const passes = settings.passes || [];
+      if (!passes.length) {
+        body.innerHTML = '<tr><td colspan="4"><div class="empty-state" style="padding:12px;"><p>No memberships</p></div></td></tr>';
+        return;
+      }
+      body.innerHTML = passes.map(function(p, idx) {
+        return '<tr>' +
+          '<td style="font-weight:600;">' + escapeHtml(p.name) + '</td>' +
+          '<td>' + (p.sessions_total || p.sessions || 1) + '</td>' +
+          '<td>' + (p.price || 0) + ' ₽</td>' +
+          '<td><div style="display:flex;gap:4px;">' +
+          '<button class="btn btn-secondary btn-small" onclick="editPass(' + idx + ')">✏️</button>' +
+          '<button class="btn btn-danger btn-small" onclick="removePass(' + idx + ')">🗑️</button></div></td></tr>';
+      }).join('');
+    }
+
+    function renderClosedDays() {
+      const list = document.getElementById('closedDaysList');
+      const days = settings.closedDays || settings.closed_days || [];
+      if (!days.length) {
+        list.innerHTML = '<span style="font-size:14px;color:var(--text-muted);">No closed days</span>';
+        return;
+      }
+      list.innerHTML = days.map(function(d) {
+        return '<span class="closed-day-tag">' + formatDate(d) + ' <button class="remove-day" onclick="removeClosedDay(\'' + d + '\')">✕</button></span>';
+      }).join('');
+    }
+
+    function addPass() {
+      const name = document.getElementById('newPassName').value.trim();
+      const sessions = parseInt(document.getElementById('newPassSessions').value);
+      const days = parseInt(document.getElementById('newPassDays').value);
+      const price = parseInt(document.getElementById('newPassPrice').value);
+
+      if (!name || !sessions) { showToast('Enter name and sessions', 'error'); return; }
+      if (!settings.passes) settings.passes = [];
+      settings.passes.push({
+        name: name,
+        sessions_total: sessions,
+        sessions: sessions,
+        days: days || 30,
+        price: price || 0
+      });
+      document.getElementById('newPassName').value = '';
+      document.getElementById('newPassSessions').value = '';
+      document.getElementById('newPassDays').value = '';
+      document.getElementById('newPassPrice').value = '';
+      renderPasses();
+    }
+
+    function editPass(idx) {
+      const p = settings.passes[idx];
+      if (!p) return;
+      document.getElementById('newPassName').value = p.name;
+      document.getElementById('newPassSessions').value = p.sessions_total || p.sessions || '';
+      document.getElementById('newPassDays').value = p.days || '';
+      document.getElementById('newPassPrice').value = p.price || '';
+      settings.passes.splice(idx, 1);
+      renderPasses();
+      document.getElementById('newPassName').focus();
+    }
+
+    function removePass(idx) {
+      if (!confirm('Delete this membership plan?')) return;
+      settings.passes.splice(idx, 1);
+      renderPasses();
+    }
+
+    function addClosedDay() {
+      const input = document.getElementById('newClosedDay');
+      const day = input.value;
+      if (!day) { showToast('Select a date', 'error'); return; }
+      if (!settings.closedDays) settings.closedDays = [];
+      if (!settings.closed_days) settings.closed_days = [];
+      if (settings.closedDays.indexOf(day) !== -1) { showToast('Already added', 'error'); return; }
+      settings.closedDays.push(day);
+      settings.closedDays.sort();
+      input.value = '';
+      renderClosedDays();
+    }
+
+    function removeClosedDay(day) {
+      settings.closedDays = (settings.closedDays || []).filter(function(d) { return d !== day; });
+      renderClosedDays();
+    }
+
+    async function saveSettings() {
+      const newSettings = {
+        workStart: document.getElementById('workStart').value,
+        workEnd: document.getElementById('workEnd').value,
+        cancelHours: parseInt(document.getElementById('cancelHours').value) || 24,
+        passes: (settings.passes || []).map(function(p) {
+          return {
+            name: p.name,
+            sessions_total: p.sessions_total || p.sessions || 1,
+            days: p.days || 30,
+            price: p.price || 0
+          };
+        }),
+        clubPhone: document.getElementById('clubPhone').value,
+        clubAddress: document.getElementById('clubAddress').value,
+        closedDays: settings.closedDays || []
+      };
+
+      try {
+        await apiPost('/admin/settings', newSettings);
+        settings = newSettings;
+        showToast('Настройки сохранены', 'success');
+      } catch (err) {
+        showToast('Error saving: ' + err.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

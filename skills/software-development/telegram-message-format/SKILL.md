@@ -230,7 +230,8 @@ hermes config set telegram.parse_mode Markdown
 | Italic | `*текст*` | ✅ | |
 | Inline code | `` `text` `` | ✅ | |
 | Code block | ` ``` ` | ✅ | Для таблиц-заменителей |
-| Link | `[text](url)` | ✅ | |
+| Link | `[text](url)` | ⚠️ | Markdown link may render as plain unclickable text on some Telegram clients (Android, iOS). Fall back to raw `http://...` URL for guaranteed clickability |
+| Raw URL | `http://...` | ✅ | Always clickable, always works |
 | Spoiler | `||text||` | ✅ | |
 | **Заголовок** | `## текст` | ✅ | Рендерится как жирный текст |
 | **Разделитель** | `---` | ✅ | Тонкая линия |
@@ -262,7 +263,19 @@ echo 'COLUMNS=200' >> /opt/data/.env
 - `MarkdownV2` — требует экранирования всех спецсимволов — не рекомендуется
 - `HTML` — таблицы НЕ работают (Telegram Bot API не поддерживает `<table>`, даже с parse_mode='HTML')
 
-## Russian Text Formatting (Стиль на русском)
+## Ссылки — raw URL vs Markdown (исправлено 07.07.2026)
+
+**Проблема:** На некоторых Telegram-клиентах (Android, iOS) markdown-ссылки `[текст](url)` рендерятся как неактивный plain-текст, а не как кликабельная ссылка. Пользователь дважды указал на это.
+
+**Правило:** Всегда отправлять URL как raw-ссылку: `http://example.com/path` — без markdown-обёртки. Telegram сам делает её кликабельной.
+
+- ✅ `http://91.132.57.16/booking/` — кликабельно
+- ❌ `[Открыть](http://91.132.57.16/booking/)` — может быть не кликабельно
+- ❌ `http://91.132.57.16/booking/` обёрнутая в текст без пробела — тоже проблема
+
+**Исключение:** Если платформа гарантированно поддерживает markdown-ссылки (Telegram Desktop, веб-версия), можно использовать `[текст](url)`. Но для универсальности — raw URL.
+
+### Russian Text Formatting (Стиль на русском)
 
 (rest of existing content stays)
 

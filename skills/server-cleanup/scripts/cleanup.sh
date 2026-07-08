@@ -106,16 +106,28 @@ cleanup_hermes_caches() {
 }
 
 cleanup_old_logs() {
-  local count
-  count=$(find "$HOME_DIR" -maxdepth 3 -name "*.log" -mtime +14 -delete -print 2>/dev/null | wc -l)
-  # Also clean root-level logs (e.g. /opt/data/logs/ in container setups)
+  local count=0
+
+  # Standard logs under $HOME
+  count=$((count + $(find "$HOME_DIR" -maxdepth 3 -name "*.log" -mtime +14 -delete -print 2>/dev/null | wc -l)))
+
+  # Root-level logs (/opt/data/logs/)
   if [ "$ROOT_DIR" != "$HOME_DIR" ] && [ -d "$ROOT_DIR/logs" ]; then
     local root_count
     root_count=$(find "$ROOT_DIR/logs" -maxdepth 2 -name "*.log.*" -mtime +7 -delete -print 2>/dev/null | wc -l)
     root_count=$((root_count + $(find "$ROOT_DIR/logs" -maxdepth 2 -name "*.log" -mtime +14 -delete -print 2>/dev/null | wc -l)))
     count=$((count + root_count))
   fi
-  REPORT="${REPORT}• Old log files (*.log >14d): ${count} deleted\\n"
+
+  # Profile logs directories (e.g. /opt/data/profiles/rlm-analyst/logs/)
+  if [ -d "$ROOT_DIR/profiles" ]; then
+    local profile_count
+    profile_count=$(find "$ROOT_DIR/profiles" -maxdepth 4 -type d -name logs \
+      -exec sh -c 'find "$1" -type f -mtime +14 -delete -print' _ {} \; 2>/dev/null | wc -l)
+    count=$((count + profile_count))
+  fi
+
+  REPORT="${REPORT}• Old log files: ${count} deleted\\n"
 }
 
 cleanup_docker() {
@@ -171,6 +183,41 @@ cleanup_state_db_copies() {
   fi
 }
 
+# Clean old daily cron backups in /opt/data/backups/
+# Keeps last 2 state.db backups + last 2 configs-golden backups
+cleanup_old_backups() {
+  local backup_dir="$ROOT_DIR/backups"
+  [ -d "$backup_dir" ] || { REPORT="${REPORT}• Old backups: $backup_dir not found\\n"; return; }
+
+  local before after
+  before=$(du -sh "$backup_dir" 2>/dev/null | cut -f1)
+
+  # Keep last 2 state.db backups
+  local state_count=0
+  state_count=$(ls -1t "$backup_dir"/state.db.* 2>/dev/null | wc -l)
+  if [ "$state_count" -gt 2 ]; then
+    ls -1t "$backup_dir"/state.db.* 2>/dev/null | tail -n +3 | while IFS= read -r f; do
+      rm -f "$f" 2>/dev/null || true
+    done
+    local removed=$((state_count - 2))
+    REPORT="${REPORT}• Old backups: removed ${removed} state.db backups (kept latest 2)\\n"
+  fi
+
+  # Keep last 2 configs-golden backups
+  local cfg_count=0
+  cfg_count=$(ls -1t "$backup_dir"/configs-golden-*.tar.gz 2>/dev/null | wc -l)
+  if [ "$cfg_count" -gt 2 ]; then
+    ls -1t "$backup_dir"/configs-golden-*.tar.gz 2>/dev/null | tail -n +3 | while IFS= read -r f; do
+      rm -f "$f" 2>/dev/null || true
+    done
+    local removed=$((cfg_count - 2))
+    REPORT="${REPORT}• Old backups: removed ${removed} configs-golden backups (kept latest 2)\\n"
+  fi
+
+  after=$(du -sh "$backup_dir" 2>/dev/null | cut -f1)
+  [ "$before" != "$after" ] && REPORT="${REPORT}• Backup dir: ${before} → ${after}\\n"
+}
+
 cleanup_old_kernels() {
   if command -v dpkg &>/dev/null; then
     local current
@@ -198,6 +245,7 @@ echo ""
 
 cleanup_docker
 cleanup_state_db_copies
+cleanup_old_backups
 cleanup_old_kernels
 cleanup_tmp
 cleanup_apt

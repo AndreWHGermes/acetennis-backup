@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-07-07T04:03:27.603532",
+  "updated_at": "2026-07-08T04:02:41.809119",
   "platforms": {
     "telegram": [
       {
@@ -151,6 +151,12 @@
         "name": "Бизнес-Машина Germes / topic 7109",
         "type": "group",
         "thread_id": "7109"
+      },
+      {
+        "id": "-1003989457196:7295",
+        "name": "Бизнес-Машина Germes / topic 7295",
+        "type": "group",
+        "thread_id": "7295"
       }
     ],
     "discord": [],

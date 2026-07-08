@@ -1,7 +1,7 @@
 ---
 name: cms-dev-rules
 description: "Правила разработки для CMS проекта — предотвращение регрессий, обязательные бэкапы, поэтапные изменения"
-version: 1.3.0
+version: 1.9.0
 author: Hermes Agent
 platforms: [linux]
 ---
@@ -177,7 +177,7 @@ lucide.createIcons({icons: lucide.icons, nameAttr: "data-lucide"});
 - `admin.php` — все inline-вызовы после innerHTML (обычно 6-8 мест)
 - `api/build.php` — генератор index.html (2 места)
 - **`editor.html`** — строка ~339: `lucide.createIcons()` — критично, т.к. редактор часто упускают
-- После пересборки — проверять сгенерированный `output/index.html`
+- После пересборки — проверять сгенерированный `index.html` (в корне проекта)
 
 **Проверка в браузере:**
 ```javascript
@@ -476,7 +476,28 @@ svg = svg.replace('fill:#82B343', 'fill:#A3E635')  # салатовый
 
 Без скоупа hover-эффекты применяются к заголовкам категорий — это баг.
 
-### Грабли 5: templates/head.html — не обнули пайпом
+### Грабли 17: `href="/"` в editor.html — возвращает в корень домена, а не в папку проекта
+
+**Симптом:** Кнопка «Назад» в GrapesJS редакторе (`editor.html`) ведёт на `http://domain:8093/` (корень домена), а не на `http://domain:8093/start/` (админка). Пользователь видит 404 или другой сайт.
+
+**Причина:** `href="/"` — абсолютный путь от корня домена. Если проект находится в подпапке (`/start/`), относительный путь `./` корректно ведёт в ту же папку, а `/` — в корень веб-сервера.
+
+**Фикс — все навигационные ссылки должны быть относительными (`./`):**
+```html
+<!-- ❌ Неправильно — ведёт в корень домена -->
+<a class="btn btn-back" href="/">Назад</a>
+
+<!-- ✅ Правильно — ведёт в текущую папку -->
+<a class="btn btn-back" href="./">Назад</a>
+```
+
+**Проверка — нет ли абсолютных путей без `/start/`:**
+```bash
+# В admin.php и editor.html не должно быть href="/" (кроме внешних ссылок)
+docker exec cms-php sh -c 'grep -n "href=\"/\"" /var/www/html/start/admin.php /var/www/html/start/editor.html'
+
+# Должно быть 0 совпадений (все ссылки ./)
+```
 При редактировании head.html через пайп:
 ```bash
 # ❌ Если sed упадёт — файл станет пустым
@@ -484,7 +505,114 @@ cat head.html | sed 's/.../' | ssh ... "cat > head.html"
 ```
 Всегда делай backup ДО редактирования шаблонов.
 
----
+### Грабли 15: build.php — куда генерировать index.html
+
+**Пользовательское предпочтение (Фёдор, 2026-07-07):** Итоговый HTML в корне проекта, без папки `output/` в URL.
+
+**Текущее состояние:**
+```php
+// api/build.php:
+$outputFile = __DIR__ . '/../index.html';  // → /var/www/html/start/index.html
+```
+`index.php` → `index.php.bak`. Apache/Nginx отдаёт `index.html` как статику.
+
+**Проверка:**
+```bash
+grep 'outputFile' /var/www/html/start/api/build.php
+# Должно: $outputFile = __DIR__ . '/../index.html';
+```
+
+### Грабли 16: Legacy `/var/www/html/output/` на уровне корня контейнера
+
+**Симптом:** После удаления `start/output/index.html` пользователь всё равно видит страницу по `/output/index.html`. Кэш не помогает.
+
+**Причина:** В контейнере cms-php ДВЕ папки:
+- `/var/www/html/start/output/` — подпапка CMS (удалена)
+- `/var/www/html/output/` — отдельная папка на уровне корня, отдаётся как `http://host:8093/output/`
+
+**Фикс:**
+```bash
+docker exec cms-php sh -c 'rm -rf /var/www/html/output && echo deleted'
+curl -s -o /dev/null -w '%{http_code}' 'http://localhost:8093/output/'  # → 404
+```
+
+### Грабли 18: Удаление функций из editor.html — всегда сначала делать backup
+
+**Симптом:** Пользователь просит удалить кнопку/функцию. Вы удаляете, и ломаете editor.html, потому что не сделали backup.
+
+**Причина:** У editor.html **нет** золотой версии (в отличие от admin.php). Любое некорректное удаление кода — и редактор перестаёт работать.
+
+**Фикс — всегда делать backup editor.html перед любым редактированием:**
+```bash
+docker exec cms-php sh -c 'cp /var/www/html/start/editor.html /var/www/html/start/editor.html.bak.$(date +%Y%m%d_%H%M%S)'
+```
+
+**При массовом удалении (функция + кнопка):**
+1. Backup editor.html
+2. Прочитать весь файл через execute_code (не terminal — shell ломает кавычки)
+3. Удалить точными строками в Python
+4. Проверить баланс скобок после записи
+5. Тест: открыть editor.html в браузере
+
+**Диагностика после удаления:** 
+```python
+# Проверить, что все критические функции на месте
+crucial = ['loadSects', 'loadSection', 'registerComponentTypes', 'preview', 'save']
+for fn in crucial:
+    if fn in content: print(f"OK {fn}") else print(f"MISSING {fn}!")
+# Проверить баланс скобок
+print({: content.count('{'), '}': content.count('}')})
+```
+
+### Грабли 19: canvasCss — отступы в редакторе НЕ влияют на сайт
+
+**Ситуация:** Пользователь хочет увеличить отступы между элементами в GrapesJS редакторе, чтобы визуально понимать вложенность блоков.
+
+**Решение — canvasCss (стили только для canvas редактора):**
+
+```javascript
+// В editor.html, в конфиге grapesjs.init():
+editor = grapesjs.init({
+  canvasCss: '.section-block>*{margin:14px!important}',  // ← только в редакторе!
+  ...
+});
+```
+
+**Правила:**
+- `canvasCss` — применяется ТОЛЬКО внутри iframe редактора, на реальный сайт не влияет
+- `!important` в canvasCss — допустим, т.к. нужно перебить дефолтные стили сайта внутри canvas
+- Для grid-контейнеров margin убирать: `.section-block>.grid,.section-block>.grid>*{margin:0!important}`
+
+**Типовые стили для читаемости в редакторе:**
+```javascript
+canvasCss: '.section-block>*{margin:14px!important}' +
+  // Grid — без margin, только gap
+  '.section-block>.grid,.section-block>.grid>*{margin:0!important}' +
+  '.section-block>.grid{display:grid;gap:16px}' +
+  // Аккордеон — увеличенные отступы
+  '.accordion-item{margin-bottom:10px;border-radius:8px!important}' +
+  '.accordion-header{padding:14px 20px;background:var(--surface2)}' +
+  '.accordion-body{padding:16px 20px}'
+```
+
+**Пользовательское предпочтение (Фёдор, 2026-07-07):** 
+- Видимая иерархия элементов — приоритет. Если элементы визуально накладываются — непонятно, где какой уровень вложенности.
+- Отступы должны быть со всех сторон (margin), не только снизу.
+- Для grid и его детей margin обнуляем, чтобы не ломать сетку.
+
+### Грабли 20: Кнопка-функция, которую пользователь считает неправильной — удалять полностью
+
+**Ситуация:** Пользователь говорит «этот функционал сделан неправильно, не нужно». Например, кнопка «➕ Пункт» и функция `addAccordionSection()` для аккордеона.
+
+**Протокол удаления:**
+1. Backup editor.html (см. Грабли 18)
+2. Удалить кнопку из HTML (точная строка с class и onclick)
+3. Удалить функцию целиком (от `function addAccordionSection()` до её закрывающей скобки)
+4. Проверить баланс скобок после записи
+5. Проверить, что не задел соседние функции (grep на оставшиеся функции)
+6. Может потребоваться Ctrl+Shift+R в браузере
+
+**Контрольный вопрос пользователю:** «Только кнопку убрать или весь тип компонента тоже?» — аккордеон как блок может остаться в палитре, даже если кнопка добавления пунктов убрана.
 
 ## 🎯 Проверенные паттерны изменений (из реальных сессий)
 
@@ -624,23 +752,24 @@ function registerComponentTypes(ed) {
 
 ### Паттерн E: Авто-пересборка сайта после сохранения
 
-**Проблема:** После сохранения секции через редактор или настройки через админку changes сохраняются в `sections.json`/`config.json`, но `output/index.html` не обновляется. Пользователь видит «Сохранено», но на сайте — старый контент.
+**Проблема:** После сохранения секции через редактор или настройки через админку changes сохраняются в `sections.json`/`config.json`, но `index.html` не обновляется. Пользователь видит «Сохранено», но на сайте — старый контент.
 
-**Решение:** Добавлять вызов `rebuild()` (→ `api/build.php`) после каждого успешного сохранения.
+**Решение:** Добавлять вызов `api/build.php` (GET) после каждого успешного сохранения.
 
-**В editor.html (save function):**
+**В editor.html (save function — реализовано 2026-07-07):**
 ```javascript
 if (d.ok) { 
   t('✅ Сохранено!', 'success');
-  // Автоматически пересобрать сайт
-  fetch('api/build.php', { method: 'POST', ... })
-    .then(r => r.json())
-    .then(bd => { if(bd.ok) t('🔄 Сайт обновлён (' + bd.size + ' KB)'); })
-    .catch(() => {});
+  // Auto-rebuild site
+  try {
+    var br = await fetch('api/build.php');
+    var bd = await br.json();
+    if (bd.ok) { t('🔄 Сайт обновлён (' + Math.round((bd.size||0)/1024) + ' KB)', 'success'); }
+  } catch(e) {}
 }
 ```
 
-**В admin.php (saveEdit, saveConfig, confirmDelete):**
+**В admin.php (saveEdit, saveConfig, confirmDelete — если ещё не добавлено):**
 ```javascript
 // После успешного сохранения — пересобрать сайт
 if ((await r.json()).ok) { 
@@ -657,9 +786,23 @@ if ((await r.json()).ok) {
 - `deleteCategory()` — удаление категории
 - `addCategory()` — создание категории
 
-**⚠️ ВАЖНО:** `rebuild()` определена как async function. В admin.php она уже существует (кнопка «Собрать сайт»). Просто добавь `await rebuild();` после успешного ответа API.
+**⚠️ ВАЖНО:** `rebuild()` в admin.php — уже `async function rebuild()`. В консоли браузера можно вызвать напрямую для диагностики.
+
+### Паттерн G: Bottom-Sheet для модальных разделов сайта (v2 — openMode)
+
+**Когда:** Нужно, чтобы определённые разделы сайта открывались как панель снизу (bottom-sheet), а не полноэкранно.
+
+**Где:** build.php (генерация), data/sections.json (сохранение настройки), admin.php (UI).
+
+**Принцип (v2):** Каждая секция имеет поле `openMode` (`fullscreen` | `bottom-sheet`). Build.php читает его и генерирует правильный HTML. Универсальная функция `openSection(id)` маршрутизирует открытие секции в зависимости от её `openMode`. Anchor-ссылки `<a href="#section-id">` перехватываются и открывают секцию с правильным режимом.
+
+**Важно:** Старая версия (хардкод `['fs-booking-panel', 'fs-contacts']`) заменена на динамическую через `openMode`. Подробнее: `references/bottom-sheet.md`.
+
+---
 
 ### Паттерн F: GrapesJS-аккордеон — реализация
+
+**⚠️ 2026-07-07: Кнопка «➕ Пункт» и функция `addAccordionSection()` удалены по просьбе пользователя.** Фёдор посчитал функционал неправильным — кнопка и всё, что к ней относится, удалены из editor.html. Аккордеон как блок остался в палитре, секции добавляются через копирование существующих.
 
 **Итоговое решение: кастомный компонент в editor.html (без внешних плагинов)**
 
@@ -699,6 +842,7 @@ gjs-accordion (.accordion)
 | 3 | Panels.addButton('views') | ✅ кнопка в скрытой панели |
 | 4 | button-action trait + header кнопка | ✅ работает, если Traits Manager виден |
 | 5 | Упрощённый (без traits, двойной клик) | ✅ текущее, пользователь доволен |
+| 6 | **2026-07-07:** Кнопка «➕ Пункт» удалена, addAccordionSection() выпилена | ✅ фича убрана, пользователь просил |
 
 ```html
 <div class="sidebar-logo-icon">
@@ -709,6 +853,90 @@ gjs-accordion (.accordion)
 Все пути в admin.php должны быть относительными (`./images/...`), не абсолютными (`/images/...`).
 
 ---
+
+### Пайплайн сборки и диагностика «сайт не обновляется»
+
+### Архитектура рендеринга
+
+```
+
+Редактор (editor.html) / Админка (admin.php)
+      │                    │
+      ▼ POST               ▼ saveEdit/saveConfig/delete
+ api/sections.php      api/sections.php
+      │                    │
+      ▼                    ▼
+ api/sections.php ────► api/build.php ──► index.html (корень проекта)
+                                           ──► http://91.132.57.16:8093/start/
+```
+
+**Три уровня хранения:**
+| Уровень | Файл | Что содержит |
+|---|---|---|
+| **Редактируемые данные** | `data/sections.json` | Сырые HTML/CSS каждой секции |
+| **Собранный сайт** | `index.html` (в корне проекта) | Финальный HTML с меню, блоками, скриптами |
+| **Точка входа** | `index.html` (статический файл) | Apache/Nginx отдаёт напрямую, без PHP-прослойки |
+
+**Важно:** `index.php` удалён (переименован в `.bak`). `index.html` отдаётся как статика — быстрее, без замены путей.  
+JS/CSS/изображения остались на своих местах (`js/`, `images/`, `video/`).
+
+### Диагностика «редактировал, сохранил, но на сайте не отображается»
+
+**Шаг 1 — Сравнить даты изменения:**
+```bash
+docker exec cms-php sh -c 'ls -la /var/www/html/start/data/sections.json /var/www/html/start/index.html'
+```
+Если `sections.json` свежее, а `index.html` старый — сайт не пересобран после правок.
+
+**Шаг 2 — Проверить сборку вручную:**
+```bash
+# Вызвать build.php напрямую
+docker exec cms-php sh -c 'cd /var/www/html/start/api && php build.php'
+# Проверить, что корневой index.html обновился
+docker exec cms-php sh -c 'ls -la /var/www/html/start/index.html'
+```
+
+**Шаг 3 — Проверить rebuild() в админке:**
+В админке кнопка «Собрать сайт» вызывает `rebuild()`:
+```javascript
+async function rebuild() {
+  const btn = document.querySelector('.btn-success');
+  btn.innerHTML = '... Собираю...';
+  try {
+    const r = await fetch('./api/build.php');      // GET, не POST
+    const data = await r.json();
+    // data = {ok: true, message: "Saved", size: N}
+  } catch(e) { /* ошибка */ }
+}
+```
+Проверить в консоли браузера:
+```javascript
+rebuild().then(() => console.log('OK')).catch(e => console.error(e));
+```
+
+**Шаг 4 — Проверить кэш браузера:**
+`index.php` уже отправляет `Cache-Control: no-cache`. Но если build не вызван — файл старый.
+Жёсткая перезагрузка: `Ctrl+Shift+R` или F12 → Network → Disable cache.
+
+### Известные грабли сборки
+
+| Симптом | Причина | Фикс |
+|---|---|---|
+| sections.json свежий, output/index.html старый | build() не вызван после save | Нажать «Собрать сайт» или вызвать `fetch('./api/build.php')` |
+| rebuild() молча не срабатывает | `async function rebuild()` использует `await` — если не async, SyntaxError | Проверить: `typeof rebuild === 'function'` в консоли |
+| Кнопка «Собрать сайт» нажата, но текст не меняется | `querySelector('.btn-success')` может найти другую кнопку | Проверить, что у кнопки уникальный класс |
+| После сборки сайт показывает старый контент | Браузер закешировал страницу | `Ctrl+Shift+R` или F12 → Disable cache |
+
+### Когда нужно пересобирать сайт
+
+После каждого сохранения, которое меняет отображаемый контент:
+- Редактирование секции в GrapesJS (editor.html → save)
+- Изменение заголовка/иконки/описания секции (admin.php → saveEdit)
+- Изменение настроек (admin.php → saveConfig)
+- Удаление/создание секции (admin.php → confirmDelete)
+- Изменение категорий (admin.php → updateCategory / deleteCategory / addCategory)
+
+**Авто-пересборка** (см. Паттерн E) добавлена не везде — если её нет, изменения видны только после ручного нажатия «Собрать сайт».
 
 ## 🚨 Аварийный протокол
 

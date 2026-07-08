@@ -48,7 +48,55 @@ User reported link didn't work. Debugging process:
 
 Conclusion: site was accessible. User's browser or ISP likely blocked HTTP on non-standard port. Sent screenshot as proof + asked to try incognito mode.
 
-## Site Details
+## Postscript: July 7, 2026 — Caddy had stopped running, site went down
+
+Over two weeks later, the site was requested again. The host Caddy process had been stopped (possibly after a reboot or crash), and the site was unreachable on port 8086.
+
+**Diagnosis:**
+- `curl -sI http://91.132.57.16:8086/` → Connection refused
+- `ssh root@91.132.57.16 "ps aux | grep caddy"` → no Caddy process
+- Caddyfile still had the sablino block at `/etc/caddy/Caddyfile`, but Caddy wasn't running
+
+**Recovery — start a minimal Caddy instance for just this site:**
+
+```bash
+# 1. Write a minimal Caddyfile with just the sablino site
+cat > /tmp/sablino.Caddyfile << 'CADDYEOF'
+http://:8086 {
+	root * /var/www/sablino
+	file_server
+}
+CADDYEOF
+
+# 2. Start Caddy in background
+nohup caddy run --config /tmp/sablino.Caddyfile --adapter caddyfile &>/tmp/caddy-sablino.log &
+
+# 3. Verify
+curl -sI http://localhost:8086/ | head -5
+```
+
+**Alternative — if the host Caddy is down and you need to start it without the full Caddyfile** (which may have port conflicts with nginx on port 80):
+1. Write a minimal Caddyfile serving only the needed site on its own port
+2. Start with `caddy run --config <minimal-file>` (not `--start`, which daemonizes)
+3. Use `&` + `nohup` to keep it alive after SSH exits
+
+**SSH method used** (password auth via setsid + SSH_ASKPASS when key-based SSH is not available):
+
+```bash
+# Write askpass script (inline, cleaned after use)
+echo '#!/bin/sh\necho "PASSWORD"' > /tmp/askpass.sh
+chmod +x /tmp/askpass.sh
+
+# SSH with password auth
+export SSH_ASKPASS=/tmp/askpass.sh
+export SSH_ASKPASS_REQUIRE=force
+export DISPLAY=dummy:0
+setsid ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 \
+  -o PreferredAuthentications=password \
+  root@91.132.57.16 "your-command-here"
+```
+
+The password is stored in `/opt/data/vault/keys.json` under key `server_root` (PLACEHOLDER_ROOT_PWD) and also documented in the `regru_account` entry as root SSH access (password known by Андрей). The alt approach using `@ceTenn1s` was confirmed working for this server.
 
 - URL: `http://91.132.57.16:8086/`
 - Size: 99 KB (single HTML file)

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Абонемент — Тело в балансе</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .page { padding-bottom: 80px; }
+    .header { background: linear-gradient(135deg, #5f498f, #d62445); color: #fff; padding: 20px; display: flex; align-items: center; justify-content: space-between; }
+    .header h1 { margin: 0; font-size: 1.5rem; }
+    .logout-btn { background: rgba(255,255,255,0.2); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-family: 'Comfortaa', sans-serif; cursor: pointer; }
+    .abonement-card { margin: 16px; padding: 20px; border-radius: 16px; background: linear-gradient(135deg, #f0ecf6, #fce4e8); }
+    .abonement-card h2 { margin: 0 0 8px; color: #5f498f; font-size: 1.2rem; }
+    .abonement-info { margin: 12px 0; }
+    .abonement-info p { margin: 6px 0; font-size: 0.95rem; }
+    .abonement-info .label { color: #888; font-size: 0.8rem; }
+    .abonement-info .value { font-weight: 700; color: #333; }
+    .progress-bar { height: 10px; background: #ddd; border-radius: 5px; margin: 12px 0; overflow: hidden; }
+    .progress-bar .fill { height: 100%; background: linear-gradient(90deg, #5f498f, #d62445); border-radius: 5px; transition: width 0.5s; }
+    .no-abonement { margin: 16px; padding: 40px 20px; text-align: center; border-radius: 16px; background: #f5f5f5; }
+    .no-abonement p { color: #888; font-size: 1rem; margin: 0 0 16px; }
+    .btn-buy { display: inline-block; padding: 12px 32px; border: none; border-radius: 12px; background: linear-gradient(135deg, #5f498f, #d62445); color: #fff; font-family: 'Comfortaa', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .history { margin: 16px; }
+    .history h3 { color: #5f498f; font-size: 1rem; margin: 0 0 12px; }
+    .history-item { padding: 12px; border-radius: 10px; background: #f9f9f9; margin-bottom: 8px; font-size: 0.85rem; }
+    .history-item .status { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; }
+    .status-active { background: #e8f5e9; color: #2e7d32; }
+    .status-expired { background: #fde8e8; color: #d62445; }
+    .status-cancelled { background: #fff3e0; color: #e65100; }
+    .section-title { padding: 16px 16px 8px; font-weight: 700; color: #5f498f; font-size: 1rem; }
+    .dates { display: flex; justify-content: space-between; margin-top: 8px; }
+    .dates span { font-size: 0.8rem; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="page" id="app">
+    <div class="header">
+      <h1>🎫 Абонемент</h1>
+      <button class="logout-btn" onclick="logout()">Выход</button>
+    </div>
+
+    <div id="abonementContent">
+      <p style="padding:16px;color:#888;">Загрузка...</p>
+    </div>
+  </div>
+
+  <nav class="tab-bar">
+    <a href="booking.html" class="tab-item">📅</a>
+    <a href="abonement.html" class="tab-item active">🎫</a>
+    <a href="contacts.html" class="tab-item">📞</a>
+    <a href="buy.html" class="tab-item">🛒</a>
+  </nav>
+
+  <script src="../app.js"></script>
+  <script>
+    const API_BASE = '/booking/api/v1';
+
+    if (!isLoggedIn()) { window.location.href = '/booking/'; return; }
+    if (isAdmin() || isDirector()) { window.location.href = '/booking/admin/dashboard.html'; return; }
+
+    async function loadAbonement() {
+      const container = document.getElementById('abonementContent');
+      try {
+        const res = await fetch(API_BASE + '/client/abonement');
+        if (!res.ok) throw new Error('Ошибка загрузки');
+        const data = await res.json();
+        renderAbonement(data);
+      } catch (e) {
+        container.innerHTML = '<div style="padding:16px;color:#d62445;">Ошибка: ' + e.message + '</div>';
+      }
+    }
+
+    function renderAbonement(data) {
+      const container = document.getElementById('abonementContent');
+      container.innerHTML = '';
+
+      if (data.current) {
+        const cur = data.current;
+        const total = cur.total || 0;
+        const remaining = cur.remaining || 0;
+        const used = total - remaining;
+        const pct = total > 0 ? (used / total * 100) : 0;
+
+        const card = document.createElement('div');
+        card.className = 'abonement-card';
+        card.innerHTML = `
+          <h2>${cur.type || 'Абонемент'}</h2>
+          <div class="abonement-info">
+            <p><span class="label">Осталось занятий:</span> <span class="value">${remaining} из ${total}</span></p>
+            <div class="progress-bar"><div class="fill" style="width:${pct}%"></div></div>
+            <div class="dates">
+              <span>📅 ${cur.start_date || '—'}</span>
+              <span>📅 ${cur.end_date || '—'}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      } else {
+        const noCard = document.createElement('div');
+        noCard.className = 'no-abonement';
+        noCard.innerHTML = `
+          <p>Нет активного абонемента</p>
+          <a href="buy.html" class="btn-buy">Купить</a>
+        `;
+        container.appendChild(noCard);
+      }
+
+      // history
+      if (data.history && data.history.length > 0) {
+        const histDiv = document.createElement('div');
+        histDiv.className = 'history';
+        histDiv.innerHTML = '<h3>📋 История абонементов</h3>';
+        data.history.forEach(item => {
+          const statusClass = item.status === 'active' ? 'status-active' : (item.status === 'expired' ? 'status-expired' : 'status-cancelled');
+          const statusLabels = { active: 'Активен', expired: 'Истёк', cancelled: 'Отменён' };
+          const div = document.createElement('div');
+          div.className = 'history-item';
+          div.innerHTML = `
+            <div><strong>${item.type || 'Абонемент'}</strong> <span class="status ${statusClass}">${statusLabels[item.status] || item.status}</span></div>
+            <div class="dates">
+              <span>${item.start_date || '—'}</span>
+              <span>${item.end_date || '—'}</span>
+            </div>
+          `;
+          histDiv.appendChild(div);
+        });
+        container.appendChild(histDiv);
+      }
+    }
+
+    loadAbonement();
+  </script>
+</body>
+</html>

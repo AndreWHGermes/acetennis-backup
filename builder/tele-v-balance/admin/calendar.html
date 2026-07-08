@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#5f498f">
+  <title>Календарь — Тело в балансе</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../app.js"></script>
+  <style>
+    .hidden { display: none; }
+    .date-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .date-header h3 { font-size: 1rem; font-weight: 600; }
+    .date-nav-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--primary); padding: 8px; }
+    .equip-header { font-weight: 600; font-size: 0.85rem; text-align: center; padding: 8px 4px; color: var(--text-secondary); }
+    .slot-detail { font-size: 0.8rem; }
+    .slot-detail .slot-client { font-weight: 600; }
+    .slot-detail .slot-info { color: var(--text-secondary); font-size: 0.7rem; }
+    .free-slot { color: #34c759; font-size: 0.7rem; }
+    .legend { display: flex; gap: 16px; margin-bottom: 12px; font-size: 0.75rem; color: var(--text-secondary); }
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+    .legend-dot.booked-dot { background: linear-gradient(135deg, rgba(95,73,143,0.3), rgba(214,36,69,0.3)); border: 1px solid var(--primary); }
+    .legend-dot.free-dot { background: var(--bg); border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="gradient-header">
+    <div class="logo">📅 Календарь</div>
+    <div>
+      <span class="header-info" id="headerInfo">Админ</span>
+      <button class="header-btn" onclick="logout()">Выход</button>
+    </div>
+  </div>
+
+  <div class="page" id="app">
+    <div class="card">
+      <div class="date-header">
+        <button class="date-nav-btn" onclick="changeDate(-1)">‹</button>
+        <h3 id="dateTitle">Сегодня</h3>
+        <button class="date-nav-btn" onclick="changeDate(1)">›</button>
+      </div>
+      <div style="text-align:center;margin-bottom:8px;">
+        <button class="btn btn-secondary btn-small" onclick="goToday()">Сегодня</button>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot booked-dot"></span> Занято</span>
+      <span class="legend-item"><span class="legend-dot free-dot"></span> Свободно</span>
+    </div>
+
+    <div class="loading" id="loading"><div class="loading-spinner"></div><p>Загрузка...</p></div>
+    <div id="calendarContent" class="hidden">
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+    <div class="empty-state hidden" id="emptyState">
+      <p>На этот день нет расписания</p>
+    </div>
+  </div>
+
+  <nav class="tab-bar">
+    <a href="dashboard.html" class="tab-item">📊</a>
+    <a href="settings.html" class="tab-item">⚙️</a>
+    <a href="calendar.html" class="tab-item active">📅</a>
+    <a href="clients.html" class="tab-item">👥</a>
+  </nav>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (!isLoggedIn() || !(isAdmin() || isDirector())) { window.location.href = '/booking/'; return; }
+      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Админ';
+      loadCalendar();
+    });
+
+    let currentDate = todayStr();
+    let settings = null;
+    let bookings = [];
+
+    async function loadCalendar() {
+      document.getElementById('loading').classList.remove('hidden');
+      document.getElementById('calendarContent').classList.add('hidden');
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('dateTitle').textContent = formatDate(currentDate) + ' (' + dayName(currentDate) + ')';
+
+      try {
+        if (!settings) settings = await apiGet('/admin/settings');
+        bookings = await apiGet('/admin/calendar?date=' + currentDate);
+        renderCalendar();
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('calendarContent').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('loading').classList.add('hidden');
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      const equipment = settings.equipment || [];
+      const workStart = settings.workStart || '09:00';
+      const workEnd = settings.workEnd || '21:00';
+      const slotDur = settings.slotDuration || 60;
+
+      if (!equipment.length) {
+        document.getElementById('emptyState').classList.remove('hidden');
+        document.getElementById('emptyState').querySelector('p').textContent = 'Нет оборудования. Добавьте в настройках.';
+        return;
+      }
+
+      // Header row
+      grid.innerHTML = '<div></div>';
+      equipment.forEach(function(eq) {
+        grid.innerHTML += '<div class="equip-header">' + escapeHtml(eq.name) + '</div>';
+      });
+
+      // Time slots
+      const times = generateTimeSlots(workStart, workEnd, slotDur);
+      if (!times.length) {
+        document.getElementById('emptyState').classList.remove('hidden');
+        return;
+      }
+
+      times.forEach(function(time) {
+        grid.innerHTML += '<div class="calendar-time">' + time + '</div>';
+        equipment.forEach(function(eq) {
+          const booking = findBooking(time, eq.id);
+          if (booking) {
+            grid.innerHTML += '<div class="calendar-slot booked" onclick="showBookingDetail(\'' + booking.id + '\')">' +
+              '<span class="slot-client">' + escapeHtml(booking.client_name || '—') + '</span>' +
+              '<span class="slot-name">' + escapeHtml(booking.equip_name) + '</span>' +
+              '</div>';
+          } else {
+            grid.innerHTML += '<div class="calendar-slot free">—</div>';
+          }
+        });
+      });
+    }
+
+    function generateTimeSlots(start, end, duration) {
+      const slots = [];
+      const [sh, sm] = start.split(':').map(Number);
+      const [eh, em] = end.split(':').map(Number);
+      let h = sh, m = sm;
+      while (h * 60 + m < eh * 60 + em) {
+        slots.push(String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'));
+        m += duration;
+        if (m >= 60) { h += Math.floor(m / 60); m = m % 60; }
+      }
+      return slots;
+    }
+
+    function findBooking(time, equipId) {
+      return bookings.find(function(b) { return b.time === time && b.equip_id === equipId; });
+    }
+
+    function showBookingDetail(bookingId) {
+      const booking = bookings.find(function(b) { return b.id === bookingId; });
+      if (!booking) return;
+      const statusText = booking.is_trial ? 'Пробное' : 'По абонементу';
+      openModal(
+        '<h3>Детали брони</h3>' +
+        '<div class="input-group"><label>Клиент</label><p><strong>' + escapeHtml(booking.client_name || '—') + '</strong></p></div>' +
+        '<div class="input-group"><label>Телефон</label><p>' + formatPhone(booking.client_phone || '—') + '</p></div>' +
+        '<div class="input-group"><label>Дата и время</label><p>' + formatDate(booking.date) + ' в ' + formatTime(booking.time) + '</p></div>' +
+        '<div class="input-group"><label>Оборудование</label><p>' + escapeHtml(booking.equip_name) + '</p></div>' +
+        '<div class="input-group"><label>Тип</label><p>' + statusText + '</p></div>' +
+        '<div class="modal-actions">' +
+        '<button class="btn btn-secondary btn-small" onclick="closeModal()">Закрыть</button>' +
+        '<button class="btn btn-danger btn-small" onclick="cancelBooking(\'' + booking.id + '\')">Отменить бронь</button>' +
+        '</div>'
+      );
+    }
+
+    async function cancelBooking(bookingId) {
+      if (!confirm('Отменить эту бронь?')) return;
+      try {
+        await apiPost('/admin/booking/' + bookingId + '/cancel');
+        closeModal();
+        showToast('Бронь отменена', 'success');
+        loadCalendar();
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    }
+
+    function changeDate(delta) {
+      const d = new Date(currentDate + 'T00:00:00');
+      d.setDate(d.getDate() + delta);
+      currentDate = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      loadCalendar();
+    }
+
+    function goToday() {
+      currentDate = todayStr();
+      loadCalendar();
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      var div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

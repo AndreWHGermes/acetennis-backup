@@ -83,6 +83,15 @@ ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@$DB_H
   | gzip > "$DUMP_FILE"
 
 ls -lh "$DUMP_FILE"
+
+# 5. Verify dump is not empty (service may be up but DB has no tables)
+DUMP_LINES=$(zcat "$DUMP_FILE" | wc -l)
+if [ "$DUMP_LINES" -lt 50 ]; then
+  echo "WARNING: PG dump is only $DUMP_LINES lines — database may be empty (0 user tables)"
+  # Confirm: check if any user tables exist
+  ssh -o ConnectTimeout=10 -i ~/.ssh/id_rsa root@$DB_HOST \
+    "docker exec $PG_CONTAINER psql -U postgres -d $DB_NAME -c '\dt'" 2>&1
+fi
 ```
 
 **Note:** `sshpass` may not be available in the container — prefer SSH key-based auth (`-i ~/.ssh/id_rsa`). Test with `ssh -T root@$DB_HOST` first.
@@ -221,6 +230,14 @@ backups/
      psql -U postgres -c 'CREATE DATABASE business_machine;'"
   ```
   ⚠️ **Data loss:** After this recovery, the database is empty. `business_machine` schema must be recreated by Hasura/backend migrations. The data that was in the lost mount directory is gone — there are NO external backups of `business_machine` (old March 2026 dumps contain only Hasura metadata and backend DB, not `business_machine`).
+- **PostgreSQL service UP but database EMPTY** — a distinct scenario from the outage above: the service runs normally (1/1 replicas, container responds), the `business_machine` database exists, but `\dt` returns "Did not find any relations." This happens when the mount directory was lost and recreated in the past (e.g. after a Swarm outage and recovery), but no schema migration was ever run to re-populate the database. The `pg_dump` **succeeds** but produces a ~300-byte file (only header/footer, no data). Detection:
+  ```bash
+  # After dump, check if it has actual content
+  zcat "$DUMP_FILE" | grep -c 'CREATE TABLE'   # 0 = empty DB
+  # Or check line count: < 50 lines = empty
+  zcat "$DUMP_FILE" | wc -l
+  ```
+  **Recovery:** re-run Hasura migrations or backend schema initialization against the database. The DB exists and is accessible — it just needs tables.
 - **`bormostats/` and `ui-ux-pro-max-skill/` are embedded git repos** — directories cloned via `git clone` inside `/opt/data` contain their own `.git`, causing `git add -A` to emit `warning: adding embedded git repository`. Fix: add to `.gitignore`, then `git rm --cached -f -r <dir>` (needs `-f` if already staged). Check for new ones periodically with `find /opt/data -name .git -not -path '/opt/data/.git' -not -path '/opt/data/.git/*'`.
 - **`sshpass` not guaranteed** — the `sshpass` binary may be absent in the Hermes container. Use SSH key-based auth (`-i ~/.ssh/id_rsa` or `-i ~/.ssh/id_ed25519`) instead. Test key access before attempting remote operations.
 - **`business_machine` has no external backup surface** — the database lives exclusively in the Docker Swarm bind-mount (`/root/acetennis-postgres/`). Old pg_dump files from March 2026 do NOT contain `business_machine` — they only have Hasura metadata (`hdb_catalog` schema) and the backend DB (`kysely` schema + `public.message`/`notification` tables). If the mount directory is lost, `business_machine` data is gone forever. The only protection is the daily pg_dump produced by this workflow — ensure it succeeds.
