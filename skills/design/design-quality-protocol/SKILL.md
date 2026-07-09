@@ -5,7 +5,7 @@ description: >-
   Единый протокол для всех агентов (Designer, Builder, Critic) по созданию
   сайтов с дизайном уровня Google. Определяет роли, Material 3 токены,
   проверки качества и последовательность работ.
-version: 1.1.0
+version: 1.2.0
 tags: [design, quality, material3, protocol, business-machine, react, tailwind]
 ---
 
@@ -76,6 +76,8 @@ tags: [design, quality, material3, protocol, business-machine, react, tailwind]
 - [ ] **Шрифт** — везде единый шрифт, нигде не сброшен на системный
 - [ ] **Мобильная версия** — сетка не ломается, элементы не вылезают за границы
 - [ ] **Выравнивание** — все карточки в ряду одинаковой высоты
+- [ ] **Нет редирект-лупа (P0)** — проверить цепочку `isLoggedIn()` → `redirectToCabinet()` на случай отсутствующей роли в localStorage. Признак: браузер показывает индикатор загрузки, страница перезагружается. Спросить пользователя: «видите ли вы значок обновления браузера?»
+- [ ] **Нет CSS-фликера** — проверить `backdrop-filter` на sticky/fixed, `transition: all`, `.hidden` класс, двойные render-вызовы, debounce на resize, иконки/шрифты
 
 **Критик проводит также UX-аудит по страницам:**
 1. Открывает каждую страницу/вкладку через browser_navigate
@@ -223,6 +225,7 @@ Design-tokens НЕ нужны отдельным файлом — токены �
 
 - `css/design-tokens.css` — полный набор Material 3 токенов под бренд
 - `references/ux-audit-methodology.md` — пошаговая методология UX-аудита по страницам (browser-based, scaling для 10+ страниц)
+- `references/page-flicker-diagnostics.md` — диагностика и исправление «моргания» страницы (backdrop-filter, transition:all, loading flash, иконки)
 - `references/m3-component-patterns.md` — готовые блоки HTML+CSS для Hero, Pricing, Coach, Form, Footer
 - `scripts/critic.py` — статическая проверка HTML на соответствие Material 3 стандартам
 - `references/deployed-tokens.md` — где развёрнуты токены (CMS + WordPress), что содержат, принцип работы

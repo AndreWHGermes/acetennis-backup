@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>📋 Расписание — Тело в балансе</title>
   <link rel="stylesheet" href="admin-style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <script src="../app.js" defer></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-<body>
+  </head>
+  <body style="opacity:0;">
+  <!-- Hide page until icons + fonts render -->
   <!-- Sidebar -->
   <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
   <aside class="sidebar" id="sidebar">
@@ -55,14 +58,14 @@
         <h1 class="page-title">📋 Расписание</h1>
       </div>
       <div class="header-right">
-        <span class="admin-badge" id="headerInfo">Admin</span>
+        <span class="admin-badge" id="headerInfo">Администратор</span>
       </div>
     </header>
 
     <div class="page-body">
       <div class="loading-state" id="loading">
         <div class="loading-spinner"></div>
-        <p>Loading...</p>
+        <p>Загрузка...</p>
       </div>
 
       <div id="mainContent" class="hidden">
@@ -70,15 +73,15 @@
         <div class="stats-row" id="statsRow">
           <div class="stat-card">
             <div class="stat-value" id="statBooked">—</div>
-            <div class="stat-label">Booked Today</div>
+            <div class="stat-label">Записей сегодня</div>
           </div>
           <div class="stat-card">
             <div class="stat-value" id="statFree">—</div>
-            <div class="stat-label">Available</div>
+            <div class="stat-label">Доступно</div>
           </div>
           <div class="stat-card">
             <div class="stat-value" id="statAdmins">—</div>
-            <div class="stat-label">Active Staff</div>
+            <div class="stat-label">Активных сотрудников</div>
           </div>
         </div>
 
@@ -89,7 +92,7 @@
               👥 Клиенты
             </button>
             <button class="toggle-btn" id="modeEmployees" onclick="switchMode('employees')">
-              👨‍🏫 Employees
+              👨‍🏫 Сотрудники
             </button>
           </div>
         </div>
@@ -108,10 +111,10 @@
 
         <!-- Day Details -->
         <div class="card" id="dayDetails">
-          <div class="card-title" id="dayTitle">📅 Select a day</div>
+          <div class="card-title" id="dayTitle">📅 Выберите день</div>
           <div id="dayContent">
             <div class="empty-state">
-              <p>Click on a day in the calendar</p>
+              <p>Нажмите на день в календаре</p>
             </div>
           </div>
         </div>
@@ -121,10 +124,13 @@
 
   <script>
     lucide.createIcons();
+    // Fade in page after icons rendered
+    document.body.style.transition = 'opacity 0.15s ease';
+    document.body.style.opacity = '1';
 
     document.addEventListener('DOMContentLoaded', function() {
       if (!isLoggedIn() || !(isAdmin() || isDirector())) { window.location.href = '/booking/'; return; }
-      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Admin';
+      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Администратор';
       if (isDirector()) document.getElementById('techLink').classList.remove('hidden');
       toggleMobileMenu();
       initDashboard();
@@ -142,7 +148,11 @@
       }
     }
 
-    window.addEventListener('resize', toggleMobileMenu);
+    let resizeTimer;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(toggleMobileMenu, 150);
+    });
 
     let currentYear, currentMonth, currentDate;
     let selectedDate = null;
@@ -177,7 +187,7 @@
       } catch (err) {
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('mainContent').classList.remove('hidden');
-        showToast('Error loading: ' + err.message, 'error');
+        showToast('Ошибка загрузки: ' + err.message, 'error');
       }
     }
 
@@ -185,14 +195,14 @@
       const grid = document.getElementById('calGrid');
       const title = document.getElementById('monthTitle');
 
-      const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
       title.textContent = months[currentMonth] + ' ' + currentYear;
 
       const firstDay = new Date(currentYear, currentMonth, 1).getDay();
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
       const daysInPrev = new Date(currentYear, currentMonth, 0).getDate();
 
-      const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
       grid.innerHTML = dayNames.map(function(d) { return '<div class="cal-header">' + d + '</div>'; }).join('');
 
       const startOffset = firstDay === 0 ? 6 : firstDay - 1;
@@ -239,9 +249,9 @@
 
     async function selectDay(dateStr) {
       selectedDate = dateStr;
-      renderCalendar();
       document.getElementById('dayTitle').textContent = '📅 ' + formatDate(dateStr);
 
+      // Don't call renderCalendar here — loadDayBookings/loadDayShifts will call it via renderCalendar()
       if (mode === 'clients') {
         await loadDayBookings(dateStr);
       } else {
@@ -257,7 +267,7 @@
         renderDayBookings();
         renderCalendar();
       } catch (err) {
-        content.innerHTML = '<div class="empty-state"><p>Error loading bookings</p></div>';
+        content.innerHTML = '<div class="empty-state"><p>Ошибка загрузки</p></div>';
       }
     }
 
@@ -266,49 +276,49 @@
       const content = document.getElementById('dayContent');
 
       if (!dayBookings.length) {
-        content.innerHTML = '<div class="empty-state"><p>No bookings for this day</p></div>' +
-          '<button class="btn btn-primary btn-small" onclick="showAddBookingForm()">+ Add Appointment</button>';
+        content.innerHTML = '<div class="empty-state"><p>Нет записей на этот день</p></div>' +
+          '<button class="btn btn-primary btn-small" onclick="showAddBookingForm()">+ Добавить запись</button>';
         return;
       }
 
       let html = '';
       dayBookings.forEach(function(b) {
         const statusCls = b.is_trial ? 'badge-warning' : (b.status === 'cancelled' ? 'badge-danger' : 'badge-success');
-        const statusLbl = b.is_trial ? 'Trial' : (b.status === 'cancelled' ? 'Cancelled' : 'Active');
+        const statusLbl = b.is_trial ? 'Пробное' : (b.status === 'cancelled' ? 'Отменено' : 'Активный');
         html += '<div class="booking-item">' +
           '<span class="bi-time">' + formatTime(b.time) + '</span>' +
           '<div class="bi-info"><div class="name">' + escapeHtml(b.client_name || '—') + '</div>' +
-          '<div class="detail">' + (b.teacher_name ? escapeHtml(b.teacher_name) : '') + (b.is_trial ? ' 🎁 Trial' : '') + '</div></div>' +
+          '<div class="detail">' + (b.teacher_name ? escapeHtml(b.teacher_name) : '') + (b.is_trial ? ' 🎁 Пробное' : '') + '</div></div>' +
           '<span class="badge ' + statusCls + '">' + statusLbl + '</span>' +
           (b.status !== 'cancelled' ? '<button class="btn btn-danger btn-small" onclick="cancelBooking(\'' + b.id + '\')">✕</button>' : '') +
           '</div>';
       });
 
-      html += '<button class="btn btn-primary btn-small" style="margin-top:12px;" onclick="showAddBookingForm()">+ Add Appointment</button>';
+      html += '<button class="btn btn-primary btn-small" style="margin-top:12px;" onclick="showAddBookingForm()">+ Добавить запись</button>';
       content.innerHTML = html;
     }
 
     async function cancelBooking(bookingId) {
-      if (!confirm('Cancel this booking?')) return;
+      if (!confirm('Отменить эту запись?')) return;
       try {
         await apiPost('/admin/booking/' + bookingId + '/cancel');
-        showToast('Booking cancelled', 'success');
+        showToast('Запись отменена', 'success');
         await loadDayBookings(selectedDate);
       } catch (err) {
-        showToast('Error: ' + err.message, 'error');
+        showToast('Ошибка: ' + err.message, 'error');
       }
     }
 
     function showAddBookingForm() {
       openModal(
-        '<h3>➕ Add Appointment</h3>' +
-        '<div class="input-group"><label>Time</label><input type="time" id="newBookingTime" class="input-field" value="10:00"></div>' +
-        '<div class="input-group"><label>Client Name</label><input type="text" id="newBookingClient" class="input-field" placeholder="Client name"></div>' +
-        '<div class="input-group"><label>Phone</label><input type="text" id="newBookingPhone" class="input-field" placeholder="+7 ..."></div>' +
-        '<div class="input-group"><label>Type</label><select id="newBookingType" class="input-field"><option value="regular">Membership</option><option value="trial">Trial</option></select></div>' +
+        '<h3>➕ Добавить запись</h3>' +
+        '<div class="input-group"><label>Время</label><input type="time" id="newBookingTime" class="input-field" value="10:00"></div>' +
+        '<div class="input-group"><label>Имя клиента</label><input type="text" id="newBookingClient" class="input-field" placeholder="Имя клиента"></div>' +
+        '<div class="input-group"><label>Телефон</label><input type="text" id="newBookingPhone" class="input-field" placeholder="+7 ..."></div>' +
+        '<div class="input-group"><label>Тип</label><select id="newBookingType" class="input-field"><option value="regular">Абонемент</option><option value="trial">Пробное</option></select></div>' +
         '<div class="modal-actions">' +
-        '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>' +
-        '<button class="btn btn-primary" onclick="addBooking()">Add</button></div>'
+        '<button class="btn btn-secondary" onclick="closeModal()">Отмена</button>' +
+        '<button class="btn btn-primary" onclick="addBooking()">Добавить</button></div>'
       );
     }
 
@@ -318,14 +328,14 @@
       const phone = document.getElementById('newBookingPhone').value.trim();
       const type = document.getElementById('newBookingType').value;
 
-      if (!name) { showToast('Enter client name', 'error'); return; }
+      if (!name) { showToast('Введите имя клиента', 'error'); return; }
       try {
         await apiPost('/admin/clients', { name: name, phone: phone || '' });
-        showToast('Appointment added', 'success');
+        showToast('Запись добавлена', 'success');
         closeModal();
         await loadDayBookings(selectedDate);
       } catch (err) {
-        showToast('Error: ' + err.message, 'error');
+        showToast('Ошибка: ' + err.message, 'error');
       }
     }
 
@@ -338,7 +348,7 @@
         renderDayShifts();
         renderCalendar();
       } catch (err) {
-        content.innerHTML = '<div class="empty-state"><p>Error loading shifts</p></div>';
+        content.innerHTML = '<div class="empty-state"><p>Ошибка загрузки</p></div>';
       }
     }
 
@@ -353,14 +363,14 @@
           html += '<div class="shift-item">' +
             '<div class="si-info"><div class="si-name">☑ ' + escapeHtml(s.admin_name || '—') + '</div>' +
             '<div class="si-range">' + formatTime(s.time_start) + ' — ' + formatTime(s.time_end) + '</div></div>' +
-            (canDelete ? '<button class="btn btn-danger btn-small" onclick="deleteShift(\'' + s.id + '\')">Remove</button>' : '') +
+            (canDelete ? '<button class="btn btn-danger btn-small" onclick="deleteShift(\'' + s.id + '\')">Удалить</button>' : '') +
             '</div>';
         });
       } else {
-        html += '<div class="empty-state"><p>No shifts for this day</p></div>';
+        html += '<div class="empty-state"><p>Нет смен на этот день</p></div>';
       }
 
-      html += '<div class="add-form"><h4 style="margin-bottom:10px;font-size:14px;font-weight:600;">+ Add Shift</h4>' +
+      html += '<div class="add-form"><h4 style="margin-bottom:10px;font-size:14px;font-weight:600;">+ Добавить смену</h4>' +
         '<div class="form-row">';
 
       if (isDirector()) {
@@ -391,7 +401,7 @@
           '<option value="21:00">21:00</option>' +
         '</select>' +
         '</div>' +
-        '<button class="btn btn-primary btn-small" onclick="addShift()">Add Shift</button></div>';
+        '<button class="btn btn-primary btn-small" onclick="addShift()">Добавить смену</button></div>';
 
       content.innerHTML = html;
     }
@@ -403,32 +413,32 @@
       const timeStart = document.getElementById('shiftStart').value;
       const timeEnd = document.getElementById('shiftEnd').value;
 
-      if (!timeStart || !timeEnd) { showToast('Fill in times', 'error'); return; }
+      if (!timeStart || !timeEnd) { showToast('Заполните время', 'error'); return; }
       try {
         await apiPost('/admin/shifts', { admin_id: adminId, date: selectedDate, time_start: timeStart, time_end: timeEnd });
-        showToast('Shift added', 'success');
+        showToast('Смена добавлена', 'success');
         await loadDayShifts(selectedDate);
       } catch (err) {
-        showToast('Error: ' + err.message, 'error');
+        showToast('Ошибка: ' + err.message, 'error');
       }
     }
 
     async function deleteShift(shiftId) {
-      if (!confirm('Delete this shift?')) return;
+      if (!confirm('Удалить эту смену?')) return;
       try {
         await apiPost('/admin/shifts/' + shiftId + '/delete');
-        showToast('Shift deleted', 'success');
+        showToast('Смена удалена', 'success');
         await loadDayShifts(selectedDate);
       } catch (err) {
         try {
           const res = await fetch(API_BASE + '/admin/shifts/' + shiftId, { method: 'DELETE', headers: apiHeaders() });
           const json = await res.json();
           if (json.success) {
-            showToast('Shift deleted', 'success');
+            showToast('Смена удалена', 'success');
             await loadDayShifts(selectedDate);
           } else throw new Error(json.error?.message || 'Error');
         } catch (e2) {
-          showToast('Error: ' + e2.message, 'error');
+          showToast('Ошибка: ' + e2.message, 'error');
         }
       }
     }
@@ -444,8 +454,8 @@
         else loadDayShifts(selectedDate);
       } else {
         renderCalendar();
-        document.getElementById('dayTitle').textContent = '📅 Select a day';
-        document.getElementById('dayContent').innerHTML = '<div class="empty-state"><p>Click on a day in the calendar</p></div>';
+        document.getElementById('dayTitle').textContent = '📅 Выберите день';
+        document.getElementById('dayContent').innerHTML = '<div class="empty-state"><p>Нажмите на день в календаре</p></div>';
       }
     }
   </script>

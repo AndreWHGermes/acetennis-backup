@@ -59,80 +59,80 @@
         <h1 class="page-title">⚙️ Настройки</h1>
       </div>
       <div class="header-right">
-        <span class="admin-badge" id="headerInfo">Admin</span>
+        <span class="admin-badge" id="headerInfo">Администратор</span>
       </div>
     </header>
 
     <div class="page-body">
       <div class="loading-state" id="loading">
         <div class="loading-spinner"></div>
-        <p>Loading...</p>
+        <p>Загрузка...</p>
       </div>
 
       <div id="settingsContent" class="hidden">
 
         <!-- Work Hours -->
         <div class="card">
-          <div class="card-title">🕐 Work Hours</div>
+          <div class="card-title">🕐 Рабочие часы</div>
           <div class="sett-row">
-            <label>From</label>
+            <label>С</label>
             <input type="time" id="workStart" class="input-field" value="09:00">
-            <label>To</label>
+            <label>По</label>
             <input type="time" id="workEnd" class="input-field" value="21:00">
           </div>
         </div>
 
         <!-- Cancel Rule -->
         <div class="card">
-          <div class="card-title">⏰ Cancel Rule</div>
+          <div class="card-title">⏰ Правило отмены</div>
           <div class="sett-row">
-            <label>Cancel within</label>
+            <label>Отменить в течение</label>
             <input type="number" id="cancelHours" class="input-field" value="24" min="1" style="width:100px;">
-            <span style="font-size:14px;color:var(--text-secondary);">hours</span>
+            <span style="font-size:14px;color:var(--text-secondary);">часов</span>
           </div>
         </div>
 
         <!-- Memberships -->
         <div class="card">
-          <div class="card-title">💳 Memberships</div>
+          <div class="card-title">💳 Абонементы</div>
           <div class="table-responsive">
             <table class="data-table" id="passesTable">
-              <thead><tr><th>Name</th><th>Sessions</th><th>Price</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Название</th><th>Занятия</th><th>Цена</th><th>Действия</th></tr></thead>
               <tbody id="passesBody"></tbody>
             </table>
           </div>
           <div class="add-pass-form" id="addPassForm">
             <div class="sett-row">
-              <input type="text" id="newPassName" class="input-field" placeholder="Plan name" style="flex:1;">
+              <input type="text" id="newPassName" class="input-field" placeholder="Название абонемента" style="flex:1;">
             </div>
             <div class="sett-row">
-              <input type="number" id="newPassSessions" class="input-field" placeholder="Sessions" style="width:100px;" min="1">
-              <input type="number" id="newPassDays" class="input-field" placeholder="Days" style="width:100px;" min="1">
-              <input type="number" id="newPassPrice" class="input-field" placeholder="Price ₽" style="width:110px;" min="0">
+              <input type="number" id="newPassSessions" class="input-field" placeholder="Занятий" style="width:100px;" min="1">
+              <input type="number" id="newPassDays" class="input-field" placeholder="Дней" style="width:100px;" min="1">
+              <input type="number" id="newPassPrice" class="input-field" placeholder="Цена ₽" style="width:110px;" min="0">
             </div>
-            <button class="btn btn-primary btn-small" onclick="addPass()">+ Add Membership</button>
+            <button class="btn btn-primary btn-small" onclick="addPass()">+ Добавить абонемент</button>
           </div>
         </div>
 
         <!-- Contacts -->
         <div class="card">
-          <div class="card-title">📞 Contacts</div>
+          <div class="card-title">📞 Контакты</div>
           <div class="sett-row">
-            <label>Phone</label>
+            <label>Телефон</label>
             <input type="text" id="clubPhone" class="input-field" style="flex:1;max-width:300px;" placeholder="+7 (XXX) XXX-XX-XX">
           </div>
           <div class="sett-row">
-            <label>Address</label>
-            <input type="text" id="clubAddress" class="input-field" style="flex:1;max-width:400px;" placeholder="Street, building">
+            <label>Адрес</label>
+            <input type="text" id="clubAddress" class="input-field" style="flex:1;max-width:400px;" placeholder="Улица, дом">
           </div>
         </div>
 
         <!-- Closed Days -->
         <div class="card">
-          <div class="card-title">📅 Closed Days</div>
+          <div class="card-title">📅 Выходные дни</div>
           <div class="sett-row">
             <input type="date" id="newClosedDay" class="input-field" style="max-width:200px;">
-            <button class="btn btn-primary btn-small" onclick="addClosedDay()">Add</button>
+            <button class="btn btn-primary btn-small" onclick="addClosedDay()">Добавить</button>
           </div>
           <div id="closedDaysList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
         </div>
@@ -149,7 +149,7 @@
 
     document.addEventListener('DOMContentLoaded', function() {
       if (!isLoggedIn() || !(isAdmin() || isDirector())) { window.location.href = '/booking/'; return; }
-      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Admin';
+      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Администратор';
       if (isDirector()) document.getElementById('techLink').classList.remove('hidden');
       toggleMobileMenu();
       initSettings();
@@ -178,7 +178,7 @@
       } catch (err) {
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('settingsContent').classList.remove('hidden');
-        showToast('Could not load settings: ' + err.message, 'info');
+        showToast('Не удалось загрузить настройки: ' + err.message, 'info');
       }
     }
 
@@ -196,7 +196,7 @@
       const body = document.getElementById('passesBody');
       const passes = settings.passes || [];
       if (!passes.length) {
-        body.innerHTML = '<tr><td colspan="4"><div class="empty-state" style="padding:12px;"><p>No memberships</p></div></td></tr>';
+        body.innerHTML = '<tr><td colspan="4"><div class="empty-state" style="padding:12px;"><p>Нет абонементов</p></div></td></tr>';
         return;
       }
       body.innerHTML = passes.map(function(p, idx) {
@@ -214,7 +214,7 @@
       const list = document.getElementById('closedDaysList');
       const days = settings.closedDays || settings.closed_days || [];
       if (!days.length) {
-        list.innerHTML = '<span style="font-size:14px;color:var(--text-muted);">No closed days</span>';
+        list.innerHTML = '<span style="font-size:14px;color:var(--text-muted);">Нет выходных</span>';
         return;
       }
       list.innerHTML = days.map(function(d) {
@@ -228,7 +228,7 @@
       const days = parseInt(document.getElementById('newPassDays').value);
       const price = parseInt(document.getElementById('newPassPrice').value);
 
-      if (!name || !sessions) { showToast('Enter name and sessions', 'error'); return; }
+      if (!name || !sessions) { showToast('Введите название и количество занятий', 'error'); return; }
       if (!settings.passes) settings.passes = [];
       settings.passes.push({
         name: name,
@@ -257,7 +257,7 @@
     }
 
     function removePass(idx) {
-      if (!confirm('Delete this membership plan?')) return;
+      if (!confirm('Удалить этот абонемент?')) return;
       settings.passes.splice(idx, 1);
       renderPasses();
     }
@@ -265,10 +265,10 @@
     function addClosedDay() {
       const input = document.getElementById('newClosedDay');
       const day = input.value;
-      if (!day) { showToast('Select a date', 'error'); return; }
+      if (!day) { showToast('Выберите дату', 'error'); return; }
       if (!settings.closedDays) settings.closedDays = [];
       if (!settings.closed_days) settings.closed_days = [];
-      if (settings.closedDays.indexOf(day) !== -1) { showToast('Already added', 'error'); return; }
+      if (settings.closedDays.indexOf(day) !== -1) { showToast('Уже добавлено', 'error'); return; }
       settings.closedDays.push(day);
       settings.closedDays.sort();
       input.value = '';
@@ -303,7 +303,7 @@
         settings = newSettings;
         showToast('Настройки сохранены', 'success');
       } catch (err) {
-        showToast('Error saving: ' + err.message, 'error');
+        showToast('Ошибка сохранения: ' + err.message, 'error');
       }
     }
   </script>

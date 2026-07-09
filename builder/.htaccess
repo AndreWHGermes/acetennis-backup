@@ -1,0 +1,11 @@
+RewriteEngine On
+
+# API роутинг: /api/* → api.php
+RewriteRule ^api/(.+) api.php [L,QSA]
+
+# Если файл или папка существуют — отдаём напрямую
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Всё остальное — роутер index.php
+RewriteRule ^(.*)$ index.php [L,QSA]

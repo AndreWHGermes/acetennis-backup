@@ -777,7 +777,146 @@ document.addEventListener('click', function(e) {
 
 This catches ANY link on the page that points to a section ID — including those created inside GrapesJS content that lack inline onclick handlers.
 
+## Section HTML structure convention
+
+Each section's HTML should follow this structure:
+
+```html
+<h2 class="section-title">Заголовок секции</h2>
+<div class="section-block">
+  <!-- контент -->
+  <h3>Подзаголовок</h3>
+  <p>Текст</p>
+  <div class="grid grid-2">...</div>
+</div>
+```
+
+**Rules:**
+- `h2.section-title` is OUTSIDE `section-block`, not inside it
+- `section-block` contains only content, not the title
+- Multiple `section-block` elements at the same level are fine
+- **No nesting** `section-block` inside `section-block` — flatten them
+- **No `<body>` tags** — they confuse GrapesJS parser
+- **No `data-gjs-*`, `draggable`, `contenteditable`** — these are editor runtime artifacts
+
+### Why rows section-block nesting is bad
+
+```html
+<!-- ❌ WRONG: h2 inside section-block, nested section-block -->
+<div class="section-block">
+  <h2 class="section-title">Заголовок</h2>
+  <div class="section-block">
+    ...контент...
+  </div>
+</div>
+
+<!-- ✅ CORRECT: h2 outside, single section-block -->
+<h2 class="section-title">Заголовок</h2>
+<div class="section-block">
+  ...контент...
+</div>
+```
+
+**Nested section-block causes:**
+- Double padding/margins in the editor canvas
+- Editor wraps content in yet another layer — triple nesting
+- CSS rules target `.section-block` and compound unexpectedly
+
+### Fixing structure on the server (PHP via docker exec)
+
+When sections in `data/sections.json` have wrong structure, fix them directly:
+
+```php
+<?php
+$data = json_decode(file_get_contents('/var/www/html/start/data/sections.json'), true);
+foreach ($data as &$s) {
+    $html = $s['html'] ?? '';
+    
+    // 1. Remove <body> tags
+    $html = preg_replace('/<body[^>]*>/i', '', $html);
+    $html = preg_replace('/<\\/body>/i', '', $html);
+    
+    // 2. Extract h2.section-title from inside section-block
+    if (preg_match('/^<div\\s+class="section-block">\\s*<h2([^>]*)>.*?<\\/h2>\\s*(.*)<\\/div>$/s', $html, $m)) {
+        preg_match('/<h2[^>]*>.*?<\\/h2>/s', $html, $h2m);
+        $h2 = $h2m[0];
+        $html = $h2 . "\\n<div class=\\"section-block\\">" . trim($m[2]) . "</div>";
+    }
+    
+    // 3. Flatten nested section-block
+    if (preg_match('/^<div\\s+class="section-block">\\s*<div\\s+[^>]*class="[^"]*section-block[^"]*"[^>]*>(.*)<\\/div>\\s*<\\/div>$/s', $html, $m)) {
+        $html = '<div class="section-block">' . $m[1] . '</div>';
+    }
+    
+    $s['html'] = $html;
+}
+file_put_contents('/var/www/html/start/data/sections.json', json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+```
+
+### Applying in editor.html: double-wrap guard
+
+```javascript
+// In loadSection(): detect if content already has section-block
+var cleanHtml = (s.html || '').trim();
+var wrapper;
+if (cleanHtml.indexOf('class="section-block"') >= 0) {
+  wrapper = '<div style="padding:20px">' + cleanHtml + '</div>';
+} else {
+  wrapper = '<div class="section-block" style="padding:20px">' + cleanHtml + '</div>';
+}
+```
+
+Same guard in `applyHtml()` and `save()` — see pitfalls section.
+
+## Root component protection in editor
+
+When GrapesJS loads a section, the root elements (direct children of the wrapper) should be protected from accidental deletion. Users editing in the canvas can otherwise remove the critical `section-block` wrapper or the `h2.section-title`, breaking the section.
+
+**Pattern: `component:create` with `parent().is('wrapper')` check**
+
+```javascript
+editor.on('component:create', function(c) {
+  var parent = c.parent();
+  if (parent && parent.is('wrapper')) {
+    c.set('removable', false);   // prevent delete (Del key)
+    c.set('copyable', false);    // prevent copy (Ctrl+C)
+    c.set('draggable', false);   // prevent drag within canvas
+  }
+  // ... other traits/cleanup
+});
+```
+
+This marks the first-level children of the GrapesJS document wrapper as non-removable, non-copyable, and non-draggable. All content INSIDE them remains fully editable.
+
+**What gets protected:**
+- The outer `<div class="section-block">` or the `<h2 class="section-title">` + `<div>` pair
+- Any other root-level wrapper
+
+**What stays editable:**
+- All text content inside
+- Nested components (cards, buttons, callouts, accordions, etc.)
+- Classes, styles, traits — everything except structural removal
+
 ## Pitfalls
+
+### 🚨 Config data loss and recovery
+
+**Symptom:** Site header logo/school name disappears after POST to config API.
+
+**Cause:** Sending any JSON via POST/PUT to `api/config.php` **replaces** the entire config. Even a test payload like `{"action":"test"}` overwrites header, footer, and all settings.
+
+**Recovery — force defaults by deleting config.json:**
+
+```bash
+# config.php has hardcoded defaults — it recreates the file on next GET
+docker exec cms-php rm /var/www/html/start/data/config.json
+# Then make any GET request to trigger recreation:
+curl -s http://host/start/api/config.php
+```
+
+The PHP code checks `if (!file_exists($dataFile))` and writes defaults including logo SVG, school name, and footer. This is more reliable than trying to reconstruct the exact config from memory.
+
+**Prevention:** Never POST/PUT to `config.php` with partial data. Always send the FULL config object after reading it first via GET.
 
 ### 🚨 Partial update затирает поля секции
 
@@ -804,15 +943,25 @@ foreach ($input as $key => $val) {
 }
 ```
 
-### 🚨 Custom type definitions for `<ul>`/`<ol>`/`<li>` ломают рендеринг списков
+### 🚨 Custom type definitions для `<ul>`/`<ol>`/`<li>` ломают редактирование и рендеринг списков
+
+**Симптомы:**
+1. Списки отображаются с искажёнными маркерами (цифры/символы вместо нормальных bullets)
+2. **Текст внутри LI не редактируется двойным кликом**, хотя вложенные ссылки редактируются
+3. Если в LI есть кастомные компоненты (например `<span class="tip">` типа `gjs-tip`), часть LI перестаёт редактироваться — текст слева/справа от кастомного компонента не редактируется
+4. Из 4 LI — первый и последний (только текст + ссылка) редактируются, а второй и третий (текст + `<span class="tip">`) — нет
 
 **Симптом:** После регистрации типа `gjs-list` для `<ul>`/`<ol>` через `editor.DomComponents.addType()`, в редакторе списки отображаются с искажёнными маркерами — вместо нормальных bullets показываются цифры/символы/код. При этом в панели Layers тип отображается правильно (как «Маркированный»), но визуальное отображение сломано.
 
 **Причина:** Кастомный тип `gjs-list` не имеет своего `view`, поэтому GrapesJS использует view по умолчанию, который неправильно рендерит стандартные списки. GrapesJS нормально работает с `<ul>`/`<ol>`/`<li>` как с компонентами типа `text` (по умолчанию) — списки отображаются корректно.
 
-**Фикс — НЕ регистрировать типы для стандартных HTML-элементов:**
+**Фикс — НЕ регистрировать типы для стандартных HTML-элементов (либо удалить их):**
 
-```js
+**Самый надёжный способ починить редактирование текста в списках — удалить регистрацию `gjs-list-item` полностью**, а не пытаться добавить `editable: true`. Когда LI обрабатывается как обычный элемент (без кастомного типа), GrapesJS корректно управляет textnode внутри него, и двойной клик для редактирования текста работает.
+
+Если кастомный тип LI остаётся — даже с `editable: true` — редактирование текста может работать нестабильно, особенно при наличии других кастомных компонентов внутри LI (например, `gjs-tip`). Внутри LI с `gjs-tip` textnode слева/справа от tip фрагментируются и теряют редактирование.
+
+```javascript
 // ❌ ЛОМАЕТ ОТОБРАЖЕНИЕ СПИСКОВ — не использовать
 dc.addType('gjs-list', {
   isComponent: function(el) {
@@ -933,72 +1082,77 @@ editor = grapesjs.init({
 Этот CSS применяется ТОЛЬКО к canvas редактора. Основной сайт продолжает работать с оригинальными стилями (аккордеон свёрнут).
 
 **Когда использовать:** для любых элементов, скрытых через CSS (вкладки, спойлеры, аккордеоны, collapse). Добавьте правила, которые делают скрытое видимым в редакторе.
+### 🚨 Sections with JS event handlers (class-based approach)
 
-### 🚨 Sections with JS event handlers
-GrapesJS strips inline `onclick` handlers. If your sections have `onclick="openFullscreen(...)"` or custom JS, they'll be removed. **Solution:** use event delegation in a global JS file instead of inline handlers:
-```js
+GrapesJS strips inline `onclick` handlers. If your sections have `onclick=\"openFullscreen(...)\"` or custom JS, they'll be removed. **Preferred solution:** use CSS-class-based event delegation with `class=\"open-{section-id}\"`.
+
+```html
+<!-- ❌ GrapesJS вырезает onclick при сохранении -->
+<a class=\"booking-link\" href=\"#\" onclick=\"openBookingPanel(); return false;\">системе бронирования</a>
+
+<!-- ✅ Классы не вырезаются, JS-обработчик перехватывает клик -->
+<a class=\"open-fs-booking-panel\" href=\"#\">системе бронирования</a>
+```
+
+#### JS-обработчик (один на весь сайт, в build.php)
+
+```javascript
+// Заменяет старые openBookingPanel() / openContactsPanel() и любые future-секции
 document.addEventListener('click', function(e) {
-  var target = e.target.closest('[data-action]');
-  if (target) {
-    var action = target.dataset.action;
-    if (action === 'open-fs') openFullscreen(target.dataset.fs);
+  var a = e.target.closest('a');
+  if (!a) return;
+  var c = a.className || '';
+  if (typeof c === 'string' && c.match(/\\bopen-fs-[\\w-]+/)) {
+    var m = c.match(/\\bopen-(fs-[\\w-]+)/);
+    if (m && window._sectionModes && window._sectionModes.some(function(s) { return s.id === m[1]; })) {
+      e.preventDefault();
+      openSection(m[1]);
+    }
   }
 });
 ```
-Replace `onclick="openBookingPanel()"` with `data-action="booking"`.
 
-#### Как обнаружить и восстановить уже потерянные onclick
-
-**Симптом:** Ссылки вида `<a href="#" class="booking-link">текст</a>` без onclick — клик ничего не делает (бросает на #).
-
-**Диагностика:** Сравнить содержимое секций через API с ожидаемым:
-```bash
-curl -s http://HOST:PORT/api/sections.php | python3 -c "
-import json, sys, re
-data = json.load(sys.stdin)
-for s in data:
-    links = re.findall(r'<a[^>]*class=\"booking-link\"[^>]*>[^<]+</a>', s['html'])
-    for l in links:
-        has_onclick = 'onclick=' in l
-        if not has_onclick:
-            print(f'❌ {s[\"id\"]}: пропущен onclick: {l}')
-"
+**Из build.php нужно удалить** старые функции для каждого конкретного ID:
+```php
+// ❌ Удалить — их заменил универсальный обработчик
+. \"window.openBookingPanel=function(){openSection('fs-booking-panel');return false};\"
+. \"window.openContactsPanel=function(){openSection('fs-contacts');return false};\"
 ```
 
-**Восстановление (через API):** POST напрямую в `api/sections.php` с исправленным HTML. API принимает `{id, html, css}`, обновляет только переданные поля:
+**PHP-строка для build.php (без ошибок экранирования):**
+```php
+. \"document.addEventListener('click',function(e){\"
+. \"var a=e.target.closest('a');if(!a)return;\"
+. \"var c=a.className||'';\"
+. \"if(typeof c==='string'&&c.match(/\\\\\\\\bopen-fs-[\\\\\\\\w-]+/)){\"
+. \"var m=c.match(/\\\\\\\\bopen-(fs-[\\\\\\\\w-]+)/);\"
+. \"if(m&&window._sectionModes&&window._sectionModes.some(function(s){return s.id===m[1]})){\"
+. \"e.preventDefault();openSection(m[1])}});\"
+```
 
-```python
-import urllib.request, json
+**Важно:** считай скобки! У обработчика 4 `{` и 4 `}`, последний `}` закрывает `function(e)`. Не хватает одной — SyntaxError ломает весь JS.
 
-fixes = [
-    # Система бронирования → openBookingPanel
-    ('<a href="#" class="booking-link">системе бронирования</a>',
-     '<a class="booking-link" href="#" onclick="openBookingPanel(); return false;">системе бронирования</a>'),
-    ('<a href="#" class="booking-link">систему бронирования</a>',
-     '<a class="booking-link" href="#" onclick="openBookingPanel(); return false;">систему бронирования</a>'),
-    # Администратор → openContactsPanel
-    ('<a href="#" class="booking-link">обратитесь к администратору</a>',
-     '<a class="booking-link" href="#" onclick="openContactsPanel(); return false;">обратитесь к администратору</a>'),
-    ('<a href="#" class="booking-link">напишите администратору</a>',
-     '<a class="booking-link" href="#" onclick="openContactsPanel(); return false;">напишите администратору</a>'),
-]
+#### Миграция существующих секций
 
-data = json.load(sys.stdin)
-for section in data:
-    sid = section['id']
-    html = section['html']
-    changed = False
-    for old, new in fixes:
-        if old in html:
-            html = html.replace(old, new)
-            changed = True
-    if changed:
-        payload = json.dumps({'id': sid, 'html': html, 'css': section.get('css', '')}).encode()
-        req = urllib.request.Request('http://HOST:PORT/api/sections.php', data=payload,
-                                     headers={'Content-Type': 'application/json'})
-        resp = json.loads(urllib.request.urlopen(req).read())
-        if resp.get('ok'):
-            print(f'✅ {sid}: fixed')
+Все onclick-ссылки в `sections.json` заменяются на классовые. Данные замены работают для всех секций:
+
+**PHP (на сервере через docker exec):**
+```php
+// openBookingPanel → open-fs-booking-panel
+$html = str_replace(
+    'class=\"booking-link\" href=\"#\" onclick=\"openBookingPanel(); return false;\"',
+    'class=\"open-fs-booking-panel\" href=\"#\"',
+    $html
+);
+// openContactsPanel → open-fs-contacts
+$html = str_replace(
+    'class=\"booking-link\" href=\"#\" onclick=\"openContactsPanel(); return false;\"',
+    'class=\"open-fs-contacts\" href=\"#\"',
+    $html
+);
+// Убрать голый onclick (если booking-link уже не было)
+$html = str_replace(' onclick=\"openBookingPanel(); return false;\"', '', $html);
+$html = str_replace(' onclick=\"openContactsPanel(); return false;\"', '', $html);
 ```
 
 После исправления всех секций — пересобрать сайт:
@@ -1006,10 +1160,47 @@ for section in data:
 curl -s http://HOST:PORT/api/build.php
 ```
 
-**Как предотвратить:** Использовать data-атрибуты вместо onclick (рекомендация выше). Если нужно сохранить существующие onclick — не открывать секцию в GrapJS editor; править HTML напрямую через API.
+#### Преимущества open-* подхода
+
+1. **Не вырезается редактором** — GrapesJS не трогает CSS-классы
+2. **Можно задать через Traits** — пользователь добавляет класс в панели свойств
+3. **Единый обработчик** — не нужно новых функций для каждой секции
+4. **Совместимость** — классовый и href-обработчики (`<a href=\"#section-id\">`) работают вместе
+5. **Чистый HTML** — без inline-кода
+
+Подробнее: `references/class-based-modal-delegation.md`
 
 ### 🚨 Fullscreen overlay structure
 The editor might break the fullscreen overlay wrapper div. **Save only the `.fullscreen-content` inner HTML**, not the full overlay wrapper. The wrapper is structural — it shouldn't be editable.
+
+### 🚨 Swipe-to-close: touchend должен полностью восстанавливать body scroll
+
+**Симптом:** После закрытия fullscreen секции через свайп (касание → сдвиг вправо) скролл страницы не возвращается — body остаётся с `position: fixed` и `top: -Npx`. Кнопка «Назад» и крестик работают нормально.
+
+**Причина:** В обработчике `touchend` свайп-жеста (реализация drag-to-dismiss) при закрытии fullscreen сбрасывается только `overflow`, но НЕ восстанавливаются `position`, `top`, `width` и не вызывается `window.scrollTo(0, _sp)`. Тело страницы остаётся зафиксированным.
+
+**Фикс — в обработчике `touchend` восстанавливать все свойства body, как в `closeFullscreen`:**
+
+```php
+// Build.php JS-конкатенация:
+. "document.querySelectorAll('.fullscreen-overlay').forEach(function(el){"
+. "var sx=0,curX=0,dr=false;"
+. "el.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;curX=0;dr=false},{passive:true});"
+. "el.addEventListener('touchmove',function(e){var dx=e.touches[0].clientX-sx;"
+. "if(dx>10&&Math.abs(dx)>Math.abs(e.touches[0].clientY-sx)+5){dr=true;curX=dx;"
+. "el.style.transform='translateX('+dx+'px)';el.style.opacity=0.6+(1-Math.min(1,dx/300))*0.4}},{passive:true});"
+. "el.addEventListener('touchend',function(){if(dr&&curX>100){"
+. "el.classList.remove('open');"
+. "document.body.style.overflow='';"
+. "document.body.style.position='';"        // ← добавить
+. "document.body.style.top='';"              // ← добавить
+. "document.body.style.width='';"            // ← добавить
+. "window.scrollTo(0,_sp)"                   // ← добавить
+. "}"
+. "el.style.transform='';el.style.opacity='';dr=false},{passive:true})});"
+```
+
+**Важно:** В обработчике `closeFullscreen` (кнопка «Назад»/крестик) все эти свойства уже восстанавливаются — проблема только в свайп-обработчике. Причина: свайп-обработчик был скопирован/написан отдельно от `closeFullscreen` и забыли добавить полное восстановление. Скопируйте блок восстановления из `closeFullscreen` в свип-обработчик, чтобы они были идентичными.
 
 ### 🚨 Content preservation: JS must NOT be in section HTML
 When extracting sections from an existing site, inline JS functions (`onclick`, event handlers) are often mixed into the section HTML. If these are saved as section content and the user opens them in GrapesJS, the editor strips or corrupts them. **Worse**: the user's actual content is replaced by JS code.
@@ -1165,11 +1356,550 @@ Python `app.run()` is fine for dev/demo. For production on the server:
 nohup python3 app.py > /var/log/grapesjs-cms.log 2>&1 &
 ```
 
-### 🚨 PHP build — JS escaping в double-quoted строках (`\'` ломает JavaScript)
+### 🚨 GrapesJS CSS не попадает в собранную страницу
 
-**Симптом:** В собранном index.html браузер показывает `SyntaxError: Invalid or unexpected token`. Строка ошибки указывает на JavaScript с `\'` (обратный слеш + кавычка).
+**Симптом:** Пользователь меняет размер иконки/цвет кнопки/ширину элемента через GrapesJS, сохраняет, но на собранном сайте (index.html) изменений нет. В sections.json CSS-правила есть, но в финальный HTML не попадают.
 
-**Причина:** В PHP **double-quoted** строках `"..."` последовательность `\'` НЕ является escape-последовательностью. PHP выводит её как литерал `\'` (бэкслеш + кавычка):
+**Причина:** GrapesJS хранит CSS отдельно от HTML — `editor.getHtml()` возвращает HTML, `editor.getCss()` возвращает CSS-правила. Функция `save()` отправляет оба поля (`html`, `css`) в API, и sections.json их сохраняет. Но **build.php (сборщик) использует только `html`** — поле `css` игнорируется.
+
+**Фикс — build.php должен собирать CSS из всех секций:**
+
+```php
+// Собрать CSS из всех секций
+$sectionCss = "";
+foreach ($sections as $sec) {
+    $css = $sec["css"] ?? "";
+    if (!empty($css)) {
+        $sectionCss .= "/* " . ($sec["title"] ?? $sec["id"]) . " */\n" . $css . "\n";
+    }
+}
+// Вставить в <head> перед </head>
+if (!empty($sectionCss)) {
+    $output = str_replace("</head>", "<style id=\"section-css\">\n" . $sectionCss . "</style>\n</head>", $output);
+}
+```
+
+### 🚨 GrapesJS CSS не виден в редакторе после перезагрузки
+
+**Симптом:** Пользователь изменил CSS (размер иконки, цвет кнопки), сохранил. На странице изменения работают. Но при повторном открытии редактора — CSS-правила не отображаются, размер/цвет сброшены (хотя на сайте всё правильно).
+
+**Причина:** `loadSection()` в editor.html загружает HTML через `editor.setComponents(wrapper)`, но **НЕ загружает CSS** из секции. CSS есть в `sections.json`, но GrapesJS его не видит.
+
+**Фикс — в editor.html добавить загрузку CSS после установки компонентов:**
+
+```js
+editor.setComponents(wrapper);
+// 🚨 Загрузить CSS из секции — иначе стили не видны в редакторе
+if (s.css) editor.setStyle(s.css);
+```
+
+### 🚨 GrapesJS создаёт сломанные селекторы с `\#` вместо `#`
+
+**Симптом:** Пользователь вводит `#icivi` в поле Selector панели Styles, меняет ширину/цвет. CSS сохраняется как `.btn.btn-primary.\\#icivi` — селектор класса с экранированной решёткой. Элемент имеет `id="icivi"`, но GrapesJS создал правило для класса `#icivi`, которого нет в HTML. Стиль не применяется.
+
+**Диагностика:** В sections.json поле `css` содержит селекторы вида `.\\#icivi`, `.\\#5hyj`, `.\\#fg345`.
+
+**Причина:** GrapesJS интерпретирует ввод `#icivi` в поле Selector как имя класса (экранируя `#` → `\\#`), а не как ID-селектор. Это поведение встроенное — обойти его через UI нельзя.
+
+**Автоматический фикс в build.php (рекомендуется):**
+
+Добавить нормализацию селекторов при сборке — `preg_replace` превращает `.\#` обратно в `#`:
+
+```php
+// Собрать CSS из секций
+$sectionCss = "";
+foreach ($sections as $sec) {
+    $css = $sec["css"] ?? "";
+    if (!empty($css)) {
+        $sectionCss .= "/* " . ($sec["title"] ?? $sec["id"]) . " */\n" . $css . "\n";
+    }
+}
+// 🚨 Нормализовать селекторы GrapesJS: .\\#id → #id
+$sectionCss = preg_replace('/\.\\\\\\\\#/', '#', $sectionCss);
+// Вставить перед </head>
+if (!empty($sectionCss)) {
+    $output = str_replace("</head>", "<style id=\"section-css\">\n" . $sectionCss . "</style>\n</head>", $output);
+}
+```
+
+**Автоматический фикс в editor.html (save):**
+
+Перед отправкой CSS на сервер — нормализовать селекторы:
+
+```js
+async function save() {
+  if (!editor || !currentId) { t('Сначала выберите секцию', 'error'); return; }
+  var h = editor.getHtml();
+  var c = editor.getCss();
+  // 🚨 Normalize GrapesJS .\\#id → #id before saving
+  c = c.replace(/\.\\#/g, '#');
+  // ...
+}
+```
+
+**Ручной фикс — использование inline-стилей (когда автофикс не сработал):**
+
+Способ A — через **Traits** (надёжно для одной кнопки):
+1. Выбрать элемент
+2. Вкладка **Traits** (рядом со Styles)
+3. Найти поле **style**, написать `width:48%`
+4. Нажать Enter
+
+Способ B — через **Styles → Inline**:
+1. Выбрать элемент
+2. Вкладка **Styles**
+3. В поле Selector выбрать **Inline** (или режим ⚙️)
+4. Изменять свойства — они сохранятся как inline-стиль `style="..."`
+
+Способ C — очистить сломанные селекторы через API:
+```python
+import json, base64
+# Загрузить sections.json, убрать все правила с \\#
+for s in sections:
+    css = s.get('css', '')
+    clean = [r for r in css.split('}') if '\\\\#' not in r]
+    s['css'] = '}\\n'.join(clean)
+```
+
+**Правило:** Per-element стили всегда задавать через inline-стили (`style="..."`) или через **Traits → style** — они надёжнее и не зависят от селекторов. CSS-классы использовать только когда стиль точно нужен для всех однотипных элементов.
+
+### 🚨 Двойная обёртка в section-block при загрузке
+
+**Симптом:** Редактор показывает внешний пустой блок вокруг основного контента. При осмотре — `<div class="section-block"><div id="..." class="section-block">...`. Двойная вложенность ломает стили и布局.
+
+**Причина:** `editor.html` оборачивает контент в `<div class="section-block" style="padding:20px">`, но сам контент секции (из `sections.json`) уже начинается с `<div class="section-block">`. Получается матрёшка.
+
+**Фикс — проверять, есть ли section-block в контенте ПЕРЕД обёрткой:**
+
+```javascript
+// В loadSection():
+var cleanHtml = (s.html || '').trim();
+// Не оборачиваем в section-block, если контент уже в нём
+var wrapper;
+if (cleanHtml.indexOf('class="section-block"') >= 0 || cleanHtml.indexOf("class='section-block'") >= 0) {
+  wrapper = '<div style="padding:20px">' + cleanHtml + '</div>';
+} else {
+  wrapper = '<div class="section-block" style="padding:20px">' + cleanHtml + '</div>';
+}
+```
+
+То же самое применить в `applyHtml()` (редактор HTML) и в `save()` (распаковка при сохранении):
+
+```javascript
+// applyHtml:
+var wrapHtml;
+if (h.indexOf('class="section-block"') >= 0) {
+  wrapHtml = '<div style="padding:20px">' + h + '</div>';
+} else {
+  wrapHtml = '<div class="section-block" style="padding:20px">' + h + '</div>';
+}
+
+// save — пробуем section-block, а если нет — простую обёртку:
+var m = ch.match(/<div class="section-block"[^>]*>([\s\S]*)<\/div>/);
+if (m) {
+  ch = m[1].trim();
+} else {
+  var m2 = ch.match(/<div[^>]*style="padding:20px"[^>]*>([\s\S]*)<\/div>/);
+  if (m2) ch = m2[1].trim();
+}
+```
+
+### 🚨 GrapesJS: изменение стиля через панель Styles применяется ко всем элементам с тем же классом
+
+**Симптом:** Пользователь меняет width/background-color у одной кнопки — изменение применяется ко ВСЕМ кнопкам с тем же классом (`.btn`, `.btn-primary`, `.btn-outline`).
+
+**Причина:** GrapesJS по умолчанию создаёт CSS-правила для классов, а не для конкретных элементов. Когда пользователь выбирает элемент и меняет стиль через панель Styles, GrapesJS:
+1. Берёт селектор из поля Selector (например `.btn.btn-outline`)
+2. Создаёт/обновляет CSS-правило для этого селектора
+3. Правило применяется ко всем элементам с этими классами
+
+**Решение A — avoidInlineStyle: false (САМОЕ ПРОСТОЕ — попробовать первым):**
+
+Включить inline-режим в конфигурации GrapesJS. При `avoidInlineStyle: false` GrapesJS пишет изменения стилей как inline `style="..."` на элемент, а не как CSS-правило для класса. Inline-стиль по определению применяется только к одному элементу.
+
+```js
+editor = grapesjs.init({
+  // ...
+  avoidInlineStyle: false,  // false = разрешить inline-стили (true = только классовые CSS-правила)
+  // ...
+});
+```
+
+По умолчанию `avoidInlineStyle` = `false` в GrapesJS, но если в коде явно стоит `true` (случай из проекта — было `avoidInlineStyle: true`), его нужно поменять. `false` — единственный режим, при котором GrapesJS может создавать как классовые, так и inline-стили. `true` жёстко запрещает inline.
+
+**Достаточно ли этого?** Для простых стилей (width, background-color, padding, margin, border, font-size) — да. Для псевдоклассов (:hover), медиа-запросов и анимаций — нет (они требуют CSS-правила). Если нужны только базовые стили — `avoidInlineStyle: false` решает проблему без кода.
+
+**🚨 Критическое дополнение: `avoidInlineStyle: false` НЕ удаляет уже существующие `u-*` классы**
+
+**Симптом:** Даже после включения `avoidInlineStyle: false`, элементы всё равно имеют множественные классы `u-iko4 u-is4u u-is8s`. При сохранении эти классы попадают в `sections.json` вместе с CSS-правилами для них.
+
+**Причина:** `avoidInlineStyle: false` предотвращает создание **новых** `u-*` классов для будущих изменений стилей, но НЕ чистит классы, уже записанные в сохранённом HTML/CSS секций. Если секция была открыта в редакторе с `avoidInlineStyle: true` (по умолчанию), GrapesJS сгенерировал `u-*` классы, которые попали в `sections.json`. При загрузке секции снова — эти классы загружаются как часть HTML, GrapesJS их парсит и они остаются.
+
+**Схема накопления:**
+```
+avoidInlineStyle: true → style change → u-классы → сохранено в sections.json
+avoidInlineStyle: false → загрузка секции → u-классы из JSON → они остаются
+                         → новый style change → inline-стиль (не класс) ✅
+                         → сохранение → u-классы (старые) + inline-стили (новые) → они остаются
+```
+
+**Фикс — чистить `u-*` классы при загрузке секции:**
+
+В `loadSection()`, ПЕРЕД `editor.setComponents()` и `editor.setStyle()`:
+
+```javascript
+// 1. Удалить u-* классы из HTML
+var cleanHtml = (s.html || '').replace(/\\bu-[a-zA-Z0-9]{4,}\\s*/g, ' ')
+  .replace(/class="\s*"/g, '')
+  .replace(/class="\s+/g, 'class="')
+  .replace(/\s+"/g, '"')
+  .trim();
+
+// 2. Удалить u-* CSS-правила (включая цепочки типа .btn.btn-outline.u-icfj-2)
+var cleanCss = (s.css || '').replace(/[^}]*\.u-[a-zA-Z0-9-]+[^}]*\}/g, '');
+
+// 3. При загрузке — чистить классы на всякий случай
+editor.on('component:create', function(c) {
+  var classes = c.getClasses() || [];
+  var clean = classes.filter(function(cls) { return cls.indexOf('u-') !== 0; });
+  if (clean.length !== classes.length) {
+    c.setClasses(clean);
+  }
+  // ... остальные traits
+});
+
+editor.setComponents(wrapper);
+if (cleanCss) editor.setStyle(cleanCss);
+```
+
+**Варианты формата `u-*` классов:**
+- Классический: `u-iko4`, `u-is4u` — 5 букв/цифр
+- С суффиксами: `u-icfj-2`, `u-imqiw-2-2` — с тире и цифрами
+- В цепочках: `.btn.btn-outline.u-icfj-2` — составные селекторы
+
+**Регулярки для чистки:**
+```javascript
+// HTML: удалить u-XXXXX классы
+html.replace(/\bu-[a-zA-Z0-9-]+\s*/g, ' ')
+
+// CSS: удалить правила, содержащие .u- (включая цепочки)
+css.replace(/[^}]*\.u-[a-zA-Z0-9-]+[^}]*\}/g, '')
+```
+
+**Профилактика — чистить JSON на сервере:**
+
+Когда `u-*` классы уже накопились в `data/sections.json`, их нужно удалить оттуда напрямую через API:
+
+```python
+import json, re, requests
+
+def clean_html(html_str):
+    result = re.sub(r'\bu-[a-zA-Z0-9]{4,}\s*', ' ', html_str)
+    result = re.sub(r'class="\s*"', '', result)
+    result = re.sub(r'class="\s+', 'class="', result)
+    result = re.sub(r'\s+"', '"', result)
+    result = re.sub(r'\s{2,}', ' ', result)
+    return result.strip()
+
+def clean_css(css_str):
+    return re.sub(r'[^}]*\.u-[a-zA-Z0-9-]+[^}]*\}', '', css_str)
+
+# Для каждой секции:
+for s in sections:
+    payload = {'id': s['id'],
+               'html': clean_html(s.get('html', '')),
+               'css': clean_css(s.get('css', ''))}
+    requests.post('http://host/api/sections.php', json=payload)
+```
+
+**Проверка после чистки:**
+```bash
+curl -s http://host/data/sections.json | python3 -c "
+import json, sys, re
+data = json.load(sys.stdin)
+for s in data:
+    u = re.findall(r'u-[a-zA-Z0-9-]{4,}', s.get('html','') + s.get('css',''))
+    if u: print(f'⚠️ {s[\"id\"]}: {u[:5]}')
+print('✅ Done')
+"
+
+**Решение D — Уникальные классы через addClass (РЕКОМЕНДУЕТСЯ):**
+
+Добавить каждому элементу **уникальный класс** (например `u-ipm7f`), не удаляя оригинальные классы (`.card`, `.btn`). GrapesJS при изменении стиля создаёт правило `.card.u-ipm7f { width: 48% }` — уникальный класс делает селектор специфичным для одного элемента.
+
+```javascript
+// Определить функцию один раз в loadSection():
+function addUniqueClass(model) {
+  if (!model || !model.getId || !model.getSelectors) return;
+  var type = model.get('type');
+  if (type === 'textnode' || type === 'text' || type === 'gjs-accordion-header') return;
+  var id = model.getId();
+  if (!id) return; // ⚠️ НЕ присваиваем ID элементам без него (списки, текст)
+                   // Присваивание ID элементам без ID ломает редактирование текста!
+  var uid = 'u-' + id;
+  var classes = model.getClasses() || [];
+  if (classes.indexOf(uid) < 0) {
+    model.addClass(uid); // addClass добавляет и DOM-класс, и селектор
+  }
+  // Рекурсивно обходим дочерние элементы — используем .each() вместо for-цикла
+  if (typeof model.components === 'function') {
+    var children = model.components();
+    if (children && children.length) {
+      children.each(function(child) { addUniqueClass(child); });
+    }
+  }
+}
+
+// При создании нового компонента (из блока GrapesJS):
+editor.on('component:create', function(c) {
+  if (!c.getId()) {
+    c.setId('u' + Math.random().toString(36).slice(2,8));
+  }
+  // ⚠️ Проверяем, нет ли уже u-класса (GrapesJS может пересоздавать компонент)
+  var cls = c.getClasses() || [];
+  var hasUClass = false;
+  for (var ci = 0; ci < cls.length; ci++) {
+    if (cls[ci].indexOf('u-') === 0) { hasUClass = true; break; }
+  }
+  if (!hasUClass) {
+    c.addClass('u-' + c.getId());
+  }
+});
+
+// После загрузки контента:
+editor.setComponents(wrapper);
+// ⚠️ НЕ вызывать addUniqueClass(editor.getComponents()) отдельно!
+// component:create уже срабатывает для каждого компонента при setComponents.
+// Дополнительный рекурсивный обход приводит к дублированию u-классов
+// (GrapesJS пересоздаёт компоненты в процессе парсинга — например,
+// сначала как default, потом как gjs-tip — и component:create срабатывает
+// несколько раз для одного элемента).
+```
+
+**Ключевое правило: НЕ присваивать ID элементам, у которых его нет.**
+- Элементы без ID в исходном HTML (LI, спан, textnode, простые div) пропускаются
+- `model.setId()` для них сломает редактирование текста двойным кликом
+- Только элементы с ID в исходном HTML (карточки, кнопки, заголовки с id) получают уникальный класс
+- Новые элементы из GrapesJS-блоков получают ID и уникальный класс (и это нормально — GrapesJS сам управляет новыми компонентами)
+
+**🚨 Рекурсивный обход children: `model.components()` возвращает Collection, а не массив**
+В некоторых версиях GrapesJS `model.components()` возвращает объект Collection с методом `.at(i)`, а не массив. Цикл `for (var i = 0; i < children.length; i++)` может не сработать — используйте `children.each()`:
+
+```javascript
+function addUniqueClass(model) {
+  // ...
+  var children = model.components();
+  if (children && children.length) {
+    // ✅ Безопасный обход:
+    children.each(function(child) {
+      addUniqueClass(child);
+    });
+    // Или:
+    // for (var i = 0; i < children.length; i++) {
+    //   var child = children.at ? children.at(i) : children[i];
+    //   if (child) addUniqueClass(child);
+    // }
+  }
+}
+```
+
+**🚨 addUniqueClass вызывает model.components() на всех элементах — может упасть на textnode**
+Функция проверяет `!model.getId`, `!model.getSelectors` и `type === 'textnode'` перед обработкой — textnode пропускаются. Но `model.components()` может упасть на некоторых служебных нодах. Добавьте try-catch или проверку `typeof model.components === 'function'`:
+
+```javascript
+function addUniqueClass(model) {
+  if (!model || !model.getId || !model.getSelectors) return;
+  var type = model.get('type');
+  if (type === 'textnode' || type === 'text' || type === 'gjs-accordion-header') return;
+  var id = model.getId();
+  if (!id) return;
+  var uid = 'u-' + id;
+  var classes = model.getClasses() || [];
+  if (classes.indexOf(uid) < 0) {
+    model.addClass(uid);
+  }
+  if (typeof model.components !== 'function') return; // Безопасная проверка
+  var children = model.components();
+  if (children && children.length) {
+    children.each(function(child) {
+      addUniqueClass(child);
+    });
+  }
+}
+```
+
+### 🚨 gjs-list-item требует `editable: true` (или полное удаление регистрации)
+
+Без этого параметра текст внутри `<li>` не редактируется двойным кликом (хотя вложенные ссылки редактируются). Причина: GrapesJS по умолчанию не позволяет редактировать textnode внутри кастомного типа `gjs-list-item`.
+
+**Вариант A — добавить `editable: true`:**
+```javascript
+```javascript
+dc.addType('gjs-list-item', {
+  isComponent: function(el) {
+    if (el && el.tagName === 'LI') {
+      return { type: 'gjs-list-item' };
+    }
+  },
+  model: {
+    defaults: {               // ⚠️ Использовать defaults, НЕ init(), чтобы editable: true был доступен до инициализации
+      name: 'Элемент',
+      draggable: true,
+      droppable: false,
+      editable: true           // ← БЕЗ ЭТОГО текст внутри LI не редактируется
+    }
+  }
+});
+```
+
+Примечание: В GrapesJS 0.21.x `defaults` в model работает для полных определений. Если возникает `TypeError: Cannot set property defaults of #<n>`, используйте `init()` + `this.set()`:
+
+```javascript
+model: {
+  init: function() {
+    this.set('name', 'Элемент');
+    this.set('draggable', true);
+    this.set('droppable', false);
+    this.set('editable', true);
+  }
+}
+```
+
+**Результат на DOM:**
+```html
+<div class="card u-ipm7f"> ... </div>   <!-- ✅ карточка — получила уникальный класс -->
+<li> ... </li>                            <!-- ✅ список — без лишнего ID и класса, текст редактируется -->
+```
+
+**Проверка уникальных классов:**
+```javascript
+editor.on('component:create', function(c) { /* ... */ });
+// После загрузки:
+editor.setComponents(wrapper);
+addUniqueClass(editor.getComponents()); // idempotent — безопасно вызывать повторно
+```
+
+**Как это работает:**
+1. Каждому элементу с существующим ID добавляется класс `u-XXXXX` (например `u-ipm7f`)
+2. Оригинальные классы (`.card`, `.btn`) **не удаляются** — глобальные стили site.css работают
+3. GrapesJS при изменении стиля создаёт CSS-правило с ВСЕМИ селекторами, включая уникальный → `.card.u-ipm7f { width: 48% }`
+4. Элемент с классами `.card.u-i34ii` не будет затронут — у него другой уникальный класс
+5. Элементы без ID (LI, спан, текст) не получают лишних атрибутов — редактирование текста работает
+
+**Решение E — ID-селектор через getSelectors() (НЕ РЕКОМЕНДУЕТСЯ — ломает DOM-классы):**
+
+```javascript
+function setupIdSelectors(model) {
+  if (!model || !model.getId || !model.getSelectors) return;
+  var type = model.get('type');
+  if (type === 'textnode' || type === 'text' || type === 'gjs-accordion-header') return;
+  if (!model.getId()) return;
+  var selectors = model.getSelectors();
+  if (selectors && selectors.reset) {
+    selectors.reset();  // ❌ ЭТО УДАЛЯЕТ ВСЕ КЛАССЫ С DOM-ЭЛЕМЕНТА!
+    selectors.add({ name: model.getId(), type: 'id' });
+  }
+  var children = model.components();
+  if (children && children.length) {
+    for (var i = 0; i < children.length; i++) {
+      setupIdSelectors(children[i]);
+    }
+  }
+}
+```
+
+**⚠️ Проблема:** `selectors.reset()` синхронизируется с DOM и **удаляет все классы** с элемента. Элемент теряет `.card`, `.btn` и т.д. — глобальные стили из site.css перестают работать, визуальное отображение в редакторе ломается.
+
+**Решение F — component:update перехват (НЕ РЕКОМЕНДУЕТСЯ — срабатывает поздно):**
+
+```javascript
+editor.on('component:update', function(c) {
+  var st = c.getStyle();
+  if (st && Object.keys(st).length > 0) {
+    c.addStyle(st);
+    c.setStyle({});
+  }
+});
+```
+
+**⚠️ Проблема:** `component:update` срабатывает **после** того, как GrapesJS уже создал CSS-правило для классов и применил его к DOM. К моменту срабатывания обработчика все элементы с тем же классом уже изменили ширину/фон. Обработчик может перенести стили в inline, но визуально изменение уже произошло.
+
+**Решение A — avoidInlineStyle: false + component:update (альтернатива):**
+
+Включить inline-режим в GrapesJS и слушать `component:update` (не `component:styleUpdate` — он не срабатывает в некоторых версиях) для переноса стилей:
+
+```js
+editor = grapesjs.init({
+  // ...
+  avoidInlineStyle: false,  // разрешить inline-стили (true = только классовые CSS-правила)
+  // ...
+});
+
+// При любом изменении компонента — переносим стили из class-based правил в inline
+editor.on('component:update', function(c) {
+  var _st = c.getStyle();
+  if (_st && Object.keys(_st).length > 0) {
+    c.addStyle(_st);
+    c.setStyle({});
+  }
+});
+```
+
+**Решение B — Inline-стили через Traits (проще, вручную):**
+
+1. Выбрать элемент
+2. Вкладка **Traits** (⚙️) → поле **Style**
+3. Написать `width:48%; background:#436c91`
+4. Нажать Enter
+5. Inline-стили всегда применяются только к одному элементу
+
+**Решение C — ID-селекторы через Styles (осторожно, есть нюанс):**
+
+1. В Traits задать элементу ID (например `btn-1`)
+2. В Styles в поле Selector написать `#btn-1`
+3. GrapesJS создаст CSS-правило с селектором `.\\#btn-1` (экранированная решётка)
+4. **Нужна нормализация** при сохранении/сборке — замена `.\\#` → `#` (см. отдельный pitfall про `\\#`)
+
+### 🚨 GrapesJS: Traits панель не показывает ID/Class
+
+**Симптом:** Вкладка ⚙️ Traits показывает только кастомные атрибуты (href, target для ссылок), но нет поля **ID** или **Class**.
+
+**Причина:** GrapesJS по умолчанию не добавляет ID/Class traits для всех типов компонентов. Только явно объявленные traits показываются.
+
+**Фикс — добавить ID trait глобально через `component:create` событие:**
+
+```js
+editor = grapesjs.init({ ... });
+
+// Добавить ID trait всем компонентам при создании
+editor.on('component:create', function(c) {
+  var tr = c.get('traits') || [];
+  var hasId = tr.some(function(t) { return t.name === 'id'; });
+  if (!hasId) {
+    tr.unshift({ type: 'text', name: 'id', label: 'ID' });
+    c.set('traits', tr);
+  }
+});
+```
+
+**Либо через `domComponents` в init (менее надёжно — не работает для link типа):**
+
+```js
+editor = grapesjs.init({
+  domComponents: {
+    defaults: [{
+      type: 'default',
+      traits: [
+        { type: 'text', name: 'id', label: 'ID' },
+        { type: 'text', name: 'class', label: 'Class' }
+      ]
+    }]
+  }
+});
+```
+Примечание: этот способ добавляет traits только для элементов без своего типа. Для `<a>` (тип `link`) нужен `component:create` подход.
+
+### 🚨 PHP build — JS escaping в double-quoted строках (`\\'` ломает JavaScript)
 
 ```php
 // ❌ PHP double-quoted: \' → literal \' (2 символа)

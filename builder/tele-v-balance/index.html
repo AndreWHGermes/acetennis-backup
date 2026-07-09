@@ -39,6 +39,7 @@
 
                 <div class="form-group">
                     <label class="form-label" for="password">Пароль</label>
+                    <div style="position:relative;">
                     <input
                         class="form-input"
                         type="password"
@@ -47,10 +48,9 @@
                         placeholder="Введите пароль"
                         autocomplete="current-password"
                         required
+                        style="padding-right:44px;"
                     >
-                    <div class="form-hint" id="password-hint" style="display:none; margin-top:6px; font-size:12px; color:#8f99ab; text-align:center;">
-                        Клиент: последние 2 цифры номера<br>
-                        Администратор/Директор: ваш 4-значный пароль
+                    <button type="button" id="togglePassword" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:#9CA3AF;font-size:18px;line-height:1;" onclick="togglePwdVisibility('password', this)" tabindex="-1">👁</button>
                     </div>
                 </div>
 
@@ -71,6 +71,7 @@
             <form id="change-password-form">
                 <div class="form-group">
                     <label class="form-label" for="new-password">Новый пароль</label>
+                    <div style="position:relative;">
                     <input
                         class="form-input"
                         type="password"
@@ -79,10 +80,14 @@
                         placeholder="Придумайте новый пароль"
                         autocomplete="new-password"
                         required
+                        style="padding-right:44px;"
                     >
+                    <button type="button" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:#9CA3AF;font-size:18px;line-height:1;" onclick="togglePwdVisibility('new-password', this)" tabindex="-1">👁</button>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="new-password-confirm">Подтвердите пароль</label>
+                    <div style="position:relative;">
                     <input
                         class="form-input"
                         type="password"
@@ -91,7 +96,10 @@
                         placeholder="Повторите новый пароль"
                         autocomplete="new-password"
                         required
+                        style="padding-right:44px;"
                     >
+                    <button type="button" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:#9CA3AF;font-size:18px;line-height:1;" onclick="togglePwdVisibility('new-password-confirm', this)" tabindex="-1">🙈</button>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn--primary btn--block" id="change-password-btn">
                     Сохранить пароль
@@ -100,9 +108,7 @@
         </div>
 
         <!-- Footer -->
-        <div class="login-card__footer">
-            Забыли пароль?<br>
-            Обратитесь к администратору
+        <div class="login-card__footer" style="visibility:hidden;">
         </div>
     </div>
 
@@ -113,10 +119,30 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="app.js"></script>
     <script>
+    /* Fade in after icons render */
+    document.body.style.opacity = '0';
+    lucide.createIcons();
+    document.body.style.transition = 'opacity 0.2s ease';
+    document.body.style.opacity = '1';
+    </script>
+    <script>
     /* ============================================================
        Тело в балансе — Login
        Единая форма: телефон + пароль
        ============================================================ */
+
+    // ─── Password visibility toggle (global, called from onclick) ───
+    function togglePwdVisibility(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.textContent = '🙈';
+        } else {
+            input.type = 'password';
+            btn.textContent = '👁';
+        }
+    }
 
     (function () {
         'use strict';
@@ -127,7 +153,6 @@
             phoneInput:            document.getElementById('phone'),
             passwordInput:         document.getElementById('password'),
             loginBtn:              document.getElementById('login-btn'),
-            passwordHint:          document.getElementById('password-hint'),
 
             changePasswordSection: document.getElementById('change-password-section'),
             changePasswordForm:    document.getElementById('change-password-form'),
@@ -176,19 +201,22 @@
             this.setSelectionRange(cursor + diff, cursor + diff);
         });
 
-        // Show password hint when typing
-        DOM.passwordInput.addEventListener('focus', function () {
-            DOM.passwordHint.style.display = 'block';
-        });
-        DOM.passwordInput.addEventListener('blur', function () {
-            setTimeout(function () { DOM.passwordHint.style.display = 'none'; }, 2000);
-        });
+        // ─── Password visibility toggle (moved to global above) ───
 
         // ─── Initial check ───
         async function init() {
             if (isLoggedIn()) {
+                const role = localStorage.getItem(LS_ROLE);
+                if (role !== 'admin' && role !== 'director' && role !== 'client') {
+                    // Token exists but role missing/corrupt — clear stale session
+                    localStorage.removeItem(LS_TOKEN);
+                    localStorage.removeItem(LS_PHONE);
+                    localStorage.removeItem(LS_ROLE);
+                    localStorage.removeItem(LS_USER);
+                    localStorage.removeItem(LS_NAME);
+                    return; // stay on login page
+                }
                 redirectToCabinet();
-                return;
             }
         }
 
@@ -224,6 +252,7 @@
                 localStorage.setItem(LS_ROLE, res.role || '');
                 localStorage.setItem(LS_USER, JSON.stringify(res.user || {}));
                 localStorage.setItem(LS_NAME, res.user?.name || res.name || '');
+                localStorage.setItem(LS_OWNER, res.is_owner === true ? 'true' : 'false');
 
                 // If first-run: must change password
                 if (res.must_change_password === true) {
@@ -234,6 +263,14 @@
                     DOM.changePasswordSection.classList.add('visible');
                     DOM.changePasswordBtn.disabled = false;
                     DOM.changePasswordBtn.textContent = 'Сохранить пароль';
+                    return;
+                }
+
+                // If new client (last 2 digits, not in DB)
+                if (res.is_new === true) {
+                    showToast(res.message || 'Вы новый клиент!', 'success');
+                    localStorage.setItem(LS_NAME, res.user?.name || 'Новый клиент');
+                    setTimeout(redirectToCabinet, 1500);
                     return;
                 }
 

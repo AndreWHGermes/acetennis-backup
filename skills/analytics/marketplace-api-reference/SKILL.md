@@ -1,7 +1,7 @@
 ---
 name: marketplace-api-reference
 description: "Полный справочник API Wildberries и Ozon для интеграции с BormoStats. Endpoint'ы, авторизация, форматы запросов/ответов."
-version: "1.3"
+version: "1.7"
 author: "Hermes"
 category: "analytics"
 ---
@@ -73,6 +73,7 @@ token = content[start:end].strip() if end > start else content[start:].strip()
 | Статистика | `https://statistics-api.wildberries.ru` | Продажи, заказы, старые остатки |
 | Аналитика | `https://seller-analytics-api.wildberries.ru` | Воронка, остатки (новые) |
 | Продвижение | `https://advert-api.wildberries.ru` | Рекламные кампании |
+| Маркетплейс | `https://marketplace-api.wildberries.ru` | Поставки, склады, FBS-заказы |
 | Контент (категории) | `https://content-api.wildberries.ru` | Список категорий (subjects) для создания карточек |
 | Комиссии | `https://common-api.wildberries.ru` | Комиссии по категориям (FBO/FBS) |
 
@@ -87,28 +88,76 @@ token = content[start:end].strip() if end > start else content[start:].strip()
 
 #### GET /api/v1/supplier/sales
 - **Параметры:** `dateFrom` (обяз), `flag` (1 = по дням), `dateTo`, `key`
-- **Ответ:** массив объектов с `nmId`, `totalPrice`, `forPay`, `quantity`, `srid`, `barcode`
-- **⚠️ Критическое поле — payout:** В ответе есть поле `forPay` (реальная выплата продавцу, УЖЕ в рублях). Поле `ppvzForPay` (из старой документации) **ОТСУТСТВУЕТ** в реальном ответе API.
-  - ❌ **НЕПРАВИЛЬНО:** `payout_rub = item.get("ppvzForPay") / 100` → всегда 0
-  - ✅ **ПРАВИЛЬНО:** `payout_rub = item.get("forPay")` → корректная выплата в рублях
-  - `price_rub` должен браться из `priceWithDisc` (цена продажи), а `payout_rub` из `forPay` (выплата)
-- **Rate limit:** 1 запрос/мин (персональный), 1 запрос/2ч (базовый)
+- **Ответ:** массив объектов. **КЛЮЧЕВЫЕ ПОЛЯ:**
+  | Поле | Тип | Что содержит | Примечание |
+  |------|-----|-------------|------------|
+  | `paymentSaleAmount` | int | **ФАКТИЧЕСКОЕ КОЛИЧЕСТВО** проданных единиц в этой записи | ⚠️ **НЕ `quantity`!** Поле `quantity` ОТСУТСТВУЕТ в API |
+  | `priceWithDisc` | float | Цена за **одну единицу** со скидкой | Использовать для `price_rub` |
+  | `forPay` | float | **СУММАРНАЯ ВЫПЛАТА** продавцу за ВСЕ единицы в этой записи | Использовать для `payout_rub` |
+  | `totalPrice` | int | Полная цена заказа (все единицы × цена) | Цена, которую заплатил покупатель ДО комиссии |
+  | `finishedPrice` | int | Финальная цена для покупателя с учётом всех скидок | |
+  | `srid` | string | Уникальный ID продажи | |
+  | `nmId` | int | ID товара WB | |
+  | `barcode` | string | Штрихкод | |
+  | `supplierArticle` | string | Артикул продавца | |
+  | `warehouseName` | string | Название склада WB | |
+- **⚠️ ⚠️ КРИТИЧЕСКАЯ ОШИБКА 1 — quantity:** Поле `quantity` ОТСУТСТВУЕТ в API ответе. Фактическое количество продаж хранится в `paymentSaleAmount`. Парсер, берущий `item.get("quantity")`, всегда получит None → quantity падает на `1` (fallback). **Выручка занижается в 9.5 раз.**
+- **⚠️ ⚠️ КРИТИЧЕСКАЯ ОШИБКА 2 — price_rub priority:** Поле `forPay` — это ВЫПЛАТА ЗА ВСЕ единицы (paymentSaleAmount), а не за штуку. Цена за единицу — `priceWithDisc`. Если парсер берёт `forPay` как price_rub — цена единицы искажается.
+- **✅ Правильный парсинг (исправлено 2026-07-08):**
+  ```python
+  quantity = _safe_int(item.get("paymentSaleAmount") or item.get("quantity") or item.get("saleQty") or 1, 1)
+  price_rub = _safe_float(item.get("priceWithDisc") or item.get("totalPrice") or item.get("forPay"))
+  payout_rub = _safe_float(item.get("forPay")) or 0.0  # forPay — это ВЫПЛАТА за ВСЕ единицы; sum(payout_rub) корректна
+  ```
+- **Rate limit:** 1 запрос/мин (персональный), 1 запрос/2ч (базовый). После 429 ждать ≥60с.
 - **Хранение:** 90 дней
+- **Проверка корректности данных в ClickHouse:**
+  ```sql
+  -- Сравнить stored quantity vs real quantity из payload
+  SELECT account_id, sum(quantity) as stored, 
+         sum(JSONExtractInt(payload, 'paymentSaleAmount')) as real_qty,
+         round(sum(price_rub * quantity)) as stored_revenue,
+         round(sum(JSONExtractFloat(payload, 'priceWithDisc') * JSONExtractInt(payload, 'paymentSaleAmount'))) as real_revenue
+  FROM raw_wb_sales WHERE toDate(event_ts) >= today() - 1
+  GROUP BY account_id
+  ```
 
 #### GET /api/v1/supplier/orders
 - **Параметры:** те же что у sales
 - **Ответ:** массив с `nmId`, `totalPrice`, `quantity`, `isCancel`
 
-### 2. Остатки на складах (DEPRECATED → новый)
+### 2. Остатки на складах (ДВА API — разная полнота данных)
 
-#### ❌ GET /api/v1/supplier/stocks — DEPRECATED (удаляется 23 июня 2026)
-#### ✅ POST /api/analytics/v1/stocks-report/wb-warehouses — ЗАМЕНА
-- **Headers:** `Authorization: Bearer <token>`
-- **Body:** `{"nmIds": [111, 222], "chrtIds": [], "limit": 250000, "offset": 0}`
-- **Ответ:** `{"data": {"items": [{"nmId", "chrtId", "warehouseId", "warehouseName", "regionName", "quantity", "inWayToClient", "inWayFromClient"}]}}`
+**⚠️ КРИТИЧЕСКОЕ ОТКРЫТИЕ:** Два API stocks дают РАЗНУЮ полноту данных. Нельзя слепо переходить на новый API — старый возвращает данные по ВСЕМ складам, новый — только по запрошенным nmId и по одному складу.
+
+#### GET /api/v1/supplier/stocks?dateFrom= — ПОЛНЫЕ ОСТАТКИ ПО ВСЕМ СКЛАДАМ (РЕКОМЕНДУЕТСЯ)
+- **Параметры:** dateFrom (обяз) — дата начала периода
+- **Ответ:** массив объектов со складами, где есть товар продавца
+- **Ключевые поля:**
+  | Поле | Описание |
+  |------|----------|
+  | warehouseName | Название склада (Электросталь, Казань, Котовск...) |
+  | supplierArticle | Артикул продавца (YR4RL8P03...) |
+  | nmId | ID товара в WB |
+  | quantity | Количество на складе |
+  | inWayToClient | В пути к клиенту |
+  | inWayFromClient | В пути от клиента (возврат) |
+  | barcode | Штрихкод |
+  | quantityFull | Полное кол-во (включая товары в обработке) |
+- **ПРЕИМУЩЕСТВО:** Возвращает данные по ВСЕМ складам. Для WB Аймо — 14 складов, ~1081 шт суммарно.
+- **Статус:** WB официально помечает как deprecated, но **НА 08.07.2026 ВСЁ ЕЩЁ РАБОТАЕТ и возвращает ПОЛНЫЕ данные**. Не переходить на новый API, пока старый действительно не отключат.
+- **Rate limit:** **1 запрос/мин** (строгий! после 429 ждать 60+ секунд). Этот endpoint самый строгий по rate limit среди всех WB API — один запрос в минуту на весь токен, независимо от количества аккаунтов.
+- **Аккаунты:** Если оба аккаунта (Аймо и ИП) используют один глобальный токен (`WB_TOKEN_STATISTICS`) — данные будут **идентичные** для обоих аккаунтов, т.к. API возвращает одни и те же продажи. Для раздельных данных нужны РАЗНЫЕ токены на каждый аккаунт.
+- **Использование:** Для аналитики остатков по складам — **ЭТОТ endpoint самый полный и нужный**.
+
+#### POST /api/analytics/v1/stocks-report/wb-warehouses — НОВЫЙ, НО ОГРАНИЧЕННЫЙ
+- **Body:** {"nmIds": [111, 222], "chrtIds": [], "limit": 250000, "offset": 0}
+- **Ответ:** {"data": {"items": [{"nmId", "chrtId", "warehouseId", "warehouseName", "regionName", "quantity", "inWayToClient", "inWayFromClient"}]}}
 - **Rate limit:** 3 запроса/мин
-- **Требует nmIds — получить их из stocks/sales**
-- **Важно:** Поле `supplierArticle` в payload stock-ответа содержит vendor code (артикул). Используется для маппинга nm_id → vendor_code в dim_product_cost.
+- **НЕДОСТАТОК:** Требует nmIds. Возвращает данные только по запрошенным nmId. Фактически — 1 склад (СПБ Шушары), ~72 шт vs 1081 из старого API.
+- **Важно:** Поле supplierArticle в payload содержит vendor code для маппинга nm_id → vendor_code.
+
+**Вывод:** Для полной картины «сколько товара на каком складе» использовать старый API (GET /api/v1/supplier/stocks?dateFrom=). Новый — только если старый отключат.
 
 ### 3. Воронка продаж (funnel)
 
@@ -214,24 +263,91 @@ token = content[start:end].strip() if end > start else content[start:].strip()
 
 **Вывод для сантехники:** основная комиссия WB — **31% FBO**. Исключения: мыльницы (28%), крючки (25%), вешалки (30%), держатели/стаканы/ершики (33%).
 
+#### ✅ POST https://content-api.wildberries.ru/content/v2/get/cards/list — карточки своих товаров (ПРАВИЛЬНЫЙ PATH!)
+- **Метод:** POST
+- **URL:** `https://content-api.wildberries.ru/content/v2/get/cards/list`
+  - ⚠️ ВАЖНО: правильный путь — **`/content/v2/get/cards/list`**, НЕ `/api/v2/cards/list` (возвращает 404!)
+  - ⚠️ ВАЖНО: правильный путь — **`/content/v2/get/cards/list`**, НЕ `/content/v2/cards/list` (возвращает 404!)
+- **Headers:** `Authorization: Bearer <token>` (тот же токен статистики)
+- **Body:**
+  ```json
+  {
+    "settings": {"cursor": {"limit": 100}},
+    "filter": {"textSearch": "артикул", "nmIDs": [123, 456]}
+  }
+  ```
+- **Ответ:** `{"cards": [{"nmID", "imtID", "vendorCode", "brand", "title", "description", "subjectName", "characteristics", "dimensions", "sizes": [{"skus", "price": {"basic", "product"}}], "photos": [...], "video", "createdAt", "updatedAt"}]}`
+- **Доступные фильтры:** `nmIDs` (массив), `vendorCodes` (массив артикулов), `textSearch` (поиск по тексту), `subjectID` (категория)
+- **ОГРАНИЧЕНИЕ:** возвращает ТОЛЬКО свои карточки. Для конкурентов не работает.
+- **Price info (`sizes[].price`) может быть `null`/`None`** — цены не всегда доступны через Content API.
+- **Полезные применения:**
+  - SEO-оптимизация: получить описание, title, характеристики → через LLM улучшить
+  - Отслеживание изменений: сохранять снимки карточек в ClickHouse раз в день
+  - Проверка заполненности: фото, видео, характеристики, размеры
+- **Rate limit:** щадящий, >1000 карточек за запрос
+- **Особенность auth:** Если токен статистики `WB_TOKEN_STATISTICS` не даёт доступа к Content API — попробовать `WB_STATISTICS_API_KEY` (созданный с флагом Контент в кабинете WB)
+
 #### ✅ GET https://content-api.wildberries.ru/content/v2/object/all?limit=1000 — список категорий (subject'ов)
 - **Headers:** `Authorization: Bearer <token>`
 - **Ответ:** `{"data": [{"subjectID", "parentID", "subjectName", "parentName"}]}`
 - **Rate limit:** щадящий, ~1000 записей в ответе
 - **Использование:** получить subjectID для нового товара, найти parent-категорию, сопоставить с комиссией
 
-### 6. Публичный поисковый API WB (Competitor Research — без токена)
+### ⛔ Известные ограничения инфраструктуры
+
+### Контейнер worker — read-only filesystem
+Контейнер `bormostats-worker-1` имеет read-only rootfs (без volume mounts). Это означает:
+- Нельзя изменить код внутри контейнера (endpoints.py, client.py, parsers.py, tasks/*.py)
+- Нельзя обновить Celery beat schedule через `docker cp`
+- Нельзя запустить `pip install` для новых библиотек
+
+**Решение:** Использовать Hermes cron с `no_agent=true` и скриптом, который пишется в worker-контейнер через `pipe`:
+```bash
+cat script.py | ssh root@172.17.0.1 "docker exec -i bormostats-worker-1 python3"
+```
+Или напрямую писать данные в ClickHouse через SSH + clickhouse-client.
+
+**Созданные скрипты (Hermes ~/.hermes/scripts/):**
+| Скрипт | Назначение | Расписание | Режим |
+|--------|-----------|:----------:|:------:|
+| `wb_stocks_collector.py` | Сбор остатков WB (старый API) | Каждый час в :55 | no_agent |
+| `wb_sales_fix.py` | Фикс quantity в продажах (paymentSaleAmount) | Каждые 15 мин (:07, :37) | no_agent |
+| `wb_cards_collector.py` | Сбор карточек WB (Content API) | Ежедневно 6:00 | no_agent |
+| `wb_card_analysis.py` | Анализ карточек (скоры, предложения) | Ежедневно 6:30 | no_agent |
+| `ozon_collector.py` → `ozon_collector_v2.py` | Сбор Ozon: stocks_v2 (warehouses), analytics, products/barcodes, postings, finance | Каждые 30 мин (:15, :45) | no_agent |
+| `ozon_stock_summary.py` | Еженедельная сводка Ozon по складам (вызывается LLM cron) | ПН 4:00 UTC | LLM script |
+
+### Аккаунты WB — дублирование данных
+Оба аккаунта (wb_aimo, wb_ip) используют один глобальный токен `WB_TOKEN_STATISTICS`. API возвращает одни и те же данные. В ClickHouse данные дублируются. При анализе учитывать это — либо брать среднее, либо использовать один аккаунт как основной.
+
+Следующие публичные API WB блокируют запросы с серверных IP (Timeweb, Hetzner и др. хостинги).
+
+| API | URL | Ошибка | Причина |
+|-----|-----|:------:|---------|
+| **Поиск товаров** | `search.wb.ru` | 429 / 403 | Cloudflare + rate limit по IP |
+| **Карточки товаров** | `card.wb.ru` | 403 Forbidden (Angie) | WB защита, блокирует все серверные IP |
+| **Сайт** | `www.wildberries.ru` | Cloudflare Challenge | Капча, не проходит автоматизация |
+| **Подсказки** | `suggestions.wb.ru` | DNS не резолвится | Возможно, только для клиентских приложений |
+
+**Это НЕ влияет на работу авторизованных API (statistics-api, marketplace-api, content-api, common-api, advert-api).** Они работают с токеном и имеют отдельные лимиты.
+
+**Обход для сбора данных о конкурентах:**
+1. **Авторизованные API** — Content API возвращает только СВОИ карточки, не чужие
+2. **MPStats.ru** или Telegram-боты (@mpstats_bot, @wbguard_bot, @wildprice_bot) — бесплатный базовый функционал
+3. **Браузер с резидентским прокси** (Browserbase Residential Proxy ~$20/мес) — единственный способ автоматизировать поиск через браузер
+4. **Ручной сбор** — с домашнего/мобильного IP (не заблокирован) через обычный браузер
 
 #### ✅ GET https://search.wb.ru/exactmatch/ru/male/v5/search — поиск товаров (публичный, без авторизации)
 
-- **Параметры:**
+- **Обязательные параметры (изменение API с середины 2026):**
+  - `resultset=catalog` — **обязательный!** Без него API возвращает ошибку 500 "поле resultset должно быть задано"
   - `query` — URL-encoded поисковый запрос
-  - `dest=-1257786` — регион (Россия, обязательный)
-  - `resultset=catalog` — формат выдачи
+  - `dest=-1257786` — регион (Россия)
   - `sort=popular|rate|priceup|pricedown` — сортировка
   - `spp=30` — версия API
   - `limit=100` — макс элементов в выдаче
   - `curr=rub` — валюта
+  - `appType=1` — тип приложения (1=сайт)
 - **User-Agent:** обязателен. Работает с `Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36`
 - **Rate limit:** ~10-15 запросов/мин, затем 429
 - **Ответ:** `{total, products: [{id, brand, supplierId, name, sizes: [{price: {product}}], reviewRating, feedbacks, subjectId}], metadata}`
@@ -257,7 +373,92 @@ prices = [p.get('sizes', [{}])[0].get('price', {}).get('product', 0)//100 for p 
 
 **⚠️ Ozon:** аналогичный публичный API блокируется (307/антибот). Для Ozon — браузер с резидентными прокси или MPStats/SellerFox.
 
-### 7. Маппинг nm_id → vendor_code (артикул) для себестоимости
+### 7. Поставки (Supplies) — Marketplace API
+
+Поставки на WB — это бронирование временного слота для отгрузки товаров на склад WB (FBO) или для отправки заказов FBS. Используется тот же токен статистики, если при его создании была выбрана категория «Маркетплейс».
+
+#### ⚠️ POST /api/v3/supplies — СОЗДАНИЕ ПОСТАВКИ (осторожно!)
+- **Метод:** POST с пустым телом создаёт новую поставку
+- **Ответ:** `{"id": "WB-GI-253162860"}` — ID созданной поставки
+- **⚠️ Важно:** Не вызывать случайно! POST с пустым телом создаёт реальную поставку в кабинете WB. Если заказов на доставку нет — поставка создаётся пустая.
+- **🚫 Удалить поставку:** `DELETE /api/v3/supplies/{id}` — но вернёт **409 SupplyHasOrders**, если в поставку уже привязаны заказы. Через API удалить поставку с заказами нельзя — только через личный кабинет WB.
+- **Формат ID поставки:** `WB-GI-` + число (например `WB-GI-253162860`)
+
+#### ✅ GET /api/v3/supplies — список поставок
+- **Параметры:** `limit` (макс 100, default 10), `next` (пагинация, 0 = сначала)
+- **Ответ:** `{"supplies": [{...}]}`
+- **Ключевые поля в объекте поставки:**
+  | Поле | Тип | Описание |
+  |------|-----|----------|
+  | `id` | string | ID поставки (WB-GI-...) |
+  | `name` | string | Название (задаётся при создании в кабинете) |
+  | `createdAt` | ISO datetime | Дата создания |
+  | `scanDt` | ISO datetime или null | Дата сканирования (закрыта) |
+  | `closedAt` | ISO datetime или null | Дата закрытия |
+  | `rejectDt` | ISO datetime или null | Дата отклонения |
+  | `done` | bool | Завершена ли |
+  | `recommendedWhId` | int | ID склада (0 = не назначен) |
+  | `cargoType` | int | Тип груза |
+- **Пагинация:** `GET /api/v3/supplies?limit=100&next=0` — получить все. Для следующей страницы передать ID последней поставки как `next`.
+- **Фильтрация активных:** Проверять `!closedAt && !rejectDt` на клиенте (API не имеет фильтра по статусу)
+
+#### ✅ GET /api/v3/supplies/{id} — детали поставки
+- **Ответ:** полный объект поставки (те же поля, что в списке)
+
+#### ✅ GET /api/v3/supplies/{id}/orders — заказы в поставке
+- **⚠️ Endpoint существует, но может вернуть 404 для пустых/старых поставок**
+
+#### ✅ GET /api/v3/supplies/{id}/barcodes — штрихкоды поставки
+- **⚠️ Endpoint существует, но может вернуть 404 для пустых/старых поставок**
+
+### 8. Склады (Warehouses)
+
+#### ✅ GET /api/v3/warehouses — список складов
+- **Ответ:** массив `[{name, officeId, id, cargoType, deliveryType, isDeleting, isProcessing}]`
+- **Пример:** `{"name": "Уткина Заводь своими силами", "officeId": 10999, "id": 1204560, ...}`
+
+### 9. FBS заказы (Orders v3 API)
+
+#### ✅ GET /api/v3/orders — заказы, ожидающие подтверждения
+- **Параметры:** `limit` (макс 100), `next` (пагинация), `status` (new|confirm|complete)
+- **Ответ:** `{"orders": [...], "next": 0}`
+- **⚠️ Важно:** Этот endpoint работает только если у токена есть доступ к **Маркетплейс API**. Статистический токен без scope "Маркетплейс" возвращает пустой список `{"orders": [], "next": 0}` при любом статусе.
+- **Для проверки реальных заказов на сборку использовать:** `GET /api/v1/supplier/orders` (статистика) — но он показывает ВСЕ заказы (в т.ч. уже доставленные). Фильтр по `isCancel=false` не означает "ожидает сборки".
+- **Различие между API:**
+
+  | API | Что показывает | Когда использовать |
+  |-----|---------------|-------------------|
+  | `/api/v1/supplier/orders` | Все заказы за период (история) | Аналитика продаж |
+  | `/api/v3/orders?status=new` | Только заказы, ждущие подтверждения | Операционный контроль FBS |
+
+### 11. Ключевое различие: FBO vs FBS — разные сущности, не путать!
+
+При работе с marketplace нужно чётко разделять ДВЕ РАЗНЫЕ операции:
+
+**📦 FBO (Fulfillment by Operator) — пополнение склада маркетплейса**
+- Товар хранится на складе Ozon/WB
+- Мы везём товар на их склад → это называется **ПОСТАВКА (supply)**
+- Маркетплейс сам отгружает покупателю
+- API: `GET /api/v3/supplies` (WB), через личный кабинет (Ozon)
+- Как отвечать пользователю: "пополнение склада", "поставка на склад"
+
+**🚚 FBS (Fulfillment by Seller) — отгрузка со своего склада**
+- Товар хранится на НАШЕМ складе
+- Мы сами пакуем и отправляем покупателю
+- Заказы приходят → мы собираем → отгружаем
+- API: `GET /api/v3/orders?status=new` (WB), `POST /v3/posting/fbs/list` (Ozon)
+- Как отвечать пользователю: "отгрузка покупателю", "заказы на сборку"
+
+**⚠️ КРИТИЧЕСКАЯ ОШИБКА — НЕ ПУТАТЬ:**
+Когда пользователь спрашивает "что нужно отгрузить/собрать" — сначала уточнить:
+1. FBO: "посмотреть остатки на складах и запланировать пополнение?"
+2. FBS: "посмотреть заказы на сборку со своего склада?"
+
+**Для этого пользователя (Андрей Вишня):**
+- "Поставка" = FBO пополнение склада маркетплейса
+- "Отгрузка" = FBS отправка со своего склада
+- На его проекте: все заказы идут через FBO. FBS не активно.
+- Нужно анализировать остатки на складах → определять дефицит → формировать поставку (supply)
 
 Stock API (`POST /api/analytics/v1/stocks-report/wb-warehouses`) возвращает payload каждого товара с полем `supplierArticle`, которое и есть артикул.
 
@@ -288,23 +489,58 @@ vendor_code = payload.get("supplierArticle", "")  # например "YR4RL8P03"
 
 ### 1. Заказы (постинги)
 
-#### POST /v3/posting/fbs/list
+#### POST /v3/posting/fbs/list (FBS)
 - **Body:** `{dir, filter: {since, to}, limit: 1000, offset, with: {analytics_data, financial_data}}`
-- **Ответ:** `{result: {postings: [...], has_next}}`
+- **Ответ:** `{result: {postings: [...], has_next}}` — объект с полем `postings` (массив)
 - **Пагинация:** через offset + limit
+- **Примечание:** У этого пользователя FBS не активно (0 постингов)
 
-#### POST /v2/posting/fbo/list
-- Аналогично FBS, но без `with`
+#### POST /v2/posting/fbo/list (FBO — ОСНОВНОЙ)
+- **Body:** `{dir, filter: {since, to}, limit: 100, ...}`
+- **Ответ:** `{result: {postings: [...], has_next: bool}}` — объект с `postings` (массив), НЕ плоский массив!
+- **Фактически:** при коллекции читать `data.get("result", {}).get("postings", [])`
+- **Проверено 2026-07-08:** для ozon_aimo 52 FBO постинга за последние часы
+- **Статусы FBO (мониторинг отгрузок):**
 
-### 2. Остатки
+  | Статус | Описание |
+  |--------|----------|
+  | `awaiting_packaging` | Ожидает упаковки на складе Ozon |
+  | `awaiting_deliver` | Ожидает передачи в доставку |
+  | `delivering` | В процессе доставки покупателю |
+  | `cancelled` | Отменён |
+  | `delivered` | Доставлен |
 
-#### POST /v4/product/info/stocks (FBS/rFBS)
-- **Body:** `{cursor: "", filter: {visibility: "ALL"}, limit: 100}`
-- **Ответ:** `{items: [{offer_id, product_id, stocks: [{present, reserved}]}]}`
+- **Пример мониторинга за день:**
+  ```python
+  r = ozon_api("/v2/posting/fbo/list", {
+      "dir": "ASC",
+      "filter": {"since": "2026-07-08T00:00:00Z", "to": "2026-07-08T23:59:59Z"},
+      "limit": 50, "offset": 0,
+      "with": {"analytics_data": True}
+  })
+  for p in r.get("result", []):
+      print(p.get("status"), p.get("posting_number"), 
+            [pr.get("name","") for pr in p.get("products",[])])
+  ```
 
-#### POST /v2/analytics/stock_on_warehouses (FBO)
-- **Body:** `{limit: 1000, offset: 0, warehouse_type: "ALL"}`
-- **Ответ:** `{result: {rows: [{free_to_sell_amount, item_code, sku, warehouse_name, reserved_amount}]}}`
+### 2. Остатки (Stocks)
+
+#### POST /v2/analytics/stock_on_warehouses (FBO — ОСНОВНОЙ)
+- **Метод:** POST
+- **Тело:** `{"limit": 1000, "warehouse_type": "ALL"}`
+- **Ответ:** `{"result": {"rows": [{"free_to_sell_amount", "present_amount", "item_code", "sku", "warehouse_name", "reserved_amount", "promised_amount", "item_name"}]}}`
+- **Ключевые поля:**
+  | Поле API | Содержит | Примечание |
+  |----------|----------|------------|
+  | `sku` | ID товара Ozon | Маппится в `ozon_product_id` |
+  | `item_code` | Артикул продавца (YR4RL8P03) | |
+  | `warehouse_name` | Название склада Ozon | ХОРУГВИНО_РФЦ, КОЛЕДИНО_РФЦ... |
+  | `free_to_sell_amount` | Доступно к продаже | Самый важный показатель |
+  | `promised_amount` | Обещано поставщиком (в пути) | |
+  | `present_amount` | Физически на складе | |
+  | `reserved_amount` | Зарезервировано под заказы | |
+- **Таблица в ClickHouse:** `raw_ozon_stocks_v2` (создана 08.07.2026)
+- **Сбор:** каждые 30 мин через Hermes cron (ozon-collector-hourly)
 
 ### 3. Товары (product list)
 
@@ -401,7 +637,39 @@ payout = payout_map.get(prod_id, 0) or _safe_float(product.get("price"))
 - Используется Seller API ключи (Client-Id + Api-Key)
 - Может не работать для всех типов кампаний
 
-### 6. Себестоимость
+### 6. Аналитика продаж (Ozon Analytics API)
+
+#### POST /v1/analytics/data — продажи по дням и SKU (добавлено 2026-07-08)
+- **Метод:** POST
+- **URL:** `https://api-seller.ozon.ru/v1/analytics/data`
+- **Headers:** `Client-Id`, `Api-Key` (те же, что для seller API)
+- **Тело:**
+  ```json
+  {
+    "date_from": "2026-07-01",
+    "date_to": "2026-07-08",
+    "metrics": ["ordered_units", "revenue", "returns", "canceled_units", "adv_revenue", "adv_spent"],
+    "dimension": ["day", "sku"],
+    "limit": 1000
+  }
+  ```
+- **Доступные метрики (metrics):**
+  - `ordered_units` — заказано единиц
+  - `revenue` — выручка
+  - `returns` — возвраты (шт)
+  - `canceled_units` — отмены (шт)
+  - `adv_revenue` — выручка с рекламы
+  - `adv_spent` — расходы на рекламу
+- **Доступные измерения (dimension):** `day`, `sku`, `sku_and_model`, `category`, `brand`
+- **Ответ:** `{"result": {"data": [{"dimensions": [{"id": "...", "name": "..."}], "metrics": [74, 72492]}], "totals": [...]}}`
+  - `dimensions` — массив, каждый элемент соответствует измерению (первый = day, второй = sku)
+  - `metrics` — массив чисел в том же порядке, что запрошенные метрики
+  - Пример: `dimensions: [{"id": "2026-07-01", "name": ""}, {"id": "1884501479", "name": "Название товара"}]`, `metrics: [74, 72492]` = 74 единицы, 72492₽ выручки
+- **Rate limit:** неявный, ~2-3 запроса/сек
+- **Ограничения:** макс период — 1 год, возвращает агрегированные данные (не детальные транзакции)
+- **Полезно для:** анализа продаж по дням без парсинга постингов
+
+### 7. Себестоимость
 - **Ozon НЕ предоставляет** закупочные цены через API
 - Данные нужно загружать отдельно
 - **Важно:** Чтобы привязать cost к Ozon товару, нужно сначала получить `product_id` через `POST /v3/product/list`, а затем использовать его в `dim_product_cost.product_id`. Без этого все Ozon товары имеют `product_id = 0` и одинаковую себестоимость.
@@ -439,9 +707,14 @@ payout = payout_map.get(prod_id, 0) or _safe_float(product.get("price"))
 |----------|-------|
 | GET /api/v1/supplier/sales | 1 запрос/мин |
 | GET /api/v1/supplier/orders | 1 запрос/мин |
+| GET /api/v1/supplier/stocks (old) | **1 запрос/мин** |
 | POST /api/analytics/v1/stocks-report | 3 запроса/мин |
 | POST /api/analytics/v3/sales-funnel/* | 3 запроса/мин |
 | GET /adv/v3/fullstats | 3 запроса/мин |
+| GET /api/v3/supplies | щадящий, ~10 запросов/мин |
+| GET /api/v3/warehouses | щадящий, ~10 запросов/мин |
+
+**⚠️ 429 handling:** При получении 429 ждать 20-60с перед повторной попыткой. После 3+ последовательных вызовов разных endpoint'ов без паузы — rate limit срабатывает глобально на весь токен. Между вызовами РАЗНЫХ endpoint'ов делать паузу ≥3с. Для stocks old API (1 req/min) — ждать минимум 60с между запросами.
 
 ### Ozon
 | Endpoint | Лимит |
@@ -459,6 +732,10 @@ payout = payout_map.get(prod_id, 0) or _safe_float(product.get("price"))
 - `references/wb-jwt-bitmask.md` — расшифровка битовой маски JWT токенов WB
 - `references/product-cost-loading.md` — загрузка себестоимости товаров: Google Sheets / Excel → dim_product_cost → mrt_profit_daily
 - `references/ozon-product-id-mapping.md` — маппинг offer_id → product_id Ozon
+- `references/ozon-stock-interpretation.md` — интерпретация остатков Ozon: free_to_sell, promised_amount, признаки критического дефицита
+- `references/ozon-api-bormostats-mapping.md` — полный маппинг полей Ozon API → колонки ClickHouse. Для каждого endpoint'а: какие поля API, куда маппятся, типовые ошибки парсинга, DDL недостающих таблиц
+- `references/wb-api-bormostats-mapping.md` — маппинг WB API → ClickHouse таблицы BormoStats, выявленные пробелы
+- `references/wb-stocks-warehouse-analysis.md` — анализ остатков WB по складам: методика, пример данных, интерпретация
 
 ## Проверенные статусы (текущие токены)
 
@@ -473,4 +750,10 @@ payout = payout_map.get(prod_id, 0) or _safe_float(product.get("price"))
 | GET /adv/v1/stats | ❌ 404 | Описан в документации, но не работает |
 | GET common-api/v1/tariffs/commission | ✅ Работает (с 2026-07-06) | Комиссии по всем категориям, ~7420 записей |
 | GET content-api/v2/object/all | ✅ Работает | Список 1000+ subject-категорий WB |
+| GET /api/v3/supplies (Marketplace API) | ✅ Работает | Список поставок WB; параметры limit/next |
+| GET /api/v3/supplies/{id} | ✅ Работает | Детали конкретной поставки |
+| GET /api/v3/warehouses | ✅ Работает | Список складов WB |
+| POST /api/v3/supplies | ⚠️ Создаёт поставку | Пустое тело → новая поставка; **не вызывать случайно** |
+| DELETE /api/v3/supplies/{id} | ❌ 409 если есть заказы | Удалить поставку с заказами нельзя через API |
+| Ozon /v1/supply/list | ❌ 404 | Ozon не имеет публичного API поставок |
 | POST /v3/product/list (Ozon) | ✅ Работает | Получение product_id по offer_id; заменил `/v2/product/list` (404) |

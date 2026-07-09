@@ -61,8 +61,9 @@ SEARCHES = [
 # This is SAFE because curl resolves the env var at runtime, NOT via
 # Python f-string interpolation of the token value.
 def gh_search(query, has_token, min_stars=50):
+    BASE = 'https://api.github.com/search/repositories?q='
     if has_token:
-        cmd = f'curl -s -H "Authorization: token *** "$GH_TOKEN" "{query}&sort=stars&order=desc&per_page=10"'
+        cmd = f'curl -s -H "Authorization: token *** "$GH_TOKEN" "{BASE}{query}&sort=stars&order=desc&per_page=10"'
     else:
         cmd = f'curl -s "https://api.github.com/search/repositories?q={query}&sort=stars&order=desc&per_page=10"'
 

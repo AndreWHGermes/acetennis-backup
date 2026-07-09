@@ -1,6 +1,70 @@
-# Builder @ port 8094 — Concrete Implementation
+# Builder @ port 8094 — v3 Architecture (July 2026)
 
-Docker container: `builder` on `91.132.57.16`  
+**⚠️ ARCHITECTURE REWRITTEN July 8, 2026.** This is the new v3 architecture.
+Old v2 files (lib/blocks/, js/editor/blocks/, editor/index.php) are DEPRECATED and removed.
+See `references/v3-architecture.md` for full details.
+
+## Quick reference
+
+Docker container: `builder` on `91.132.57.16`
+Mount: `/var/www/html/` in container ← `/opt/data/builder/` on host
+
+URLs:
+- Public: http://91.132.57.16:8094/
+- Admin: http://91.132.57.16:8094/admin
+- Editor: http://91.132.57.16:8094/editor?page={slug}
+- API: http://91.132.57.16:8094/api/page/list
+
+## Deploy command
+
+```bash
+cd /opt/data/builder && \
+tar czf - src/ api/ api.php editor.html admin.html index.html index.php .htaccess assets/style.css projects/ | \
+ssh -i /opt/data/home/.ssh/id_rsa -o StrictHostKeyChecking=no root@172.17.0.1 \
+  'docker exec -i builder tar xzf - -C /var/www/html/ && docker exec builder chown -R www-data:www-data /var/www/html/ && docker exec builder apache2ctl restart 2>/dev/null && echo OK'
+```
+
+## Verification
+
+```bash
+# API работает
+curl -s http://91.132.57.16:8094/api/page/list | python3 -m json.tool
+
+# Создать тестовую страницу
+curl -s -X POST http://91.132.57.16:8094/api/page/create \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Test"}' | python3 -m json.tool
+
+# Вставить блок
+curl -s -X POST http://91.132.57.16:8094/api/block/insert \
+  -H 'Content-Type: application/json' \
+  -d '{"slug":"test","type":"section"}' | python3 -m json.tool
+```
+
+## Container management
+
+```bash
+# Запустить если упал
+docker start builder
+
+# Проверить статус
+docker ps --filter name=builder --format "{{.Names}} {{.Status}}"
+
+# Перезапустить Apache
+docker exec builder apache2ctl restart
+
+# Смотреть ошибки PHP
+docker exec builder tail -f /var/log/apache2/error.log
+```
+
+## Common pitfalls
+
+| Issue | Fix |
+|---|---|
+| Container stopped after apache restart | `docker start builder` |
+| API returns "Unknown action" | Check .htaccess `AllowOverride` in Apache config |
+| `Typed property Node::$type must not be accessed before initialization` | Swap order in Node constructor: set `$this->type` BEFORE `$this->uuid` |
+| Old files still appearing | Old v2 files may be in container. Clean: `docker exec builder rm -rf /var/www/html/lib /var/www/html/editor /var/www/html/js /var/www/html/admin /var/www/html/css` |
 Editor URL: `http://91.132.57.16:8094/editor/?page=index`  
 Public: `http://91.132.57.16:8094/`  
 API: `http://91.132.57.16:8094/api/pages?action=list`  

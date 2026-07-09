@@ -41,14 +41,14 @@
         <h1 class="page-title">👨‍🏫 Тренеры</h1>
       </div>
       <div class="header-right">
-        <span class="admin-badge" id="headerInfo">Admin</span>
+        <span class="admin-badge" id="headerInfo">Администратор</span>
       </div>
     </header>
 
     <div class="page-body">
       <div class="loading-state" id="loading">
         <div class="loading-spinner"></div>
-        <p>Loading...</p>
+        <p>Загрузка...</p>
       </div>
       <div id="teachersList" class="hidden"></div>
     </div>
@@ -78,7 +78,8 @@
     window.addEventListener('resize', toggleMobileMenu);
 
     let allTeachers = [];
-    const currentUserId = localStorage.getItem(LS_USER);
+    let currentUserId = '';
+    try { const u = JSON.parse(localStorage.getItem(LS_USER) || '{}'); currentUserId = u.id || ''; } catch(e) { currentUserId = ''; }
 
     async function loadTeachers() {
       document.getElementById('loading').classList.remove('hidden');
@@ -89,7 +90,7 @@
         document.getElementById('teachersList').classList.remove('hidden');
       } catch (err) {
         document.getElementById('loading').classList.add('hidden');
-        showToast('Error loading: ' + err.message, 'error');
+        showToast('Ошибка загрузки: ' + err.message, 'error');
       }
     }
 
@@ -98,7 +99,7 @@
       const colors = ['avatar-orange','avatar-green','avatar-purple','avatar-blue'];
 
       if (!allTeachers || !allTeachers.length) {
-        container.innerHTML = '<div class="empty-state"><p>No teachers yet</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>Нет тренеров</p></div>';
         return;
       }
 
@@ -106,7 +107,7 @@
       allTeachers.forEach(function(t) {
         const canEdit = isDirector() || String(t.id) === currentUserId;
         const statusCls = t.is_active !== false ? 'badge-success' : 'badge-danger';
-        const statusLbl = t.is_active !== false ? 'Active' : 'Fired';
+        const statusLbl = t.is_active !== false ? 'Работает' : 'Уволен';
         const colorIdx = Math.abs(hashStr(t.id || t.name || '')) % 4;
 
         html += '<div class="teacher-card">' +
@@ -120,11 +121,55 @@
           '</div>' +
           '<span class="badge ' + statusCls + '">' + statusLbl + '</span>' +
           '<div class="teacher-actions">' +
-          (canEdit ? '<button class="btn btn-secondary btn-small" onclick="editTeacher(\'' + t.id + '\')">✏️ Edit</button>' : '') +
+          (canEdit ? '<button class="btn btn-secondary btn-small" onclick="editTeacher(\'' + t.id + '\')">✏️ Редактировать</button>' : '') +
           '</div></div>';
       });
 
       container.innerHTML = html;
+
+      // Add "Add Teacher" button for directors
+      if (isDirector()) {
+        container.innerHTML += '<button class="btn btn-primary" onclick="showAddTeacherForm()" style="margin-top:12px;max-width:250px;">' +
+          '<i data-lucide="user-plus" style="width:18px;height:18px;"></i> Нанять тренера</button>';
+        lucide.createIcons();
+      }
+    }
+
+    function showAddTeacherForm() {
+      openModal(
+        '<h3>➕ Нанять тренера</h3>' +
+        '<div class="input-group"><label>Имя</label><input type="text" id="newTeacherName" class="input-field" placeholder="Имя тренера"></div>' +
+        '<div class="input-group"><label>Телефон</label><input type="text" id="newTeacherPhone" class="input-field" placeholder="+7 (XXX) XXX-XX-XX"></div>' +
+        '<div class="input-group"><label>Пароль (4 цифры)</label>' +
+        '<div style="position:relative;">' +
+        '<input type="password" id="newTeacherPassword" class="input-field" placeholder="****" maxlength="4" inputmode="numeric" pattern="[0-9]*" style="padding-right:44px;">' +
+        '<button type="button" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:#9CA3AF;font-size:16px;line-height:1;" onclick="togglePwdVisibility(\'newTeacherPassword\', this)" tabindex="-1">👁</button>' +
+        '</div></div>' +
+        '<div class="modal-actions">' +
+        '<button class="btn btn-secondary" onclick="closeModal()">Отмена</button>' +
+        '<button class="btn btn-primary" onclick="addTeacher()">Нанять</button></div>'
+      );
+    }
+
+    async function addTeacher() {
+      const name = document.getElementById('newTeacherName').value.trim();
+      const phone = document.getElementById('newTeacherPhone').value.trim();
+      const password = document.getElementById('newTeacherPassword').value.trim();
+
+      if (!name) { showToast('Введите имя', 'error'); return; }
+      if (!phone) { showToast('Введите телефон', 'error'); return; }
+      if (!password || password.length !== 4 || !/^\d{4}$/.test(password)) {
+        showToast('Пароль должен быть 4 цифры', 'error'); return;
+      }
+
+      try {
+        await apiPost('/director/admins', { name: name, phone: phone, password: password });
+        closeModal();
+        showToast('Тренер нанят', 'success');
+        await loadTeachers();
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
     }
 
     function hashStr(str) {
@@ -137,6 +182,19 @@
       return hash;
     }
 
+    // Password visibility toggle (global)
+    function togglePwdVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        btn.textContent = '👁';
+      }
+    }
+
     function formatPhone(phone) {
       if (!phone) return '—';
       return phone;
@@ -147,15 +205,15 @@
       if (!teacher) return;
 
       openModal(
-        '<h3>✏️ Edit Profile</h3>' +
+        '<h3>✏️ Редактировать профиль</h3>' +
         '<p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">' + escapeHtml(teacher.name || '') + '</p>' +
-        '<div class="input-group"><label>Photo URL</label>' +
+        '<div class="input-group"><label>URL фото</label>' +
         '<input type="url" id="editPhotoUrl" class="input-field" placeholder="https://..." value="' + escapeHtml(teacher.photo_url || '') + '"></div>' +
-        '<div class="input-group"><label>Description</label>' +
-        '<textarea id="editDescription" class="input-field" placeholder="Brief info about the teacher..." style="resize:vertical;min-height:80px;">' + escapeHtml(teacher.description || '') + '</textarea></div>' +
+        '<div class="input-group"><label>Описание</label>' +
+        '<textarea id="editDescription" class="input-field" placeholder="Краткая информация о тренере..." style="resize:vertical;min-height:80px;">' + escapeHtml(teacher.description || '') + '</textarea></div>' +
         '<div class="modal-actions">' +
-        '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>' +
-        '<button class="btn btn-primary" onclick="saveTeacherProfile(\'' + teacherId + '\')">Save</button></div>'
+        '<button class="btn btn-secondary" onclick="closeModal()">Отмена</button>' +
+        '<button class="btn btn-primary" onclick="saveTeacherProfile(\'' + teacherId + '\')">Сохранить</button></div>'
       );
     }
 
@@ -169,10 +227,10 @@
           description: description || undefined
         });
         closeModal();
-        showToast('Profile updated', 'success');
+        showToast('Профиль обновлён', 'success');
         await loadTeachers();
       } catch (err) {
-        showToast('Error: ' + err.message, 'error');
+        showToast('Ошибка: ' + err.message, 'error');
       }
     }
   </script>

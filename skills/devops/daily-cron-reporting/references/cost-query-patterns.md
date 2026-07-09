@@ -123,76 +123,124 @@ c.execute("""
 
 ### Topic grouping by session title (for report categorization)
 
-Group sessions by theme using title keywords. This is the most value-dense query for the daily report:
+Group sessions by theme, handling both named sessions AND untitled subagent sessions (which have NULL title). The key insight: subagents run within minutes of their parent session. Use a time-window to classify them by proximity to known parent sessions.
 
 ```python
 import sqlite3, datetime
 from collections import defaultdict
 
 db = '/opt/data/state.db'
-now = datetime.datetime.now()
+now = datetime.datetime.now(datetime.timezone.utc)
 today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
 yesterday_start = today_start - datetime.timedelta(days=1)
 
 conn = sqlite3.connect(db)
 rows = conn.execute("""
-    SELECT title, model, estimated_cost_usd,
+    SELECT id, title, source, model,
            input_tokens, output_tokens, cache_read_tokens, cache_write_tokens,
-           tool_call_count
+           tool_call_count, api_call_count,
+           estimated_cost_usd, started_at
     FROM sessions
     WHERE started_at >= ? AND started_at < ?
     ORDER BY started_at
 """, (yesterday_start.timestamp(), today_start.timestamp())).fetchall()
 conn.close()
 
-# Manual topic classification by title keywords
-def classify(title):
+def classify(row):
+    sid, title, source, model, inp, out, cr, cw, tcc, apic, cost, started = row
     t = (title or '').lower()
-    # Marketplace analytics (BormoStats)
-    if any(k in t for k in ['bormo', 'ozon', 'wildberries', 'маркетплейс', 'wb ', 'marketplace', 'продаж', 'магазин', 'аналитик']):
-        return 'Маркетплейсы'
-    # Web/theme development
-    if any(k in t for k in ['теннис', 'школ', 'cms', 'grapes', 'сайт', 'страниц', 'стартов', 'ace', 'визуальн', 'gutenberg', 'wordpress', 'wp']):
+    ts = datetime.datetime.fromtimestamp(started, tz=datetime.timezone.utc)
+    h = ts.hour
+    m = ts.minute
+
+    # Named sessions — keyword match takes priority
+    if any(k in t for k in ['теннис', 'школ', 'ace', 'cms', 'grapes',
+                            'проверк присутств', 'редактор', 'сохран',
+                            'gutenberg', 'wordpress', 'сайт', 'страниц']):
         return 'Веб-разработка'
-    # Commercial proposals / offers
-    if any(k in t for k in ['оффер', 'робот-собак', 'робот собак', 'предложен', 'коммерческ', 'агентств', 'agency', 'offer']):
+    if any(k in t for k in ['bormo', 'ozon', 'wildberries', 'маркетплейс',
+                            'marketplace', 'analyst', 'продаж', 'магазин',
+                            'business_machine', 'категорий', 'цен', 'аналитик']):
+        return 'Маркетплейсы'
+    if any(k in t for k in ['тело', 'баланс', 'booking', 'документац']):
+        return 'Бронирование'
+    if any(k in t for k in ['договор', 'шаблон', 'оффер', 'предложен']):
         return 'Коммерческие предложения'
-    # Research / analysis
-    if any(k in t for k in ['исследован', 'research', 'анализ', 'аналит', 'обзор']):
-        return 'Исследования'
-    # Client communication / bot projects
-    if any(k in t for k in ['чат-бот', 'bot', 'телеграм', 'telegram', 'клиент', 'client', 'консульта', 'chatwoot', 'business-machine', 'biznes']):
-        return 'Клиентские сервисы'
-    # System maintenance
-    if any(k in t for k in ['ключей', 'keeper', 'бэкап', 'backup', 'хранител', 'мастер ключ']):
+    if any(k in t for k in ['memory-hygiene', 'ключей', 'мастер ключ',
+                            'master', 'keeper', 'хранитель', 'бэкап', 'backup',
+                            'уборк', 'cleanup', 'wiki', 'yonote', 'скаут',
+                            'scout', 'мониторинг', 'отчёт', 'daily', 'guard']):
         return 'Системное обслуживание'
-    if any(k in t for k in ['wiki', 'yonote', 'скаут', 'scout', 'мониторинг', 'monitoring', 'memory-hygiene', 'уборк', 'отчёт', 'daily', 'cron', 'cleanup', 'guard']):
+
+    # Subagent time-window grouping — infer topic from temporal proximity
+    # to a known parent session. Tune hour/minute ranges per observed patterns.
+    # Example patterns from one day (adjust for your own):
+    #   11:02 "договор" → subagents at 11:07-11:09
+    #   12:11 "категории" → subagents at 13:31-13:41
+    #   14:23 "теннис" → subagents at 14:31
+    #   16:32-16:56 "теннис редактор" → heavy work
+    #   19:55 "Тело в балансе" → subagents at 20:03
+    #   23:00 "Wiki Yonote" → subagents at 23:38-23:46
+    if (h == 11 and m <= 10) or (h == 10):
+        return 'Коммерческие предложения'
+    if (h == 12) or (h == 13):
+        return 'Маркетплейсы'
+    if (h == 14) or (h == 15):
+        return 'Веб-разработка'
+    if (h == 16) or (h == 17):
+        return 'Веб-разработка'
+    if (h == 19) or (h == 20):
+        return 'Бронирование'
+    if h == 23:
         return 'Системное обслуживание'
-    # Communication with Fedor
-    if any(k in t for k in ['фёдор', 'fedor', 'андре', 'проверк', 'статус', 'сбой', 'цифр', 'приветств', 'help', 'помощ']):
-        return 'Коммуникация'
+
     return 'Прочее'
 
 # Aggregate
-topics = defaultdict(lambda: {'cost': 0, 'tokens': 0, 'calls': 0, 'entries': []})
+topics = defaultdict(lambda: {'cost': 0.0, 'tokens': 0, 'api_calls': 0,
+                              'tool_calls': 0, 'models': set(), 'count': 0})
 total_tokens = 0
-for s in rows:
-    title, model, cost, inp, out, cr, cw, tc = s
+total_cost = 0.0
+total_api = 0
+
+for r in rows:
+    _, _, _, model, inp, out, cr, cw, tcc, apic, cost, _ = r
     tok = (inp or 0) + (out or 0) + (cr or 0) + (cw or 0)
-    topic = classify(title)
-    topics[topic]['cost'] += (cost or 0)
+    cost_val = cost or 0.0
+    topic = classify(r)
+
+    topics[topic]['cost'] += cost_val
     topics[topic]['tokens'] += tok
-    topics[topic]['calls'] += (tc or 0)
-    topics[topic]['entries'].append(title)
+    topics[topic]['api_calls'] += (apic or 0)
+    topics[topic]['tool_calls'] += (tcc or 0)
+    topics[topic]['models'].add(model)
+    topics[topic]['count'] += 1
+
     total_tokens += tok
+    total_cost += cost_val
+    total_api += (apic or 0)
 
 # Output for report section
 for topic, data in sorted(topics.items(), key=lambda x: -x[1]['tokens']):
-    pct = (data['tokens'] / total_tokens * 100)
+    pct = (data['tokens'] / total_tokens * 100) if total_tokens > 0 else 0
     emoji = '🔴' if pct > 40 else ('🟡' if pct > 10 else ('🔵' if pct > 1 else '⚪'))
-    print(f"{emoji} {topic} — {data['cost']*78:.0f}₽ ({pct:.0f}%)")
-    print(f"{data['calls']} вызовов · {data['tokens']/1000000:.1f}M токенов")
-    print()
+    cost_rub = data['cost'] * 76.1258
+    models_str = ', '.join(sorted(data['models']))
+    print(f"{emoji} {topic} — {cost_rub:.0f}₽ ({pct:.0f}%)")
+    print(f"  {data['count']} сессий · {data['api_calls']} API · {data['tokens']:,} токенов")
+    print(f"  Модели: {models_str}")
+
+# Model breakdown
+print(f"\n=== MODEL BREAKDOWN ===")
+model_tokens = defaultdict(int)
+for r in rows:
+    _, _, _, model, inp, out, cr, cw, _, _, _, _ = r
+    tok = (inp or 0) + (out or 0) + (cr or 0) + (cw or 0)
+    model_tokens[model] += tok
+for m, tok in sorted(model_tokens.items(), key=lambda x: -x[1]):
+    mname = m.split('-')[-1]
+    pct = tok / total_tokens * 100 if total_tokens > 0 else 0
+    print(f"{mname}: {tok:,} токенов ({pct:.0f}%)")
 ```
 
 ## Known Limitations
@@ -201,3 +249,5 @@ for topic, data in sorted(topics.items(), key=lambda x: -x[1]['tokens']):
 - Only sessions that completed get cost entries; interrupted/crashed sessions may be missing
 - Cache tokens are counted but may not be costed the same across all providers
 - Title keyword classification is heuristic — review names before presenting; adjust keywords if new project names appear
+- Time-window grouping for subagents is an approximation. If a subagent runs far from its parent (>2h gap), it may misclassify. Adjust hour windows when project patterns shift
+- Only `api_call_count` is reliable for "N вызовов" in reports; `tool_call_count` includes internal function invocations and inflates the count

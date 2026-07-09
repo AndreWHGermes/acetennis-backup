@@ -9,6 +9,7 @@ const LS_PHONE  = 'fc_phone';
 const LS_ROLE   = 'fc_role';
 const LS_USER   = 'fc_user';
 const LS_NAME   = 'fc_name';
+const LS_OWNER  = 'fc_owner';
 
 /* ──────────── Token / Headers ──────────── */
 
@@ -62,7 +63,7 @@ function isAdmin() {
 }
 
 function isDirector() {
-    return localStorage.getItem(LS_ROLE) === 'director';
+    return localStorage.getItem(LS_ROLE) === 'admin' && localStorage.getItem(LS_OWNER) === 'true';
 }
 
 function isClient() {
@@ -75,6 +76,7 @@ function logout() {
     localStorage.removeItem(LS_ROLE);
     localStorage.removeItem(LS_USER);
     localStorage.removeItem(LS_NAME);
+    localStorage.removeItem(LS_OWNER);
     window.location.href = '/booking/';
 }
 
@@ -85,6 +87,13 @@ function redirectToCabinet() {
     } else if (role === 'client') {
         window.location.href = '/booking/client/dashboard.html';
     } else {
+        // Token exists but no role — stale token, clear it
+        localStorage.removeItem(LS_TOKEN);
+        localStorage.removeItem(LS_PHONE);
+        localStorage.removeItem(LS_ROLE);
+        localStorage.removeItem(LS_USER);
+        localStorage.removeItem(LS_NAME);
+        localStorage.removeItem(LS_OWNER);
         window.location.href = '/booking/';
     }
 }
@@ -113,8 +122,37 @@ function showToast(msg, type) {
 function escapeHtml(text) {
     if (!text) return '';
     const div = document.createElement('div');
-    div.appendChild(document.createTextNode(text));
+    div.textContent = text;
     return div.innerHTML;
+}
+
+/* ──────────── Modal helpers ──────────── */
+
+function openModal(html) {
+    // Remove existing modal if any
+    closeModal();
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.id = 'modalOverlay';
+    overlay.onclick = function(e) { if (e.target === overlay) closeModal(); };
+
+    const content = document.createElement('div');
+    content.className = 'modal-content';
+    content.innerHTML = html;
+
+    overlay.appendChild(content);
+    document.body.appendChild(overlay);
+
+    // Small delay for CSS transition
+    requestAnimationFrame(function() {
+        overlay.classList.add('active');
+        content.classList.add('active');
+    });
+}
+
+function closeModal() {
+    const overlay = document.getElementById('modalOverlay');
+    if (overlay) overlay.remove();
 }
 
 /* ──────────── Date / Time helpers ──────────── */

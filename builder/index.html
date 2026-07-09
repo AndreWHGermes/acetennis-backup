@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Page Builder</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <base href="/">
+</head>
+<body>
+    <div id="app">
+        <div id="public-page"></div>
+    </div>
+
+    <script>
+    // Публичный рендер страницы
+    const slug = window.location.pathname.replace('/', '') || 'index';
+    
+    fetch(`/api/page/get/${slug}`)
+        .then(r => r.json())
+        .then(resp => {
+            if (!resp.success || !resp.data) {
+                document.getElementById('public-page').innerHTML = '<h1>404 — Страница не найдена</h1>';
+                return;
+            }
+            renderPage(resp.data);
+        })
+        .catch(() => {
+            document.getElementById('public-page').innerHTML = '<h1>Ошибка загрузки</h1>';
+        });
+
+    function renderPage(doc) {
+        const container = document.getElementById('public-page');
+        container.innerHTML = '';
+
+        // SEO
+        if (doc.seo?.title) document.title = doc.seo.title;
+
+        // Строим дерево
+        const nodes = {};
+        (doc.nodes || []).forEach(n => nodes[n.uuid] = n);
+
+        // Рендерим корневые узлы
+        const rootNodes = Object.values(nodes).filter(n => !n.parent);
+        rootNodes.forEach(node => {
+            container.appendChild(renderNode(node, nodes));
+        });
+    }
+
+    function renderNode(node, nodes) {
+        const el = document.createElement('div');
+        el.className = `block-${node.type}`;
+        if (node.htmlId) el.id = node.htmlId;
+        
+        // Стили из props
+        applyStyles(el, node.props);
+
+        switch (node.type) {
+            case 'section':
+                el.className = 'section';
+                renderChildren(el, node, nodes);
+                break;
+            case 'container':
+                el.className = 'container';
+                renderChildren(el, node, nodes);
+                break;
+            case 'grid':
+                el.className = 'grid';
+                el.style.display = 'grid';
+                const cols = node.props?.content || '3';
+                const gap = node.props?.style?.gap || '24px';
+                el.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+                el.style.gap = gap;
+                renderChildren(el, node, nodes);
+                break;
+            case 'card':
+                el.className = 'card';
+                el.style.background = node.props?.background?.color || '#fff';
+                renderChildren(el, node, nodes);
+                break;
+            case 'columns':
+                el.className = 'columns';
+                el.style.display = 'flex';
+                el.style.flexWrap = 'wrap';
+                const count = parseInt(node.props?.content || '2');
+                const gap2 = node.props?.style?.gap || '20px';
+                el.style.gap = gap2;
+                for (let i = 0; i < count; i++) {
+                    const col = document.createElement('div');
+                    col.className = 'column';
+                    col.style.flex = '1 1 0';
+                    col.style.minWidth = '0';
+                    el.appendChild(col);
+                }
+                // Распределяем детей по колонкам
+                const cols2 = el.querySelectorAll('.column');
+                const children = node.children.map(id => nodes[id]).filter(Boolean);
+                children.forEach((child, i) => {
+                    const colIdx = i % cols2.length;
+                    cols2[colIdx].appendChild(renderNode(child, nodes));
+                });
+                break;
+            case 'heading':
+                const level = node.props?.style?.level || 'h2';
+                const h = document.createElement(level);
+                h.textContent = node.props?.content || '';
+                el.appendChild(h);
+                break;
+            case 'text':
+                el.innerHTML = node.props?.content || '';
+                break;
+            case 'button':
+                const a = document.createElement('a');
+                a.className = 'btn';
+                a.textContent = node.props?.content || 'Кнопка';
+                if (node.props?.link?.url) a.href = node.props.link.url;
+                if (node.props?.link?.target) a.target = node.props.link.target;
+                el.appendChild(a);
+                break;
+            case 'divider':
+                const hr = document.createElement('hr');
+                el.appendChild(hr);
+                break;
+            case 'spacer':
+                el.style.height = node.props?.size?.minHeight || '40px';
+                break;
+            default:
+                renderChildren(el, node, nodes);
+        }
+
+        return el;
+    }
+
+    function renderChildren(el, node, nodes) {
+        node.children.forEach(childId => {
+            const child = nodes[childId];
+            if (child) el.appendChild(renderNode(child, nodes));
+        });
+    }
+
+    function applyStyles(el, props) {
+        if (!props) return;
+        const s = el.style;
+        if (props.style?.color) s.color = props.style.color;
+        if (props.style?.fontSize) s.fontSize = props.style.fontSize;
+        if (props.style?.fontWeight) s.fontWeight = props.style.fontWeight;
+        if (props.style?.textAlign) s.textAlign = props.style.textAlign;
+        if (props.style?.backgroundColor) s.backgroundColor = props.style.backgroundColor;
+        if (props.style?.maxWidth) s.maxWidth = props.style.maxWidth;
+        if (props.background?.color) s.backgroundColor = props.background.color;
+        if (props.spacing?.paddingTop) s.paddingTop = props.spacing.paddingTop + 'px';
+        if (props.spacing?.paddingBottom) s.paddingBottom = props.spacing.paddingBottom + 'px';
+        if (props.spacing?.paddingLeft) s.paddingLeft = props.spacing.paddingLeft + 'px';
+        if (props.spacing?.paddingRight) s.paddingRight = props.spacing.paddingRight + 'px';
+        if (props.border?.radius) s.borderRadius = props.border.radius;
+        if (props.border?.style && props.border?.style !== 'none') {
+            s.border = `${props.border.width || '1px'} ${props.border.style} ${props.border.color || '#e0e0e0'}`;
+        }
+    }
+    </script>
+</body>
+</html>

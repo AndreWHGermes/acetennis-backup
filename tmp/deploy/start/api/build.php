@@ -1,6 +1,6 @@
 <?php
 // Build site - generates output/index.html from sections + config
-header('Content-Type: application/json;
+header('Content-Type: application/json; charset=utf-8');
 // Проверка авторизации (кроме CLI)
 if (php_sapi_name() !== 'cli') {
     session_start();
@@ -10,8 +10,6 @@ if (php_sapi_name() !== 'cli') {
         exit;
     }
 }
-
- charset=utf-8');
 
 $dataFile = __DIR__ . '/../data/sections.json';
 $catFile = __DIR__ . '/../data/categories.json';
@@ -50,8 +48,17 @@ foreach ($sections as $s) {
 }
 
 // Build menu HTML
-$menuHtml = '';
-foreach ($catOrder as $cat => $order) {
+// Build section CSS
+$sectionCss = "";
+foreach ($sections as $s) {
+    $css = $s["css"] ?? "";
+    if (!empty($css)) {
+        $sectionCss .= "/* " . ($s["title"] ?? $s["id"]) . " */\n" . $css . "\n";
+    }
+}
+
+$catColorCss = "";
+foreach ($catColors as $cat => $raw) {
     if (empty($groups[$cat])) continue;
     $displayName = $catNames[$cat] ?? $cat;
     $menuHtml .= '<div class="menu-category">' . htmlspecialchars($displayName) . '</div>';
@@ -105,7 +112,7 @@ $js = "function D(e){return document.getElementById(e)}var _sp=0;"
     . "window.toggleAccordion=function(e){var t=e.nextElementSibling;if(t){var n=e.querySelector('.accordion-arrow');if(t.classList.contains('open')){t.classList.remove('open');t.style.height='0';if(n)n.style.transform='rotate(0deg)'}else{t.classList.add('open');t.style.height=t.scrollHeight+'px';if(n)n.style.transform='rotate(180deg)'}}};"
     . "setTimeout(function(){try{if(typeof tippy!=='undefined'){tippy('[data-tippy-content]',{theme:'light',animation:'shift-away',duration:[200,150],maxWidth:280,arrow:true})}}catch(e){}},100);"
     . "setTimeout(function(){var v=D('bookingVideo');if(v){var s=v.querySelector('source');if(s){s.onerror=function(){v.style.display='none';var p=v.parentElement;if(p){p.innerHTML='';lucide.createIcons()}}}}},200);"
-    . "document.querySelectorAll('.fullscreen-overlay').forEach(function(el){var sx=0,curX=0,dr=false;el.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;curX=0;dr=false},{passive:true});el.addEventListener('touchmove',function(e){var dx=e.touches[0].clientX-sx;if(dx>10&&Math.abs(dx)>Math.abs(e.touches[0].clientY-sx)+5){dr=true;curX=dx;el.style.transform='translateX('+dx+'px)';el.style.opacity=0.6+(1-Math.min(1,dx/300))*0.4}},{passive:true});el.addEventListener('touchend',function(){if(dr&&curX>100){el.classList.remove('open');document.body.style.overflow=''}el.style.transform='';el.style.opacity='';dr=false},{passive:true})});"
+    . "document.querySelectorAll('.fullscreen-overlay').forEach(function(el){var sx=0,curX=0,dr=false;el.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;curX=0;dr=false},{passive:true});el.addEventListener('touchmove',function(e){var dx=e.touches[0].clientX-sx;if(dx>10&&Math.abs(dx)>Math.abs(e.touches[0].clientY-sx)+5){dr=true;curX=dx;el.style.transform='translateX('+dx+'px)';el.style.opacity=0.6+(1-Math.min(1,dx/300))*0.4}},{passive:true});el.addEventListener('touchend',function(){if(dr&&curX>100){el.classList.remove('open');document.body.style.overflow='';document.body.style.position='';document.body.style.top='';document.body.style.width='';window.scrollTo(0,_sp)}el.style.transform='';el.style.opacity='';dr=false},{passive:true})});"
     . "lucide.createIcons();";
 
 $scripts = '<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#127934;</text></svg>">'

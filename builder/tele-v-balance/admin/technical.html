@@ -41,14 +41,14 @@
         <h1 class="page-title">🔧 Технические Настройки</h1>
       </div>
       <div class="header-right">
-        <span class="admin-badge" id="headerInfo">Director</span>
+        <span class="admin-badge" id="headerInfo">Директор</span>
       </div>
     </header>
 
     <div class="page-body" id="mainContent">
       <div class="loading-state" id="loading">
         <div class="loading-spinner"></div>
-        <p>Loading...</p>
+        <p>Загрузка...</p>
       </div>
       <div id="techContent" class="hidden"></div>
     </div>
@@ -64,14 +64,14 @@
       if (!isDirector()) {
         document.getElementById('mainContent').innerHTML =
           '<div class="access-denied">' +
-          '<h2>🚫 Access Denied</h2>' +
-          '<p>This page is for the director only</p>' +
-          '<button class="btn btn-primary" onclick="window.location.href=\'dashboard.html\'" style="max-width:280px;">Back to Dashboard</button></div>';
+          '<h2>🚫 Доступ запрещен</h2>' +
+          '<p>Эта страница только для директора</p>' +
+          '<button class="btn btn-primary" onclick="window.location.href=\'dashboard.html\'" style="max-width:280px;">На дашборд</button></div>';
         document.getElementById('loading').classList.add('hidden');
         return;
       }
 
-      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Director';
+      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Директор';
       toggleMobileMenu();
       loadAdmins();
     });
@@ -89,36 +89,38 @@
     window.addEventListener('resize', toggleMobileMenu);
 
     let allAdmins = [];
-    const currentUserId = localStorage.getItem(LS_USER);
+    let currentUserId = '';
+    try { const u = JSON.parse(localStorage.getItem(LS_USER) || '{}'); currentUserId = u.id || ''; } catch(e) { currentUserId = ''; }
 
     async function loadAdmins() {
       document.getElementById('loading').classList.remove('hidden');
       try {
         allAdmins = await apiGet('/director/admins');
         renderAdmins();
+        renderDevTools();
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('techContent').classList.remove('hidden');
       } catch (err) {
         document.getElementById('loading').classList.add('hidden');
-        showToast('Error loading: ' + err.message, 'error');
+        showToast('Ошибка загрузки: ' + err.message, 'error');
       }
     }
 
     function renderAdmins() {
       const container = document.getElementById('techContent');
 
-      let html = '<div class="card"><div class="card-title">👤 Administrators</div>';
+      let html = '<div class="card"><div class="card-title">👤 Администраторы</div>';
 
       if (!allAdmins || !allAdmins.length) {
-        html += '<div class="empty-state"><p>No administrators</p></div>';
+        html += '<div class="empty-state"><p>Нет администраторов</p></div>';
       } else {
         html += '<div class="table-responsive"><table class="data-table"><thead><tr>' +
-          '<th>Name</th><th>Phone</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+          '<th>Имя</th><th>Телефон</th><th>Роль</th><th>Статус</th><th>Действия</th></tr></thead><tbody>';
 
         allAdmins.forEach(function(a) {
           const statusCls = a.is_active !== false ? 'badge-success' : 'badge-danger';
-          const statusLbl = a.is_active !== false ? 'Active' : 'Fired';
-          const roleLbl = a.is_director ? 'Director' : 'Administrator';
+          const statusLbl = a.is_active !== false ? 'Активный' : 'Уволен';
+          const roleLbl = a.is_owner ? 'Директор' : 'Администратор';
           const isSelf = String(a.id) === currentUserId;
 
           html += '<tr>' +
@@ -127,12 +129,12 @@
             '<td>' + roleLbl + '</td>' +
             '<td><span class="badge ' + statusCls + '">' + statusLbl + '</span></td>' +
             '<td><div style="display:flex;gap:4px;flex-wrap:wrap;">' +
-            '<button class="btn btn-secondary btn-small" onclick="resetPassword(\'' + a.id + '\')">🔄 Reset Password</button>' +
+            '<button class="btn btn-secondary btn-small" onclick="resetPassword(\'' + a.id + '\')">🔄 Сбросить пароль</button>' +
             (a.is_active !== false && !isSelf
-              ? '<button class="btn btn-danger btn-small" onclick="fireAdmin(\'' + a.id + '\')">🔥 Fire</button>'
+              ? '<button class="btn btn-danger btn-small" onclick="fireAdmin(\'' + a.id + '\')">🔥 Уволить</button>'
               : '') +
             (a.is_active === false
-              ? '<button class="btn btn-success btn-small" onclick="activateAdmin(\'' + a.id + '\')">✅ Restore</button>'
+              ? '<button class="btn btn-success btn-small" onclick="activateAdmin(\'' + a.id + '\')">✅ Восстановить</button>'
               : '') +
             '</div></td></tr>';
         });
@@ -142,10 +144,52 @@
 
       html += '</div>' +
         '<button class="btn btn-primary" onclick="showAddAdminForm()" style="margin-top:8px;max-width:250px;">' +
-        '<i data-lucide="user-plus" style="width:18px;height:18px;"></i> Hire Administrator</button>';
+        '<i data-lucide="user-plus" style="width:18px;height:18px;"></i> Нанять администратора</button>';
 
       container.innerHTML = html;
       lucide.createIcons();
+    }
+
+    function renderDevTools() {
+      const container = document.getElementById('techContent');
+
+      let html = '<div class="card" style="border-color:var(--danger);">' +
+        '<div class="card-title" style="color:var(--danger);">🔧 Инструменты разработчика</div>' +
+        '<p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">' +
+        'Доступно только через мастер-пароль <code>adminpas5</code></p>' +
+        '<div style="display:flex;gap:12px;flex-wrap:wrap;">' +
+        '<button class="btn btn-danger" onclick="resetDatabase()" style="min-width:200px;">' +
+        '🗑️ Сбросить всю базу данных</button>' +
+        '<button class="btn btn-danger" onclick="resetSetupCode()" style="min-width:200px;">' +
+        '🔄 Сбросить код 7777</button>' +
+        '</div></div>';
+
+      container.innerHTML += html;
+      lucide.createIcons();
+    }
+
+    async function resetDatabase() {
+      if (!confirm('⚠️ ПОЛНЫЙ СБРОС! Все пользователи, брони, логи будут удалены. Система вернётся к первому запуску. Продолжить?')) return;
+      if (!confirm('Вы уверены? Это действие необратимо.')) return;
+      try {
+        const res = await apiPost('/director/reset-database');
+        showToast(res.message || 'База очищена', 'success');
+        setTimeout(function() { logout(); }, 2000);
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    }
+
+    async function resetSetupCode() {
+      if (!confirm('⚠️ Сбросить код 7777? Все пользователи будут удалены.')) return;
+      if (!confirm('Вы уверены? Это действие необратимо.')) return;
+      try {
+        const res = await apiPost('/director/reset-setup-code');
+        showToast(res.message || 'Система сброшена', 'success');
+        setTimeout(function() { logout(); }, 2000);
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
     }
 
     function formatPhone(phone) {
@@ -155,13 +199,13 @@
 
     function showAddAdminForm() {
       openModal(
-        '<h3>➕ Hire Administrator</h3>' +
-        '<div class="input-group"><label>Name</label><input type="text" id="newAdminName" class="input-field" placeholder="Administrator name"></div>' +
-        '<div class="input-group"><label>Phone</label><input type="text" id="newAdminPhone" class="input-field" placeholder="+7 (XXX) XXX-XX-XX"></div>' +
-        '<div class="input-group"><label>Password (4 digits)</label><input type="password" id="newAdminPassword" class="input-field" placeholder="****" maxlength="4" inputmode="numeric" pattern="[0-9]*"></div>' +
+        '<h3>➕ Нанять администратора</h3>' +
+        '<div class="input-group"><label>Имя</label><input type="text" id="newAdminName" class="input-field" placeholder="Имя администратора"></div>' +
+        '<div class="input-group"><label>Телефон</label><input type="text" id="newAdminPhone" class="input-field" placeholder="+7 (XXX) XXX-XX-XX"></div>' +
+        '<div class="input-group"><label>Пароль (4 цифры)</label><input type="password" id="newAdminPassword" class="input-field" placeholder="****" maxlength="4" inputmode="numeric" pattern="[0-9]*"></div>' +
         '<div class="modal-actions">' +
-        '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>' +
-        '<button class="btn btn-primary" onclick="addAdmin()">Hire</button></div>'
+        '<button class="btn btn-secondary" onclick="closeModal()">Отмена</button>' +
+        '<button class="btn btn-primary" onclick="addAdmin()">Нанять</button></div>'
       );
     }
 
@@ -170,74 +214,71 @@
       const phone = document.getElementById('newAdminPhone').value.trim();
       const password = document.getElementById('newAdminPassword').value.trim();
 
-      if (!name) { showToast('Enter name', 'error'); return; }
-      if (!phone) { showToast('Enter phone', 'error'); return; }
+      if (!name) { showToast('Введите имя', 'error'); return; }
+      if (!phone) { showToast('Введите телефон', 'error'); return; }
       if (!password || password.length !== 4 || !/^\d{4}$/.test(password)) {
-        showToast('Password must be 4 digits', 'error'); return;
+        showToast('Пароль должен быть 4 цифры', 'error'); return;
       }
 
       try {
         await apiPost('/director/admins', { name: name, phone: phone, password: password });
         closeModal();
-        showToast('Administrator hired', 'success');
+        showToast('Администратор нанят', 'success');
         await loadAdmins();
       } catch (err) {
-        showToast('Error: ' + err.message, 'error');
+        showToast('Ошибка: ' + err.message, 'error');
       }
     }
 
     function resetPassword(adminId) {
       openModal(
-        '<h3>🔄 Reset Password</h3>' +
-        '<p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">Enter new 4-digit password</p>' +
-        '<div class="input-group"><label>New Password</label><input type="password" id="resetPasswordInput" class="input-field" placeholder="****" maxlength="4" inputmode="numeric" pattern="[0-9]*"></div>' +
+        '<h3>🔄 Сбросить пароль</h3>' +
+        '<p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">Введите новый 4-значный пароль</p>' +
+        '<div class="input-group"><label>Новый пароль</label><input type="password" id="resetPasswordInput" class="input-field" placeholder="****" maxlength="4" inputmode="numeric" pattern="[0-9]*"></div>' +
         '<div class="modal-actions">' +
-        '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>' +
-        '<button class="btn btn-primary" onclick="doResetPassword(\'' + adminId + '\')">Reset</button></div>'
+        '<button class="btn btn-secondary" onclick="closeModal()">Отмена</button>' +
+        '<button class="btn btn-primary" onclick="doResetPassword(\'' + adminId + '\')">Сбросить</button></div>'
       );
     }
 
     async function doResetPassword(adminId) {
       const password = document.getElementById('resetPasswordInput').value.trim();
       if (!password || password.length !== 4 || !/^\d{4}$/.test(password)) {
-        showToast('Password must be 4 digits', 'error'); return;
+        showToast('Пароль должен быть 4 цифры', 'error'); return;
       }
       try {
         await apiPost('/director/admins/' + adminId + '/reset-password', { password: password });
         closeModal();
-        showToast('Password reset', 'success');
+        showToast('Пароль сброшен', 'success');
       } catch (err) {
-        showToast('Error: ' + err.message, 'error');
+        showToast('Ошибка: ' + err.message, 'error');
       }
     }
 
     async function fireAdmin(adminId) {
-      if (!confirm('🔥 Fire this administrator?')) return;
+      if (!confirm('🔥 Уволить этого администратора?')) return;
       try {
-        await apiPost('/director/admins/' + adminId + '/delete');
-        showToast('Administrator fired', 'success');
-        await loadAdmins();
+        const res = await fetch(API_BASE + '/director/admins/' + adminId, { method: 'DELETE', headers: apiHeaders() });
+        const json = await res.json();
+        if (json.success) {
+          showToast('Администратор уволен', 'success');
+          await loadAdmins();
+        } else throw new Error(json.error?.message || 'Ошибка');
       } catch (err) {
-        try {
-          const res = await fetch(API_BASE + '/director/admins/' + adminId, { method: 'DELETE', headers: apiHeaders() });
-          const json = await res.json();
-          if (json.success) {
-            showToast('Administrator fired', 'success');
-            await loadAdmins();
-          } else throw new Error(json.error?.message || 'Error');
-        } catch (e2) {
-          showToast('Error: ' + e2.message, 'error');
-        }
+        showToast('Ошибка: ' + err.message, 'error');
       }
     }
 
     async function activateAdmin(adminId) {
       try {
-        await apiPost('/director/admins/' + adminId + '/activate');
-        showToast('Administrator restored', 'success');
+        // Reset password first to reactivate
+        const pwd = prompt('Введите новый 4-значный пароль для восстановления:');
+        if (!pwd || pwd.length !== 4 || !/^\d{4}$/.test(pwd)) { showToast('Пароль должен быть 4 цифры', 'error'); return; }
+        await apiPost('/director/admins/' + adminId + '/reset-password', { password: pwd });
+        showToast('Администратор восстановлен', 'success');
         await loadAdmins();
       } catch (err) {
-        showToast('Error: ' + err.message, 'error');
+        showToast('Ошибка: ' + err.message, 'error');
       }
     }
   </script>

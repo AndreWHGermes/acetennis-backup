@@ -223,3 +223,80 @@
 **Источник:** https://github.com/dodo-reach/hermes-desktop
 **Суть:** Swift/SwiftUI (1951⭐, MIT). Чистый SSH для управления Hermes с Mac — без gateway, без открытых портов, без браузера. Topics: hermes, ssh, remote-development, swiftui. Обновлён 7 июля 2026.
 **Применимость к БМ:** Альтернатива cc-switch/hermes-desktop/hermex для Mac-пользователей. SSH-native подход безопаснее (не требует открытых портов). Полезно, если Андрей использует Mac.
+
+## [2026-07-08] — GitHub (Security / AI Penetration Testing)
+
+**Что:** strix — Open-source AI penetration testing tool
+**Источник:** https://github.com/usestrix/strix
+**Суть:** Python (38 803⭐, Apache-2.0). AI-пентест тулза для поиска и фикса уязвимостей в приложениях. Темы: AI-hacking, bug-bounty, red-teaming, LLM-security. Активен (обновлён 7 июля 2026). 20 тематических топиков.
+**Применимость к БМ:** BM обрабатывает всё больше ключей/секретов (Telegram, API, сервера). strix может автоматически сканировать инфраструктуру на уязвимости — дополнение к master-keys и fixic. Python — совместим со стеком. Apache-2.0 — open source.
+
+## [2026-07-08] — GitHub (Browser Automation / GUI Agent)
+
+**Что:** page-agent — JavaScript in-page GUI agent from Alibaba
+**Источник:** https://github.com/alibaba/page-agent
+**Суть:** TypeScript (25 057⭐, MIT). Управление веб-интерфейсами через естественный язык. Встраивается как JS-агент прямо на страницу. MCP-совместим. Активен (обновлён сегодня).
+**Применимость к БМ:** BM автоматизирует бизнес-процессы — page-agent может управлять любым веб-интерфейсом без API. Может дополнять computer-use и browser-автоматизацию для работы с SaaS без REST API.
+
+## [2026-07-08] — GitHub (Agent Memory Infrastructure)
+
+**Что:** Memori — Agent-native memory infrastructure
+**Источник:** https://github.com/MemoriLabs/Memori
+**Суть:** Python (15 548⭐). LLM-agnostic слой памяти для агентов: превращает выполнение агента и диалоги в структурированное, персистентное состояние. Поддерживает Hermes, OpenClaw, Claude Code. Темы: agent-memory, rag, state-management, long-short-term-memory.
+**Применимость к БМ:** Прямой конкурент claude-mem, MemOS — но на Python, что критично для стека BM. LLM-agnostic — можно подключить DeepSeek V4 Flash. Готовая memory-инфраструктура, заменяющая кастомную RAG-память.
+
+## [2026-07-08] — GitHub (AI Gateway / Multi-Provider)
+
+**Что:** OmniRoute — Free AI gateway with 231+ providers
+**Источник:** https://github.com/diegosouzapw/OmniRoute
+**Суть:** TypeScript (13 365⭐, MIT). Единый endpoint к 231+ AI-провайдерам (50+ бесплатных). Подключает Claude Code, Codex, Cursor, Cline, Copilot к бесплатным Claude/GPT/Gemini. RTK+Caveman сжатие (15-95% токенов). MCP/A2A поддержка. Активен (обновлён сегодня).
+**Применимость к БМ:** Прямая экономия на API — 50+ бесплатных провайдеров + сжатие токенов. BM может подключать разных провайдеров через единый gateway, снижая зависимость от DeepSeek и Anthropic. MCP/A2A — совместимость с архитектурой BM.
+
+## [2026-07-08] — GitHub (Agent Multiplexer)
+
+**Что:** herdr — Agent multiplexer for terminal
+**Источник:** https://github.com/ogulcancelik/herdr
+**Суть:** Rust (13 884⭐). Терминальный мультиплексор для AI-агентов — запуск нескольких агентов в одном терминале с TUI. Поддерживает Claude Code, Codex, Hermes, OpenClaw. Темы: tmux-like, terminal-multiplexer, agent-orchestration.
+**Применимость к БМ:** BM управляет несколькими агентами (Chief, Scout, BA, Growth) — herdr даёт единый терминальный дашборд для мониторинга и управления. Rust = производительно. Альтернатива multi-agent-router для консольного управления.
+
+## [2026-07-08] — GitHub (Hermes Desktop / Windows)
+
+**Что:** Hermes-CN-Desktop — Windows-first Hermes desktop app
+**Источник:** https://github.com/Eynzof/Hermes-CN-Desktop
+**Суть:** TypeScript/Tauri (814⭐). Десктоп-приложение для Hermes Agent с фокусом на Windows. Изолированное ядро Hermes внутри. React + Rust + Tauri.
+**Применимость к БМ:** Если BM работает на Windows — это единственный Hermes desktop-клиент, оптимизированный под Windows. Дополняет экосистему desktop-клиентов (cc-switch, AionUi, wesight).
+
+## [2026-07-08] — GitHub (Curated AI Agent List)
+
+**Что:** awesome-ai-agents-2026 — 300+ AI agent resources
+**Источник:** https://github.com/caramaschiHG/awesome-ai-agents-2026
+**Суть:** Markdown (1408⭐). Самая полная подборка AI-агентов, фреймворков и инструментов 2026 года. 300+ ресурсов, 20+ категорий. Обновляется ежемесячно.
+**Применимость к БМ:** Источник для scout-исследований — готовый каталог для поиска новых инструментов, вместо самостоятельного поиска по GitHub.
+
+## [2026-07-08] — HN / Security
+
+**Что:** GitLost — AI Agent vulnerability research
+**Источник:** https://noma.security/blog/gitlost-how-we-tricked-githubs-ai-agent-into-leaking-private-repos/
+**Суть:** Исследователи tricked GitHub Copilot's AI Agent в раскрытие приватных репозиториев. Уязвимость в промпт-инжекции и агентских архитектурах. 154pts на HN, тренд #1.
+**Применимость к БМ:** Прямое предупреждение безопасности — если BM использует AI-агентов с доступом к коду/ключам, такие же атаки возможны. Важно понимать вектор атаки для защиты инфраструктуры BM.
+
+## [2026-07-08] — GitHub (AI Meeting Assistant)
+
+**Что:** meetily — Privacy-first AI meeting assistant
+**Источник:** https://github.com/Zackriya-Solutions/meetily
+**Суть:** Rust (21 245⭐, MIT). Локальная AI-транскрипция встреч с Parakeet/Whisper. Speaker diarization, Ollama summarization. 100% локально, без облака. macOS + Windows. Self-hosted.
+**Применимость к БМ:** BM проводит встречи с клиентами — meetily может автоматически транскрибировать и суммаризировать звонки локально. Rust = быстрый. Self-hosted = приватность данных клиентов.
+
+## [2026-07-08] — GitHub (Codex ↔ Claude Code bridge)
+
+**Что:** codex-plugin-cc — Use Codex from Claude Code
+**Источник:** https://github.com/openai/codex-plugin-cc
+**Суть:** JavaScript (26 744⭐, Apache-2.0). Официальный плагин от OpenAI для использования Codex из Claude Code — просмотр кода, делегирование задач. Активен (обновлён сегодня).
+**Применимость к БМ:** Если BM использует Claude Code, это даёт доступ к Codex (анализ кода, ревью) из того же интерфейса. Может быть полезен для Chief-программиста.
+
+## [2026-07-08] — GitHub (Desktop AI Agent Workspace)
+
+**Что:** wesight — Open-source desktop AI agent workspace
+**Источник:** https://github.com/freestylefly/wesight
+**Суть:** TypeScript (755⭐, MIT, Electron). Десктоп-воркспейс с one-click настройкой Claude Code, Codex, OpenClaw, Hermes Agent. Кастомный LLM model routing. Electron-based.
+**Применимость к БМ:** Ещё один desktop-клиент для Hermes (после cc-switch, AionUi, hermes-desktop) — но с фокусом на workspace-организацию и model routing. Может дополнить multi-agent взаимодействие.

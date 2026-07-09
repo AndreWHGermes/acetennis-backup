@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Editor</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f0f0;overflow:hidden}
+
+/* Toolbar */
+|  height:48px;z-index:100;gap:4px}
+.editor-toolbar .title{font-weight:600;margin-right:12px}
+.editor-toolbar button{background:#2a2a4a;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:13px;white-space:nowrap}
+.editor-toolbar button:disabled{opacity:.4;cursor:default}
+.editor-toolbar button:hover:not(:disabled){background:#3a3a5a}
+.editor-toolbar .spacer{flex:1}
+.editor-toolbar .page-name{color:#888;font-size:13px;margin:0 8px}
+
+/* Layout — Elementor-style */
+.editor-body{display:flex;height:100vh;padding-top:48px}
+.editor-palette{width:60px;min-width:60px;background:#1a1a2e;display:flex;flex-direction:column;align-items:center;padding:8px 4px;overflow-y:auto;gap:2px}
+.editor-palette .palette-item{display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:50px;border-radius:6px;cursor:grab;font-size:10px;color:#ccc;user-select:none;text-align:center;padding:4px 2px;transition:background .15s,color .15s}
+.editor-palette .palette-item:hover{background:#2a2a4a;color:#fff}
+.editor-palette .palette-item:active{cursor:grabbing;background:#3a3a5a}
+.editor-palette .palette-item .icon{font-size:18px;display:block;margin-bottom:2px}
+.editor-palette .palette-group{display:none}
+.editor-canvas{flex:1;overflow-y:auto;padding:24px;background:#e8e8e8}
+.canvas-frame{max-width:1000px;margin:0 auto;min-height:500px;background:#fff;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.1);padding:20px}
+.editor-settings{width:0;min-width:0;background:#fff;border-left:1px solid #e0e0e0;overflow:hidden;transition:width .2s,min-width .2s;display:flex;flex-direction:column}
+.editor-settings.open{width:280px;min-width:280px}
+.editor-settings-header{padding:12px 16px;border-bottom:1px solid #e0e0e0;font-size:13px;font-weight:600;color:#333;background:#fafafa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editor-settings-body{padding:12px 16px;overflow-y:auto;flex:1;font-size:12px}
+.editor-settings-body .section-title{font-size:10px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin:12px 0 4px}
+.editor-settings-body label{display:block;font-size:11px;font-weight:600;color:#666;margin-bottom:2px}
+.editor-settings-body input[type="text"],.editor-settings-body select{width:100%;padding:5px 8px;border:1px solid #ddd;border-radius:4px;font-size:12px;background:#fff;color:#333}
+.editor-settings-body input[type="text"]:focus,.editor-settings-body select:focus{outline:none;border-color:#4a7cff}
+.editor-settings-body input[type="range"]{width:100%;margin:4px 0}
+.editor-settings-body .range-val{text-align:center;font-size:13px;font-weight:600;color:#4a7cff;margin-bottom:6px}
+.editor-settings-body .field-group{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;margin-bottom:8px}
+.editor-settings-body .field-group .field-item input{width:100%;padding:4px;border:1px solid #ddd;border-radius:3px;font-size:11px;text-align:center}
+.editor-settings-body .field-group .field-item .field-label{font-size:9px;color:#999;text-align:center}
+.editor-settings-body .block-meta{font-size:11px;color:#666;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #eee}
+.editor-settings-body .block-meta strong{color:#333;text-transform:uppercase;font-size:10px;letter-spacing:.3px}
+.editor-settings-body .block-meta .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;margin-left:4px}
+.editor-settings-body .block-meta .tag-id{background:#e8f0ff;color:#4a7cff}
+.editor-settings-body .block-meta .tag-class{background:#fef3e0;color:#e67e22}
+
+/* Palette */
+.palette-group{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.5px;margin:12px 0 6px}
+.palette-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;cursor:grab;font-size:13px;color:#333;user-select:none;margin-bottom:2px}
+.palette-item:hover{background:#f0f4ff}
+.palette-item:active{cursor:grabbing;background:#e0e8ff}
+.palette-item .icon{width:24px;text-align:center;font-size:16px}
+
+/* Canvas Blocks — Elementor-style */
+.canvas-block{position:relative;margin:4px 0;border:2px solid transparent;border-radius:6px;transition:border-color .2s,box-shadow .2s}
+.canvas-block:hover{border-color:#d0d8e8;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.canvas-block.selected{border-color:#4a7cff;box-shadow:0 0 0 1px #4a7cff}
+
+/* Header — только при наведении */
+.canvas-block .block-header{display:flex;align-items:center;gap:6px;padding:2px 8px;background:#f8f9ff;border-radius:4px 4px 0 0;font-size:11px;color:#666;cursor:grab;user-select:none;border-bottom:1px solid #eee;opacity:0;transition:opacity .15s;position:absolute;top:-22px;left:-2px;right:-2px;z-index:5;height:20px;line-height:20px;pointer-events:none}
+.canvas-block:hover>.block-header,.canvas-block.selected>.block-header,.canvas-block.drag-origin>.block-header{opacity:1;pointer-events:auto}
+.canvas-block .block-header:hover{background:#eef2ff}
+.canvas-block .block-header:active{cursor:grabbing}
+.canvas-block .block-header .type-label{font-weight:600;color:#4a7cff;text-transform:uppercase;font-size:9px;letter-spacing:.3px;margin-right:4px}
+.canvas-block .block-header .del-btn{margin-left:auto;cursor:pointer;color:#bbb;padding:0 4px;font-size:12px;line-height:1}
+.canvas-block .block-header .del-btn:hover{color:#e94560}
+/* Показываем заголовок при Drag */
+.canvas-block.drag-origin>.block-header{opacity:1;pointer-events:auto}
+
+.canvas-block .block-body{padding:12px;margin-top:0}
+
+/* Container types */
+.canvas-block.container-type > .block-body{min-height:30px;padding:12px;border:1px dashed #e8e8e8;border-radius:4px;margin:4px 0}
+.canvas-block.container-type > .block-body:empty::after{content:'Drop blocks here';color:#ccc;font-size:12px;display:block;text-align:center;padding:10px}
+
+/* DnD indicators — яркие зелёные линии */
+.canvas-block.drag-before{border-top:4px solid #27ae60!important;background:linear-gradient(180deg,rgba(39,174,96,.08) 0%,transparent 30%)!important}
+.canvas-block.drag-after{border-bottom:4px solid #27ae60!important;background:linear-gradient(0deg,rgba(39,174,96,.08) 0%,transparent 30%)!important}
+.canvas-block.drag-inside{outline:3px dashed #27ae60!important;outline-offset:-3px;background:rgba(39,174,96,.06)!important;border-radius:8px!important}
+.canvas-block.drag-invalid{opacity:.4;border-color:#e74c3c!important}
+.canvas-block.drag-origin{opacity:.3}
+.canvas-block.drag-hover{/* reserved */}
+
+/* Leaf block preview */
+.block-heading .block-body h2{margin:0;font-size:28px;line-height:1.2}
+.block-text .block-body p{margin:0;font-size:15px;line-height:1.5;color:#555}
+.block-button .block-body{text-align:center}
+.block-button .block-body .btn-preview{display:inline-block;padding:10px 24px;border-radius:6px;font-size:15px;font-weight:600;border:none;cursor:pointer}
+.block-card .block-body{background:#fff;border-radius:8px;border:1px solid #eee;padding:16px}
+
+/* Grid block */
+.block-grid > .block-body{display:grid;gap:16px}
+.block-grid > .block-body.grid-mode-flex{display:flex;flex-wrap:wrap}
+.block-grid > .block-body.grid-mode-flex > .canvas-block{flex:1;min-width:250px}
+.block-grid > .block-body > .canvas-block{margin:0}
+
+/* Button Group */
+.block-button-group > .block-body{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:16px;min-height:50px}
+.block-button-group > .block-body:empty::after{content:'Drop button blocks here';color:#ccc;font-size:12px;padding:16px}
+.block-button-item .block-body{text-align:center;padding:4px}
+.block-button-item .block-body .btn-preview{display:inline-block;padding:10px 24px;border-radius:6px;font-size:14px;font-weight:600;border:none;cursor:pointer;background:#4a7cff;color:#fff}
+.block-button-item .block-body .btn-preview:hover{filter:brightness(1.1)}
+
+/* Empty canvas */
+.canvas-empty{text-align:center;padding:60px 20px;color:#bbb;font-size:14px}
+
+/* Toast */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .3s;z-index:999}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="editor-toolbar">
+  <span class="title">📄 Builder</span>
+  <span class="page-name" id="pageName">—</span>
+  <span class="spacer"></span>
+  <button id="btnUndo" disabled onclick="editor.undo()">↩</button>
+  <button id="btnRedo" disabled onclick="editor.redo()">↪</button>
+  <button onclick="editor.save()">💾 Save</button>
+</div>
+
+<div class="editor-body">
+  <!-- Left palette — Elementor style -->
+  <div class="editor-palette" id="palette">
+    <div class="palette-item" data-type="heading" draggable="true"><span class="icon">H</span> Загол.</div>
+    <div class="palette-item" data-type="text" draggable="true"><span class="icon">T</span> Текст</div>
+    <div class="palette-item" data-type="button-group" draggable="true"><span class="icon">🔘</span> Кнопки</div>
+    <div class="palette-item" data-type="section" draggable="true"><span class="icon">▣</span> Секция</div>
+    <div class="palette-item" data-type="container" draggable="true"><span class="icon">▢</span> Конт.</div>
+    <div class="palette-item" data-type="card" draggable="true"><span class="icon">▨</span> Карт.</div>
+    <div class="palette-item" data-type="grid" draggable="true"><span class="icon">⊞</span> Сетка</div>
+  </div>
+  <!-- Canvas -->
+  <div class="editor-canvas" id="canvasWrap">
+    <div class="canvas-frame" id="canvasFrame"></div>
+  </div>
+  <!-- Right settings panel — Elementor style -->
+  <div class="editor-settings" id="settingsPanel">
+    <div class="editor-settings-header" id="settingsHeader">Настройки</div>
+    <div class="editor-settings-body" id="settingsBody">
+      <div style="color:#aaa;font-size:12px;padding:8px;text-align:center;">Выберите блок на странице</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ====== Command Classes ======
+
+class InsertCommand {
+  constructor(type, parentId, position) {
+    this.type = type; this.parentId = parentId; this.position = position;
+    this.uuid = null; this.children = [];
+  }
+  execute(n){
+    this.uuid = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2,4);
+    const node = {
+      uuid: this.uuid, type: this.type, parent: null, children: [],
+      props: editor.defaultProps(this.type),
+      meta: { label: this.type }
+    };
+    n[this.uuid] = node;
+    if (this.parentId && n[this.parentId]) {
+      node.parent = this.parentId;
+      if (this.position >= 0 && this.position <= n[this.parentId].children.length)
+        n[this.parentId].children.splice(this.position, 0, this.uuid);
+      else n[this.parentId].children.push(this.uuid);
+    }
+    // Auto-create items for button-group
+    if(this.type === 'button-group' && node.children.length === 0){
+      const c1 = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2,4);
+      const c2 = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2,4);
+      n[c1] = { uuid:c1, type:'button-item', parent:this.uuid, children:[], props:editor.defaultProps('button-item'), meta:{label:'Кнопка 1'} };
+      n[c2] = { uuid:c2, type:'button-item', parent:this.uuid, children:[], props:editor.defaultProps('button-item'), meta:{label:'Кнопка 2'} };
+      node.children = [c1, c2];
+      this.createdChildren = [c1, c2];
+    }
+  }
+  rollback(n){
+    if (!this.uuid || !n[this.uuid]) return;
+    if (this.parentId && n[this.parentId])
+      n[this.parentId].children = n[this.parentId].children.filter(c => c !== this.uuid);
+    delete n[this.uuid];
+  }
+}
+
+class MoveCommand {
+  constructor(uuid, newParentId, position) {
+    this.uuid = uuid; this.newParentId = newParentId; this.position = position;
+    this.oldParentId = null; this.oldPosition = -1;
+  }
+  execute(n){
+    const node = n[this.uuid]; const newP = n[this.newParentId];
+    if (!node || !newP) return;
+    this.oldParentId = node.parent;
+    if (node.parent && n[node.parent]) {
+      this.oldPosition = n[node.parent].children.indexOf(this.uuid);
+      n[node.parent].children = n[node.parent].children.filter(c => c !== this.uuid);
+    }
+    node.parent = this.newParentId;
+    if (this.position >= 0 && this.position <= newP.children.length)
+      newP.children.splice(this.position, 0, this.uuid);
+    else newP.children.push(this.uuid);
+  }
+  rollback(n){
+    const node = n[this.uuid]; if (!node) return;
+    if (n[this.newParentId])
+      n[this.newParentId].children = n[this.newParentId].children.filter(c => c !== this.uuid);
+    if (this.oldParentId && n[this.oldParentId]) {
+      node.parent = this.oldParentId;
+      if (this.oldPosition >= 0)
+        n[this.oldParentId].children.splice(this.oldPosition, 0, this.uuid);
+      else n[this.oldParentId].children.push(this.uuid);
+    }
+  }
+}
+
+class DeleteCommand {
+  constructor(uuid) { this.uuid = uuid; this.node = null; }
+  execute(n){
+    this.node = JSON.parse(JSON.stringify(n[this.uuid]));
+    const node = n[this.uuid]; if (!node) return;
+    if (node.parent && n[node.parent])
+      n[node.parent].children = n[node.parent].children.filter(c => c !== this.uuid);
+    delete n[this.uuid];
+  }
+  rollback(n){
+    if (!this.node) return;
+    n[this.uuid] = JSON.parse(JSON.stringify(this.node));
+    if (this.node.parent && n[this.node.parent])
+      n[this.node.parent].children.push(this.uuid);
+  }
+}
+
+class ReorderCommand {
+  constructor(orderedUuids) { this.ordered = orderedUuids; this.prevKeys = null; }
+  execute(n){
+    this.prevKeys = Object.keys(n);
+    const nonRoot = Object.keys(n).filter(id => n[id] && n[id].parent);
+    const re = {}; this.ordered.forEach(id => { if(n[id]) re[id]=n[id]; });
+    nonRoot.forEach(id => { if(n[id]) re[id]=n[id]; });
+    Object.keys(n).forEach(k => delete n[k]);
+    Object.keys(re).forEach(k => { n[k]=re[k]; });
+  }
+  rollback(n){
+    if(!this.prevKeys) return;
+    const re = {};
+    this.prevKeys.forEach(k => { if(n[k]) re[k]=n[k]; });
+    Object.keys(n).forEach(k => { if(!re[k]) re[k]=n[k]; });
+    Object.keys(n).forEach(k => delete n[k]);
+    Object.keys(re).forEach(k => { n[k]=re[k]; });
+  }
+}
+
+class UpdateCommand {
+  constructor(uuid, props) {
+    this.uuid = uuid; this.props = props; this.oldProps = null;
+  }
+  execute(n){
+    const node = n[this.uuid]; if(!node) return;
+    this.oldProps = JSON.parse(JSON.stringify(node.props || {}));
+    node.props = { ...node.props, ...this.props };
+  }
+  rollback(n){
+    const node = n[this.uuid]; if(!node || !this.oldProps) return;
+    node.props = this.oldProps;
+  }
+}
+
+// ====== Editor Object ======
+
+const editor = {
+  pageSlug: 'home', nodes: {}, document: {},
+  history: [], historyCursor: -1, maxHistory: 50,
+  isDirty: false,
+  // DnD state
+  _dragData: null, _hoverTarget: null, _dragEl: null,
+
+  containerTypes: ['section','container','card','grid','button-group'],
+
+  defaultProps(type){
+    const base = {
+      heading: { content: 'Заголовок', style: { fontSize:'28px', fontWeight:'700', color:'#1a1a2e', textAlign:'center' } },
+      text: { content: '<p style="font-size:15px;color:#555;line-height:1.6;">Текст</p>' },
+      button: { content: 'Кнопка', style: { backgroundColor:'#4a7cff', color:'#fff', fontSize:'15px', borderRadius:'6px', paddingTop:'10', paddingBottom:'10', paddingLeft:'20', paddingRight:'20' }, link: { type:'url', url:'#', target:'_self' } },
+      section: { spacing: { paddingTop:'60', paddingRight:'20', paddingBottom:'60', paddingLeft:'20' }, background: { type:'none', color:'' } },
+      container: { style: { maxWidth:'1170px' }, spacing: { marginLeft:'auto', marginRight:'auto' } },
+      card: { style: { backgroundColor:'#fff', borderRadius:'8px', paddingTop:'16', paddingRight:'16', paddingBottom:'16', paddingLeft:'16' } },
+      grid: { mode:'grid', columns:3, gap:'16', style: {} },
+      'button-group': { style: { gap:'12', justifyContent:'center' } },
+      'button-item': { content: 'Кнопка', style: { backgroundColor:'#4a7cff', color:'#fff', fontSize:'14px', borderRadius:'6px', paddingTop:'10', paddingBottom:'10', paddingLeft:'20', paddingRight:'20' }, link: { type:'url', url:'#', target:'_self' } }
+    };
+    return JSON.parse(JSON.stringify(base[type] || {}));
+  },
+
+  // === Init ===
+  async init(){
+    const p = new URLSearchParams(location.search);
+    this.pageSlug = p.get('page') || 'index';
+    document.getElementById('pageName').textContent = this.pageSlug;
+    await this.loadPage();
+    this.bindEvents();
+    this.render();
+  },
+
+  async apiFetch(url, opts={}){
+    const r = await fetch(url, { headers:{'Content-Type':'application/json'}, ...opts });
+    return r.json();
+  },
+
+  async loadPage(){
+    const r = await this.apiFetch('/api/page/get/' + this.pageSlug);
+    if(r.success){
+      this.document = r.data;
+      this.nodes = {};
+      (r.data.nodes || []).forEach(n => this.nodes[n.uuid] = n);
+    } else {
+      const c = await this.apiFetch('/api/page/create', { method:'POST', body:JSON.stringify({slug:this.pageSlug,title:this.pageSlug}) });
+      if(c.success) this.document = c.data;
+    }
+  },
+
+  serialize(){
+    return { ...this.document, nodes: Object.values(this.nodes), _updated: Math.floor(Date.now()/1000) };
+  },
+
+  async save(){
+    const doc = this.serialize();
+    const r = await this.apiFetch('/api/page/save', { method:'POST', body:JSON.stringify(doc) });
+    if(r.success) { this.isDirty = false; this.toast('Saved'); }
+    else this.toast('Save failed');
+  },
+
+  toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2000);
+  },
+
+  // === Command Bus ===
+  execute(cmd){
+    cmd.execute(this.nodes);
+    if(this.historyCursor < this.history.length-1)
+      this.history = this.history.slice(0, this.historyCursor+1);
+    this.history.push(cmd);
+    this.historyCursor = this.history.length - 1;
+    if(this.history.length > this.maxHistory){
+      this.history.shift(); this.historyCursor--;
+    }
+    this.isDirty = true;
+    this.render();
+    this.updateButtons();
+  },
+
+  undo(){
+    if(this.historyCursor < 0) return;
+    this.history[this.historyCursor].rollback(this.nodes);
+    this.historyCursor--;
+    this.isDirty = true; this.render(); this.updateButtons();
+  },
+
+  redo(){
+    if(this.historyCursor >= this.history.length-1) return;
+    this.historyCursor++;
+    this.history[this.historyCursor].execute(this.nodes);
+    this.isDirty = true; this.render(); this.updateButtons();
+  },
+
+  updateButtons(){
+    document.getElementById('btnUndo').disabled = this.historyCursor < 0;
+    document.getElementById('btnRedo').disabled = this.historyCursor >= this.history.length-1;
+  },
+
+  // === Rendering ===
+  render(){
+    const frame = document.getElementById('canvasFrame');
+    frame.innerHTML = '';
+    const roots = Object.values(this.nodes).filter(n => !n.parent);
+    if(roots.length === 0){
+      frame.innerHTML = '<div class="canvas-empty">Drop a section from the palette to start</div>';
+      return;
+    }
+    roots.forEach(n => frame.appendChild(this.renderNode(n)));
+  },
+
+  renderNode(node){
+    const el = document.createElement('div');
+    el.className = 'canvas-block block-' + node.type;
+    el.dataset.uuid = node.uuid;
+    if(this.containerTypes.includes(node.type)) el.classList.add('container-type');
+
+    // Header with drag handle
+    const hdr = document.createElement('div');
+    hdr.className = 'block-header';
+    hdr.draggable = true;
+    let hdrLabel = '<span class="type-label">'+node.type+'</span> '+(node.meta?.label||'');
+    // Add grid info
+    if(node.type === 'grid'){
+      const mode = node.props?.mode || 'grid';
+      const cols = node.props?.columns || 3;
+      hdrLabel += ' <span style="color:#888;font-size:10px;">['+mode+' '+cols+'col]</span>';
+    }
+    hdr.innerHTML = hdrLabel + '<span class="del-btn" data-action="delete">✕</span>';
+    el.appendChild(hdr);
+
+    // Body
+    const body = document.createElement('div');
+    body.className = 'block-body';
+
+    if(node.type === 'heading'){
+      const h = document.createElement('h2');
+      h.contentEditable = true;
+      h.textContent = node.props?.content || 'Заголовок';
+      if(node.props?.style){
+        if(node.props.style.color) h.style.color = node.props.style.color;
+        if(node.props.style.fontSize) h.style.fontSize = node.props.style.fontSize;
+        if(node.props.style.fontWeight) h.style.fontWeight = node.props.style.fontWeight;
+        if(node.props.style.textAlign) h.style.textAlign = node.props.style.textAlign;
+      }
+      h.addEventListener('blur', () => {
+        node.props.content = h.textContent;
+        this.isDirty = true;
+      });
+      body.appendChild(h);
+    } else if(node.type === 'text'){
+      const p = document.createElement('div');
+      p.contentEditable = true;
+      p.innerHTML = node.props?.content || '<p>Текст</p>';
+      p.addEventListener('blur', () => {
+        node.props.content = p.innerHTML;
+        this.isDirty = true;
+      });
+      body.appendChild(p);
+    } else if(node.type === 'button'){
+      const btn = document.createElement('button');
+      btn.className = 'btn-preview';
+      btn.textContent = node.props?.content || 'Кнопка';
+      if(node.props?.style){
+        if(node.props.style.backgroundColor) btn.style.background = node.props.style.backgroundColor;
+        if(node.props.style.color) btn.style.color = node.props.style.color;
+        if(node.props.style.fontSize) btn.style.fontSize = node.props.style.fontSize;
+        if(node.props.style.borderRadius) btn.style.borderRadius = node.props.style.borderRadius;
+      }
+      btn.contentEditable = true;
+      btn.addEventListener('blur', () => {
+        node.props.content = btn.textContent;
+        this.isDirty = true;
+      });
+      body.appendChild(btn);
+    } else if(node.type === 'button-item'){
+      const btn = document.createElement('button');
+      btn.className = 'btn-preview';
+      btn.textContent = node.props?.content || 'Кнопка';
+      const s = node.props?.style || {};
+      if(s.backgroundColor) btn.style.background = s.backgroundColor;
+      if(s.color) btn.style.color = s.color;
+      if(s.fontSize) btn.style.fontSize = s.fontSize;
+      if(s.borderRadius) btn.style.borderRadius = s.borderRadius;
+      btn.contentEditable = true;
+      btn.addEventListener('blur', () => {
+        node.props.content = btn.textContent;
+        this.isDirty = true;
+      });
+      body.appendChild(btn);
+    } else if(node.type === 'card' || node.type === 'container' || node.type === 'section' || node.type === 'grid' || node.type === 'button-group'){
+      // Render children
+      (node.children || []).forEach(cid => {
+        if(this.nodes[cid]) body.appendChild(this.renderNode(this.nodes[cid]));
+      });
+      // Apply grid/flex layout
+      if(node.type === 'grid'){
+        const p = node.props || {};
+        if(p.mode === 'flex'){
+          body.classList.add('grid-mode-flex');
+        } else {
+          const cols = parseInt(p.columns) || 3;
+          body.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+        }
+        if(p.gap) body.style.gap = p.gap + 'px';
+      }
+    }
+
+    el.appendChild(body);
+
+    // Delete button handler
+    hdr.querySelector('[data-action="delete"]').addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.execute(new DeleteCommand(node.uuid));
+    });
+
+    // Click to select — use mousedown to catch clicks on contenteditable too
+    el.addEventListener('mousedown', (e) => {
+      // Don't select when clicking delete button
+      if(e.target.closest('[data-action="delete"]')) return;
+      e.stopPropagation();
+      this.selectBlock(node.uuid);
+    });
+
+    return el;
+  },
+
+  selectedUuid: null,
+  selectBlock(uuid){
+    document.querySelectorAll('.canvas-block.selected').forEach(el => el.classList.remove('selected'));
+    const el = document.querySelector(`[data-uuid="${uuid}"]`);
+    if(el) el.classList.add('selected');
+    this.selectedUuid = uuid;
+    document.getElementById('settingsPanel').classList.add('open');
+    this.renderBlockSettings(uuid);
+  },
+
+  renderBlockSettings(uuid){
+    const header = document.getElementById('settingsHeader');
+    const body = document.getElementById('settingsBody');
+    const node = this.nodes[uuid];
+    if(!node) {
+      header.textContent = 'Настройки';
+      body.innerHTML = '<div style="color:#aaa;font-size:12px;padding:8px;text-align:center;">Выберите блок на странице</div>';
+      document.getElementById('settingsPanel').classList.remove('open');
+      return;
+    }
+
+    const p = node.props || {};
+    // Header
+    let hdrText = node.type.charAt(0).toUpperCase() + node.type.slice(1).replace('-',' ');
+    if(node.meta?.label && node.meta.label !== node.type) hdrText += ' — ' + node.meta.label;
+    if(p.htmlId) hdrText += ' <span class="tag tag-id">#'+p.htmlId+'</span>';
+    if(p.cssClass) hdrText += ' <span class="tag tag-class">.'+p.cssClass+'</span>';
+    header.innerHTML = hdrText;
+
+    let html = '';
+
+    // Block type badge
+    html += '<div class="block-meta"><strong>'+node.type+'</strong>';
+    if(node.uuid) html += ' <span style="color:#aaa;font-size:10px;">'+node.uuid.slice(0,8)+'</span>';
+    html += '</div>';
+
+    // Grid-specific settings
+    if(node.type === 'grid'){
+      const mode = p.mode || 'grid';
+      const cols = p.columns || 3;
+      const gap = p.gap || '16';
+      html += '<div class="section-title">Сетка</div>';
+      html += '<label>Режим</label>';
+      html += '<select id="set-grid-mode" style="margin-bottom:8px">';
+      html += '<option value="grid"'+(mode==='grid'?' selected':'')+'>Grid</option>';
+      html += '<option value="flex"'+(mode==='flex'?' selected':'')+'>Flex</option>';
+      html += '</select>';
+      html += '<label>Колонки</label>';
+      html += '<input id="set-grid-cols" type="range" min="1" max="6" value="'+cols+'">';
+      html += '<div class="range-val">'+cols+'</div>';
+      html += '<label>Отступ между</label>';
+      html += '<input id="set-grid-gap" type="range" min="0" max="48" value="'+gap+'">';
+      html += '<div class="range-val">'+gap+'px</div>';
+    }
+
+    // Standard settings for all blocks
+    html += '<div class="section-title">Отступы</div>';
+
+    // Padding
+    html += '<label>PADDING</label>';
+    html += '<div class="field-group">';
+    ['Top','Right','Bottom','Left'].forEach(side => {
+      const key = 'padding'+side;
+      const val = (p.spacing||{})[key] || '';
+      html += '<div class="field-item"><input id="std-'+key+'" value="'+val+'" placeholder="0"><div class="field-label">'+side+'</div></div>';
+    });
+    html += '</div>';
+
+    // Margin
+    html += '<label>MARGIN</label>';
+    html += '<div class="field-group">';
+    ['Top','Right','Bottom','Left'].forEach(side => {
+      const key = 'margin'+side;
+      const val = (p.spacing||{})[key] || '';
+      html += '<div class="field-item"><input id="std-'+key+'" value="'+val+'" placeholder="0"><div class="field-label">'+side+'</div></div>';
+    });
+    html += '</div>';
+
+    // CSS Class and ID
+    html += '<div class="section-title">Атрибуты</div>';
+    html += '<label>CSS КЛАСС</label>';
+    html += '<input id="std-cssClass" type="text" value="'+(p.cssClass||'')+'" placeholder="my-class" style="margin-bottom:8px">';
+    html += '<label>HTML ID</label>';
+    html += '<input id="std-htmlId" type="text" value="'+(p.htmlId||'')+'" placeholder="my-id" style="margin-bottom:8px">';
+
+    body.innerHTML = html;
+
+    // Bind grid controls
+    if(node.type === 'grid'){
+      const modeEl = document.getElementById('set-grid-mode');
+      const colsEl = document.getElementById('set-grid-cols');
+      const gapEl = document.getElementById('set-grid-gap');
+      if(modeEl) modeEl.addEventListener('change', () => this.updateGridProp(uuid, 'mode', modeEl.value));
+      if(colsEl) colsEl.addEventListener('input', () => {
+        colsEl.nextElementSibling.textContent = colsEl.value;
+        this.updateGridProp(uuid, 'columns', colsEl.value);
+      });
+      if(gapEl) gapEl.addEventListener('input', () => {
+        gapEl.nextElementSibling.textContent = gapEl.value + 'px';
+        this.updateGridProp(uuid, 'gap', gapEl.value);
+      });
+    }
+
+    // Bind standard settings
+    const stdFields = ['paddingTop','paddingRight','paddingBottom','paddingLeft',
+                       'marginTop','marginRight','marginBottom','marginLeft',
+                       'cssClass','htmlId'];
+    stdFields.forEach(field => {
+      const el = document.getElementById('std-'+field);
+      if(!el) return;
+      el.addEventListener('change', () => {
+        if(!node.props) node.props = {};
+        if(!node.props.spacing && (field.startsWith('padding') || field.startsWith('margin'))){
+          node.props.spacing = {};
+        }
+        if(field === 'cssClass' || field === 'htmlId'){
+          node.props[field] = el.value;
+        } else {
+          node.props.spacing[field] = el.value;
+        }
+        this.isDirty = true;
+        this.render();
+        this.selectBlock(uuid);
+      });
+    });
+  },
+
+  updateGridProp(uuid, key, val){
+    const node = this.nodes[uuid];
+    if(!node) return;
+    if(!node.props) node.props = {};
+    if(key === 'columns') val = parseInt(val);
+    if(key === 'gap') val = String(val);
+    this.execute(new UpdateCommand(uuid, { [key]: val }));
+    // Re-select after render
+    this.selectBlock(uuid);
+  },
+
+  // === DnD ===
+  bindEvents(){
+    const frame = document.getElementById('canvasFrame');
+
+    // Palette dragstart
+    document.querySelectorAll('.palette-item[draggable]').forEach(item => {
+      item.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', 'create:' + item.dataset.type);
+        e.dataTransfer.effectAllowed = 'copy';
+        editor._dragData = 'create:' + item.dataset.type;
+      });
+    });
+
+    // Canvas block dragstart (delegated via header)
+    frame.addEventListener('dragstart', (e) => {
+      const hdr = e.target.closest('.block-header');
+      if(!hdr) return;
+      const block = hdr.closest('.canvas-block');
+      if(!block) return;
+      const uuid = block.dataset.uuid;
+      if(!uuid || !this.nodes[uuid]) return;
+      e.dataTransfer.setData('text/plain', 'move:' + uuid);
+      e.dataTransfer.effectAllowed = 'move';
+      editor._dragData = 'move:' + uuid;
+      editor._dragEl = block;
+      block.classList.add('drag-origin');
+    });
+
+    // Dragover
+    frame.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = editor._dragData?.startsWith('create:') ? 'copy' : 'move';
+      this.handleDragOver(e);
+    });
+
+    // Drop
+    frame.addEventListener('drop', (e) => {
+      e.preventDefault();
+      this.handleDrop(e);
+    });
+
+    // Dragend
+    frame.addEventListener('dragend', () => {
+      this.clearHover();
+      editor._dragData = null;
+      if(editor._dragEl) { editor._dragEl.classList.remove('drag-origin'); editor._dragEl = null; }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); }
+      if((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); this.save(); }
+    });
+  },
+
+  handleDragOver(e){
+    const block = e.target.closest('.canvas-block');
+    this.clearHover();
+
+    const data = editor._dragData || '';
+    if(!data) return;
+
+    if(!block){
+      // Over empty canvas area
+      return;
+    }
+
+    const uuid = block.dataset.uuid;
+    const node = this.nodes[uuid];
+    if(!node) return;
+
+    const rect = block.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const h = rect.height;
+    const th = Math.min(h * 0.25, 30);
+
+    const [action, typeOrUuid] = data.split(':');
+    const srcNode = action === 'move' && typeOrUuid ? this.nodes[typeOrUuid] : null;
+    const isSection = (action === 'move' && srcNode?.type === 'section') || (action === 'create' && typeOrUuid === 'section');
+
+    let pos;
+    if(isSection) {
+      pos = y < h / 2 ? 'before' : 'after';
+    } else if(y < th) {
+      pos = 'before';
+    } else if(y > h - th) {
+      pos = 'after';
+    } else if(this.containerTypes.includes(node.type)) {
+      pos = 'inside';
+    } else {
+      pos = y < h / 2 ? 'before' : 'after';
+    }
+
+    // Store hover target
+    this._hoverTarget = { uuid, position: pos };
+
+    // Check validity
+    const valid = this.canDrop(data, node, pos);
+    if(pos === 'inside') block.classList.add(valid ? 'drag-inside' : 'drag-invalid');
+    else if(pos === 'before') block.classList.add(valid ? 'drag-before' : 'drag-invalid');
+    else if(pos === 'after') block.classList.add(valid ? 'drag-after' : 'drag-invalid');
+  },
+
+  canDrop(data, targetNode, pos){
+    if(!data || !targetNode) return false;
+    const [action, typeOrUuid] = data.split(':');
+    if(action === 'create'){
+      const type = typeOrUuid;
+      if(type === 'section') return pos !== 'inside';
+      if(pos === 'inside') return this.containerTypes.includes(targetNode.type);
+      return targetNode.parent !== null;
+    }
+    if(action === 'move'){
+      const srcUuid = typeOrUuid;
+      if(srcUuid === targetNode.uuid) return false;
+      const src = this.nodes[srcUuid];
+      if(!src) return false;
+      if(this.isDescendant(targetNode.uuid, srcUuid)) return false;
+      if(src.type === 'section') return pos !== 'inside';
+      if(pos === 'inside') return this.containerTypes.includes(targetNode.type);
+      return true;
+    }
+    return false;
+  },
+
+  isDescendant(ancestor, child){
+    const n = this.nodes[child];
+    if(!n) return false;
+    if(n.parent === ancestor) return true;
+    if(n.parent) return this.isDescendant(ancestor, n.parent);
+    return false;
+  },
+
+  handleDrop(e){
+    const data = editor._dragData || e.dataTransfer.getData('text/plain') || '';
+    if(!data) return;
+
+    const [action, typeOrUuid] = data.split(':');
+
+    // No target → create section at root
+    if(!this._hoverTarget){
+      if(action === 'create') this.execute(new InsertCommand(typeOrUuid, null, -1));
+      this.clearHover();
+      return;
+    }
+
+    const targetUuid = this._hoverTarget.uuid;
+    const pos = this._hoverTarget.position;
+    const targetNode = this.nodes[targetUuid];
+    if(!targetNode) { this.clearHover(); return; }
+    if(!this.canDrop(data, targetNode, pos)) { this.clearHover(); return; }
+
+    if(action === 'create'){
+      if(pos === 'inside'){
+        this.execute(new InsertCommand(typeOrUuid, targetUuid, -1));
+      } else {
+        const parentId = targetNode.parent;
+        if(parentId && this.nodes[parentId]){
+          const idx = this.nodes[parentId].children.indexOf(targetUuid);
+          const at = pos === 'before' ? idx : idx + 1;
+          this.execute(new InsertCommand(typeOrUuid, parentId, at));
+        } else {
+          this.execute(new InsertCommand(typeOrUuid, null, -1));
+        }
+      }
+    } else if(action === 'move'){
+      const srcUuid = typeOrUuid;
+      if(srcUuid === targetUuid) { this.clearHover(); return; }
+
+      if(pos === 'inside'){
+        if(this.containerTypes.includes(targetNode.type)){
+          this.execute(new MoveCommand(srcUuid, targetUuid, -1));
+        }
+      } else {
+        const parentId = targetNode.parent;
+        if(!parentId){
+          // Root-level reorder
+          const roots = Object.keys(this.nodes).filter(id => this.nodes[id] && !this.nodes[id].parent);
+          const si = roots.indexOf(srcUuid);
+          const ti = roots.indexOf(targetUuid);
+          if(si === -1 || ti === -1) { this.clearHover(); return; }
+          roots.splice(si, 1);
+          const nti = roots.indexOf(targetUuid);
+          if(nti === -1) { this.clearHover(); return; }
+          roots.splice(pos === 'before' ? nti : nti+1, 0, srcUuid);
+          this.execute(new ReorderCommand(roots));
+        } else if(this.nodes[parentId]){
+          const idx = this.nodes[parentId].children.indexOf(targetUuid);
+          const at = pos === 'before' ? idx : idx + 1;
+          this.execute(new MoveCommand(srcUuid, parentId, at));
+        }
+      }
+    }
+    this.clearHover();
+  },
+
+  clearHover(){
+    document.querySelectorAll('.canvas-block.drag-before,.canvas-block.drag-after,.canvas-block.drag-inside,.canvas-block.drag-invalid')
+      .forEach(el => el.classList.remove('drag-before','drag-after','drag-inside','drag-invalid'));
+    this._hoverTarget = null;
+  }
+};
+
+// === Boot ===
+document.addEventListener('DOMContentLoaded', () => editor.init());
+</script>
+</body>
+</html>

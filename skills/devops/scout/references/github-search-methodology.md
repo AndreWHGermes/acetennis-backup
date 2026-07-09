@@ -110,7 +110,9 @@ curl -s "https://api.github.com/search/repositories?q=hermes+agent+created:>$(da
 
 Для ежедневного мониторинга AI-агент экосистемы (режим А скаута) используй **4 параллельных запроса** + 1 date-filtered:
 
-**💡 Есть готовый скрипт для batch-режима:** `references/github-batch-search.py` — копируй его целиком в `execute_code()`. Он сам достаёт GH_TOKEN из config.yaml, обрабатывает rate limiting и выдаёт структурированный результат.
+**💡 Есть два скрипта для batch-режима:**
+- `references/github-batch-search.py` — копируй целиком в `execute_code()`. Использует curl с shell env vars для GH_TOKEN. Самый быстрый (~5с).
+- `scripts/gh-batch-search.py` — standalone Python-скрипт через urllib.request. Запускай как `python3 path/to/script.py` через terminal(). Надёжнее при проблемах с экранированием shell в execute_code(). Медленнее (~15с).
 
 ```bash
 # 1. Hermes ecosystem — новые инструменты, форки, расширения

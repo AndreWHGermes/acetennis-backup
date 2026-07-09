@@ -1,0 +1,190 @@
+/* === AI Page Builder — Base Styles === */
+
+:root {
+    --color-bg: #f5f5f5;
+    --color-surface: #ffffff;
+    --color-primary: #1d3454;
+    --color-primary-light: #2a4a7a;
+    --color-accent: #4f8cff;
+    --color-text: #333333;
+    --color-text-light: #888888;
+    --color-border: #e0e0e0;
+    --color-danger: #e74c3c;
+    --color-success: #27ae60;
+    --radius: 6px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: var(--font);
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.5;
+}
+
+a { color: var(--color-accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* === Buttons === */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+}
+
+.btn:hover {
+    background: #f0f0f0;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+.btn-primary:hover {
+    background: var(--color-primary-light);
+}
+
+.btn-danger {
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+}
+
+.btn-danger:hover {
+    background: var(--color-danger);
+    color: white;
+}
+
+.btn-sm {
+    padding: 4px 10px;
+    font-size: 13px;
+}
+
+/* === Admin === */
+
+.admin-header {
+    background: var(--color-primary);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-header h1 { font-size: 20px; font-weight: 600; }
+.admin-header a { color: rgba(255,255,255,0.8); }
+
+.admin-main {
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+.admin-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.page-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.page-item {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.page-info h3 { font-size: 16px; margin-bottom: 4px; }
+.page-slug { color: var(--color-text-light); font-size: 13px; }
+.page-date { color: var(--color-text-light); font-size: 12px; margin-left: 12px; }
+.page-actions { display: flex; gap: 6px; }
+
+/* === Public Page Render === */
+
+.section {
+    width: 100%;
+    padding: 60px 20px;
+}
+
+.container {
+    max-width: 1170px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.grid {
+    width: 100%;
+}
+
+.card {
+    border-radius: 8px;
+    padding: 24px;
+}
+
+.columns {
+    width: 100%;
+}
+
+.column {
+    min-width: 0;
+}
+
+/* === Editor (will be enhanced by editor.css) === */
+
+.editor-toolbar {
+    background: var(--color-primary);
+    color: white;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    height: 48px;
+}
+
+.editor-toolbar button,
+.editor-toolbar a {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.editor-toolbar button:hover,
+.editor-toolbar a:hover {
+    background: rgba(255,255,255,0.2);
+    text-decoration: none;
+}

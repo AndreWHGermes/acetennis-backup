@@ -94,6 +94,9 @@ docker ps 2>&1 | head -3
 
 Call `session_search()` with the ISO date string (`2026-07-03` format) — cron session titles contain the date in `Jul 03` format which FTS5 indexes well. Search also by relevant topics if date search returns few results.
 
+**Primary: Query state.db directly with the topic-grouping classifier**
+The most complete picture comes from `references/cost-query-patterns.md` — the `classify()` function that handles BOTH named sessions AND untitled subagent sessions (via time-window proximity). This yields a categorized view by project theme with token counts, API calls, and model mix. Use this as PRIMARY; `session_search()` and `.usage.json` are secondary context.
+
 **Fallback: Skill usage data as activity signal**
 When `session_search()` returns little or nothing, read `/opt/data/skills/.usage.json` — it contains `last_used_at` timestamps per skill. Filter for entries where `last_used_at` falls within yesterday's range. This provides a reliable secondary signal of what was worked on, especially for user-created skills patched during the day (cms-dev-rules, custom-visual-editor, design-quality-protocol, etc.).
 

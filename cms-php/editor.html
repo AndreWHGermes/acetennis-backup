@@ -1,340 +1,1808 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Редактор — CMS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/output/js/grapes.min.css">
-<style>
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0F172A;--surface:#1E293B;--surface2:#334155;--border:#334155;--text:#F1F5F9;--text2:#94A3B8;--text3:#64748B;--purple:#7C3AED;--purple2:#A855F7;--green:#10B981}
-body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow:hidden;background:var(--bg);color:var(--text)}
-.editor-header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:var(--surface);border-bottom:1px solid var(--border);gap:12px;flex-wrap:wrap;z-index:10;position:relative}
-.editor-header h2{font-size:15px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
-.editor-header h2 span{color:var(--purple2)}
-.editor-header select{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;min-width:240px;outline:none;transition:all 0.2s}
-.editor-header select:focus{border-color:var(--purple);box-shadow:0 0 0 2px rgba(124,58,237,0.2)}
-.btn{padding:7px 16px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:all 0.2s;font-family:'Inter',sans-serif}
-.btn-save{background:var(--purple);color:#fff}
-.btn-save:hover{background:var(--purple2);box-shadow:0 0 12px rgba(124,58,237,0.3);transform:translateY(-1px)}
-.btn-preview{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
-.btn-preview:hover{background:var(--border);color:var(--text)}
-.btn-back{background:transparent;color:var(--text2);border:1px solid var(--border)!important}
-.btn-back:hover{color:var(--text);border-color:var(--text3)!important}
-.btn-html{background:#F59E0B;color:#1a1a1a}
-.btn-html:hover{background:#D97706;transform:translateY(-1px)}
-.header-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.header-right{display:flex;align-items:center;gap:8px}
-.status-text{font-size:12px;padding:4px 12px;border-radius:6px;background:rgba(255,255,255,0.06);color:var(--text2)}
-#gjs{height:calc(100vh - 52px)}
-#toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;color:#fff;font-size:13px;font-weight:500;z-index:99999;transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);opacity:0;transform:translateY(20px) scale(0.9);box-shadow:0 8px 32px rgba(0,0,0,0.5)}
-#toast.show{opacity:1;transform:translateY(0) scale(1)}
-#toast.success{background:linear-gradient(135deg,#10B981,#059669)}
-#toast.error{background:linear-gradient(135deg,#EF4444,#DC2626)}
-.html-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:100000;align-items:center;justify-content:center}
-.html-modal.active{display:flex}
-.html-modal-content{background:var(--surface);border-radius:14px;width:800px;max-width:92vw;max-height:85vh;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.4);display:flex;flex-direction:column;border:1px solid var(--border);animation:slideUp 0.2s ease}
-@keyframes slideUp{from{opacity:0;transform:translateY(16px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-.html-modal-content h3{font-size:15px;padding:16px 20px;color:var(--text);border-bottom:1px solid var(--border)}
-.html-modal-content textarea{flex:1;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:13px;border:none;outline:none;resize:none;min-height:300px;tab-size:2;line-height:1.5;background:var(--bg);color:var(--text)}
-.html-modal-actions{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--border)}
-/* GrapesJS overrides for dark theme */
-.gjs-canvas{background:var(--bg)!important}
-.gjs-frame{background:var(--bg)!important}
-.gjs-frame *{color-scheme:dark}
-.gjs-pn-panel{background:var(--surface)!important;border-color:var(--border)!important}
-.gjs-pn-btn{color:var(--text2)!important;border-color:var(--border)!important}
-.gjs-pn-btn:hover{color:var(--text)!important;background:var(--surface2)!important}
-.gjs-blocks-c{background:var(--surface)!important}
-.gjs-block{background:var(--bg)!important;border-color:var(--border)!important;color:var(--text)!important}
-.gjs-block:hover{border-color:var(--purple)!important}
-.gjs-block-label{color:var(--text2)!important}
-.gjs-category-title{background:var(--bg)!important;color:var(--text)!important;border-color:var(--border)!important}
-.gjs-sm-sector{background:var(--surface)!important;border-color:var(--border)!important}
-.gjs-sm-title{background:var(--bg)!important;color:var(--text)!important}
-.gjs-sm-label{color:var(--text2)!important}
-.gjs-field{background:var(--bg)!important;border-color:var(--border)!important;color:var(--text)!important}
-.gjs-field-input{color:var(--text)!important}
-.gjs-select option{background:var(--surface)!important;color:var(--text)!important}
-.gjs-layer-item{color:var(--text2)!important;border-color:var(--border)!important}
-.gjs-layer-name{color:var(--text)!important}
-.gjs-trait-manager{background:var(--surface)!important}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Page Builder — Editor</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <style>
+    /* === Editor Layout === */
+    .editor-wrapper {
+        display: flex;
+        height: 100vh;
+        padding-top: 48px;
+        overflow: hidden;
+    }
+
+    .editor-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 16px;
+        background: #1a1a2e;
+        color: white;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 48px;
+        z-index: 1000;
+    }
+
+    .editor-toolbar .brand { font-weight: 700; font-size: 15px; margin-right: 16px; }
+    .editor-toolbar .sep { width: 1px; height: 24px; background: rgba(255,255,255,0.2); margin: 0 8px; }
+    .editor-toolbar button, .editor-toolbar a {
+        background: rgba(255,255,255,0.08);
+        border: none;
+        color: rgba(255,255,255,0.85);
+        padding: 5px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: background 0.15s;
+        text-decoration: none;
+        font-family: inherit;
+    }
+    .editor-toolbar button:hover, .editor-toolbar a:hover {
+        background: rgba(255,255,255,0.18);
+        text-decoration: none;
+    }
+    .editor-toolbar button.active {
+        background: rgba(79,140,255,0.3);
+        color: #4f8cff;
+    }
+    .editor-toolbar button:disabled {
+        opacity: 0.3;
+        cursor: default;
+    }
+    .editor-toolbar .spacer { flex: 1; }
+    .editor-toolbar .res-mode { font-size: 11px; padding: 4px 8px; }
+
+    /* === Sidebar (Block Panel) === */
+    .block-panel {
+        width: 220px;
+        min-width: 220px;
+        background: #1e1e32;
+        color: rgba(255,255,255,0.8);
+        overflow-y: auto;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .block-panel h3 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(255,255,255,0.4);
+        margin: 12px 0 6px 0;
+    }
+
+    .block-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 4px;
+        cursor: grab;
+        transition: background 0.15s;
+        font-size: 13px;
+        user-select: none;
+    }
+
+    .block-item:hover { background: rgba(255,255,255,0.08); }
+    .block-item:active { cursor: grabbing; }
+    .block-item .icon {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.1);
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    /* === Canvas === */
+    .canvas-wrapper {
+        flex: 1;
+        background: #e8e8e8;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .canvas-wrapper.res-mobile .canvas-frame { max-width: 375px; margin: 0 auto; }
+    .canvas-wrapper.res-tablet .canvas-frame { max-width: 768px; margin: 0 auto; }
+    .canvas-wrapper.res-desktop .canvas-frame { max-width: 100%; }
+
+    .canvas-frame {
+        background: white;
+        min-height: 100%;
+        padding: 20px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        position: relative;
+    }
+
+    /* === Property Panel === */
+    .property-panel {
+        width: 280px;
+        min-width: 280px;
+        background: #1e1e32;
+        color: rgba(255,255,255,0.8);
+        overflow-y: auto;
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    .property-panel h3 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(255,255,255,0.4);
+        margin: 0 0 12px 0;
+    }
+
+    .prop-group {
+        margin-bottom: 16px;
+    }
+
+    .prop-group h4 {
+        font-size: 12px;
+        color: rgba(255,255,255,0.5);
+        margin-bottom: 6px;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .prop-group h4:hover { color: rgba(255,255,255,0.8); }
+
+    .prop-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .prop-row label {
+        width: 70px;
+        font-size: 12px;
+        color: rgba(255,255,255,0.6);
+        flex-shrink: 0;
+    }
+
+    .prop-row input,
+    .prop-row select,
+    .prop-row textarea {
+        flex: 1;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: white;
+        padding: 5px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-family: inherit;
+        outline: none;
+    }
+
+    .prop-row input:focus,
+    .prop-row select:focus,
+    .prop-row textarea:focus {
+        border-color: rgba(79,140,255,0.5);
+    }
+
+    .prop-row textarea {
+        min-height: 60px;
+        resize: vertical;
+    }
+
+    .prop-row select option {
+        background: #1e1e32;
+        color: white;
+    }
+
+    .no-selection {
+        color: rgba(255,255,255,0.3);
+        text-align: center;
+        padding: 40px 0;
+        font-size: 14px;
+    }
+
+    /* === Canvas Blocks === */
+    .canvas-block {
+        position: relative;
+        min-height: 20px;
+        padding: 4px 0;
+        outline: 2px solid transparent;
+        outline-offset: -2px;
+        transition: outline-color 0.15s;
+    }
+
+    .canvas-block.block-heading,
+    .canvas-block.block-text,
+    .canvas-block.block-button,
+    .canvas-block.block-spacer,
+    .canvas-block.block-divider {
+        padding: 8px 4px;
+        min-height: 36px;
+    }
+
+    .canvas-block.block-card,
+    .canvas-block.block-container {
+        padding: 12px 8px;
+        min-height: 40px;
+    }
+
+    .canvas-block.block-section {
+        padding: 16px 8px;
+    }
+
+    .canvas-block.block-grid,
+    .canvas-block.block-columns {
+        padding: 8px;
+        min-height: 60px;
+    }
+
+    .canvas-block:hover { outline-color: rgba(79,140,255,0.3); }
+    .canvas-block.selected { outline-color: #4f8cff !important; }
+    .canvas-block.drag-over { outline-color: #27ae60 !important; }
+    .canvas-block.drag-over.drag-before { border-top: 3px solid #27ae60; }
+    .canvas-block.drag-over.drag-after { border-bottom: 3px solid #27ae60; }
+
+    .canvas-block .grip-handle {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #1d3454;
+        color: white;
+        border-radius: 0 0 4px 0;
+        cursor: grab;
+        font-size: 12px;
+        z-index: 20;
+        opacity: 0.4;
+        line-height: 1;
+        transition: opacity 0.15s;
+    }
+
+    .canvas-block:hover > .grip-handle { opacity: 0.85; }
+    .canvas-block .grip-handle:hover { background: #2a4a7a; opacity: 1; }
+    .canvas-block .grip-handle:active { cursor: grabbing; }
+
+    /* === Drag indicators === */
+    .drag-ghost {
+        opacity: 0.5;
+        outline: 2px dashed #4f8cff !important;
+    }
+
+    .canvas-block.drag-hover-inside {
+        outline: 3px solid #27ae60 !important;
+        background: rgba(39,174,96,0.05) !important;
+    }
+
+    .canvas-block.drag-hover-before {
+        border-top: 4px solid #27ae60 !important;
+        box-shadow: 0 -4px 0 #27ae60;
+    }
+
+    .canvas-block.drag-hover-after {
+        border-bottom: 4px solid #27ae60 !important;
+        box-shadow: 0 4px 0 #27ae60;
+    }
+
+    .canvas-block.drag-hover-invalid {
+        outline: 3px solid #e74c3c !important;
+    }
+
+    .canvas-block .block-label {
+        position: absolute;
+        top: -20px;
+        left: 0;
+        background: #4f8cff;
+        color: white;
+        font-size: 10px;
+        padding: 1px 6px;
+        border-radius: 3px;
+        opacity: 0;
+        transition: opacity 0.15s;
+        pointer-events: none;
+        white-space: nowrap;
+    }
+
+    .canvas-block:hover > .block-label { opacity: 0.7; }
+    .canvas-block.selected > .block-label { opacity: 1; }
+
+    .canvas-block.container-block > .content-editable {
+        outline: none;
+        min-height: 20px;
+    }
+
+    /* === Navigator === */
+    .navigator {
+        position: fixed;
+        bottom: 16px;
+        left: 16px;
+        width: 260px;
+        max-height: 300px;
+        background: #1e1e32;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        color: white;
+        padding: 12px;
+        overflow-y: auto;
+        z-index: 999;
+        display: none;
+        font-size: 13px;
+    }
+
+    .navigator.visible { display: block; }
+
+    .navigator h4 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(255,255,255,0.4);
+        margin-bottom: 8px;
+    }
+
+    .nav-item {
+        padding: 4px 8px;
+        border-radius: 3px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.15s;
+    }
+
+    .nav-item:hover { background: rgba(255,255,255,0.08); }
+    .nav-item.selected { background: rgba(79,140,255,0.2); color: #4f8cff; }
+    .nav-item .nav-icon { width: 16px; text-align: center; font-size: 11px; opacity: 0.6; }
+    .nav-item .children-indent { margin-left: 20px; }
+
+    /* === Context Menu === */
+    .context-menu {
+        position: fixed;
+        background: #1e1e32;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        padding: 4px 0;
+        z-index: 2000;
+        min-width: 160px;
+        display: none;
+    }
+
+    .context-menu.visible { display: block; }
+
+    .context-menu .ctx-item {
+        padding: 8px 16px;
+        cursor: pointer;
+        color: rgba(255,255,255,0.8);
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.15s;
+    }
+
+    .context-menu .ctx-item:hover { background: rgba(255,255,255,0.08); }
+    .context-menu .ctx-item.danger { color: #e74c3c; }
+    .context-menu .ctx-sep { height: 1px; background: rgba(255,255,255,0.1); margin: 4px 0; }
+
+    /* === Toast === */
+    .toast {
+        position: fixed;
+        bottom: 60px;
+        right: 20px;
+        background: #333;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-size: 13px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        opacity: 0;
+        transition: opacity 0.3s;
+        z-index: 3000;
+    }
+    .toast.visible { opacity: 1; }
+
+    /* === Loading === */
+    .editor-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        font-size: 18px;
+        color: #999;
+    }
+    </style>
 </head>
 <body>
-<div class="editor-header">
-  <div class="header-left">
-    <h2>✏️ <span>CMS</span> — Редактор</h2>
-    <select id="sectionSelect"><option value="">— Выберите секцию —</option></select>
-    <span id="statusText" class="status-text">Загрузка...</span>
-  </div>
-  <div class="header-right">
-    <button class="btn btn-html" onclick="openHtmlEditor()">&lt;/&gt; HTML</button>
-    <button class="btn btn-preview" onclick="preview()">👁 Предпросмотр</button>
-    <button class="btn btn-save" onclick="save()">💾 Сохранить</button>
-    <a class="btn btn-back" href="/">← Назад</a>
-  </div>
-</div>
-<div id="gjs"></div>
-<div id="toast"></div>
-<div id="htmlModal" class="html-modal">
-  <div class="html-modal-content">
-    <h3>&lt;/&gt; Редактор HTML</h3>
-    <textarea id="htmlEditor" spellcheck="false"></textarea>
-    <div class="html-modal-actions">
-      <button class="btn" onclick="closeHtmlEditor()" style="background:var(--surface2);color:var(--text);border:1px solid var(--border)">Отмена</button>
-      <button class="btn btn-save" onclick="applyHtml()">Применить</button>
+    <div id="editor-loading" class="editor-loading">Загрузка редактора...</div>
+    <div id="editor-root" style="display:none;">
+        <!-- Toolbar -->
+        <div class="editor-toolbar">
+            <span class="brand">📄 Builder</span>
+            <span class="page-title" id="page-title">—</span>
+            <div class="sep"></div>
+            <button id="btn-undo" disabled onclick="editor.undo()" title="Undo (Ctrl+Z)">↩</button>
+            <button id="btn-redo" disabled onclick="editor.redo()" title="Redo (Ctrl+Shift+Z)">↪</button>
+            <div class="sep"></div>
+            <button id="btn-save" onclick="editor.save()">💾 Save</button>
+            <button id="btn-preview" onclick="editor.preview()">👁 Preview</button>
+            <div class="sep"></div>
+            <button class="res-mode active" data-mode="desktop" onclick="editor.setResponsive('desktop')">🖥</button>
+            <button class="res-mode" data-mode="tablet" onclick="editor.setResponsive('tablet')">📱</button>
+            <button class="res-mode" data-mode="mobile" onclick="editor.setResponsive('mobile')">📲</button>
+            <div class="sep"></div>
+            <button id="btn-nav" onclick="editor.toggleNavigator()">≡ Nav</button>
+            <div class="spacer"></div>
+            <button onclick="editor.build()">■ Build</button>
+            <a href="../admin.html" style="opacity:0.6;">← Admin</a>
+        </div>
+
+        <!-- Editor Body -->
+        <div class="editor-wrapper">
+            <!-- Block Panel -->
+            <div class="block-panel" id="block-panel">
+                <h3>Базовые</h3>
+                <div class="block-item" data-type="heading" draggable="true"><span class="icon">H</span> Heading</div>
+                <div class="block-item" data-type="text" draggable="true"><span class="icon">T</span> Text</div>
+                <div class="block-item" data-type="button" draggable="true"><span class="icon">🔘</span> Button</div>
+                <div class="block-item" data-type="image" draggable="true"><span class="icon">🖼</span> Image</div>
+                <div class="block-item" data-type="divider" draggable="true"><span class="icon">—</span> Divider</div>
+                <div class="block-item" data-type="spacer" draggable="true"><span class="icon">⬚</span> Spacer</div>
+                <h3>Структурные</h3>
+                <div class="block-item" data-type="section" draggable="true"><span class="icon">▣</span> Section</div>
+                <div class="block-item" data-type="container" draggable="true"><span class="icon">▢</span> Container</div>
+                <div class="block-item" data-type="grid" draggable="true"><span class="icon">⊞</span> Grid</div>
+                <div class="block-item" data-type="card" draggable="true"><span class="icon">▨</span> Card</div>
+                <div class="block-item" data-type="columns" draggable="true"><span class="icon">⊟</span> Columns</div>
+            </div>
+
+            <!-- Canvas -->
+            <div class="canvas-wrapper res-desktop" id="canvas-wrapper">
+                <div class="canvas-frame" id="canvas-frame"></div>
+            </div>
+
+            <!-- Property Panel -->
+            <div class="property-panel" id="property-panel">
+                <div class="no-selection" id="no-selection">Выберите блок на странице</div>
+                <div id="property-form" style="display:none;">
+                    <h3><span id="prop-title">Block</span> <span id="prop-uuid" style="font-size:10px;opacity:0.4;"></span></h3>
+                    <div id="prop-fields"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigator -->
+        <div class="navigator" id="navigator"><h4>Navigator</h4><div id="nav-tree"></div></div>
+
+        <!-- Context Menu -->
+        <div class="context-menu" id="context-menu"></div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
     </div>
-  </div>
-</div>
-<script src="/output/js/grapesjs.min.js"></script>
-<script>
-var editor=null,sections=[],currentId=null;
-function t(m,x){var e=document.getElementById('toast');e.textContent=m;e.className='show '+(x||'success');setTimeout(function(){e.classList.remove('show')},3000)}
-async function loadSects(){try{var r=await fetch('/api/sections.php');sections=await r.json();var s=document.getElementById('sectionSelect');s.innerHTML='<option value="">— Выберите секцию —</option>';sections.forEach(function(x){var o=document.createElement('option');o.value=x.id;o.textContent=(x.title||x.id)+' ('+((x.html||'').length)+' симв.)';s.appendChild(o)});document.getElementById('statusText').textContent='✅ '+sections.length+' секций';var p=new URLSearchParams(window.location.search),sid=p.get('section');if(sid){s.value=sid;loadSection(sid)}}catch(e){document.getElementById('statusText').textContent='❌ Ошибка'}}
 
-function registerComponentTypes(ed) {
-  var dc = ed.DomComponents;
+    <script>
+    // ============================================================
+    // AI Page Builder — Editor Core (vanilla JS SPA)
+    // ============================================================
 
-  dc.addType('gjs-list', {
-    isComponent: function(el) {
-      if (el && (el.tagName === 'UL' || el.tagName === 'OL')) {
-        return { type: 'gjs-list' };
-      }
-    },
-    model: {
-      init: function() {
-        var tag = this.get('tagName');
-        this.set('name', tag === 'OL' ? 'Нумерованный' : 'Маркированный');
-        this.set('draggable', true);
-        this.set('droppable', true);
-      }
-    }
-  });
+    const editor = {
+        // === State ===
+        pageSlug: 'index',
+        document: null,
+        nodes: {},        // uuid → Node
+        selectedUuid: null,
+        history: [],
+        historyCursor: -1,
+        maxHistory: 100,
+        isDirty: false,
+        autoSaveTimer: null,
+        navVisible: false,
+        responsive: 'desktop',
+        clipboard: null,
 
-  dc.addType('gjs-list-item', {
-    isComponent: function(el) {
-      if (el && el.tagName === 'LI') {
-        return { type: 'gjs-list-item' };
-      }
-    },
-    model: {
-      init: function() {
-        this.set('name', 'Элемент');
-        this.set('draggable', true);
-        this.set('droppable', false);
-      }
-    }
-  });
+        // === Init ===
+        async init() {
+            // Get page slug from URL
+            const params = new URLSearchParams(window.location.search);
+            this.pageSlug = params.get('page') || 'index';
 
-  var calloutClasses = ['callout-blue', 'callout-green', 'callout-orange', 'callout-gray', 'callout-red'];
-  dc.addType('gjs-callout', {
-    isComponent: function(el) {
-      if (el && el.classList) {
-        for (var i = 0; i < calloutClasses.length; i++) {
-          if (el.classList.contains(calloutClasses[i])) {
-            return { type: 'gjs-callout' };
-          }
+            document.getElementById('editor-loading').style.display = 'none';
+            document.getElementById('editor-root').style.display = 'block';
+
+            document.getElementById('page-title').textContent = this.pageSlug;
+
+            await this.loadPage();
+            this.bindEvents();
+            this.render();
+        },
+
+        // === API ===
+        async apiFetch(endpoint, options = {}) {
+            const resp = await fetch(endpoint, {
+                headers: { 'Content-Type': 'application/json', ...options.headers },
+                ...options
+            });
+            return resp.json();
+        },
+
+        async loadPage() {
+            const resp = await this.apiFetch(`/api/page/get/${this.pageSlug}`);
+            if (!resp.success) {
+                // Create if not exists
+                const create = await this.apiFetch('/api/page/create', {
+                    method: 'POST',
+                    body: JSON.stringify({ slug: this.pageSlug, title: this.pageSlug })
+                });
+                if (create.success) {
+                    this.document = create.data;
+                } else {
+                    alert('Failed to create page');
+                    return;
+                }
+            } else {
+                this.document = resp.data;
+            }
+
+            // Build node index
+            this.nodes = {};
+            (this.document.nodes || []).forEach(n => this.nodes[n.uuid] = n);
+        },
+
+        async save() {
+            const doc = this.serialize();
+            const resp = await this.apiFetch('/api/page/save', {
+                method: 'POST',
+                body: JSON.stringify(doc)
+            });
+            if (resp.success) {
+                this.isDirty = false;
+                this.showToast('Saved ✓');
+            } else {
+                this.showToast('Error: ' + resp.error);
+            }
+            return resp;
+        },
+
+        serialize() {
+            return {
+                id: this.document.id,
+                title: this.document.title,
+                slug: this.document.slug,
+                seo: this.document.seo || {},
+                nodes: Object.values(this.nodes).map(n => this.nodeToObj(n))
+            };
+        },
+
+        nodeToObj(n) {
+            return {
+                uuid: n.uuid,
+                type: n.type,
+                parent: n.parent || null,
+                children: n.children || [],
+                props: n.props || {},
+                htmlId: n.htmlId || '',
+                preset: n.preset || null,
+                meta: n.meta || {}
+            };
+        },
+
+        // === Commands (local undo/redo) ===
+        execute(command) {
+            command.execute(this.nodes);
+            if (this.historyCursor < this.history.length - 1) {
+                this.history = this.history.slice(0, this.historyCursor + 1);
+            }
+            this.history.push(command);
+            this.historyCursor = this.history.length - 1;
+            if (this.history.length > this.maxHistory) {
+                this.history.shift();
+                this.historyCursor--;
+            }
+            this.isDirty = true;
+            this.render();
+            this.updateUndoButtons();
+        },
+
+        undo() {
+            if (this.historyCursor < 0) return;
+            const cmd = this.history[this.historyCursor];
+            cmd.rollback(this.nodes);
+            this.historyCursor--;
+            this.isDirty = true;
+            this.render();
+            this.updateUndoButtons();
+        },
+
+        redo() {
+            if (this.historyCursor >= this.history.length - 1) return;
+            this.historyCursor++;
+            const cmd = this.history[this.historyCursor];
+            cmd.execute(this.nodes);
+            this.isDirty = true;
+            this.render();
+            this.updateUndoButtons();
+        },
+
+        updateUndoButtons() {
+            document.getElementById('btn-undo').disabled = this.historyCursor < 0;
+            document.getElementById('btn-redo').disabled = this.historyCursor >= this.history.length - 1;
+        },
+
+        // === Commands ===
+        cmdInsert(type, parentId, position) {
+            return new InsertCommand(type, parentId, position);
+        },
+
+        cmdDelete(uuid) {
+            return new DeleteCommand(uuid);
+        },
+
+        cmdMove(uuid, newParentId, position) {
+            return new MoveCommand(uuid, newParentId, position);
+        },
+
+        cmdUpdate(uuid, props) {
+            return new UpdateCommand(uuid, props);
+        },
+
+        cmdDuplicate(uuid) {
+            return new DuplicateCommand(uuid);
+        },
+
+        // === Block Operations ===
+        addBlock(type, parentId, position) {
+            const cmd = this.cmdInsert(type, parentId, position);
+            this.execute(cmd);
+        },
+
+        deleteBlock(uuid) {
+            const cmd = this.cmdDelete(uuid);
+            this.execute(cmd);
+        },
+
+        duplicateBlock(uuid) {
+            const cmd = this.cmdDuplicate(uuid);
+            this.execute(cmd);
+        },
+
+        moveBlock(uuid, newParentId, position) {
+            const cmd = this.cmdMove(uuid, newParentId, position);
+            this.execute(cmd);
+        },
+
+        selectBlock(uuid) {
+            this.selectedUuid = uuid;
+            this.renderSelection();
+            this.showProperties(uuid);
+        },
+
+        deselectAll() {
+            this.selectedUuid = null;
+            document.querySelectorAll('.canvas-block.selected').forEach(el => el.classList.remove('selected'));
+            document.getElementById('no-selection').style.display = 'block';
+            document.getElementById('property-form').style.display = 'none';
+        },
+
+        // === Render ===
+        render() {
+            const canvas = document.getElementById('canvas-frame');
+            canvas.innerHTML = '';
+
+            // Root nodes
+            const roots = Object.values(this.nodes).filter(n => !n.parent);
+            roots.sort((a, b) => a.order || 0);
+
+            roots.forEach(node => {
+                const el = this.renderNode(node, this.nodes);
+                canvas.appendChild(el);
+            });
+
+            this.renderSelection();
+            this.renderNavigator();
+        },
+
+        renderNode(node, nodes, depth = 0) {
+            const el = document.createElement('div');
+            el.className = `canvas-block block-${node.type}`;
+            el.dataset.uuid = node.uuid;
+
+            // Grip handle
+            const grip = document.createElement('div');
+            grip.className = 'grip-handle';
+            grip.innerHTML = '⠿';
+            grip.draggable = true;
+            el.appendChild(grip);
+
+            // Block label
+            const label = document.createElement('div');
+            label.className = 'block-label';
+            label.textContent = node.type;
+            el.appendChild(label);
+
+            // Click to select
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.selectBlock(node.uuid);
+            });
+
+            // Content based on type
+            const props = node.props || {};
+            switch (node.type) {
+                case 'section': {
+                    el.className += ' container-block';
+                    el.style.padding = `${props.spacing?.paddingTop || 60}px ${props.spacing?.paddingRight || 20}px ${props.spacing?.paddingBottom || 60}px ${props.spacing?.paddingLeft || 20}px`;
+                    if (props.background?.color) el.style.backgroundColor = props.background.color;
+                    const children = node.children.map(id => nodes[id]).filter(Boolean);
+                    children.forEach(child => el.appendChild(this.renderNode(child, nodes, depth + 1)));
+                    break;
+                }
+                case 'container': {
+                    el.className += ' container-block';
+                    el.style.maxWidth = props.style?.maxWidth || '1170px';
+                    el.style.margin = '0 auto';
+                    el.style.width = '100%';
+                    const children = node.children.map(id => nodes[id]).filter(Boolean);
+                    children.forEach(child => el.appendChild(this.renderNode(child, nodes, depth + 1)));
+                    break;
+                }
+                case 'grid': {
+                    el.className += ' container-block';
+                    const cols = props.content || '3';
+                    const gap = props.style?.gap || '24px';
+                    el.style.display = 'grid';
+                    el.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+                    el.style.gap = gap;
+                    const children = node.children.map(id => nodes[id]).filter(Boolean);
+                    children.forEach(child => {
+                        const cell = document.createElement('div');
+                        cell.appendChild(this.renderNode(child, nodes, depth + 1));
+                        el.appendChild(cell);
+                    });
+                    // If no children, show placeholder
+                    if (children.length === 0) {
+                        for (let i = 0; i < parseInt(cols); i++) {
+                            const cell = document.createElement('div');
+                            cell.style.cssText = 'min-height:60px;border:1px dashed rgba(0,0,0,0.1);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#ccc;';
+                            cell.textContent = `Column ${i+1}`;
+                            el.appendChild(cell);
+                        }
+                    }
+                    break;
+                }
+                case 'card': {
+                    el.className += ' container-block';
+                    const padding = props.spacing || {};
+                    el.style.padding = `${padding.paddingTop || 24}px ${padding.paddingRight || 24}px ${padding.paddingBottom || 24}px ${padding.paddingLeft || 24}px`;
+                    if (props.background?.color) el.style.backgroundColor = props.background.color;
+                    if (props.border?.style !== 'none') {
+                        el.style.border = `${props.border?.width || '1px'} ${props.border?.style || 'solid'} ${props.border?.color || '#e8e8e8'}`;
+                    }
+                    if (props.border?.radius) el.style.borderRadius = props.border.radius;
+                    el.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+                    const children = node.children.map(id => nodes[id]).filter(Boolean);
+                    children.forEach(child => el.appendChild(this.renderNode(child, nodes, depth + 1)));
+                    break;
+                }
+                case 'columns': {
+                    el.className += ' container-block';
+                    const count = parseInt(props.content || '2');
+                    const gap = props.style?.gap || '20px';
+                    el.style.display = 'flex';
+                    el.style.flexWrap = 'wrap';
+                    el.style.gap = gap;
+                    const children = node.children.map(id => nodes[id]).filter(Boolean);
+                    // Distribute children among columns
+                    for (let i = 0; i < count; i++) {
+                        const col = document.createElement('div');
+                        col.style.cssText = 'flex:1 1 0;min-width:0;min-height:40px;border:1px dashed rgba(0,0,0,0.08);border-radius:4px;padding:8px;';
+                        // Place appropriate children in this column
+                        for (let j = i; j < children.length; j += count) {
+                            col.appendChild(this.renderNode(children[j], nodes, depth + 1));
+                        }
+                        // Empty column placeholder
+                        if (children.length <= i) {
+                            const hint = document.createElement('div');
+                            hint.style.cssText = 'text-align:center;font-size:11px;color:#ccc;padding:8px;';
+                            hint.textContent = 'Drop blocks here';
+                            hint.addEventListener('dragover', (e) => e.preventDefault());
+                            col.appendChild(hint);
+                        }
+                        el.appendChild(col);
+                    }
+                    break;
+                }
+                case 'heading': {
+                    const level = props.style?.level || 'h2';
+                    const h = document.createElement(level);
+                    h.textContent = props.content || 'Заголовок';
+                    h.contentEditable = true;
+                    h.style.outline = 'none';
+                    if (props.style?.fontSize) h.style.fontSize = props.style.fontSize;
+                    if (props.style?.color) h.style.color = props.style.color;
+                    if (props.style?.fontWeight) h.style.fontWeight = props.style.fontWeight;
+                    if (props.style?.textAlign) h.style.textAlign = props.style.textAlign;
+                    h.addEventListener('blur', () => {
+                        const cmd = this.cmdUpdate(node.uuid, { content: h.textContent });
+                        this.execute(cmd);
+                    });
+                    h.addEventListener('keydown', (e) => e.stopPropagation());
+                    el.appendChild(h);
+                    break;
+                }
+                case 'text': {
+                    const div = document.createElement('div');
+                    div.className = 'content-editable';
+                    div.innerHTML = props.content || '<p>Текст абзаца</p>';
+                    div.contentEditable = true;
+                    if (props.style?.textAlign) div.style.textAlign = props.style.textAlign;
+                    div.addEventListener('blur', () => {
+                        const cmd = this.cmdUpdate(node.uuid, { content: div.innerHTML });
+                        this.execute(cmd);
+                    });
+                    div.addEventListener('keydown', (e) => e.stopPropagation());
+                    el.appendChild(div);
+                    break;
+                }
+                case 'button': {
+                    const a = document.createElement('a');
+                    a.className = 'btn';
+                    a.textContent = props.content || 'Кнопка';
+                    a.href = props.link?.url || '#';
+                    a.style.display = 'inline-flex';
+                    if (props.style?.textAlign) {
+                        el.style.textAlign = props.style.textAlign;
+                    }
+                    el.appendChild(a);
+                    break;
+                }
+                case 'image': {
+                    const img = document.createElement('div');
+                    img.textContent = '🖼 ' + (props.custom?.alt || 'Image');
+                    img.style.cssText = 'background:#f5f5f5;padding:20px;text-align:center;border-radius:4px;color:#999;';
+                    el.appendChild(img);
+                    break;
+                }
+                case 'divider': {
+                    const hr = document.createElement('hr');
+                    hr.style.cssText = `border:none;border-top:${props.style?.borderWidth || '1px'} solid ${props.style?.borderColor || '#e0e0e0'};margin:8px 0;`;
+                    el.appendChild(hr);
+                    break;
+                }
+                case 'spacer': {
+                    el.style.height = props.size?.minHeight || '40px';
+                    break;
+                }
+                default: {
+                    el.textContent = `[${node.type}]`;
+                    el.style.cssText = 'padding:10px;background:#f0f0f0;border-radius:4px;text-align:center;color:#666;font-size:12px;';
+                }
+            }
+
+            return el;
+        },
+
+        renderSelection() {
+            document.querySelectorAll('.canvas-block.selected').forEach(el => el.classList.remove('selected'));
+            if (this.selectedUuid) {
+                const el = document.querySelector(`.canvas-block[data-uuid="${this.selectedUuid}"]`);
+                if (el) el.classList.add('selected');
+            }
+        },
+
+        // === Properties Panel ===
+        showProperties(uuid) {
+            const node = this.nodes[uuid];
+            if (!node) return;
+
+            document.getElementById('no-selection').style.display = 'none';
+            document.getElementById('property-form').style.display = 'block';
+            document.getElementById('prop-title').textContent = node.type;
+            document.getElementById('prop-uuid').textContent = uuid;
+
+            const fields = document.getElementById('prop-fields');
+            fields.innerHTML = '';
+
+            this.addPropSection(fields, 'Контент', () => {
+                const content = node.props.content || '';
+                const html = `<div class="prop-row"><label>Content</label><textarea onchange="editor.updateProp('${uuid}', 'content', this.value)">${this.escHtml(content)}</textarea></div>`;
+                return html;
+            });
+
+            this.addPropSection(fields, 'Стиль', () => {
+                const style = node.props.style || {};
+                return `
+                    <div class="prop-row"><label>Font Size</label><input value="${style.fontSize || ''}" onchange="editor.updateStyle('${uuid}', 'fontSize', this.value)"></div>
+                    <div class="prop-row"><label>Color</label><input type="color" value="${editor.normalizeColor(style.color || '#333333')}" onchange="editor.updateStyle('${uuid}', 'color', this.value)"></div>
+                    <div class="prop-row"><label>Weight</label><select onchange="editor.updateStyle('${uuid}', 'fontWeight', this.value)"><option value="" ${!style.fontWeight?'selected':''}>Normal</option><option value="700" ${style.fontWeight==='700'?'selected':''}>Bold</option></select></div>
+                    <div class="prop-row"><label>Align</label><select onchange="editor.updateStyle('${uuid}', 'textAlign', this.value)"><option value="" ${!style.textAlign?'selected':''}>—</option><option value="left" ${style.textAlign==='left'?'selected':''}>Left</option><option value="center" ${style.textAlign==='center'?'selected':''}>Center</option><option value="right" ${style.textAlign==='right'?'selected':''}>Right</option></select></div>
+                `;
+            });
+
+            this.addPropSection(fields, 'Отступы', () => {
+                const sp = node.props.spacing || {};
+                return `
+                    <div class="prop-row"><label>Padding T</label><input type="number" value="${sp.paddingTop || 0}" onchange="editor.updateSpacing('${uuid}', 'paddingTop', this.value)"></div>
+                    <div class="prop-row"><label>Padding B</label><input type="number" value="${sp.paddingBottom || 0}" onchange="editor.updateSpacing('${uuid}', 'paddingBottom', this.value)"></div>
+                    <div class="prop-row"><label>Padding L</label><input type="number" value="${sp.paddingLeft || 0}" onchange="editor.updateSpacing('${uuid}', 'paddingLeft', this.value)"></div>
+                    <div class="prop-row"><label>Padding R</label><input type="number" value="${sp.paddingRight || 0}" onchange="editor.updateSpacing('${uuid}', 'paddingRight', this.value)"></div>
+                `;
+            });
+
+            this.addPropSection(fields, 'Фон', () => {
+                const bg = node.props.background || {};
+                return `
+                    <div class="prop-row"><label>Color</label><input type="color" value="${editor.normalizeColor(bg.color || '#ffffff')}" onchange="editor.updateBg('${uuid}', 'color', this.value)"></div>
+                `;
+            });
+
+            this.addPropSection(fields, 'Границы', () => {
+                const b = node.props.border || {};
+                return `
+                    <div class="prop-row"><label>Radius</label><input value="${b.radius || '4px'}" onchange="editor.updateBorder('${uuid}', 'radius', this.value)"></div>
+                `;
+            });
+
+            this.addPropSection(fields, 'Ссылка', () => {
+                const link = node.props.link || {};
+                return `
+                    <div class="prop-row"><label>URL</label><input value="${link.url || ''}" onchange="editor.updateLink('${uuid}', 'url', this.value)"></div>
+                `;
+            });
+        },
+
+        addPropSection(container, title, getContent) {
+            const group = document.createElement('div');
+            group.className = 'prop-group';
+            const h4 = document.createElement('h4');
+            h4.textContent = title;
+            h4.addEventListener('click', () => {
+                const next = h4.nextElementSibling;
+                if (next) next.style.display = next.style.display === 'none' ? '' : 'none';
+            });
+            const body = document.createElement('div');
+            body.innerHTML = getContent();
+            group.appendChild(h4);
+            group.appendChild(body);
+            container.appendChild(group);
+        },
+
+        // === Property Updates ===
+        updateProp(uuid, key, value) {
+            const cmd = this.cmdUpdate(uuid, { [key]: value });
+            this.execute(cmd);
+        },
+
+        updateStyle(uuid, key, value) {
+            const node = this.nodes[uuid];
+            if (!node) return;
+            const newStyle = { ...(node.props.style || {}), [key]: value };
+            if (!value) delete newStyle[key];
+            const cmd = this.cmdUpdate(uuid, { style: newStyle });
+            this.execute(cmd);
+        },
+
+        updateSpacing(uuid, key, value) {
+            const node = this.nodes[uuid];
+            if (!node) return;
+            const spacing = { ...(node.props.spacing || {}), [key]: value + 'px' };
+            const cmd = this.cmdUpdate(uuid, { spacing });
+            this.execute(cmd);
+        },
+
+        updateBg(uuid, key, value) {
+            const node = this.nodes[uuid];
+            if (!node) return;
+            const bg = { ...(node.props.background || {}), type: 'color', [key]: value };
+            const cmd = this.cmdUpdate(uuid, { background: bg });
+            this.execute(cmd);
+        },
+
+        updateBorder(uuid, key, value) {
+            const node = this.nodes[uuid];
+            if (!node) return;
+            const border = { ...(node.props.border || {}), [key]: value };
+            const cmd = this.cmdUpdate(uuid, { border });
+            this.execute(cmd);
+        },
+
+        updateLink(uuid, key, value) {
+            const node = this.nodes[uuid];
+            if (!node) return;
+            const link = { ...(node.props.link || {}), type: 'url', [key]: value };
+            const cmd = this.cmdUpdate(uuid, { link });
+            this.execute(cmd);
+        },
+
+        // === Navigator ===
+        toggleNavigator() {
+            this.navVisible = !this.navVisible;
+            document.getElementById('navigator').classList.toggle('visible', this.navVisible);
+            if (this.navVisible) this.renderNavigator();
+        },
+
+        renderNavigator() {
+            const tree = document.getElementById('nav-tree');
+            if (!this.navVisible) return;
+            tree.innerHTML = '';
+            const roots = Object.values(this.nodes).filter(n => !n.parent);
+            roots.forEach(r => tree.appendChild(this.renderNavNode(r, 0)));
+        },
+
+        renderNavNode(node, depth) {
+            const div = document.createElement('div');
+            div.className = 'nav-item';
+            if (this.selectedUuid === node.uuid) div.classList.add('selected');
+            div.style.paddingLeft = (8 + depth * 16) + 'px';
+            div.innerHTML = `<span class="nav-icon">${this.getIcon(node.type)}</span> ${node.type}`;
+            div.addEventListener('click', () => this.selectBlock(node.uuid));
+            return div;
+        },
+
+        getIcon(type) {
+            const icons = {
+                section: '▣', container: '▢', grid: '⊞', card: '▨', columns: '⊟',
+                heading: 'H', text: 'T', button: '🔘', image: '🖼',
+                divider: '—', spacer: '⬚', accordion: '≡'
+            };
+            return icons[type] || '•';
+        },
+
+        // === Responsive ===
+        setResponsive(mode) {
+            this.responsive = mode;
+            const wrapper = document.getElementById('canvas-wrapper');
+            wrapper.className = 'canvas-wrapper res-' + mode;
+            document.querySelectorAll('.res-mode').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+        },
+
+        // === Preview ===
+        preview() {
+            this.save().then(() => {
+                // Open in new tab
+                const url = `/index.html?slug=${this.pageSlug}&preview=${Date.now()}`;
+                window.open(url, '_blank');
+            });
+        },
+
+        // === Build ===
+        async build() {
+            await this.save();
+            const resp = await this.apiFetch('/api/build/start', { method: 'POST' });
+            if (resp.success) {
+                this.showToast('Build started ✓');
+            }
+        },
+
+        // === Events ===
+        bindEvents() {
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'z' && !e.shiftKey) { e.preventDefault(); this.undo(); }
+                if (e.ctrlKey && e.shiftKey && e.key === 'z') { e.preventDefault(); this.redo(); }
+                if (e.ctrlKey && e.key === 's') { e.preventDefault(); this.save(); }
+                if (e.key === 'Delete' || e.key === 'Backspace') {
+                    if (this.selectedUuid && !e.target.contentEditable) {
+                        this.deleteBlock(this.selectedUuid);
+                    }
+                }
+                if (e.key === 'Escape') { this.deselectAll(); }
+            });
+
+            // Deselect on canvas click
+            document.getElementById('canvas-frame').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) this.deselectAll();
+            });
+
+            // Context menu
+            document.addEventListener('contextmenu', (e) => {
+                const block = e.target.closest('.canvas-block[data-uuid]');
+                if (block) {
+                    e.preventDefault();
+                    this.showContextMenu(e.clientX, e.clientY, block.dataset.uuid);
+                }
+            });
+            document.addEventListener('click', () => this.hideContextMenu());
+
+            // Drag from palette
+            document.querySelectorAll('.block-item[draggable]').forEach(item => {
+                item.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', 'palette:' + item.dataset.type);
+                    e.dataTransfer.effectAllowed = 'copy';
+                    editor._dragData = 'palette:' + item.dataset.type;
+                });
+            });
+
+            // Canvas drop zone — делегирование событий на canvas-frame
+            const canvas = document.getElementById('canvas-frame');
+            let dragCounter = 0;
+
+            canvas.addEventListener('dragenter', (e) => {
+                dragCounter++;
+            });
+
+            canvas.addEventListener('dragleave', (e) => {
+                dragCounter--;
+                if (dragCounter <= 0) {
+                    dragCounter = 0;
+                    this.clearDragHover();
+                }
+            });
+
+            canvas.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'copy';
+                this.handleDragOver(e);
+            });
+
+            canvas.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dragCounter = 0;
+                // НЕ вызываем clearDragHover() — она обнуляет _hoverTarget,
+                // который handleDrop проверяет. clearDragHover вызывается в конце handleDrop.
+                this.handleDrop(e);
+            });
+
+            // Grip handle drag — перетаскивание существующих блоков
+            // Прямой обработчик на каждом grip-handle (не полагаемся на всплытие)
+            document.querySelectorAll('.grip-handle').forEach(function(grip) {
+                grip.addEventListener('dragstart', function(e) {
+                    const block = this.closest('.canvas-block[data-uuid]');
+                    if (block) {
+                        const dragData = 'move:' + block.dataset.uuid;
+                        e.dataTransfer.setData('text/plain', dragData);
+                        e.dataTransfer.effectAllowed = 'move';
+                        editor._dragData = dragData;
+                        block.classList.add('drag-ghost');
+                        editor._dragSourceUuid = block.dataset.uuid;
+                    }
+                });
+            });
+            // Также после каждого рендера перевешиваем
+            this._rebindGrips = function() {
+                document.querySelectorAll('.grip-handle').forEach(function(grip) {
+                    if (grip.dataset.dndBound) return;
+                    grip.dataset.dndBound = '1';
+                    grip.addEventListener('dragstart', function(e) {
+                        const block = this.closest('.canvas-block[data-uuid]');
+                        if (block) {
+                            const dragData = 'move:' + block.dataset.uuid;
+                            e.dataTransfer.setData('text/plain', dragData);
+                            e.dataTransfer.effectAllowed = 'move';
+                            editor._dragData = dragData;
+                            block.classList.add('drag-ghost');
+                            editor._dragSourceUuid = block.dataset.uuid;
+                        }
+                    });
+                });
+            };
+            // Перевешиваем после каждого рендера
+            var origRender = this.render.bind(this);
+            this.render = function() {
+                origRender();
+                this._rebindGrips();
+            }.bind(this);
+
+            canvas.addEventListener('dragend', (e) => {
+                document.querySelectorAll('.drag-ghost').forEach(el => el.classList.remove('drag-ghost'));
+                this.clearDragHover();
+                this._dragSourceUuid = null;
+                editor._dragData = null;
+            });
+
+            // Auto-save every 30 seconds
+            this.autoSaveTimer = setInterval(() => {
+                if (this.isDirty) this.save();
+            }, 30000);
+
+            // Save on beforeunload
+            window.addEventListener('beforeunload', (e) => {
+                if (this.isDirty) {
+                    this.save();
+                    e.preventDefault();
+                }
+            });
+        },
+
+        // === Context Menu ===
+        showContextMenu(x, y, uuid) {
+            const menu = document.getElementById('context-menu');
+            menu.innerHTML = `
+                <div class="ctx-item" onclick="editor.selectBlock('${uuid}'); editor.hideContextMenu();">Select</div>
+                <div class="ctx-item" onclick="editor.duplicateBlock('${uuid}'); editor.hideContextMenu();">Duplicate</div>
+                <div class="ctx-sep"></div>
+                <div class="ctx-item danger" onclick="editor.deleteBlock('${uuid}'); editor.hideContextMenu();">Delete</div>
+            `;
+            menu.style.left = x + 'px';
+            menu.style.top = y + 'px';
+            menu.classList.add('visible');
+        },
+
+        hideContextMenu() {
+            document.getElementById('context-menu').classList.remove('visible');
+        },
+
+        // === Toast ===
+        showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('visible');
+            clearTimeout(this._toastTimer);
+            this._toastTimer = setTimeout(() => toast.classList.remove('visible'), 2000);
+        },
+
+        // === Drag and Drop ===
+        isContainerType(type) {
+            return ['section', 'container', 'grid', 'card', 'columns', 'accordion'].includes(type);
+        },
+
+        handleDragOver(e) {
+            const block = e.target.closest('.canvas-block[data-uuid]');
+            if (!block) {
+                this.clearDragHover();
+                return;
+            }
+
+            const uuid = block.dataset.uuid;
+            const node = this.nodes[uuid];
+            if (!node) return;
+
+            const rect = block.getBoundingClientRect();
+            const y = e.clientY - rect.top;
+            const height = rect.height;
+            const threshold = Math.min(height * 0.25, 30);
+
+            // Определяем, какой блок перетаскивается
+            const dragData = editor._dragData || '';
+            const parts = dragData.split(':');
+            const action = parts[0];
+            const typeOrUuid = parts[1];
+            const sourceNode = action === 'move' && typeOrUuid ? this.nodes[typeOrUuid] : null;
+            const isDraggingSection = (action === 'move' && sourceNode && sourceNode.type === 'section') ||
+                                      (action === 'palette' && typeOrUuid === 'section');
+
+            let position;
+
+            if (isDraggingSection) {
+                // Секция — ТОЛЬКО before/after на любом блоке
+                position = y < height / 2 ? 'before' : 'after';
+            } else if (y < threshold) {
+                position = 'before';
+            } else if (y > height - threshold) {
+                position = 'after';
+            } else if (this.isContainerType(node.type)) {
+                position = 'inside';
+            } else {
+                position = y < height / 2 ? 'before' : 'after';
+            }
+
+            // Clear old hover, set new
+            this.clearDragHover();
+            this._hoverTarget = { uuid, position };
+            this._hoverElement = block;
+
+            const data = e.dataTransfer.getData('text/plain') || editor._dragData || '';
+            const isValid = this.canDrop(data, node, position);
+
+            if (position === 'inside') {
+                block.classList.add(isValid ? 'drag-hover-inside' : 'drag-hover-invalid');
+            } else if (position === 'before') {
+                block.classList.add(isValid ? 'drag-hover-before' : 'drag-hover-invalid');
+            } else if (position === 'after') {
+                block.classList.add(isValid ? 'drag-hover-after' : 'drag-hover-invalid');
+            }
+        },
+
+        canDrop(data, targetNode, position) {
+            if (!data || !targetNode) return false;
+            const parts = data.split(':');
+            const action = parts[0]; // 'palette' or 'move'
+            const typeOrUuid = parts[1];
+
+            if (action === 'palette') {
+                return this.canDropPalette(typeOrUuid, targetNode, position);
+            }
+
+            if (action === 'move') {
+                return this.canDropMove(typeOrUuid, targetNode, position);
+            }
+
+            return false;
+        },
+
+        canDropPalette(type, targetNode, position) {
+            // Section нельзя вложить никуда, кроме корня
+            if (type === 'section') {
+                // section можно только на корневой уровень (before/after другой секции)
+                return position === 'before' || position === 'after';
+            }
+
+            if (position === 'inside') {
+                // Внутрь можно дропать только в контейнеры
+                return this.isContainerType(targetNode.type);
+            }
+
+            // before/after — можно рядом с любым блоком, у которого есть родитель
+            if (position === 'before' || position === 'after') {
+                return targetNode.parent !== null;
+            }
+
+            return false;
+        },
+
+        canDropMove(sourceUuid, targetNode, position) {
+            // Нельзя дропнуть на самого себя
+            if (sourceUuid === targetNode.uuid) return false;
+
+            const sourceNode = this.nodes[sourceUuid];
+            if (!sourceNode) return false;
+
+            // Нельзя дропнуть предка внутрь его собственного потомка
+            if (this.isDescendant(targetNode.uuid, sourceUuid)) return false;
+
+            // Section: можно только before/after (перестановка), НЕЛЬЗЯ внутрь
+            if (sourceNode.type === 'section') {
+                return position !== 'inside';
+            }
+
+            // Для не-section: inside разрешён только в контейнеры
+            if (position === 'inside') {
+                return this.isContainerType(targetNode.type);
+            }
+
+            // before/after — всегда можно (меняем порядок)
+            return true;
+        },
+
+        isDescendant(parentUuid, childUuid) {
+            const node = this.nodes[childUuid];
+            if (!node) return false;
+            if (node.parent === parentUuid) return true;
+            if (node.parent) return this.isDescendant(parentUuid, node.parent);
+            return false;
+        },
+
+        handleDrop(e) {
+            const data = e.dataTransfer.getData('text/plain') || editor._dragData || '';
+            if (!data) return;
+
+            const parts = data.split(':');
+            const action = parts[0];
+            const typeOrUuid = parts[1];
+
+            if (!this._hoverTarget) {
+                // Drop на пустую область — создаём новую секцию
+                if (action === 'palette') {
+                    this.addBlock(typeOrUuid, null, -1);
+                }
+                return;
+            }
+
+            const targetUuid = this._hoverTarget.uuid;
+            const position = this._hoverTarget.position;
+            const targetNode = this.nodes[targetUuid];
+            if (!targetNode) return;
+
+            // Проверка валидности
+            if (!this.canDrop(data, targetNode, position)) return;
+
+            if (action === 'palette') {
+                this.handlePaletteDrop(typeOrUuid, targetUuid, targetNode, position);
+            } else if (action === 'move') {
+                this.handleMoveDrop(typeOrUuid, targetUuid, position);
+            }
+
+            this.clearDragHover();
+        },
+
+        handlePaletteDrop(type, targetUuid, targetNode, position) {
+            if (position === 'inside') {
+                this.addBlock(type, targetUuid, -1);
+            } else if (position === 'before' || position === 'after') {
+                const parentId = targetNode.parent;
+                if (parentId) {
+                    // Вставляем в родителя
+                    const parent = this.nodes[parentId];
+                    if (parent) {
+                        const pos = parent.children.indexOf(targetUuid);
+                        const insertPos = position === 'before' ? pos : pos + 1;
+                        const cmd = this.cmdInsert(type, parentId, insertPos);
+                        this.execute(cmd);
+                    }
+                } else {
+                    // root-level (секции без родителя)
+                    this.addBlock(type, null, -1);
+                }
+            }
+        },
+
+        handleMoveDrop(sourceUuid, targetUuid, position) {
+            const sourceNode = this.nodes[sourceUuid];
+            const targetNode = this.nodes[targetUuid];
+            if (!sourceNode || !targetNode) return;
+
+            // Секция — always root-level reorder
+            if (sourceNode.type === 'section') {
+                // Найти корневой родительский раздел цели
+                let rootTarget = targetNode;
+                while (rootTarget.parent && this.nodes[rootTarget.parent]) {
+                    rootTarget = this.nodes[rootTarget.parent];
+                }
+                if (rootTarget && rootTarget.type === 'section' && !rootTarget.parent) {
+                    this.reorderRoot(sourceUuid, rootTarget.uuid, position);
+                }
+                return;
+            }
+
+            if (position === 'inside') {
+                if (this.isContainerType(targetNode.type)) {
+                    const cmd = this.cmdMove(sourceUuid, targetUuid, -1);
+                    this.execute(cmd);
+                }
+            } else if (position === 'before' || position === 'after') {
+                const parentId = targetNode.parent;
+                if (!parentId) {
+                    this.reorderRoot(sourceUuid, targetUuid, position);
+                    return;
+                }
+                const parent = this.nodes[parentId];
+                if (parent) {
+                    const pos = parent.children.indexOf(targetUuid);
+                    const insertPos = position === 'before' ? pos : pos + 1;
+                    const cmd = this.cmdMove(sourceUuid, parentId, insertPos);
+                    this.execute(cmd);
+                }
+            }
+        },
+
+        reorderRoot(sourceUuid, targetUuid, position) {
+            // Перестановка корневых блоков (секций)
+            // Получаем все корневые узлы в текущем порядке
+            const rootUuids = Object.keys(this.nodes).filter(id => this.nodes[id] && !this.nodes[id].parent);
+            const srcIdx = rootUuids.indexOf(sourceUuid);
+            const tgtIdx = rootUuids.indexOf(targetUuid);
+
+            if (srcIdx === -1 || tgtIdx === -1) return;
+
+            // Удаляем source из массива
+            rootUuids.splice(srcIdx, 1);
+            // Находим новую позицию target (индекс мог сместиться после удаления)
+            const newTgtIdx = rootUuids.indexOf(targetUuid);
+            if (newTgtIdx === -1) return;
+
+            const insertPos = position === 'before' ? newTgtIdx : newTgtIdx + 1;
+            rootUuids.splice(insertPos, 0, sourceUuid);
+
+            // Перестраиваем nodes в новом порядке
+            // (delete + re-add для сохранения порядка Object.keys)
+            const temp = this.nodes[sourceUuid];
+            delete this.nodes[sourceUuid];
+            this.nodes[sourceUuid] = temp;
+
+            this.markDirty();
+            this.render();
+            this.updateUndoButtons();
+        },
+
+        markDirty() {
+            this.isDirty = true;
+        },
+
+        clearDragHover() {
+            document.querySelectorAll('.canvas-block.drag-hover-inside, .canvas-block.drag-hover-before, .canvas-block.drag-hover-after, .canvas-block.drag-hover-invalid')
+                .forEach(el => {
+                    el.classList.remove('drag-hover-inside', 'drag-hover-before', 'drag-hover-after', 'drag-hover-invalid');
+                });
+            this._hoverTarget = null;
+            this._hoverElement = null;
+        },
+
+        normalizeColor(val) {
+            if (!val) return '#000000';
+            // 3-digit hex → 6-digit (e.g. #333 → #333333)
+            if (/^#[0-9a-fA-F]{3}$/.test(val)) {
+                return '#' + val[1] + val[1] + val[2] + val[2] + val[3] + val[3];
+            }
+            // Named colors or invalid → default
+            if (!/^#[0-9a-fA-F]{6}$/.test(val)) {
+                return '#000000';
+            }
+            return val;
+        },
+
+        // === Utils ===
+        escHtml(str) {
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        },
+
+        generateId(type) {
+            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            let id = '';
+            for (let i = 0; i < 6; i++) id += chars[Math.floor(Math.random() * chars.length)];
+            return (type || 'blk') + '_' + id;
         }
-        if (el.classList.contains('callout')) {
-          return { type: 'gjs-callout' };
+    };
+
+    // ============================================================
+    // Command Classes
+    // ============================================================
+
+    class InsertCommand {
+        constructor(type, parentId, position) {
+            this.type = type;
+            this.parentId = parentId;
+            this.position = position;
+            this.createdUuid = null;
+            this.createdChildren = [];
         }
-      }
-    },
-    model: {
-      init: function() {
-        this.set('name', 'Подсказка');
-        this.set('draggable', true);
-        this.set('droppable', true);
-      }
+
+        execute(nodes) {
+            const uuid = editor.generateId(this.type);
+            this.createdUuid = uuid;
+
+            const node = {
+                uuid,
+                type: this.type,
+                parent: null,
+                children: [],
+                props: this.getDefaultProps(this.type),
+                htmlId: '',
+                preset: null,
+                meta: { locked: false, hidden: false, label: this.type }
+            };
+
+            nodes[uuid] = node;
+
+            // Create children based on type
+            if (this.type === 'grid' || this.type === 'columns') {
+                const count = parseInt(this.type === 'grid' ? '3' : '2');
+                for (let i = 0; i < count; i++) {
+                    const childUuid = editor.generateId('cell');
+                    this.createdChildren.push(childUuid);
+                    nodes[childUuid] = {
+                        uuid: childUuid,
+                        type: 'text',
+                        parent: uuid,
+                        children: [],
+                        props: { content: `<p>Column ${i+1}</p>` },
+                        htmlId: '',
+                        preset: null,
+                        meta: {}
+                    };
+                    node.children.push(childUuid);
+                }
+            }
+
+            // Add to parent
+            if (this.parentId && nodes[this.parentId]) {
+                node.parent = this.parentId;
+                const parent = nodes[this.parentId];
+                if (this.position >= 0 && this.position < parent.children.length) {
+                    parent.children.splice(this.position, 0, uuid);
+                } else {
+                    parent.children.push(uuid);
+                }
+            }
+        }
+
+        rollback(nodes) {
+            if (this.createdUuid && nodes[this.createdUuid]) {
+                // Remove from parent
+                const node = nodes[this.createdUuid];
+                if (node.parent && nodes[node.parent]) {
+                    nodes[node.parent].children = nodes[node.parent].children.filter(c => c !== this.createdUuid);
+                }
+                // Remove children
+                this.createdChildren.forEach(c => delete nodes[c]);
+                delete nodes[this.createdUuid];
+            }
+        }
+
+        getDefaultProps(type) {
+            const defs = {
+                heading: { content: 'Заголовок', style: { fontSize: '32px', fontWeight: '700' } },
+                text: { content: '<p>Текст абзаца</p>' },
+                button: { content: 'Кнопка', link: { type: 'url', url: '#', target: '_self' } },
+                section: { spacing: { paddingTop: '60', paddingRight: '20', paddingBottom: '60', paddingLeft: '20', marginTop: '0', marginRight: '0', marginBottom: '0', marginLeft: '0' } },
+                container: { style: { maxWidth: '1170px' } },
+                grid: { content: '3', style: { gap: '24px' } },
+                card: { style: { backgroundColor: '#ffffff' }, border: { style: 'solid', width: '1px', color: '#e8e8e8', radius: '8px' }, spacing: { paddingTop: '24', paddingRight: '24', paddingBottom: '24', paddingLeft: '24', marginTop: '0', marginRight: '0', marginBottom: '0', marginLeft: '0' } },
+                columns: { content: '2', style: { gap: '20px' } },
+                divider: { style: { borderColor: '#e0e0e0', borderWidth: '1px' } },
+                spacer: { size: { width: 'auto', maxWidth: '', minHeight: '40px' } }
+            };
+            return defs[type] || {};
+        }
     }
-  });
 
-  dc.addType('gjs-accordion', {
-    isComponent: function(el) {
-      if (el && el.classList && el.classList.contains('accordion')) {
-        return { type: 'gjs-accordion' };
-      }
-    },
-    model: {
-      init: function() {
-        this.set('name', 'Аккордеон');
-        this.set('draggable', true);
-        this.set('droppable', true);
-      }
+    class DeleteCommand {
+        constructor(uuid) {
+            this.uuid = uuid;
+            this.savedNode = null;
+            this.savedChildren = [];
+        }
+
+        execute(nodes) {
+            const node = nodes[this.uuid];
+            if (!node) return;
+
+            this.savedNode = { ...node, children: [...node.children] };
+
+            // Save children
+            this.savedChildren = [];
+            node.children.forEach(cid => {
+                if (nodes[cid]) this.savedChildren.push({ ...nodes[cid], children: [...nodes[cid].children] });
+            });
+
+            // Remove from parent
+            if (node.parent && nodes[node.parent]) {
+                nodes[node.parent].children = nodes[node.parent].children.filter(c => c !== this.uuid);
+            }
+
+            // Delete recursively
+            const toDelete = [this.uuid, ...node.children];
+            toDelete.forEach(id => delete nodes[id]);
+        }
+
+        rollback(nodes) {
+            if (!this.savedNode) return;
+            nodes[this.uuid] = this.savedNode;
+            this.savedChildren.forEach(sd => nodes[sd.uuid] = sd);
+
+            const node = this.savedNode;
+            if (node.parent && nodes[node.parent]) {
+                nodes[node.parent].children.push(this.uuid);
+            }
+        }
     }
-  });
 
-  dc.addType('gjs-accordion-item', {
-    isComponent: function(el) {
-      if (el && el.classList && el.classList.contains('accordion-item')) {
-        return { type: 'gjs-accordion-item' };
-      }
-    },
-    model: {
-      init: function() {
-        this.set('name', 'Эл. аккордеона');
-        this.set('draggable', true);
-        this.set('droppable', true);
-      }
+    class MoveCommand {
+        constructor(uuid, newParentId, position) {
+            this.uuid = uuid;
+            this.newParentId = newParentId;
+            this.position = position;
+            this.oldParentId = null;
+            this.oldPosition = -1;
+        }
+
+        execute(nodes) {
+            const node = nodes[this.uuid];
+            const newParent = nodes[this.newParentId];
+            if (!node || !newParent) return;
+
+            this.oldParentId = node.parent;
+            if (node.parent && nodes[node.parent]) {
+                this.oldPosition = nodes[node.parent].children.indexOf(this.uuid);
+                nodes[node.parent].children = nodes[node.parent].children.filter(c => c !== this.uuid);
+            }
+
+            node.parent = this.newParentId;
+            if (this.position >= 0 && this.position <= newParent.children.length) {
+                newParent.children.splice(this.position, 0, this.uuid);
+            } else {
+                newParent.children.push(this.uuid);
+            }
+        }
+
+        rollback(nodes) {
+            const node = nodes[this.uuid];
+            if (!node) return;
+
+            // Remove from new parent
+            if (nodes[this.newParentId]) {
+                nodes[this.newParentId].children = nodes[this.newParentId].children.filter(c => c !== this.uuid);
+            }
+
+            // Restore to old parent
+            if (this.oldParentId && nodes[this.oldParentId]) {
+                node.parent = this.oldParentId;
+                if (this.oldPosition >= 0) {
+                    nodes[this.oldParentId].children.splice(this.oldPosition, 0, this.uuid);
+                } else {
+                    nodes[this.oldParentId].children.push(this.uuid);
+                }
+            }
+        }
     }
-  });
 
-  dc.addType('gjs-card', {
-    isComponent: function(el) {
-      if (el && el.classList && el.classList.contains('card')) {
-        return { type: 'gjs-card' };
-      }
-    },
-    model: {
-      init: function() {
-        this.set('name', 'Карточка');
-        this.set('draggable', true);
-        this.set('droppable', true);
-      }
+    class UpdateCommand {
+        constructor(uuid, props) {
+            this.uuid = uuid;
+            this.props = props;
+            this.oldProps = null;
+        }
+
+        execute(nodes) {
+            const node = nodes[this.uuid];
+            if (!node) return;
+            this.oldProps = JSON.parse(JSON.stringify(node.props));
+            node.props = this.deepMerge(node.props, this.props);
+        }
+
+        rollback(nodes) {
+            if (!this.oldProps) return;
+            const node = nodes[this.uuid];
+            if (node) node.props = this.oldProps;
+        }
+
+        deepMerge(a, b) {
+            const result = { ...a };
+            for (const key in b) {
+                if (b[key] !== null && typeof b[key] === 'object' && !Array.isArray(b[key]) && typeof a[key] === 'object') {
+                    result[key] = this.deepMerge(a[key], b[key]);
+                } else {
+                    result[key] = b[key];
+                }
+            }
+            return result;
+        }
     }
-  });
 
-  dc.addType('gjs-grid', {
-    isComponent: function(el) {
-      if (el && el.classList && el.classList.contains('grid')) {
-        return { type: 'gjs-grid' };
-      }
-    },
-    model: {
-      init: function() {
-        this.set('name', 'Сетка');
-        this.set('draggable', true);
-        this.set('droppable', true);
-      }
+    class DuplicateCommand {
+        constructor(uuid) {
+            this.uuid = uuid;
+            this.newUuids = [];
+        }
+
+        execute(nodes) {
+            const source = nodes[this.uuid];
+            if (!source) return;
+
+            const cloneMap = {};
+            this.cloneNode(this.uuid, nodes, cloneMap);
+
+            // Place after original
+            if (source.parent && nodes[source.parent]) {
+                const pos = nodes[source.parent].children.indexOf(this.uuid);
+                nodes[source.parent].children.splice(pos + 1, 0, cloneMap[this.uuid]);
+            }
+        }
+
+        cloneNode(uuid, nodes, cloneMap) {
+            const source = nodes[uuid];
+            if (!source) return null;
+
+            const newUuid = editor.generateId(source.type);
+            this.newUuids.push(newUuid);
+            cloneMap[uuid] = newUuid;
+
+            const cloned = JSON.parse(JSON.stringify(source));
+            cloned.uuid = newUuid;
+            cloned.parent = source.parent ? (cloneMap[source.parent] || source.parent) : null;
+            cloned.children = source.children.map(c => {
+                const childUuid = this.cloneNode(c, nodes, cloneMap);
+                return childUuid;
+            });
+
+            nodes[newUuid] = cloned;
+            return newUuid;
+        }
+
+        rollback(nodes) {
+            this.newUuids.forEach(id => {
+                const node = nodes[id];
+                if (node?.parent && nodes[node.parent]) {
+                    nodes[node.parent].children = nodes[node.parent].children.filter(c => c !== id);
+                }
+                delete nodes[id];
+            });
+        }
     }
-  });
 
-  dc.addType('gjs-section-block', {
-    isComponent: function(el) {
-      if (el && el.classList && el.classList.contains('section-block')) {
-        return { type: 'gjs-section-block' };
-      }
-    },
-    model: {
-      init: function() {
-        this.set('name', 'Блок');
-        this.set('draggable', true);
-        this.set('droppable', true);
-      }
-    }
-  });
-
-  dc.addType('gjs-table', {
-    isComponent: function(el) {
-      if (el && el.tagName === 'TABLE') {
-        return { type: 'gjs-table' };
-      }
-    },
-    model: {
-      init: function() {
-        this.set('name', 'Таблица');
-        this.set('draggable', true);
-      }
-    }
-  });
-}
-
-async function loadSection(id) {
-  currentId = id;
-  var s = sections.find(function(x){return x.id === id});
-  if (!s) return;
-  document.getElementById('statusText').textContent = '📝 ' + (s.title || id);
-
-  if (editor) { editor.destroy(); editor = null; }
-
-  editor = grapesjs.init({
-    container: '#gjs',
-    height: 'calc(100vh - 52px)',
-    storageManager: false,
-    undoManager: { trackSelection: false },
-    fromElement: false,
-    canvas: { styles: ['/output/site.css'] },
-    blockManager: { blocks: [
-      {id:'text',label:'Текст',content:'<div style="padding:10px"><h3>Заголовок</h3><p>Текст абзаца</p></div>',category:'Текст'},
-      {id:'heading',label:'H2',content:'<h2 class="section-title">Заголовок</h2>',category:'Текст'},
-      {id:'h3',label:'H3',content:'<h3>Заголовок</h3>',category:'Текст'},
-      {id:'p',label:'Абзац',content:'<p>Текст абзаца</p>',category:'Текст'},
-      {id:'ul',label:'Маркированный',content:'<ul><li>Элемент 1</li><li>Элемент 2</li><li>Элемент 3</li></ul>',category:'Списки'},
-      {id:'ol',label:'Нумерованный',content:'<ol><li>Шаг 1</li><li>Шаг 2</li><li>Шаг 3</li></ol>',category:'Списки'},
-      {id:'check-list',label:'С галочками',content:'<ul class="check-list"><li>✅ Пункт</li><li>✅ Пункт</li></ul>',category:'Списки'},
-      {id:'step-list',label:'С шагами',content:'<ol class="step-list"><li>Шаг 1</li><li>Шаг 2</li></ol>',category:'Списки'},
-      {id:'callout-blue',label:'Синяя',content:'<div class="callout callout-blue"><span class="callout-icon">ℹ️</span><div class="callout-body"><span class="callout-title">Важно</span>Текст</div></div>',category:'Подсказки'},
-      {id:'callout-green',label:'Зелёная',content:'<div class="callout callout-green"><span class="callout-icon">✅</span><div class="callout-body"><span class="callout-title">Готово</span>Текст</div></div>',category:'Подсказки'},
-      {id:'callout-orange',label:'Оранж.',content:'<div class="callout callout-orange"><span class="callout-icon">⚠️</span><div class="callout-body"><span class="callout-title">Внимание</span>Текст</div></div>',category:'Подсказки'},
-      {id:'callout-gray',label:'Серая',content:'<div class="callout callout-gray"><span class="callout-icon">ℹ️</span><div class="callout-body"><span class="callout-title">Инфо</span>Текст</div></div>',category:'Подсказки'},
-      {id:'callout-red',label:'Красная',content:'<div class="callout callout-red"><span class="callout-icon">❌</span><div class="callout-body"><span class="callout-title">Ошибка</span>Текст</div></div>',category:'Подсказки'},
-      {id:'price-card',label:'Цена',content:'<div class="card"><span class="card-label l-green">ФОРМАТ</span><div class="card-title">Название</div><div class="card-price">1 500 ₽<small>/ч</small></div><div class="card-desc">Описание</div></div>',category:'Карточки'},
-      {id:'card',label:'Карточка',content:'<div class="card"><div class="card-title">Заголовок</div><div class="card-desc">Описание</div></div>',category:'Карточки'},
-      {id:'grid-2',label:'2 колонки',content:'<div class="grid grid-2"><div class="card"><div class="card-title">1</div></div><div class="card"><div class="card-title">2</div></div></div>',category:'Сетка'},
-      {id:'grid-3',label:'3 колонки',content:'<div class="grid grid-3"><div class="card"><div class="card-title">1</div></div><div class="card"><div class="card-title">2</div></div><div class="card"><div class="card-title">3</div></div></div>',category:'Сетка'},
-      {id:'accordion',label:'Аккордеон',content:'<div class="accordion"><div class="accordion-item"><div class="accordion-header" onclick="toggleAccordion(this)">Заголовок<span class="accordion-arrow">▼</span></div><div class="accordion-body"><p>Содержимое</p></div></div></div>',category:'Сетка'},
-      {id:'image',label:'Изображение',content:'<img src="https://placehold.co/800x400" style="max-width:100%;border-radius:8px" alt=""/>',category:'Медиа'},
-      {id:'video',label:'Видео',content:'<video controls style="width:100%;border-radius:8px"><source src="#" type="video/mp4"></video>',category:'Медиа'},
-      {id:'btn-p',label:'Кнопка',content:'<a class="btn btn-primary" href="#" style="display:inline-block">Кнопка</a>',category:'Кнопки'},
-      {id:'btn-o',label:'Контур',content:'<a class="btn btn-outline" href="#" style="display:inline-block">Кнопка</a>',category:'Кнопки'},
-      {id:'section-block',label:'Блок',content:'<div class="section-block"><h3>Заголовок</h3><p>Содержимое...</p></div>',category:'Структура'},
-    ]},
-    styleManager: {
-      sectors: [
-        {name:'Размеры',open:false,buildProps:['width','height','padding','margin','min-height']},
-        {name:'Оформление',open:false,buildProps:['border-radius','opacity','box-shadow','background-color','border']},
-        {name:'Текст',open:false,buildProps:['font-size','font-weight','color','text-align','line-height','font-family']}
-      ]
-    }
-  });
-
-  registerComponentTypes(editor);
-
-  var wrapper = '<div class="section-block" style="padding:20px">' + s.html + '</div>';
-  editor.setComponents(wrapper);
-}
-
-function openHtmlEditor() {
-  if (!editor || !currentId) { t('Сначала выберите секцию', 'error'); return; }
-  var h = editor.getHtml();
-  var c = h;
-  var m = c.match(/<div class="section-block"[^>]*>([\s\S]*)<\/div>/);
-  if (m) c = m[1].trim();
-  document.getElementById('htmlEditor').value = c;
-  document.getElementById('htmlModal').classList.add('active');
-}
-function closeHtmlEditor() { document.getElementById('htmlModal').classList.remove('active'); }
-function applyHtml() {
-  var h = document.getElementById('htmlEditor').value;
-  if (!editor || !currentId) return;
-  editor.setComponents('<div class="section-block" style="padding:20px">' + h + '</div>');
-  t('✅ HTML применён');
-  closeHtmlEditor();
-}
-async function save() {
-  if (!editor || !currentId) { t('Сначала выберите секцию', 'error'); return; }
-  var h = editor.getHtml();
-  var c = editor.getCss();
-  var ch = h;
-  var m = ch.match(/<div class="section-block"[^>]*>([\s\S]*)<\/div>/);
-  if (m) ch = m[1].trim();
-  try {
-    var r = await fetch('/api/sections.php', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({id: currentId, html: ch, css: c})
-    });
-    var d = await r.json();
-    if (d.ok) { t('✅ Сохранено!', 'success'); } else { t('❌ Ошибка', 'error'); }
-  } catch(e) { t('❌ Ошибка соединения', 'error'); }
-}
-function preview() { if (editor) editor.runCommand('preview'); }
-document.getElementById('sectionSelect').addEventListener('change', function() { if (this.value) loadSection(this.value); });
-loadSects();
-</script>
+    // ============================================================
+    // Boot
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => editor.init());
+    </script>
 </body>
 </html>

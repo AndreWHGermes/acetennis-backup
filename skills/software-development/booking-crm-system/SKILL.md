@@ -524,7 +524,11 @@ curl -s http://91.132.57.16/booking/ | head -5
 
 ### Auto-restart via cron watcher (preferred over nohup)
 
-For reliability, set up a cron watcher that checks every 5 minutes and restarts the server:
+For reliability, set up a cron watcher that checks every 5 minutes and restarts the server.
+
+**⚠️ Check for duplicate watchers first!** Before creating a new watcher for a port, list existing cron jobs (`cronjob action='list'`) and confirm no other watcher already monitors the same port. This session had TWO cron jobs (Booking Server Watcher + FitClub Server Watcher) both checking port 8110 — one was a no_agent script, the other was an LLM-driven job that produced noisy "all healthy" messages to the chat. Duplicate watchers lead to redundant load and chat spam.
+
+**Deliver mode:** For silent operation, set `deliver: "local"` on the cron job so it runs quietly without sending status messages to the chat. Only deliver to `origin` when the user explicitly wants notifications. When correcting an existing noisy watcher, update its deliver field rather than deleting it. The user's preference: **«не шуми в топик»** — don't spam the chat with routine "all healthy" messages. Only alert on actual failures.
 
 **Step A — Create watcher script** at `~/.hermes/scripts/booking-watch.sh`:
 ```bash
@@ -647,7 +651,13 @@ print(f"Mismatch!" if h != expected else f"Matches!")
 - **Nginx on Timeweb**: Port 8110+ is blocked externally. Solution: SSH to host and add proxy location in `/etc/nginx/sites-enabled/default`. Container's `127.0.0.1` ≠ host's — use Docker bridge IP (`172.17.0.x`, get via `hostname -I`). Always verify with `nginx -t && nginx -s reload`.
 - **XAPK ≠ APK**: XAPK is a ZIP containing APK + config splits + manifest.json. Extract with Python zipfile, find `com.*.app.apk`, then analyze that file.
 - **Minified JS**: Ionic/Angular bundle's main JS is minified (one file, ~3MB). Regex extraction works but misses context. Focus on: route paths (`path: "..."`), API URLs (search for `https://api.`), CSS variable patterns (`--color-*`), font names.
-- **`***` artifacts in subagent code**: Subagents write `str *** Header(None, alias="Authorization")` instead of `str = Header(None, alias="Authorization")`. They also drop `def` keywords from function definitions, leaving only `authorization: str *** ` as orphaned lines. And they write `auth: str = Header("")` which FastAPI treats as an `Auth:` header (not `Authorization:`). **Fix sequence after receiving subagent output:**
+- **«***» artifacts in subagent code**: Subagents write `str *** Header(None, alias="Authorization")`
+- **`backdrop-filter: blur()` + sticky header = page flicker**: When `backdrop-filter: blur()` (or `-webkit-backdrop-filter`) is applied to a `position: sticky` element (e.g., `.main-header`), many browsers (Chrome, Firefox) cause the entire page to flash/flicker on scroll or content re-render, especially on certain GPUs. **Fix:**
+  1. Remove `backdrop-filter` from the sticky element — use a solid background instead (`background: #FFFFFF`)
+  2. If partial transparency is desired, use a fully opaque fallback and skip the blur effect
+  3. Add GPU compositing hints: `will-change: transform` and `transform: translateZ(0)` to force the browser to composite on the GPU layer
+  4. Background color `rgba(255,255,255,0.85)` → solid `#FFFFFF` is visually similar and prevents flicker
+  This issue was found on the admin dashboard of the booking CRM and fixed by replacing the translucent+blur header with a solid white header. instead of `str = Header(None, alias="Authorization")`. They also drop `def` keywords from function definitions, leaving only `authorization: str *** ` as orphaned lines. And they write `auth: str = Header("")` which FastAPI treats as an `Auth:` header (not `Authorization:`). **Fix sequence after receiving subagent output:**
   1. Global replace `str *** ` → `str = ` (with trailing space)
   2. Global replace `auth: str = Header("")` → `authorization: str *** Header(None, alias="Authorization")` (then re-run step 1)
   3. Check for orphaned `authorization: str = Header(...)` lines that lost their `async def <func>(` prefix — these need the function name restored based on the route path
@@ -662,6 +672,35 @@ print(f"Mismatch!" if h != expected else f"Matches!")
   3. Never let sed touch JS variable names, function names, CSS class selectors, or element IDs
   4. After any mass replacement, verify with `grep -rn '[a-z]РусскоеСлово'` to catch broken JS identifiers
   5. See `references/safe-text-replacement.md` for the full safe workflow
+
+- **Full localization of an existing app — systematic find-and-replace pattern**: When a user reports «не все пункты меню переведены», do NOT fix one file at a time. The problem is always systemic: subagents generated some pages with English display strings, and they're scattered across ALL HTML files. Use this batch workflow:
+  1. **Scan all HTML/JS files for English display strings** using targeted grep patterns:
+     ```bash
+     cd /opt/data/builder/tele-v-balance
+     grep -rn '\b(Save|Edit|Cancel|Profile|Delete|Close|Confirm|Search|Active|Fired|Name|Phone|Status|Description|Error:|Admin)\b' \
+       --include="*.html" --include="*.js" | grep -v 'console\.\|\.js:' | grep -v '\.css:' | grep -v node_modules
+     ```
+  2. **Classify each match as UI text or JS code** — the same word may appear in both contexts (e.g., `Save` = button label, `saveProfile` = function name)
+  3. **Fix each file systematically** using `patch()` (not `sed`!) for safety:
+     - Find all English strings in template literals (`'Save'`, `'Cancel'`, `'Active'`)
+     - Fix one file at a time, testing with `read_file` after each patch to verify
+     - Pay special attention to: modal button labels, toast messages, table column headers, placeholder texts, JS alert/confirm strings
+  4. **Re-scan after all fixes** to catch any remaining English:
+     ```bash
+     grep -rn "'[A-Z][a-z]" --include="*.html" admin/ client/  # finds strings starting with capital letter in single quotes
+     ```
+  5. **Common missed spots** (found in this project):
+     - `showToast('English string', 'success')` — toast messages inside JS
+     - `confirm('English text?')` — confirmation dialogs
+     - Template literals with HTML: `'<h3>✏️ Edit Profile</h3>'` — modal titles
+     - `placeholder="English text..."` — input placeholders
+     - `document.getElementById('headerInfo').textContent = 'Admin'` — hardcoded English in init functions
+     - `months = ['January', ...]`, `dayNames = ['Sun', ...]` — calendar date headers
+     - Object key labels in select options: `p.sessions + ' ses, '`
+     - Status labels: `statusLbl = t.is_active !== false ? 'Active' : 'Fired'`
+     - `Error:` prefix in error messages
+     - Loading state text: `<p>Loading client data...</p>`
+  6. **Translation key convention**: Use only Russian for ALL user-facing strings. No translation functions, no i18n library. This is a single-language Russian product.
 - **Spec-first, not code-first**: This user (Андрей) will correct you if you jump to code without a written specification first. Write multi-volume spec as `docs/tomN-*.md` with all flows, pages, API, DB schema, and business logic. Present for critique. Only then code. Ignoring this causes «постоянные переработки» (endless rework).
 - **Python venv mismatch inside Hermes Docker container**: The system `python3` at `/usr/bin/python3` uses `/opt/data/home/.local/lib/python3.13/site-packages` and does NOT have `pyjwt`, `fastapi`, or `uvicorn`. These are only in `/opt/hermes/.venv/`. **Always verify before debugging:**
   1. `python3 -c "import jwt"` — if fails, try `/opt/hermes/.venv/bin/python3 -c "import jwt"`
@@ -882,6 +921,51 @@ CREATE TABLE login_attempts (
 );
 ```
 
+### Pitfall: `currentUserId` из LS_USER — JSON, не строка
+
+`localStorage.getItem(LS_USER)` возвращает JSON-строку (`'{"id":"...","name":"..."}'`), а не ID.
+Если присвоить `const currentUserId = localStorage.getItem(LS_USER)`, то currentUserId станет всей JSON-строкой.
+Сравнение `String(t.id) === currentUserId` никогда не совпадёт.
+
+**Fix:**
+```javascript
+let currentUserId = '';
+try {
+    const u = JSON.parse(localStorage.getItem(LS_USER) || '{}');
+    currentUserId = u.id || '';
+} catch(e) {
+    currentUserId = '';
+}
+```
+
+Этот баг проявляется на страницах technical.html и teachers.html, где currentUserId используется для определения, может ли пользователь редактировать самого себя.
+
+### Pitfall: `isDirector()` must check `is_owner` localStorage, not role
+
+**Problem:** The server creates director users with `role='admin'` and `is_owner=true` in the JWT token. The frontend `isDirector()` function originally checked `localStorage.getItem(LS_ROLE) === 'director'` — which NEVER matched, causing the "Технические" sidebar link and "Нанять тренера" button to remain hidden for directors.
+
+**Fix — add `LS_OWNER` constant:** Save `is_owner` as a separate localStorage item alongside the role:
+```javascript
+const LS_OWNER  = 'fc_owner';  // 'true' or 'false'
+
+// In login handler (index.html):
+localStorage.setItem(LS_OWNER, res.is_owner === true ? 'true' : 'false');
+
+// In logout():
+localStorage.removeItem(LS_OWNER);  // must clean ALL keys
+
+// In redirectToCabinet() stale-token cleanup:
+localStorage.removeItem(LS_OWNER);  // add alongside other removes
+
+// Updated isDirector():
+function isDirector() {
+    return localStorage.getItem(LS_ROLE) === 'admin' 
+        && localStorage.getItem(LS_OWNER) === 'true';
+}
+```
+
+**Impact:** Without this fix, directors created via 7777 or master-password see a LIMITED admin panel (no Technical page, no "Нанять тренера" button, no admin management). All `isDirector()` guards silently fail — the director thinks the system is missing features.
+
 ### Password rules (v3)
 
 | Role | Password rule | Set by |
@@ -921,6 +1005,109 @@ def _verify_password(password: str, hashed: str) -> bool:
 
 `.env`: `MASTER_PASSWORD=<secret>`. If entered with ANY phone → login as director. Only for emergencies.
 
+## Step 15 — v4 Auth (bcrypt + is_owner + spec-compliant)
+
+Production-grade auth upgrade from v3 (SHA-256). Brought in line with `auth-password-spec` v1.0.
+
+### Key changes from v3
+
+| Aspect | v3 (SHA-256) | v4 (bcrypt) |
+|--------|-------------|-------------|
+| Hash algorithm | SHA-256 + salt | bcrypt (12 rounds) |
+| Roles | `client`, `admin`, `director` | `client`, `admin` + `is_owner` boolean |
+| Director | `role='director'` | `role='admin'` + `is_owner=1` |
+| Login response | `{token, role, user}` | `{token, role, is_owner, redirect_url, user}` |
+| Audit | None | `password_logs` table |
+
+### Migration strategy (zero-downtime)
+
+New logins use bcrypt. Old SHA-256 hashes migrated on next successful login:
+1. `_verify_password()` tries bcrypt first; if hash starts with `$2b$`/`$2a$` → bcrypt.checkpw. Falls back to SHA-256 for old hashes (`sha256$salt$hash` format, then legacy `salt$hash`).
+2. `_migrate_to_bcrypt_if_needed()` re-hashes after successful SHA-256 verification.
+3. DB column `hash_algo` tracks which algorithm was used.
+
+### DB additions (v4)
+
+```sql
+-- Added to users:
+hash_algo TEXT DEFAULT 'sha256',
+is_owner INTEGER DEFAULT 0,
+
+-- New table:
+CREATE TABLE password_logs (
+    id TEXT PRIMARY KEY,
+    user_id TEXT, action TEXT NOT NULL, phone TEXT,
+    ip_address TEXT DEFAULT '', user_agent TEXT DEFAULT '',
+    timestamp TEXT DEFAULT (datetime('now'))
+);
+```
+
+### Login priority (by spec)
+1. Master password (`.env`) → returns `is_owner=true`, logs `login_success_master`
+2. Activation code (`7777`) → first-run only, creates director
+3. Normal login → bcrypt → SHA-256 fallback → auto-migrate
+
+### Response format (v4)
+```json
+{"token":"...","role":"admin","is_owner":true,"redirect_url":"/admin/dashboard","user":{"id":"...","name":"...","phone":"..."}}
+```
+
+### Python venv for bcrypt
+```bash
+cd /opt/data/builder && uv venv && uv pip install bcrypt
+# Run from project venv, update watcher:
+/opt/data/builder/.venv/bin/python3 server.py
+```
+
+### Pitfalls added this session
+
+**Redirect loop from stale localStorage**: Page "flashing" (rapid reloads) = redirect loop. Cause: `isLoggedIn()` returns true (token in localStorage) but `localStorage.getItem(LS_ROLE)` returns null (corrupted session). `redirectToCabinet()` redirects to `/booking/` which re-checks → infinite loop. **Fix:** In `redirectToCabinet()`, if role is missing, clear ALL localStorage items before redirecting:
+```javascript
+if (role !== 'admin' && role !== 'director' && role !== 'client') {
+    localStorage.removeItem(LS_TOKEN); localStorage.removeItem(LS_PHONE);
+    localStorage.removeItem(LS_ROLE); localStorage.removeItem(LS_USER); localStorage.removeItem(LS_NAME);
+}
+```
+And in `init()` on index.html, add the same guard so the page stays on login form instead of redirecting.
+
+- **`will-change: transform` + `translateZ(0)` on sticky header causes flicker**: Adding GPU compositing hints (`will-change: transform; transform: translateZ(0);`) to a `position: sticky` element can paradoxically cause flickering on some GPU/driver combos (Chrome, Firefox). The GPU layer promotion + sticky positioning causes continuous repaints. **Fix:** Remove GPU hints when `backdrop-filter` is already removed. Keep only `contain: layout style paint;` which isolates the header's rendering without forcing a compositing layer.
+
+- **Calendar grid `.cal-day { aspect-ratio: 1 }` breaks layout on mobile**: The admin dashboard calendar uses `aspect-ratio: 1` on each day cell to create square dates. On mobile (<768px), with 7-column grid and small viewports, each cell becomes a tiny square (30-40px) that's too cramped to show the event count badge. When a user reports «календарь съехал на мобильной версии»:
+  1. Add `aspect-ratio: auto` in the 480px media query to allow cells to shrink naturally
+  2. Reduce font-size from 14px to 10px
+  3. Reduce `.day-count` font-size from 10px to 7px
+  4. Reduce gap from 4px to 2px
+  5. Apply the same to `.cal-header` padding reduction
+  6. The `.cal-day`, `.cal-cell`, `.day-cell` classes all need the mobile override, not just one of them
+
+- **Body fade-in for Lucide icons**: Lucide icons (`lucide.createIcons()`) replace `<i data-lucide="...">` with SVGs. On slow connections, the page renders empty/styled `<i>` elements before icons appear — visible pop-in flash. **Fix:** Set `body.style.opacity = '0'` in HTML, run `lucide.createIcons()`, then fade in: `document.body.style.transition = 'opacity 0.15s ease'; document.body.style.opacity = '1';`. Also add `<link rel="preconnect">` for Google Fonts + unpkg CDN.
+
+- **JS `togglePwdVisibility` in IIFE not accessible from onclick**: When defining password visibility toggle logic in an HTML login page, the function is commonly placed inside a `(function() { ... })()` IIFE to avoid polluting the global scope. However, `onclick="togglePwdVisibility('password', this)"` HTML attributes require the function to be GLOBALLY accessible (on `window`). The fix is NOT to remove the IIFE — keep it for other logic, but move the toggle function OUTSIDE the IIFE to global scope:
+  ```javascript
+  // WRONG — function inside IIFE, onclick can't reach it:
+  (function() {
+      function togglePwdVisibility(inputId, btn) { ... }  // not global
+  })();
+
+  // CORRECT — place before IIFE, globally accessible:
+  function togglePwdVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      if (input.type === 'password') {
+          input.type = 'text';
+          btn.textContent = '🙈';
+      } else {
+          input.type = 'password';
+          btn.textContent = '👁';
+      }
+  }
+  (function() {
+      'use strict';
+      // other login logic stays inside IIFE
+  })();
+  ```
+  Test by clicking the eye icon — it should toggle between 👁 and 🙈, and the input type should change between `password` and `text`.
+
 ### Client cancel logic
 
 - Client cancel: `hours_until = (booking_datetime - now) / 3600`. If >= cancelHours: OK, session returned to balance. If < cancelHours: block with «Позвоните администратору».
@@ -942,6 +1129,71 @@ def _require_role(auth: str, roles: list):
             if not row: return _respond_error(...)
             return dict(row), role
     return None, role
+```
+
+### Shared JS globals (required by all admin pages)
+
+#### openModal() and closeModal() in app.js
+
+Multiple admin pages (teachers.html, technical.html, clients.html) use openModal() and closeModal() to show forms for adding/editing users, assigning abonements, etc. These MUST be defined in app.js (shared) — NOT in individual page scripts.
+
+**Bug pattern:** Admin pages call openModal(...) but the function doesn't exist -> ReferenceError: openModal is not defined. Clicking "Hанять тренера", "Редактировать", "Назначить абонемент" does nothing silently. API works (testable via curl) but UI is broken.
+
+**Implementation (in app.js, after showToast):**
+
+```javascript
+function openModal(html) {
+    closeModal();
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.id = 'modalOverlay';
+    overlay.onclick = function(e) { if (e.target === overlay) closeModal(); };
+    const content = document.createElement('div');
+    content.className = 'modal-content';
+    content.innerHTML = html;
+    overlay.appendChild(content);
+    document.body.appendChild(overlay);
+    requestAnimationFrame(function() {
+        overlay.classList.add('active');
+        content.classList.add('active');
+    });
+}
+function closeModal() {
+    const overlay = document.getElementById('modalOverlay');
+    if (overlay) overlay.remove();
+}
+```
+
+**Post-build verification:** Scan all admin pages for openModal() calls and verify the function exists in app.js:
+
+```bash
+grep -rn "openModal(" admin/ --include="*.html"
+grep -c "function openModal" ../app.js
+```
+
+#### Modal CSS in admin-style.css
+
+The admin CSS MUST include modal overlay and content styles. Without these, modals render as invisible overlays:
+
+```css
+.modal-overlay {
+  display: flex; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 1000; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.2s;
+}
+.modal-overlay.active { opacity: 1; }
+.modal-content {
+  background: var(--card-bg, #fff); border-radius: 12px;
+  padding: 24px; max-width: 480px; width: 90%;
+  max-height: 80vh; overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  transform: scale(0.95); transition: transform 0.2s;
+}
+.modal-content.active { transform: scale(1); }
+.modal-content h3 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+.input-group { margin-bottom: 12px; }
+.input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
 ```
 
 ### Role-based endpoint groups
@@ -968,7 +1220,7 @@ This user prefers **top horizontal menu bar** over bottom tabs:
 ```
 CLIENT:   🏠 Календарь | 📅 Мои занятия | 👨‍🏫 Преподаватели | ℹ️ О клубе | 🚪 Выйти
 ADMIN:    🗓️ Расписание | 👥 Клиенты | 👨‍🏫 Преподаватели | ⚙️ Настройки | 🚪 Выйти
-DIRECTOR: same + 🔧 Технические настройки
+DIRECTOR: same + 🔧 Технические настройки + 👨‍🏫 Нанять тренера
 ```
 
 ### ASCII wireframe spec protocol

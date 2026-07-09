@@ -148,6 +148,77 @@ base64 -d /tmp/file.b64 | setsid ssh ... 'cat > /var/www/target/file.php'
 
 См. также таблицу ошибок ниже — строка «Файл на хосте остаётся в base64».
 
+### Base64 pipe — запись файла в Docker-контейнер (key-based)
+
+Самый простой и надёжный способ записать файл в контейнер — pipe base64 прямо в команду. Не требует SSH_ASKPASS, промежуточных файлов или docker cp:
+
+```bash
+# Локально: закодировать, передать по SSH, декодировать, записать в контейнер
+echo "BASE64_ENCODED_CONTENT" | base64 -d | ssh -i ~/.ssh/id_ed25519 \
+  -o StrictHostKeyChecking=accept-new root@172.17.0.1 \
+  "docker exec -i cms-php bash -c 'cat > /var/www/html/start/editor.html'"
+```
+
+**Как использовать в execute_code (Python):**
+
+```python
+from hermes_tools import terminal
+import base64
+
+# Read or prepare the file content
+file_content = open('/tmp/myfile.html').read()  # or construct as string
+
+# Encode to base64
+b64 = base64.b64encode(file_content.encode()).decode()
+
+# Pipe via SSH into container
+cmd = f'echo "{b64}" | base64 -d | ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new root@172.17.0.1 "docker exec -i cms-php bash -c \'cat > /var/www/html/start/file.html\'"'
+r = terminal(cmd, timeout=30)
+print(f"Exit: {r['exit_code']}, {r['output'][:100]}")
+```
+
+**Преимущества:**
+- Работает с key-based auth (без SSH_ASKPASS)
+- Файл создаётся с правами по умолчанию внутри контейнера (обычно www-data, не root)
+- Нет проблем с экранированием кавычек (base64 — чистый ASCII)
+- Одна команда, без промежуточных файлов
+- Не требует `docker cp` (который создаёт root:root файлы)
+
+**Лимит:** inline echo работает до размера командной строки (обычно ~2MB base64 ≈ ~1.5MB исходный файл). Для файлов больше 2MB — двухшаговый метод (записать base64 на хост, потом декодировать).
+
+### SCP напрямую в bind mount на хосте (альтернатива docker exec pipe)
+
+Если Docker-контейнер использует bind mount (директория с хоста монтируется в контейнер), можно копировать файл **напрямую в bind mount path на хосте** — файл автоматически станет доступен внутри контейнера:
+
+```bash
+scp -i ~/.ssh/id_ed25519 /opt/data/builder/editor.html root@172.17.0.1:/opt/data/builder/editor.html
+```
+
+**Проверка bind mount контейнера:**
+```bash
+docker inspect <container-name> --format "{{json .Mounts}}" | python3 -m json.tool
+```
+
+**Когда использовать SCP вместо docker exec pipe:**
+- ✅ Файл до ~2MB (лимит SCP)
+- ✅ Нужно просто обновить файл, без chown/permissions
+- ✅ Bind mount RW, а не read-only
+- ✅ Контейнер использует ту же директорию, что и bind mount (не snapshot)
+
+**Когда НЕ использовать:** файлы из Hermes-контейнера могут не синхронизироваться с хостом. Если `docker exec <container> wc -c /path` показывает другой размер, чем на хосте — контейнер имеет stale snapshot. Решение: `docker cp` + `apache2ctl graceful`.
+
+После SCP — всегда перезагрузить сервис внутри контейнера (для PHP/OPcache):
+```bash
+ssh root@172.17.0.1 'docker exec <container> apache2ctl graceful'
+```
+
+Перед изменением любого файла на сервере — сделать бэкап:
+
+```bash
+ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new root@172.17.0.1 \
+  "docker exec cms-php bash -c 'cp /var/www/html/start/editor.html /var/www/html/start/editor.html.bak && echo BACKUP_DONE'"
+```
+
 ### Быстрый inline — base64 через echo (до ~130KB base64)
 
 PHP скрипты можно передавать inline через base64 прямо в команде SSH:

@@ -18,6 +18,7 @@ Use this when:
 - The system has multiple Docker Compose projects + Swarm stacks + reverse proxy + multiple databases
 - There are unexplained 404s, timeouts, or "service not found" errors
 - The user reports "система не работает" without specifics
+- A user asks about **upgrading or replacing the server** — see `references/capacity-planning-and-procurement.md` for the full capacity planning + price comparison workflow
 
 Do NOT use when:
 - The task is a simple single-container check
@@ -290,5 +291,6 @@ Also include:
 | **systemd-udevd eating CPU (12% + N clones at 3-5% each)** | **Symptom**: `ps aux --sort=-%cpu` shows many `systemd-udevd` processes with non-trivial CPU each. **Cause**: kernel flooding udev with device events — often a bad disk, USB loop, or stuck kernel module. **Diagnose**: `udevadm monitor` on the host (watch for rapid add/remove events) + `journalctl -u systemd-udevd --since '5 min ago'`. **Quick fix**: `systemctl restart systemd-udevd` (resets the daemon, may break the loop). **Permanent fix**: identify the noisy device (often a block device or DRM) and blacklist the kernel module or fix the udev rule. See `references/systemd-udevd-high-cpu.md`. |
 | **Multiple compose files for the same project** | Run `docker-compose config` to see merged output |
 | **PostgreSQL container up but no databases created** | Check if init scripts ran; some images create DB from env vars, some don't |
+| **Subagent price research hangs or times out** | Browser-based subagents struggle with SPA sites (React/Vue) where prices load via JS. Fall back to direct Python scraping — see `references/capacity-planning-and-procurement.md` Phase 4 for the proven JSON-LD extraction methodology. |
 | **Process claims port but curl returns 404** | The process is listening but has no route/handler for `GET /` |
 | **Process listens on port 80/443, nc connects, but curl hangs with zero data received** | The port is hijacked by Docker's nftables/iptables DNAT rules — traffic reaches a container before the host process. Check: `nft list ruleset \| grep 'tcp dport 80'` or `iptables -t nat -L PREROUTING -n`. Look for `dnat to 172.x.x.x:80` lines. Docker Swarm services (especially old Traefik) create these rules via docker-proxy even when `docker ps` shows no port mapping. Fix: `docker service rm <old_swarm_service>` to remove the DNAT rule. For standalone containers, check `docker ps --format '{{.Names}} {{.Ports}}'` for any `0.0.0.0:80->` mapping and remove/stop that container.

@@ -281,7 +281,7 @@
       <span>Тело в балансе</span>
     </div>
     <nav class="header-nav">
-      <a href="dashboard.html">Calendar</a>
+      <a href="dashboard.html">Календарь</a>
       <a href="bookings.html">Мои тренировки</a>
       <a href="teachers.html" class="active">Тренеры</a>
       <a href="about.html">О клубе</a>
@@ -294,13 +294,13 @@
 
     <h1 class="page-title">
       <svg fill="none" stroke="currentColor" width="24" height="24" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      Our Тренеры
+      Наши тренеры
     </h1>
 
     <div class="teachers-grid" id="teachersGrid">
       <div class="empty-state">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-        <p>Loading...</p>
+        <p>Загрузка...</p>
       </div>
     </div>
 
@@ -330,11 +330,11 @@
         var grid = document.getElementById('teachersGrid');
         try {
           var res = await fetch(API_BASE + '/client/teachers');
-          if (!res.ok) throw new Error('Failed to load');
+          if (!res.ok) throw new Error('Ошибка загрузки');
           var teachers = await res.json();
           renderTeachers(teachers);
         } catch (e) {
-          grid.innerHTML = '<div class="empty-state" style="color:var(--danger)"><p>Error: ' + escapeHtml(e.message) + '</p></div>';
+          grid.innerHTML = '<div class="empty-state" style="color:var(--danger)"><p>Ошибка: ' + escapeHtml(e.message) + '</p></div>';
         }
       }
 
@@ -343,7 +343,7 @@
         grid.innerHTML = '';
 
         if (!teachers || (Array.isArray(teachers) && teachers.length === 0)) {
-          grid.innerHTML = '<div class="empty-state"><p>No trainers information available</p></div>';
+          grid.innerHTML = '<div class="empty-state"><p>Нет информации о тренерах</p></div>';
           return;
         }
 

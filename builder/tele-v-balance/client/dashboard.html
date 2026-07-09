@@ -531,12 +531,12 @@
       <span>Тело в балансе</span>
     </div>
     <nav class="header-nav">
-      <a href="dashboard.html" class="active">Calendar</a>
+      <a href="dashboard.html" class="active">Календарь</a>
       <a href="bookings.html">Мои тренировки</a>
       <a href="teachers.html">Тренеры</a>
       <a href="about.html">О клубе</a>
     </nav>
-    <div class="header-avatar" id="avatarBtn" title="Profile">U</div>
+    <div class="header-avatar" id="avatarBtn" title="Профиль">U</div>
   </header>
 
   <!-- ===== PAGE ===== -->
@@ -559,13 +559,13 @@
       <div class="nav-group">
         <button id="prevMonthBtn">
           <svg fill="none" stroke="currentColor" width="18" height="18" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-          Prev
+          Назад
         </button>
       </div>
       <h2 id="monthYearLabel">March 2026</h2>
       <div class="nav-group">
         <button id="nextMonthBtn">
-          Next
+          Вперёд
           <svg fill="none" stroke="currentColor" width="18" height="18" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </div>
@@ -577,10 +577,10 @@
 
       <!-- Legend -->
       <div class="legend">
-        <span class="legend-item"><span class="legend-dot free"></span> Free</span>
-        <span class="legend-item"><span class="legend-dot limited"></span> 1-2 spots</span>
-        <span class="legend-item"><span class="legend-dot full"></span> No spots</span>
-        <span class="legend-item"><span class="legend-dot closed"></span> Day off</span>
+        <span class="legend-item"><span class="legend-dot free"></span> Свободно</span>
+        <span class="legend-item"><span class="legend-dot limited"></span> 1-2 места</span>
+        <span class="legend-item"><span class="legend-dot full"></span> Нет мест</span>
+        <span class="legend-item"><span class="legend-dot closed"></span> Выходной</span>
       </div>
     </div>
   </div>
@@ -612,8 +612,8 @@
       var settings = null;
       var monthData = {}; // dateStr -> { status, teacher, slots }
 
-      var weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-      var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      var weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+      var months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 
       function init() {
         var now = new Date();
@@ -663,11 +663,11 @@
           var remaining = cur.remaining || 0;
           var total = cur.total || 0;
           var endDate = cur.end_date || '—';
-          remainingLabel.textContent = 'Remaining classes: ' + remaining + ' of ' + total;
-          activeLabel.textContent = 'Active until: ' + endDate;
+          remainingLabel.textContent = 'Осталось занятий: ' + remaining + ' из ' + total;
+          activeLabel.textContent = 'Активен до: ' + endDate;
         } else {
-          remainingLabel.textContent = 'No active membership';
-          activeLabel.textContent = 'Active until: —';
+          remainingLabel.textContent = 'Нет активного абонемента';
+          activeLabel.textContent = 'Активен до: —';
         }
       }
 
@@ -765,7 +765,7 @@
         var overlay = document.getElementById('modalOverlay');
         var body = document.getElementById('modalBody');
 
-        body.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-secondary)">Loading...</div>';
+        body.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-secondary)">Загрузка...</div>';
         overlay.classList.add('active');
 
         loadDayData(dateStr);
@@ -784,8 +784,8 @@
           var shiftData = results[1];
 
           var dateObj = new Date(dateStr + 'T12:00:00');
-          var dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-          var monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+          var dayNames = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+          var monthNames = ['Января','Февраля','Марта','Апреля','Мая','Июня','Июля','Августа','Сентября','Октября','Ноября','Декабря'];
 
           var dayName = dayNames[dateObj.getDay()];
           var dayNum = dateObj.getDate();
@@ -807,12 +807,12 @@
           html += '<div class="modal-sub">' + dayName + '</div>';
 
           if (teacherName) {
-            html += '<div class="modal-teacher"><svg fill="none" stroke="currentColor" width="18" height="18" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Instructor: <strong>' + escapeHtml(teacherName) + '</strong></div>';
+            html += '<div class="modal-teacher"><svg fill="none" stroke="currentColor" width="18" height="18" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Тренер: <strong>' + escapeHtml(teacherName) + '</strong></div>';
           }
 
           // Warning if no abonement
           if (!abonement || !abonement.current) {
-            html += '<div class="modal-warning"><svg fill="none" stroke="currentColor" width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:6px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> You can book 1 trial session with pay at visit</div>';
+            html += '<div class="modal-warning"><svg fill="none" stroke="currentColor" width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:6px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Можете забронировать 1 пробное занятие с оплатой при посещении</div>';
           }
 
           // Time slots
@@ -845,10 +845,10 @@
             html += '<div class="modal-slot ' + (isBooked ? 'taken' : '') + '">';
             if (isBooked) {
               html += '  <svg fill="none" stroke="currentColor" width="16" height="16" viewBox="0 0 24 24" style="color:var(--danger);flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
-              html += '  <label>' + timeStr + ' <span class="slot-status">— Booked</span></label>';
+              html += '  <label>' + timeStr + ' <span class="slot-status">— Занято</span></label>';
             } else {
               html += '  <input type="radio" name="slotTime" value="' + timeStr + '" id="slot_' + timeStr + '">';
-              html += '  <label for="slot_' + timeStr + '">' + timeStr + ' <span class="slot-status">— Available</span></label>';
+              html += '  <label for="slot_' + timeStr + '">' + timeStr + ' <span class="slot-status">— Доступно</span></label>';
             }
             html += '</div>';
           }
@@ -857,14 +857,14 @@
 
           // Actions
           html += '<div class="modal-actions">';
-          html += '  <button type="button" class="btn-secondary" onclick="closeDayModal()">Close</button>';
+          html += '  <button type="button" class="btn-secondary" onclick="closeDayModal()">Закрыть</button>';
           if (hasFreeSlots) {
             html += '  <button type="submit" class="btn-primary" id="bookBtn">';
             html += '    <svg fill="none" stroke="currentColor" width="18" height="18" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>';
-            html += '    Book Session';
+            html += '    Записаться';
             html += '  </button>';
           } else {
-            html += '  <button type="button" class="btn-primary" disabled>All spots taken</button>';
+            html += '  <button type="button" class="btn-primary" disabled>Все места заняты</button>';
           }
           html += '</div>';
           html += '</form>';
@@ -878,7 +878,7 @@
               e.preventDefault();
               var selected = document.querySelector('input[name="slotTime"]:checked');
               if (!selected) {
-                showToast('Please select a time slot', 'error');
+                showToast('Пожалуйста, выберите время', 'error');
                 return;
               }
               bookSlot(dateStr, selected.value);
@@ -886,7 +886,7 @@
           }
 
         } catch (e) {
-          body.innerHTML = '<div class="modal-header"><h3>Error</h3></div><p style="color:var(--danger)">' + escapeHtml(e.message) + '</p><div class="modal-actions"><button class="btn-secondary" onclick="closeDayModal()">Close</button></div>';
+          body.innerHTML = '<div class="modal-header"><h3>Ошибка</h3></div><p style="color:var(--danger)">' + escapeHtml(e.message) + '</p><div class="modal-actions"><button class="btn-secondary" onclick="closeDayModal()">Закрыть</button></div>';
         }
       }
 
@@ -899,9 +899,9 @@
           });
           if (!res.ok) {
             var err = await res.json().catch(function() { return {}; });
-            throw new Error(err.message || 'Booking failed');
+            throw new Error(err.message || 'Ошибка записи');
           }
-          showToast('Successfully booked!', 'success');
+          showToast('Успешно записано!', 'success');
           closeDayModal();
 
           // Refresh abonement

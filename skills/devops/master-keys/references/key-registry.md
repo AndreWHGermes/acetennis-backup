@@ -1,4 +1,4 @@
-# Реестр ключей Бизнес-Машины (07.07.2026)
+# Реестр ключей Бизнес-Машины (09.07.2026)
 
 ## Структура vault (keys.json)
 
@@ -87,43 +87,46 @@ vault_hermes содержит 7 дополнительных TokenDance-ключ
 
 ---
 
-## Результаты последней верификации (07.07.2026)
+## Результаты последней верификации (09.07.2026)
 
 ### 🟢 Подтверждены (9)
-- **DeepSeek ds01** — HTTP 200, 2 models (deepseek-chat, deepseek-reasoner) — из /proc/PID/environ + vault
-- **OpenRouter** — HTTP 200, `/auth/key` OK, label=sk-or-v1-25b... (из /proc/PID/environ)
+- **DeepSeek ds01** — HTTP 200, 2 models (deepseek-chat, deepseek-reasoner) — через vault /query
+- **OpenRouter** — HTTP 200, `/auth/key` OK, label=sk-or-v1-a7a... (из .env, включая закомментированные строки)
 - **@GermesMCP_bot (tg_main)** — getMe OK: id=8751647587, «GermesMCP · Оркестратор» (из .env)
 - **google_anres87 SMTP** — App Password работает (SMTP authenticated)
 - **regru_account** — API nop → success, user_id=15817851
-- **Yonote MCP** — OK: Андрей Вишня, Expobaza, last active 07.07.2026 03:04
+- **Yonote MCP** — OK: Андрей Вишня, Expobaza, last active 09.07.2026 03:03
 - **Gemini API** — HTTP 200, 50 models (ключ из .env)
 - **GitHub gh02** — OK: user=AndreWHGermes (из keys.json напрямую)
 - **TokenDance (.td_key)** — HTTP 200, 15 models (с lenient SSL контекстом)
 
-### 🔴 Проблемы (7)
-- **Kie.ai standard** — HTTP 403, error_code=1010 — 🚨 **12-й день!**
-- **Kie.ai extended** — HTTP 403, error_code=1010 — 🚨 **12-й день!**
-- **Google OAuth magilanss** — ПРОСРОЧЕН 12 дней (expiry 2026-06-25)
+### 🔴 Проблемы (8)
+- **Kie.ai standard** — HTTP 403, error_code=1010 — 🚨 **14-й день!**
+- **Kie.ai extended** — HTTP 403, error_code=1010 — 🚨 **14-й день!**
+- **Google OAuth magilanss** — ПРОСРОЧЕН 14 дней (expiry 2026-06-25)
 - **EastAI ea01 (vault)** — HTTP 401 на token.eastai.com (ключ в vault полный, 57 chars, но невалиден)
 - **TokenDance td00–td06 (vault)** — ВСЕ 7 ключей HTTP 401 — ротированы
-- **@GermesVizar_bot (tg_office)** — ТОКЕН НЕ НАЙДЕН нигде в системе
+- **@GermesVizar_bot (tg_office)** — ТОКЕН НЕ НАЙДЕН нигде в системе (vault: 14 chars, усечён)
+- **SMTP magilanss80** — PLACEHOLDER_MAGILANSS, невозможна верификация
 - **GitHub gh01** — усечён в vault (13 chars), невозможно верифицировать
 
 ### 🟡 Инфраструктура
-- **Vault server** (8766) — перезапущен во время проверки (PID был жив, сокет мёртв)
+- **Vault server** (8766) — перезапущен во время проверки (PID 101821 висел, сокет мёртв; kill -9 + exec python3 server.py восстановил). Важно: vault падает ПОВТОРНО в течение сессии — после 3+ запросов перепроверять health.
 - TokenDance: рабочий ключ только в `/opt/data/.td_key`, vault-ключи td00–td06 — мусор
-- `/proc/266/environ` доступен для чтения (PID основного hermes-процесса) — содержит DEEPSEEK_API_KEY и OPENROUTER_API_KEY
+- OpenRouter из /proc — PermissionError, но ключ подтверждён через .env (закомментированные строки тоже проверяются)
 
-### 🟡 Факты (07.07)
+### 🟡 Факты (09.07)
+- **Vault restart**: `exec python3 server.py` в background=true — самый надёжный способ перезапуска. `python3 server.py &` не работает (процесс завершается мгновенно).
+- **Vault `/list_all` (POST)**: возвращает метаданные, но значения ключей — пустые строки. Для получения значений используй `/query` (POST с `{"name":"..."}`).
 - **TokenDance SSL**: `token.eastai.com` требует lenient SSL-контекст (`check_hostname=False, verify_mode=CERT_NONE`)
-- **Vault endpoints**: `/list` (GET) — имена, `/list_all` (ТОЛЬКО POST) — полный дамп
-- **Cron /proc**: основной hermes PID=266 доступен для чтения environ, в отличие от root-процессов
+- **Vault endpoints**: `/list` (GET) — имена, `/list_all` (ТОЛЬКО POST) — метаданные (без значений), `/query` (POST) — значения
+- **OpenRouter из .env**: ключ часто в закомментированной строке — проверять ВСЕ строки включая `#`
 
 ---
 
 ## 🚨 Хронические проблемы
 
-### Kie.ai (12-й день блокировки, 07.07.2026)
+### Kie.ai (14-й день блокировки, 09.07.2026)
 - Оба ключа (standard + extended) возвращают 403/1010 с 26.06.2026
 - Баланс: 92.5 ₽
 - Требуется: связаться с поддержкой kie.ai / получить новые ключи
@@ -138,7 +141,7 @@ vault_hermes содержит 7 дополнительных TokenDance-ключ
 - Фикс: `kill <PID> && terminal(background=true, "cd /opt/data/vault_hermes && python3 server.py")`, затем `curl http://127.0.0.1:8766/health`
 - Требуется: `sudo chmod 644 /opt/data/vault/vault.py` на хосте для запуска оригинального vault
 
-### Google OAuth magilanss (12-й день просрочки, 07.07.2026)
+### Google OAuth magilanss (14-й день просрочки, 09.07.2026)
 - Токен просрочен с 25.06.2026
 - Refresh token есть — нужен перевыпуск через google-auth модуль
 

@@ -45,14 +45,14 @@
         <h1 class="page-title">👥 Клиенты</h1>
       </div>
       <div class="header-right">
-        <span class="admin-badge" id="headerInfo">Admin</span>
+        <span class="admin-badge" id="headerInfo">Администратор</span>
       </div>
     </header>
 
     <div class="page-body">
       <div class="loading-state" id="loading">
         <div class="loading-spinner"></div>
-        <p>Loading...</p>
+        <p>Загрузка...</p>
       </div>
 
       <!-- List View -->
@@ -60,27 +60,27 @@
         <!-- Toolbar -->
         <div class="filters-row">
           <button class="btn btn-primary btn-small" onclick="showAddClientForm()">
-            <i data-lucide="plus" style="width:16px;height:16px;"></i> Add Client
+            <i data-lucide="plus" style="width:16px;height:16px;"></i> Добавить клиента
           </button>
-          <button class="btn btn-secondary btn-small" onclick="showToast('Import coming soon', 'info')">
-            <i data-lucide="file-down" style="width:16px;height:16px;"></i> Import
+          <button class="btn btn-secondary btn-small" onclick="showToast('Импорт скоро будет доступен', 'info')">
+            <i data-lucide="file-down" style="width:16px;height:16px;"></i> Импорт
           </button>
-          <button class="btn btn-secondary btn-small" onclick="showToast('Export coming soon', 'info')">
-            <i data-lucide="file-up" style="width:16px;height:16px;"></i> Export
+          <button class="btn btn-secondary btn-small" onclick="showToast('Экспорт скоро будет доступен', 'info')">
+            <i data-lucide="file-up" style="width:16px;height:16px;"></i> Экспорт
           </button>
           <div style="flex:1;min-width:200px;">
-            <input type="text" id="searchInput" class="input-field" placeholder="🔍 Search by name or phone..." oninput="debounceFilter()" style="width:100%;">
+            <input type="text" id="searchInput" class="input-field" placeholder="🔍 Поиск по имени или телефону..." oninput="debounceFilter()" style="width:100%;">
           </div>
         </div>
 
         <!-- Filters -->
         <div class="filters-row">
-          <span class="filter-chip active" id="filterAll" onclick="setFilter('all')">All</span>
-          <span class="filter-chip" id="filterActive" onclick="setFilter('active')">Active</span>
-          <span class="filter-chip" id="filterExpired" onclick="setFilter('expired')">Expired</span>
-          <span class="filter-chip" id="filterTrial" onclick="setFilter('trial')">Trial</span>
-          <span class="filter-chip" id="filterBirthday" onclick="toggleBirthdayFilter()">🎂 Birthday</span>
-          <span class="filter-chip" id="filterInactive" onclick="toggleInactiveFilter()">🔴 Inactive 30d</span>
+          <span class="filter-chip active" id="filterAll" onclick="setFilter('all')">Все</span>
+          <span class="filter-chip" id="filterActive" onclick="setFilter('active')">Активные</span>
+          <span class="filter-chip" id="filterExpired" onclick="setFilter('expired')">Истекшие</span>
+          <span class="filter-chip" id="filterTrial" onclick="setFilter('trial')">Пробные</span>
+          <span class="filter-chip" id="filterBirthday" onclick="toggleBirthdayFilter()">🎂 День рождения</span>
+          <span class="filter-chip" id="filterInactive" onclick="toggleInactiveFilter()">🔴 Неактивны 30д</span>
         </div>
 
         <!-- Table -->
@@ -96,7 +96,7 @@
 
     document.addEventListener('DOMContentLoaded', function() {
       if (!isLoggedIn() || !(isAdmin() || isDirector())) { window.location.href = '/booking/'; return; }
-      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Admin';
+      document.getElementById('headerInfo').textContent = localStorage.getItem(LS_NAME) || 'Администратор';
       if (isDirector()) document.getElementById('techLink').classList.remove('hidden');
       toggleMobileMenu();
       loadClients();
@@ -133,7 +133,7 @@
       } catch (err) {
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('listView').classList.remove('hidden');
-        showToast('Error loading: ' + err.message, 'error');
+        showToast('Ошибка загрузки: ' + err.message, 'error');
       }
     }
 
@@ -186,21 +186,21 @@
       const filtered = getFilteredClients();
       const container = document.getElementById('clientsTableContainer');
       if (!filtered || !filtered.length) {
-        container.innerHTML = '<div class="empty-state"><p>No clients found</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>Клиенты не найдены</p></div>';
         return;
       }
 
       const colors = ['avatar-orange','avatar-green','avatar-purple','avatar-blue'];
       let html = '<table class="data-table"><thead><tr>' +
-        '<th>Client</th><th>Phone</th><th>Balance</th><th>Last Visit</th><th>Rating</th><th>Status</th></tr></thead><tbody>';
+        '<th>Клиент</th><th>Телефон</th><th>Баланс</th><th>Последний визит</th><th>Рейтинг</th><th>Статус</th></tr></thead><tbody>';
 
       filtered.forEach(function(c) {
         const balance = c.abonement_sessions_left != null ? c.abonement_sessions_left + '/' + (c.abonement_sessions_total || '—') : '—';
         const stars = '⭐'.repeat(Math.min(Math.round(c.rating || 0), 5)) || '—';
         let statusCls, statusLabel;
-        if (c.is_trial) { statusCls = 'badge-warning'; statusLabel = 'Trial'; }
-        else if (c.abonement_type && c.abonement_sessions_left > 0) { statusCls = 'badge-success'; statusLabel = 'Active'; }
-        else { statusCls = 'badge-muted'; statusLabel = 'Expired'; }
+        if (c.is_trial) { statusCls = 'badge-warning'; statusLabel = 'Пробное'; }
+        else if (c.abonement_type && c.abonement_sessions_left > 0) { statusCls = 'badge-success'; statusLabel = 'Активный'; }
+        else { statusCls = 'badge-muted'; statusLabel = 'Истек'; }
         const lastVisit = c.last_visit ? formatDate(c.last_visit) : '—';
         const isBday = c.birthday && isNearBirthday(c.birthday);
         const colorIdx = Math.abs(hashStr(c.id || c.name || '')) % 4;
@@ -281,14 +281,14 @@
 
     function showAddClientForm() {
       openModal(
-        '<h3>➕ Add Client</h3>' +
-        '<div class="input-group"><label>Name</label><input type="text" id="newClientName" class="input-field" placeholder="Client name"></div>' +
-        '<div class="input-group"><label>Phone</label><input type="text" id="newClientPhone" class="input-field" placeholder="+7 (XXX) XXX-XX-XX"></div>' +
-        '<div class="input-group"><label>Birthday</label><input type="date" id="newClientBirthday" class="input-field"></div>' +
-        '<div class="input-group"><label>Notes</label><textarea id="newClientNotes" class="input-field" placeholder="Internal notes..." style="resize:vertical;min-height:60px;"></textarea></div>' +
+        '<h3>➕ Добавить клиента</h3>' +
+        '<div class="input-group"><label>Имя</label><input type="text" id="newClientName" class="input-field" placeholder="Имя клиента"></div>' +
+        '<div class="input-group"><label>Телефон</label><input type="text" id="newClientPhone" class="input-field" placeholder="+7 (XXX) XXX-XX-XX"></div>' +
+        '<div class="input-group"><label>День рождения</label><input type="date" id="newClientBirthday" class="input-field"></div>' +
+        '<div class="input-group"><label>Заметки</label><textarea id="newClientNotes" class="input-field" placeholder="Внутренние заметки..." style="resize:vertical;min-height:60px;"></textarea></div>' +
         '<div class="modal-actions">' +
-        '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>' +
-        '<button class="btn btn-primary" onclick="addClient()">Add</button></div>'
+        '<button class="btn btn-secondary" onclick="closeModal()">Отмена</button>' +
+        '<button class="btn btn-primary" onclick="addClient()">Добавить</button></div>'
       );
     }
 
@@ -297,14 +297,14 @@
       const phone = document.getElementById('newClientPhone').value.trim();
       const birthday = document.getElementById('newClientBirthday').value;
       const notes = document.getElementById('newClientNotes').value.trim();
-      if (!name) { showToast('Enter name', 'error'); return; }
+      if (!name) { showToast('Введите имя', 'error'); return; }
       try {
         await apiPost('/admin/clients', { name: name, phone: phone, birthday: birthday || undefined, notes: notes || undefined });
         closeModal();
-        showToast('Client added', 'success');
+        showToast('Клиент добавлен', 'success');
         await loadClients();
       } catch (err) {
-        showToast('Error: ' + err.message, 'error');
+        showToast('Ошибка: ' + err.message, 'error');
       }
     }
   </script>

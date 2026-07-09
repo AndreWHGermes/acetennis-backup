@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Page Builder — Admin</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <base href="/">
+</head>
+<body>
+    <div id="app">
+        <header class="admin-header">
+            <h1>AI Page Builder</h1>
+            <nav>
+                <a href="/">View Site</a>
+            </nav>
+        </header>
+        <main class="admin-main">
+            <div class="admin-toolbar">
+                <h2>Pages</h2>
+                <button onclick="createPage()" class="btn btn-primary">+ New Page</button>
+            </div>
+            <div id="page-list" class="page-list"></div>
+        </main>
+    </div>
+
+    <script>
+    let pages = [];
+
+    function loadPages() {
+        fetch('/api/page/list')
+            .then(r => r.json())
+            .then(resp => {
+                if (resp.success) {
+                    pages = resp.data;
+                    render();
+                }
+            });
+    }
+
+    function render() {
+        const list = document.getElementById('page-list');
+        list.innerHTML = pages.map(p => `
+            <div class="page-item">
+                <div class="page-info">
+                    <h3>${escapeHtml(p.title)}</h3>
+                    <span class="page-slug">/${p.slug}</span>
+                    <span class="page-date">${new Date(p.updated * 1000).toLocaleString()}</span>
+                </div>
+                <div class="page-actions">
+                    <a href="/?slug=${p.slug}" target="_blank" class="btn btn-sm">View</a>
+                    <a href="/editor/?page=${p.slug}" target="_blank" class="btn btn-sm btn-primary">Edit</a>
+                    <button onclick="duplicatePage('${p.slug}')" class="btn btn-sm">Duplicate</button>
+                    <button onclick="deletePage('${p.slug}')" class="btn btn-sm btn-danger">Delete</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function createPage() {
+        const title = prompt('Page title:', 'New Page');
+        if (!title) return;
+        fetch('/api/page/create', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ title })
+        })
+        .then(r => r.json())
+        .then(resp => {
+            if (resp.success) loadPages();
+            else alert('Error: ' + resp.error);
+        });
+    }
+
+    function duplicatePage(slug) {
+        fetch(`/api/page/get/${slug}`)
+            .then(r => r.json())
+            .then(resp => {
+                if (!resp.success) return;
+                const data = resp.data;
+                data.title = data.title + ' (copy)';
+                data.slug = data.slug + '-copy';
+                delete data._updated;
+                delete data._schema;
+                return fetch('/api/page/save', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+            })
+            .then(r => r.json())
+            .then(resp => {
+                if (resp.success) loadPages();
+            });
+    }
+
+    function deletePage(slug) {
+        if (!confirm(`Delete page "${slug}"?`)) return;
+        fetch(`/api/page/delete/${slug}`, { method: 'DELETE' })
+            .then(r => r.json())
+            .then(resp => {
+                if (resp.success) loadPages();
+            });
+    }
+
+    function escapeHtml(text) {
+        const d = document.createElement('div');
+        d.textContent = text;
+        return d.innerHTML;
+    }
+
+    loadPages();
+    </script>
+</body>
+</html>

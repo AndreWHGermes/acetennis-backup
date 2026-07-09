@@ -1,12 +1,28 @@
 ---
 name: cms-dev-rules
 description: "Правила разработки для CMS проекта — предотвращение регрессий, обязательные бэкапы, поэтапные изменения"
-version: 1.9.0
+version: 1.10.0
 author: Hermes Agent
 platforms: [linux]
 ---
 
 # CMS Development Rules
+
+## 🎯 Контекстная привязка: не перепутай проект
+
+**Каждый топик/чат в супергруппе Бизнес-Машины привязан к одному проекту.** 
+Если пользователь уточнил топик — не лезь в другие проекты, даже если URL/порт похожи.
+
+**Эту CMS не путать с:**
+| Проект | URL | Контейнер | Порт |
+|---|---|---|---|
+| **CMS школы «Эйс»** ← **этот проект** | `http://91.132.57.16:8093/start/` | cms-php | 8093 |
+| Builder (статический сервер) | `http://acetennis.ru:8094/` | builder | 8094 |
+| LifeOS | `http://acetennis.ru:7777/` | — | 7777 |
+| BormoStats | `http://acetennis.ru:8101/` | bormostats-* | 8101 |
+
+**Симптом перепутывания:** пользователь говорит «ты опять перепутал проекты», «это не тот проект», «в этом топике только X».
+**Профилактика:** прежде чем трогать код — убедиться, что URL/контейнер/проект совпадает с топиком.
 
 ## 🔴 Жёсткие правила (нарушение = сбой)
 
@@ -105,6 +121,18 @@ ssh -i /opt/data/home/.ssh/id_ed25519 -o StrictHostKeyChecking=no root@172.17.0.
 
 ---
 
+## 🧠 Пользовательские предпочтения (Фёдор)
+
+### Прямые фиксы, не консольные скрипты
+
+**Предпочтение (2026-07-08):** Фёдор не хочет копировать JS-скрипты в консоль браузера.
+Вместо «вставь это в F12 → Console» — сделай фикс сам через SSH/Docker.
+Фраза-маркер: *«Так зачем мне что-то копировать? Сделай, пожалуйста, бэкап.»*
+
+Если нет доступа к серверу — сообщи об этом честно и спроси, как организовать доступ, а не давай инструкции для ручного выполнения.
+
+---
+
 ## 💀 Критические грабли (из реальных сессий)
 
 Избегай этих ошибок — каждая уже ломала сайт:
@@ -121,6 +149,47 @@ ssh -i /opt/data/home/.ssh/id_ed25519 -o StrictHostKeyChecking=no root@172.17.0.
 - Особенно опасно при замене `\\` и `'` в PHP-файлах с двойными/одинарными кавычками
 
 **Правильный способ — execute_code с subprocess (PHP внутри Docker):**
+
+Когда PHP-файл лежит внутри Docker-контейнера на удалённом хосте, используй Python через `execute_code`:
+
+**Вариант A: PHP-скрипт через base64 (САМЫЙ НАДЁЖНЫЙ для JSON-манипуляций)**
+
+Когда нужно прочитать, изменить и записать JSON-файл (например `sections.json`) на удалённом Docker-хосте — напиши PHP-скрипт, передай его через base64, выполни на сервере:
+
+```python
+from hermes_tools import terminal
+import base64
+
+# 1. PHP-скрипт с логикой
+php_script = '''<?php
+$data = json_decode(file_get_contents('/var/www/html/start/data/sections.json'), true);
+foreach ($data as &$s) {
+    $html = $s['html'] ?? '';
+    // ... логика замены ...
+    if ($html !== $before) {
+        $s['html'] = $html;
+    }
+}
+file_put_contents('/var/www/html/start/data/sections.json', json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+echo "Done";
+'''
+
+# 2. base64 → SSH → docker exec
+b64 = base64.b64encode(php_script.encode()).decode()
+terminal(f'echo "{b64}" | base64 -d | ssh -i ~/.ssh/id_ed25519 ... "docker exec -i cms-php bash -c \'cat > /tmp/script.php\'"')
+
+# 3. Выполнить
+r = terminal('ssh ... "docker exec cms-php php /tmp/script.php"')
+print(r['output'])
+```
+
+**Преимущества:**
+- Полный контроль над escaping (PHP сам управляет кавычками внутри `'...'`)
+- Можно делать сложную логику (циклы, условия, regex)
+- Никаких проблем с shell escaping — base64 не содержит спецсимволов
+- Результат выполнения виден сразу
+
+**Вариант B: Python subprocess (альтернатива):**
 
 Когда PHP-файл лежит внутри Docker-контейнера на удалённом хосте, используй Python через `execute_code`:
 
@@ -600,7 +669,369 @@ canvasCss: '.section-block>*{margin:14px!important}' +
 - Отступы должны быть со всех сторон (margin), не только снизу.
 - Для grid и его детей margin обнуляем, чтобы не ломать сетку.
 
-### Грабли 20: Кнопка-функция, которую пользователь считает неправильной — удалять полностью
+### Грабли 20: Fullscreen overlay — при закрытии через свайп не восстанавливается скролл
+
+**Симптом:** После закрытия fullscreen-секции (стартовая страница школы тенниса) через свайп вправо страница остаётся без скролла. Кнопки «Назад» и «✕» работают нормально.
+
+**Причина (2026-07-08):** В `build.php` JS-обработчике `touchend` для свайп-закрытия был только `document.body.style.overflow = ''`, но не сбрасывались `position`, `top`, `width` и не вызывался `scrollTo(0, _sp)`.
+
+```javascript
+// ❌ БАГ — только overflow, страница остаётся с position:fixed
+el.addEventListener('touchend', function(){
+  if(dr && curX > 100) {
+    el.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+});
+
+// ✅ ИСПРАВЛЕНИЕ — полное восстановление всех свойств
+el.addEventListener('touchend', function(){
+  if(dr && curX > 100) {
+    el.classList.remove('open');
+    document.body.style.overflow = '';
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    window.scrollTo(0, _sp);
+  }
+});
+```
+
+**Правило:** `openFullscreen()` устанавливает 4 свойства body (`overflow:hidden`, `position:fixed`, `top:-Npx`, `width:100%`). Все пути закрытия fullscreen должны восстанавливать ВСЕ 4 свойства + вызывать `scrollTo(0, _sp)`:
+
+| Путь закрытия | Где код | Статус |
+|---|---|---|
+| Кнопка «Назад» / «✕» | `closeFullscreen(id)` в build.php | ✅ было правильно |
+| Свайп вправо | `touchend` handler в build.php | ❌ было неполным — исправлено |
+
+**Где править:** `api/build.php` — строка с `document.querySelectorAll('.fullscreen-overlay').forEach(function(el){...})` — секция `touchend`.
+
+**Проверка фикса:**
+```bash
+docker exec cms-php grep -o "touchend.*scrollTo" /var/www/html/start/api/build.php
+# Должно содержать: overflow='';position='';top='';width='';scrollTo(0,_sp)
+```
+
+### Грабли 21: nginx proxy_pass для /start/ на порт 80
+
+**Когда:** Пользователи не могут зайти на http://acetennis.ru:8093/start/ (порт блокируется Timeweb/провайдером). Нужно настроить nginx на хосте, чтобы `/start/` работал через стандартный порт 80.
+
+**Фикс — добавить location в /etc/nginx/sites-enabled/default:**
+
+```nginx
+location /start/ {
+    proxy_pass http://127.0.0.1:8093/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_buffering off;
+}
+location /start {
+    return 301 /start/;
+}
+```
+
+**⚠️ Через Python, не heredoc:** При записи nginx конфига через SSH heredoc, переменные nginx (`$host`, `$remote_addr` и т.д.) подставляются bash. Всегда записывай через Python с raw string или экранируй `$`:
+
+```python
+python3 << 'PYEOF'
+# raw string сохраняет $ как есть
+nginx_conf = r'''server {
+    location /start/ {
+        proxy_pass http://127.0.0.1:8093/;
+        proxy_set_header Host $host;
+        ...
+    }
+}'''
+with open('/etc/nginx/sites-enabled/default', 'w') as f:
+    f.write(nginx_conf)
+PYEOF
+```
+
+**Проверка:**
+```bash
+curl -s -o /dev/null -w '%{http_code}' http://acetennis.ru/start/
+# Должен быть 200 (после редиректа с /start на /start/)
+```
+
+**Важно:** Если на уровне Timeweb/Cloudflare есть HTTPS-терминация, `/start/` может отдавать 403 на HTTPS (если там не настроен location). В этом случае используй прямой порт `http://acetennis.ru:8093/start/` или настрой внешний nginx/Caddy.
+
+### Грабли 22: build.php — header() НЕЛЬЗЯ разбивать на несколько строк
+
+**Симптом:** PHP выкидывает `Parse error: syntax error, unexpected identifier "cli", expecting ")"` на строке 5 при запуске `php api/build.php`. Страница, собранная ранее, всё ещё отдаётся (Apache отдаёт статический index.html), но пересобрать сайт нельзя.
+
+**Причина:** В build.php строка 3 была разбита некорректно — header не закрыт, а его хвост висит на строке 14:
+```php
+// ❌ СЛОМАНО — header не закрыт на строке 3
+header('Content-Type: application/json;
+// ... 10 строк кода ...
+ charset=utf-8');    // строка 14
+```
+
+Этот код никогда не мог работать через `php cli`, но мог случайно работать через Apache с output buffering. После правок через SSH/sed/pipe файл окончательно ломался.
+
+**Фикс:**
+```php
+// ✅ ИСПРАВЛЕНО — одна строка, правильно закрыта
+header('Content-Type: application/json; charset=utf-8');
+```
+
+**Где править:** `api/build.php`, строка 3. После правки — удалить висящую строку ` charset=utf-8');` (строка 14, если она осталась).
+
+**Проверка фикса:**
+```bash
+# PHP синтаксис
+docker exec cms-php php -l /var/www/html/api/build.php
+# → No syntax errors detected
+
+# Запуск сборки
+docker exec cms-php php /var/www/html/api/build.php
+# → {"ok":true,"message":"Saved","size":N}
+```
+
+### Грабли 23: Всегда проверять актуальное состояние на сервере перед правками
+
+**Симптом:** Исправляешь локальную копию файла, деплоишь на сервер — а там код уже другой. Правка либо не нужна (сервер уже исправлен), либо ломает работающую версию.
+
+**Причина (2026-07-08):** Вручную правил build.php в `/opt/data/tmp/deploy/start/` (локальная копия), но на сервере в контейнере `cms-php` файл уже содержал исправление. Правка не была нужна, но потратил время на деплой и отладку синтаксической ошибки (которая оказалась предсуществующим багом, не связанным с исправлением).
+
+**Правило — перед ЛЮБОЙ правкой:** сначала прочитать актуальный файл с сервера. Если планируется изменить `api/build.php` в контейнере `cms-php`:
+
+```bash
+# Шаг 1: Проверить актуальное состояние на сервере
+ssh root@172.17.0.1 "docker exec cms-php grep -o 'touchend.*scrollTo' /var/www/html/start/api/build.php"
+
+# Если содержит overflow+position+top+width+scrollTo — фикс уже есть, ничего не делать
+
+# Шаг 2: Сравнить с локальной копией
+ssh root@172.17.0.1 "docker exec cms-php md5sum /var/www/html/start/api/build.php"
+md5sum /opt/data/tmp/deploy/start/api/build.php
+# Если md5 совпадают — локальная копия актуальна
+
+# Шаг 3: Только если нужно — скопировать локальную версию на сервер
+base64 -w0 /opt/data/file.php | ssh root@172.17.0.1 \
+  "docker exec -i cms-php sh -c 'base64 -d > /var/www/html/start/api/build.php'"
+```
+
+**Исключение:** Если файла на сервере не существует (404) — можно деплоить без проверки.
+
+**Последствия нарушения:** Двойная работа, риск сломать работающее, путаница с версиями.
+
+### Грабли 24: Два build.php — корневой и /start/api/build.php
+
+**Симптом:** Исправляешь `api/build.php` в корне контейнера (`/var/www/html/api/build.php`), деплоишь, пересобираешь — а на сайте ничего не меняется. Потом выясняется, что проект использует **другой** build.php из `/var/www/html/start/api/build.php`.
+
+**Причина (2026-07-08):** В контейнере cms-php существуют ДВЕ копии build.php:
+| Путь | Размер | Назначение | Статус |
+|---|---|---|---|
+| `/var/www/html/api/build.php` | ~8 KB | Старый/запасной, пишет в `../output/index.html` | legacy |
+| `/var/www/html/start/api/build.php` | ~13 KB | Рабочий, пишет в `../index.html` (корень /start/) | **актуальный** |
+
+Корневой build.php — упрощённая версия. /start/api/build.php — более сложная (с bottom-sheet, openMode, другой конкатенацией JS-строк).
+
+**Правило:** Всегда проверять, какой build.php используется:
+```bash
+# Шаг 1: Найти все build.php
+docker exec cms-php find /var/www/html -name 'build.php' 2>/dev/null
+
+# Шаг 2: Определить, какой пишет index.html в проект
+docker exec cms-php grep 'outputFile' /var/www/html/start/api/build.php
+# Должно: $outputFile = __DIR__ . '/../index.html'  (корень /start/)
+
+# Шаг 3: Проверить, что изменения видны в сгенерированном index.html
+docker exec cms-php grep 'touchend.*scrollTo' /var/www/html/start/index.html
+```
+
+**⚠️ Отличия /start/api/build.php от корневого:**
+- Использует двойные кавычки для PHP-строк (не одинарные)
+- JS-конкатенация разбита на отдельные строки (более читаемо)
+- Содержит bottom-sheet логику (openSection, closeBottomSheet)
+- Вызов lucide.createIcons с опциями: `lucide.createIcons({icons:lucide.icons,nameAttr:'data-lucide'})`
+- Размер ~13 KB vs ~8 KB у корневого
+
+**Профилактика:** Перед правкой build.php — прочитать актуальную версию с сервера. Определить, какой из двух используется.
+
+### Грабли 24.5: config.php — тестовые POST-запросы перезаписывают конфиг
+
+**Симптом:** После отправки `POST {"action":"test"}` на `/start/api/config.php`, конфиг сохраняется как `{"action": "test"}`. Логотип, название школы и футер исчезают с сайта. GET-запрос возвращает тестовые данные вместо конфигурации.
+
+**Причина:** `config.php` принимает POST/PUT и сохраняет ВЕСЬ JSON как есть в `data/config.json`. Тестовый `{"action":"test"}` полностью заменяет реальный конфиг. PHP-файл не фильтрует поля — что пришло в POST, то и сохранено.
+
+```php
+// config.php — сохраняет всё, что пришло:
+$input = json_decode(file_get_contents('php://input'), true);
+saveConfig($input);  // полностью заменяет data/config.json
+```
+
+**Восстановление — удалить `data/config.json`:**
+```bash
+docker exec cms-php rm /var/www/html/start/data/config.json
+# При следующем GET-запросе PHP создаст новый с дефолтными значениями
+# (логотип, название школы "Школа тенниса «Эйс»", подзаголовок, футер)
+```
+
+Дефолтные значения **хардкодом** прописаны в `api/config.php` — они не теряются.
+
+**Профилактика:**
+1. Для тестов API используй endpoint'ы, которые НЕ сохраняют данные (GET), или безопасные секции (`sections.php` с `id`).
+2. Если нужно протестировать POST к config.php — сделай бэкап `data/config.json` ДО запроса.
+3. Восстановление через удаление `config.json` — безопасно (PHP сам пересоздаст с дефолтами).
+
+**Проверка после восстановления:**
+```bash
+curl -s http://host/start/api/config.php | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('header',{}).get('schoolName','❌ MISSING'))"
+# Должно: Школа тенниса «Эйс»
+```
+
+### Грабли 25: Корень DocumentRoot — ничего, кроме /start/
+
+**Ситуация:** Пользователь (Фёдор, 2026-07-08) явно указал: «в корневой директории у нас не должно быть ничего. У нас весь проект в папке старт».
+
+**Симптомы:** 
+- После деплоя build.php в корень, editor.html доступен и по `/editor.html`, и по `/start/editor.html` — дублирование
+- Пользователь видит старый index.html в корне, когда переходит на `http://host:8093/` (без /start/)
+- Перепутанные пути: `/api/` (корень) vs `/start/api/` (правильный)
+
+**Правило:** После любого изменения чистить корень `/var/www/html/` от всего, кроме папки `start/`:
+```bash
+docker exec cms-php sh -c '
+  cd /var/www/html
+  for item in *; do
+    if [ "$item" != "start" ]; then
+      rm -rf "$item"
+    fi
+  done
+'
+```
+
+**Что должно остаться:**
+```
+/var/www/html/
+  └── start/           # ← вся CMS здесь
+```
+
+**Что УДАЛЯЕТСЯ из корня после правок:**
+- `api/` — корневой, должен быть только `/start/api/`
+- `editor.html` — должен быть только `/start/editor.html/`
+- `index.html`, `index.php` — только `/start/index.html/`
+- `output/` — должен быть только `/start/output/`
+- `js/`, `images/`, `data/`, `templates/`, `video/`, `css/` — всё только внутри /start/
+
+**Проверка после чистки:**
+```bash
+# В корне только start/
+docker exec cms-php ls -la /var/www/html/ | grep -v start | wc -l
+# Должно быть ровно 2 (. и ..)
+
+# editor.html доступен только через /start/
+curl -s -o /dev/null -w '%{http_code}' http://localhost:8093/editor.html
+# → 404 (не должен существовать в корне)
+curl -s -o /dev/null -w '%{http_code}' http://localhost:8093/start/editor.html
+# → 200 (должен быть внутри /start/)
+```
+
+**Последствия нарушения:** Дублирование контента, путаница с путями, старая версия отдаётся по корневому URL.
+
+### Грабли 26: build.php — CSS из редактора (editor.getCss()) НЕ попадает в собранный index.html
+
+**Симптом:** Пользователь меняет CSS-свойства элементов через GrapesJS редактор (например, размер иконки: `#i82mg{width:24px;}`), нажимает «Сохранить» — редактор пишет «✅ Сохранено!», но на собранной странице изменений нет. Иконка остаётся дефолтного размера, несмотря на корректное CSS-правило в sections.json.
+
+**Причина (2026-07-08):** В `save()` editor.html отправляет `editor.getCss()` как поле `css` в sections.json. API сохраняет его корректно. Но `build.php` полностью игнорирует поле `css` — он собирает только `html` из каждой секции. В результате CSS-правила из редактора никогда не попадают в финальный `index.html`.
+
+**Схема проблемы:**
+```
+editor.html → save() → api/sections.php → sections.json ✅ css поле есть
+build.php → читает sections.json ❌ css поле игнорируется
+index.html → нет CSS из редактора
+```
+
+**Фикс — build.php должен собирать CSS из всех секций и вставлять в `<head>`:**
+
+```php
+// В build.php, до секции Assemble:
+// Build section CSS from editor
+$sectionCss = "";
+foreach ($sections as $s) {
+    $css = $s["css"] ?? "";
+    if (!empty($css)) {
+        $sectionCss .= "/* " . ($s["title"] ?? $s["id"]) . " */\n" . $css . "\n";
+    }
+}
+
+// В секции Assemble, после всех str_replace:
+// Inject section CSS before </head>
+if (!empty($sectionCss)) {
+    $output = str_replace("</head>", "<style id=\"section-css\">\n" . $sectionCss . "</style>\n</head>", $output);
+}
+```
+
+**Проверка после фикса:**
+```bash
+docker exec cms-php grep 'section-css' /var/www/html/start/index.html
+# Должно показывать: <style id="section-css">\n/* Контакты */\n* { box-sizing... }#i82mg{width:24px;}\n</style>
+```
+
+**Важно:** В `/start/api/build.php` (рабочая версия) `$outputFile = __DIR__ . "/../index.html"` — пишет прямо в корень /start/. В корневом legacy build.php было `$outputFile = __DIR__ . '/../output/index.html'`. Всегда править актуальную версию.
+
+**Где править: `/var/www/html/start/api/build.php`** (не корневой `/var/www/html/api/build.php`). После правки — пересобрать: `php /var/www/html/start/api/build.php`.
+
+### editor.html не загружает CSS при открытии секции
+
+**Симптом:** Пользователь меняет CSS-свойства через GrapesJS редактор (например, размер иконки), сохраняет на сайте (index.html) изменения видны. Но при повторном открытии редактора CSS-свойства не отображаются. Пользователь думает, что изменения не сохранились.
+
+**Полный цикл CSS pipeline:**
+```
+editor.html save() sections.json CSS сохраняется
+sections.json index.html CSS применяется (через сборку sectionCss в build.php)
+sections.json editor.html CSS НЕ загружается в редактор
+```
+
+**Причина (2026-07-08):** В editor.html функция loadSection(id) вызывает editor.setComponents(wrapper) для загрузки HTML, но НЕ вызывает editor.setStyle(s.css) для загрузки CSS.
+
+```javascript
+// БАГ CSS не загружается в редактор
+editor.setComponents(wrapper);
+// s.css не передаётся в редактор
+
+// ИСПРАВЛЕНИЕ CSS загружается в редактор
+editor.setComponents(wrapper);
+if (s.css) editor.setStyle(s.css);
+```
+
+**Где править:** /var/www/html/start/editor.html функция loadSection(), после editor.setComponents(wrapper).
+
+### GrapesJS: стили применяются ко всем однотипным элементам
+
+**Симптом:** Пользователь меняет ширину одной кнопки через GrapesJS панель Styles (width 48%) и ширина меняется у ВСЕХ кнопок. Изменение применяется ко всем элементам с тем же тегом/классом.
+
+**Причина:** GrapesJS по умолчанию создаёт CSS-правило для тега (a) или класса (.btn), а не для конкретного элемента по ID. Правило a width 48% применяется ко всем ссылкам.
+
+**Решение (ID-селектор, предпочтение Фёдора):** Использовать функцию `setupIdSelectors()` которая заменяет классовые селекторы на ID-селекторы в GrapesJS модели. Встроена в editor.html. После этого все стили через панель Styles создают правила `#id { ... }`, а не `.class { ... }`. Классы остаются для глобальных стилей сайта.
+
+Подробнее: `grapesjs-section-cms` → 🚨 GrapesJS: изменение стиля через панель Styles применяется ко всем элементам с тем же классом → Решение D.
+
+### Грабли 27: button icon styling — CSS для иконок в кнопках
+
+**Когда нужно:** Пользователь меняет размер иконок (img или lucide) в кнопках через GrapesJS редактор, но они отображаются дефолтного размера.
+
+**Причина:** В `templates/head.html` нет CSS для иконок внутри `.btn`. Lucide иконки по умолчанию 24×24, img — оригинальный размер SVG.
+
+**Фикс в templates/head.html:**
+```css
+.btn [data-lucide]{width:18px;height:18px}
+.btn img{width:18px;height:18px;vertical-align:middle}
+```
+
+**Layout-классы для .btn-group:**
+```css
+.btn-group.halves .btn{flex:0 0 calc(50% - 5px)}  /* 2 колонки */
+/* flex:1 — для растягивания одной кнопки на всю ширину (inline-style) */
+```
+
+**Где править:** `templates/head.html` после `.btn-sm{...}`. После правки — пересобрать сайт.
+
+### Грабли 28: Кнопка-функция, которую пользователь считает неправильной — удалять полностью
 
 **Ситуация:** Пользователь говорит «этот функционал сделан неправильно, не нужно». Например, кнопка «➕ Пункт» и функция `addAccordionSection()` для аккордеона.
 

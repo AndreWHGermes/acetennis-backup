@@ -23,7 +23,16 @@ Docker контейнеры, каждый проект = свой контейн
 - **Данные:** `/var/www/html/data/sections.json`, `categories.json`
 - **API:** `/api/sections.php`, `/api/categories.php`, `/api/build.php`
 
-### 2. WordPress cloude-test — порт 8100
+### 2. Custom Page Builder (editor port 8094)
+- **Контейнер:** `builder` (php:8.2-apache), порт **8094**
+- **Bind mount:** `/opt/data/builder/` на хосте → `/var/www/html/` в контейнере
+- **Редактор:** http://91.132.57.16:8094/editor?page=home
+- **Админка:** http://91.132.57.16:8094/admin
+- **API:** http://91.132.57.16:8094/api/page/list
+- **Деплой:** SCP в `/opt/data/builder/` на хосте, затем `docker exec builder apache2ctl graceful`
+- **Особенности:** Контейнер может держать stale snapshot после изменений. Обязательно проверять через curl после деплоя.
+
+### 3. WordPress cloude-test — порт 8100
 ### 3. WordPress wp-demo — порт 8095
 ### 4. Лестницы — порт 8760
 ### 5. Acetennis (hasura + frontend)

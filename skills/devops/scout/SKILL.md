@@ -388,6 +388,10 @@ cmd = f'curl -s -H "Authorization: token *** "$GH_TOKEN" "https://api.github.com
 
 **Fallback when execute_code batch fails:** If the execute_code script has syntax errors or produces no output, fall back to individual `terminal()` calls for each search (one at a time). The overhead is higher but reliability is guaranteed.
 
+**Best fallback: standalone .py file via Python's urllib.request.** When shell quoting is fragile (f-strings with nested quotes, special chars in tokens), write a standalone `.py` file to disk and run it with `terminal('python3 path/to/script.py')`. This avoids shell quoting entirely because `urllib.request.urlopen()` makes HTTP calls from Python with no shell involved. A pre-built script is available at `scripts/gh-batch-search.py` — copy it into a temp location or run directly.
+
+**Common terminal() JSON truncation:** Avoid piping curl output through `head -c N` — it truncates JSON and breaks `json.loads()`. The body from `terminal()` may itself be truncated at 50KB (the stdout cap), but for GitHub API search results (which return 10 items, typically <15KB) this is never an issue. If you need to parse large JSON, use `read_file()` after saving to a file, or use Python's `urllib.request` directly. Don't add `head -c 5000` thinking it speeds things up — it only introduces parse errors.
+
 ### Follow-up on HN stories referencing GitHub repos
 
 When an HN Algolia result mentions a GitHub repo (has a `github.com/...` URL), **always do a follow-up metadata lookup** on that repo:

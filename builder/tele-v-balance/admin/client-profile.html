@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Client Profile — Тело в балансе</title>
+  <title>Профиль клиента — Тело в балансе</title>
   <link rel="stylesheet" href="admin-style.css">
   <script src="../app.js" defer></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -97,10 +97,10 @@
     <header class="main-header">
       <div class="header-left" style="display:flex;align-items:center;gap:12px;">
         <button class="btn btn-ghost btn-small" onclick="toggleSidebar()" style="display:none;" id="menuBtn"><i data-lucide="menu"></i></button>
-        <h1 class="page-title">👤 Client Profile</h1>
+        <h1 class="page-title">👤 Профиль клиента</h1>
       </div>
       <div class="header-right">
-        <span class="admin-badge" id="headerInfo">Admin</span>
+        <span class="admin-badge" id="headerInfo">Администратор</span>
       </div>
     </header>
 
@@ -111,7 +111,7 @@
 
       <div class="loading-state" id="loading">
         <div class="loading-spinner"></div>
-        <p>Loading client data...</p>
+        <p>Загрузка данных клиента...</p>
       </div>
 
       <div id="cardContent"></div>
@@ -148,7 +148,7 @@
       const clientId = params.get('id');
       if (!clientId) {
         document.getElementById('loading').classList.add('hidden');
-        document.getElementById('cardContent').innerHTML = '<div class="empty-state"><p>Client ID not specified. <a href="clients.html" style="color:var(--primary);">Go to client list</a></p></div>';
+        document.getElementById('cardContent').innerHTML = '<div class="empty-state"><p>Клиент не указан. <a href="clients.html" style="color:var(--primary);">Перейти к списку клиентов</a></p></div>';
         return;
       }
 
@@ -160,7 +160,7 @@
         lucide.createIcons();
       } catch (err) {
         document.getElementById('loading').classList.add('hidden');
-        document.getElementById('cardContent').innerHTML = '<div class="empty-state"><p>Error: ' + escapeHtml(err.message) + '</p></div>';
+        document.getElementById('cardContent').innerHTML = '<div class="empty-state"><p>Ошибка: ' + escapeHtml(err.message) + '</p></div>';
       }
     }
 
@@ -174,60 +174,60 @@
         '<div class="client-main">' +
         '<h2>' + escapeHtml(u.name || '—') + '</h2>' +
         '<div class="client-phone">📞 ' + formatPhone(u.phone) + '</div></div>' +
-        '<div style="margin-left:auto;"><button class="btn btn-success btn-small" onclick="callClient(\'' + u.phone + '\')">📞 Call Client</button></div></div>';
+        '<div style="margin-left:auto;"><button class="btn btn-success btn-small" onclick="callClient(\\'' + u.phone + '\\')">📞 Позвонить клиенту</button></div></div>';
 
       // 3 info cards in a row
       html += '<div class="info-grid">';
 
       // Personal Information
-      html += '<div class="info-card"><div class="ic-title">Personal Information</div>';
-      html += '<div class="ic-row"><span class="label">🎂 Birthday</span><span class="value">' + (u.birthday ? formatDate(u.birthday) + (isNearBirthday(u.birthday) ? ' 🎂' : '') : '—') + '</span></div>';
-      html += '<div class="ic-row"><span class="label">📅 Registration</span><span class="value">' + (u.created_at ? formatDate(u.created_at) : '—') + '</span></div>';
+      html += '<div class="info-card"><div class="ic-title">👤 Личная информация</div>';
+      html += '<div class="ic-row"><span class="label">🎂 День рождения</span><span class="value">' + (u.birthday ? formatDate(u.birthday) + (isNearBirthday(u.birthday) ? ' 🎂' : '') : '—') + '</span></div>';
+      html += '<div class="ic-row"><span class="label">📅 Регистрация</span><span class="value">' + (u.created_at ? formatDate(u.created_at) : '—') + '</span></div>';
       html += '</div>';
 
       // Finance
-      html += '<div class="info-card"><div class="ic-title">Finance</div>';
+      html += '<div class="info-card"><div class="ic-title">💳 Финансы</div>';
       if (ab.type) {
-        html += '<div class="ic-row"><span class="label">Membership</span><span class="value">' + escapeHtml(ab.type) + '</span></div>';
-        html += '<div class="ic-row"><span class="label">Remaining Visits</span><span class="value">' + (ab.sessions_left != null ? ab.sessions_left : '—') + '</span></div>';
-        html += '<div class="ic-row"><span class="label">Expiration</span><span class="value">' + (ab.end_date || ab.end ? formatDate(ab.end_date || ab.end) : '—') + '</span></div>';
+        html += '<div class="ic-row"><span class="label">Абонемент</span><span class="value">' + escapeHtml(ab.type) + '</span></div>';
+        html += '<div class="ic-row"><span class="label">Осталось визитов</span><span class="value">' + (ab.sessions_left != null ? ab.sessions_left : '—') + '</span></div>';
+        html += '<div class="ic-row"><span class="label">Действует до</span><span class="value">' + (ab.end_date || ab.end ? formatDate(ab.end_date || ab.end) : '—') + '</span></div>';
       } else {
-        html += '<div class="empty-state" style="padding:8px 0;"><p>No active membership</p></div>';
+        html += '<div class="empty-state" style="padding:8px 0;"><p>Нет активного абонемента</p></div>';
       }
       html += '</div>';
 
       // Statistics
-      html += '<div class="info-card"><div class="ic-title">Statistics</div>';
-      html += '<div class="ic-row"><span class="label">Total Visits</span><span class="value">' + (data.total_visits || u.total_visits || 0) + '</span></div>';
-      html += '<div class="ic-row"><span class="label">Rating</span><span class="value" style="color:#ff9500;">' + '⭐'.repeat(Math.min(Math.round(u.rating || data.rating || 0), 5)) + '</span></div>';
+      html += '<div class="info-card"><div class="ic-title">📊 Статистика</div>';
+      html += '<div class="ic-row"><span class="label">Всего визитов</span><span class="value">' + (data.total_visits || u.total_visits || 0) + '</span></div>';
+      html += '<div class="ic-row"><span class="label">Рейтинг</span><span class="value" style="color:#ff9500;">' + '⭐'.repeat(Math.min(Math.round(u.rating || data.rating || 0), 5)) + '</span></div>';
       html += '</div>';
 
       html += '</div>';
 
       // History Table
-      html += '<div class="card"><div class="card-title">📋 History</div>';
+      html += '<div class="card"><div class="card-title">📋 История</div>';
       if (history.length) {
-        html += '<div class="table-responsive"><table class="data-table"><thead><tr><th>Date</th><th>Time</th><th>Coach</th><th>Status</th></tr></thead><tbody>';
+        html += '<div class="table-responsive"><table class="data-table"><thead><tr><th>Дата</th><th>Время</th><th>Тренер</th><th>Статус</th></tr></thead><tbody>';
         history.forEach(function(h) {
           const statusCls = h.status === 'completed' ? 'badge-success' : (h.status === 'cancelled' ? 'badge-danger' : 'badge-info');
-          const statusLbl = h.status === 'completed' ? 'Completed' : (h.status === 'cancelled' ? 'Cancelled' : 'Confirmed');
+          const statusLbl = h.status === 'completed' ? 'Выполнено' : (h.status === 'cancelled' ? 'Отменено' : 'Подтверждено');
           html += '<tr><td>' + formatDate(h.date) + '</td><td>' + formatTime(h.time) + '</td><td>' + escapeHtml(h.coach || h.teacher_name || '—') + '</td><td><span class="badge ' + statusCls + '">' + statusLbl + '</span></td></tr>';
         });
         html += '</tbody></table></div>';
       } else {
-        html += '<div class="empty-state" style="padding:8px 0;"><p>No history yet</p></div>';
+        html += '<div class="empty-state" style="padding:8px 0;"><p>История пока пуста</p></div>';
       }
       html += '</div>';
 
       // Comments
-      html += '<div class="card"><div class="card-title">📝 Comments</div>' +
-        '<textarea class="input-field" id="clientComment" placeholder="Internal notes..." onchange="saveComment(\'' + u.id + '\')" style="min-height:80px;resize:vertical;">' + escapeHtml(u.notes || data.notes || '') + '</textarea></div>';
+      html += '<div class="card"><div class="card-title">📝 Комментарии</div>' +
+        '<textarea class="input-field" id="clientComment" placeholder="Заметки..." onchange="saveComment(\\'' + u.id + '\\')" style="min-height:80px;resize:vertical;">' + escapeHtml(u.notes || data.notes || '') + '</textarea></div>';
 
       // Action Buttons
       html += '<div class="action-btns">' +
-        '<button class="btn btn-primary" onclick="showAssignAbonement(\'' + u.id + '\')">💳 Add Membership</button>' +
-        '<button class="btn btn-success" onclick="assignTrial(\'' + u.id + '\')">🎁 Assign Trial</button>' +
-        '<button class="btn btn-secondary" onclick="callClient(\'' + u.phone + '\')">📞 Call Client</button>' +
+        '<button class="btn btn-primary" onclick="showAssignAbonement(\\'' + u.id + '\\')">💳 Назначить абонемент</button>' +
+        '<button class="btn btn-success" onclick="assignTrial(\\'' + u.id + '\\')">🎁 Пробное занятие</button>' +
+        '<button class="btn btn-secondary" onclick="callClient(\\'' + u.phone + '\\')">📞 Позвонить</button>' +
         '</div>';
 
       document.getElementById('cardContent').innerHTML = html;
@@ -247,7 +247,7 @@
     }
 
     function callClient(phone) {
-      if (!phone) { showToast('No phone number', 'error'); return; }
+      if (!phone) { showToast('Нет номера телефона', 'error'); return; }
       window.location.href = 'tel:' + phone;
     }
 
@@ -259,36 +259,36 @@
     }
 
     async function assignTrial(userId) {
-      if (!confirm('Assign a trial session?')) return;
+      if (!confirm('Назначить пробное занятие?')) return;
       try {
         await apiPost('/admin/clients/' + userId + '/trial');
-        showToast('Trial assigned', 'success');
+        showToast('Пробное назначено', 'success');
         loadClientProfile();
       } catch (err) {
-        showToast('Error: ' + err.message, 'error');
+        showToast('Ошибка: ' + err.message, 'error');
       }
     }
 
     function showAssignAbonement(userId) {
       const passes = (settings && settings.passes) || [];
       let optionsHtml = passes.map(function(p, idx) {
-        return '<option value="' + idx + '">' + escapeHtml(p.name) + ' — ' + (p.sessions || p.sessions_total) + ' ses, ' + (p.days || 30) + ' days, ' + (p.price || 0) + ' ₽</option>';
-      }).join('') || '<option value="">No passes available</option>';
+        return '<option value="' + idx + '">' + escapeHtml(p.name) + ' — ' + (p.sessions || p.sessions_total) + ' зан., ' + (p.days || 30) + ' дн., ' + (p.price || 0) + ' ₽</option>';
+      }).join('') || '<option value="">Нет доступных абонементов</option>';
 
       openModal(
-        '<h3>💳 Add Membership</h3>' +
-        '<div class="input-group"><label>Plan</label><select id="assignPassSelect" class="input-field">' + optionsHtml + '</select></div>' +
-        '<div class="input-group"><label>Start Date</label><input type="date" id="assignPassDate" class="input-field" value="' + todayStr() + '"></div>' +
+        '<h3>💳 Назначить абонемент</h3>' +
+        '<div class="input-group"><label>Тариф</label><select id="assignPassSelect" class="input-field">' + optionsHtml + '</select></div>' +
+        '<div class="input-group"><label>Дата начала</label><input type="date" id="assignPassDate" class="input-field" value="' + todayStr() + '"></div>' +
         '<div class="modal-actions">' +
-        '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>' +
-        '<button class="btn btn-primary" onclick="assignAbonement(\'' + userId + '\')">Assign</button></div>'
+        '<button class="btn btn-secondary" onclick="closeModal()">Отмена</button>' +
+        '<button class="btn btn-primary" onclick="assignAbonement(\\'' + userId + '\\')">Назначить</button></div>'
       );
     }
 
     async function assignAbonement(userId) {
       const select = document.getElementById('assignPassSelect');
       const idx = select.value;
-      if (idx === '' || idx === 'No passes available') { showToast('Select a plan', 'error'); return; }
+      if (idx === '' || idx === 'No passes available') { showToast('Выберите тариф', 'error'); return; }
       const pass = settings.passes[idx];
       try {
         await apiPost('/admin/clients/' + userId + '/abonement', {
@@ -297,10 +297,10 @@
           days: pass.days || 30
         });
         closeModal();
-        showToast('Membership assigned', 'success');
+        showToast('Абонемент назначен', 'success');
         loadClientProfile();
       } catch (err) {
-        showToast('Error: ' + err.message, 'error');
+        showToast('Ошибка: ' + err.message, 'error');
       }
     }
   </script>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Editor</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f0f0;overflow:hidden}
+.editor-toolbar{display:flex;align-items:center;gap:8px;padding:6px 16px;background:#1a1a2e;color:#fff;position:fixed;top:0;left:0;right:0;height:48px;z-index:100;gap:4px}
+.editor-toolbar .title{font-weight:600;margin-right:12px}
+.editor-toolbar button{background:#2a2a4a;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:13px;white-space:nowrap}
+.editor-toolbar button:disabled{opacity:.4;cursor:default}
+.editor-toolbar button:hover:not(:disabled){background:#3a3a5a}
+.editor-toolbar .spacer{flex:1}
+.editor-toolbar .page-name{color:#888;font-size:13px;margin:0 8px}
+.editor-body{display:flex;height:100vh;padding-top:48px}
+.editor-sidebar{width:200px;min-width:200px;background:#fff;border-right:1px solid #e0e0e0;padding:12px;overflow-y:auto}
+.editor-canvas{flex:1;overflow-y:auto;padding:24px;background:#e8e8e8}
+.canvas-frame{max-width:1000px;margin:0 auto;min-height:500px;background:#fff;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.1);padding:20px}
+.palette-group{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.5px;margin:12px 0 6px}
+.palette-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;cursor:grab;font-size:13px;color:#333;user-select:none;margin-bottom:2px}
+.palette-item:hover{background:#f0f4ff}
+.palette-item:active{cursor:grabbing;background:#e0e8ff}
+.palette-item .icon{width:24px;text-align:center;font-size:16px}
+/* Elementor-style: блоки с хедерами только при наведении */
+.canvas-block{position:relative;margin:4px 0;border:2px solid transparent;border-radius:6px;transition:border-color .2s,box-shadow .2s}
+.canvas-block:hover{border-color:#d0d8e8;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.canvas-block.selected{border-color:#4a7cff;box-shadow:0 0 0 1px #4a7cff}
+.canvas-block .block-header{display:flex;align-items:center;gap:6px;padding:2px 8px;background:#f8f9ff;border-radius:4px 4px 0 0;font-size:11px;color:#666;cursor:grab;user-select:none;border-bottom:1px solid #eee;opacity:0;transition:opacity .15s;position:absolute;top:-22px;left:-2px;right:-2px;z-index:5;height:20px;line-height:20px;pointer-events:none}
+.canvas-block:hover>.block-header,.canvas-block.selected>.block-header,.canvas-block.drag-origin>.block-header{opacity:1;pointer-events:auto}
+.canvas-block .block-header:hover{background:#eef2ff}
+.canvas-block .block-header:active{cursor:grabbing}
+.canvas-block .block-header .type-label{font-weight:600;color:#4a7cff;text-transform:uppercase;font-size:9px;letter-spacing:.3px;margin-right:4px}
+.canvas-block .block-header .del-btn{margin-left:auto;cursor:pointer;color:#bbb;padding:0 4px;font-size:12px;line-height:1}
+.canvas-block .block-header .del-btn:hover{color:#e94560}
+.canvas-block .block-body{padding:12px;margin-top:0}
+.canvas-block.container-type>.block-body{min-height:30px;padding:12px;border:1px dashed #e8e8e8;border-radius:4px;margin:4px 0}
+.canvas-block.container-type>.block-body:empty::after{content:'Drop blocks here';color:#ccc;font-size:12px;display:block;text-align:center;padding:10px}
+/* Зелёные DnD-индикаторы */
+.canvas-block.drag-before{border-top:4px solid #27ae60!important;background:linear-gradient(180deg,rgba(39,174,96,.08) 0%,transparent 30%)!important}
+.canvas-block.drag-after{border-bottom:4px solid #27ae60!important;background:linear-gradient(0deg,rgba(39,174,96,.08) 0%,transparent 30%)!important}
+.canvas-block.drag-inside{outline:3px dashed #27ae60!important;outline-offset:-3px;background:rgba(39,174,96,.06)!important;border-radius:8px!important}
+.canvas-block.drag-invalid{opacity:.4;border-color:#e74c3c!important}
+.canvas-block.drag-origin{opacity:.3}
+.block-heading .block-body h2{margin:0;font-size:28px;line-height:1.2}
+.block-text .block-body p{margin:0;font-size:15px;line-height:1.5;color:#555}
+.block-card .block-body{background:#fff;border-radius:8px;border:1px solid #eee;padding:16px}
+.block-grid>.block-body{display:grid;gap:16px}
+.block-grid>.block-body.grid-mode-flex{display:flex;flex-wrap:wrap}
+.block-grid>.block-body.grid-mode-flex>.canvas-block{flex:1;min-width:250px}
+.block-grid>.block-body>.canvas-block{margin:0}
+/* Button Group */
+.block-button-group>.block-body{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:16px;min-height:50px}
+.block-button-group>.block-body:empty::after{content:'Drop button blocks here';color:#ccc;font-size:12px;padding:16px}
+.block-button-item .block-body{text-align:center;padding:4px}
+.block-button-item .block-body .btn-preview{display:inline-block;padding:10px 24px;border-radius:6px;font-size:14px;font-weight:600;border:none;cursor:pointer;background:#4a7cff;color:#fff}
+.block-button-item .block-body .btn-preview:hover{filter:brightness(1.1)}
+.canvas-empty{text-align:center;padding:60px 20px;color:#bbb;font-size:14px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .3s;z-index:999}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="editor-toolbar">
+  <span class="title">📄 Builder</span>
+  <span class="page-name" id="pageName">—</span>
+  <span class="spacer"></span>
+  <button id="btnUndo" disabled onclick="editor.undo()">↩</button>
+  <button id="btnRedo" disabled onclick="editor.redo()">↪</button>
+  <button onclick="editor.save()">💾 Save</button>
+</div>
+<div class="editor-body">
+  <div class="editor-sidebar" id="palette">
+    <div class="palette-group">Палитра</div>
+    <div class="palette-item" data-type="heading" draggable="true"><span class="icon">H</span> Заголовок</div>
+    <div class="palette-item" data-type="text" draggable="true"><span class="icon">T</span> Текст</div>
+    <div class="palette-item" data-type="button-group" draggable="true"><span class="icon">🔘</span> Группа кнопок</div>
+    <div class="palette-group">Структурные</div>
+    <div class="palette-item" data-type="section" draggable="true"><span class="icon">▣</span> Секция</div>
+    <div class="palette-item" data-type="container" draggable="true"><span class="icon">▢</span> Контейнер</div>
+    <div class="palette-item" data-type="card" draggable="true"><span class="icon">▨</span> Карточка</div>
+    <div class="palette-item" data-type="grid" draggable="true"><span class="icon">⊞</span> Сетка</div>
+    <div class="palette-group" style="margin-top:24px">Настройки блока</div>
+    <div id="blockSettings"><div style="color:#aaa;font-size:12px;padding:8px;">Выберите блок</div></div>
+  </div>
+  <div class="editor-canvas" id="canvasWrap">
+    <div class="canvas-frame" id="canvasFrame"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+class InsertCommand{constructor(t,p,i){this.type=t;this.parentId=p;this.position=i;this.uuid=null;this.children=[]}
+execute(n){this.uuid='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,4)
+const node={uuid:this.uuid,type:this.type,parent:null,children:[],props:editor.defaultProps(this.type),meta:{label:this.type}};n[this.uuid]=node
+if(this.parentId&&n[this.parentId]){node.parent=this.parentId
+if(this.position>=0&&this.position<=n[this.parentId].children.length)n[this.parentId].children.splice(this.position,0,this.uuid)
+else n[this.parentId].children.push(this.uuid)}
+if(this.type==='button-group'&&node.children.length===0){
+const c1='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,4)
+const c2='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,4)
+n[c1]={uuid:c1,type:'button-item',parent:this.uuid,children:[],props:editor.defaultProps('button-item'),meta:{label:'Кнопка 1'}}
+n[c2]={uuid:c2,type:'button-item',parent:this.uuid,children:[],props:editor.defaultProps('button-item'),meta:{label:'Кнопка 2'}}
+node.children=[c1,c2];this.createdChildren=[c1,c2]}}
+rollback(n){if(!this.uuid||!n[this.uuid])return;if(this.parentId&&n[this.parentId])n[this.parentId].children=n[this.parentId].children.filter(c=>c!==this.uuid);delete n[this.uuid]}}
+class MoveCommand{constructor(u,np,p){this.uuid=u;this.newParentId=np;this.position=p;this.oldParentId=null;this.oldPosition=-1}
+execute(n){const node=n[this.uuid],newP=n[this.newParentId];if(!node||!newP)return;this.oldParentId=node.parent
+if(node.parent&&n[node.parent]){this.oldPosition=n[node.parent].children.indexOf(this.uuid);n[node.parent].children=n[node.parent].children.filter(c=>c!==this.uuid)}
+node.parent=this.newParentId;if(this.position>=0&&this.position<=newP.children.length)newP.children.splice(this.position,0,this.uuid);else newP.children.push(this.uuid)}
+rollback(n){const node=n[this.uuid];if(!node)return;if(n[this.newParentId])n[this.newParentId].children=n[this.newParentId].children.filter(c=>c!==this.uuid)
+if(this.oldParentId&&n[this.oldParentId]){node.parent=this.oldParentId;if(this.oldPosition>=0)n[this.oldParentId].children.splice(this.oldPosition,0,this.uuid);else n[this.oldParentId].children.push(this.uuid)}}}
+class DeleteCommand{constructor(u){this.uuid=u;this.node=null}
+execute(n){this.node=JSON.parse(JSON.stringify(n[this.uuid]));const node=n[this.uuid];if(!node)return;if(node.parent&&n[node.parent])n[node.parent].children=n[node.parent].children.filter(c=>c!==this.uuid);delete n[this.uuid]}
+rollback(n){if(!this.node)return;n[this.uuid]=JSON.parse(JSON.stringify(this.node));if(this.node.parent&&n[this.node.parent])n[this.node.parent].children.push(this.uuid)}}
+class ReorderCommand{constructor(o){this.ordered=o;this.prevKeys=null}
+execute(n){this.prevKeys=Object.keys(n);const non=Object.keys(n).filter(i=>n[i]&&n[i].parent),re={};this.ordered.forEach(i=>{if(n[i])re[i]=n[i]});non.forEach(i=>{if(n[i])re[i]=n[i]});Object.keys(n).forEach(k=>delete n[k]);Object.keys(re).forEach(k=>{n[k]=re[k]})}
+rollback(n){if(!this.prevKeys)return;const re={};this.prevKeys.forEach(k=>{if(n[k])re[k]=n[k]});Object.keys(n).forEach(k=>{if(!re[k])re[k]=n[k]});Object.keys(n).forEach(k=>delete n[k]);Object.keys(re).forEach(k=>{n[k]=re[k]})}}
+class UpdateCommand{constructor(u,p){this.uuid=u;this.props=p;this.oldProps=null}
+execute(n){const node=n[this.uuid];if(!node)return;this.oldProps=JSON.parse(JSON.stringify(node.props||{}));node.props={...node.props,...this.props}}
+rollback(n){const node=n[this.uuid];if(!node||!this.oldProps)return;node.props=this.oldProps}}
+const editor={pageSlug:'home',nodes:{},document:{},history:[],historyCursor:-1,maxHistory:50,isDirty:false,_dragData:null,_hoverTarget:null,_dragEl:null,containerTypes:['section','container','card','grid','button-group'],
+defaultProps(type){const b={heading:{content:'Заголовок',style:{fontSize:'28px',fontWeight:'700',color:'#1a1a2e',textAlign:'center'}},text:{content:'<p style="font-size:15px;color:#555;line-height:1.6;">Текст</p>'},'button-group':{style:{gap:'12',justifyContent:'center'}},'button-item':{content:'Кнопка',style:{backgroundColor:'#4a7cff',color:'#fff',fontSize:'14px',borderRadius:'6px',paddingTop:'10',paddingBottom:'10',paddingLeft:'20',paddingRight:'20'},link:{type:'url',url:'#',target:'_self'}},section:{spacing:{paddingTop:'60',paddingRight:'20',paddingBottom:'60',paddingLeft:'20'},background:{type:'none',color:''}},container:{style:{maxWidth:'1170px'},spacing:{marginLeft:'auto',marginRight:'auto'}},card:{style:{backgroundColor:'#fff',borderRadius:'8px',paddingTop:'16',paddingRight:'16',paddingBottom:'16',paddingLeft:'16'}},grid:{mode:'grid',columns:3,gap:'16',style:{}}}
+return JSON.parse(JSON.stringify(b[type]||{}))},
+async init(){const p=new URLSearchParams(location.search);this.pageSlug=p.get('page')||'index';document.getElementById('pageName').textContent=this.pageSlug;await this.loadPage();this.bindEvents();this.render()},
+async apiFetch(url,o){const r=await fetch(url,{headers:{'Content-Type':'application/json'},...o});return r.json()},
+async loadPage(){const r=await this.apiFetch('/api/page/get/'+this.pageSlug);if(r.success){this.document=r.data;this.nodes={};(r.data.nodes||[]).forEach(n=>this.nodes[n.uuid]=n)}else{const c=await this.apiFetch('/api/page/create',{method:'POST',body:JSON.stringify({slug:this.pageSlug,title:this.pageSlug})});if(c.success)this.document=c.data}},
+serialize(){return{...this.document,nodes:Object.values(this.nodes),_updated:Math.floor(Date.now()/1000)}},
+async save(){const d=this.serialize();const r=await this.apiFetch('/api/page/save',{method:'POST',body:JSON.stringify(d)});if(r.success){this.isDirty=false;this.toast('Saved')}else this.toast('Save failed')},
+toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2000)},
+execute(cmd){cmd.execute(this.nodes);if(this.historyCursor<this.history.length-1)this.history=this.history.slice(0,this.historyCursor+1);this.history.push(cmd);this.historyCursor=this.history.length-1;if(this.history.length>this.maxHistory){this.history.shift();this.historyCursor--}this.isDirty=true;this.render();this.updateButtons()},
+undo(){if(this.historyCursor<0)return;this.history[this.historyCursor].rollback(this.nodes);this.historyCursor--;this.isDirty=true;this.render();this.updateButtons()},
+redo(){if(this.historyCursor>=this.history.length-1)return;this.historyCursor++;this.history[this.historyCursor].execute(this.nodes);this.isDirty=true;this.render();this.updateButtons()},
+updateButtons(){document.getElementById('btnUndo').disabled=this.historyCursor<0;document.getElementById('btnRedo').disabled=this.historyCursor>=this.history.length-1},
+render(){const f=document.getElementById('canvasFrame');f.innerHTML='';const r=Object.values(this.nodes).filter(n=>!n.parent);if(!r.length){f.innerHTML='<div class="canvas-empty">Drop a section from the palette to start</div>';return}r.forEach(n=>f.appendChild(this.renderNode(n)))},
+renderNode(node){const el=document.createElement('div');el.className='canvas-block block-'+node.type;el.dataset.uuid=node.uuid;if(this.containerTypes.includes(node.type))el.classList.add('container-type');const self=this
+const hdr=document.createElement('div');hdr.className='block-header';hdr.draggable=true;let lb='<span class="type-label">'+node.type+'</span> '+(node.meta?.label||'');if(node.type==='grid'){const m=node.props?.mode||'grid',c=node.props?.columns||3;lb+=' <span style="color:#888;font-size:10px;">['+m+' '+c+'col]</span>'}
+hdr.innerHTML=lb+'<span class="del-btn" data-action="delete">✕</span>';el.appendChild(hdr)
+const body=document.createElement('div');body.className='block-body'
+if(node.type==='heading'){const h=document.createElement('h2');h.contentEditable=true;h.textContent=node.props?.content||'Заголовок';const s=node.props?.style;if(s){if(s.color)h.style.color=s.color;if(s.fontSize)h.style.fontSize=s.fontSize;if(s.fontWeight)h.style.fontWeight=s.fontWeight;if(s.textAlign)h.style.textAlign=s.textAlign}
+h.addEventListener('blur',()=>{node.props.content=h.textContent;this.isDirty=true});body.appendChild(h)}
+else if(node.type==='text'){const p=document.createElement('div');p.contentEditable=true;p.innerHTML=node.props?.content||'<p>Текст</p>';p.addEventListener('blur',()=>{node.props.content=p.innerHTML;this.isDirty=true});body.appendChild(p)}
+else if(node.type==='button-item'){const b=document.createElement('button');b.className='btn-preview';b.textContent=node.props?.content||'Кнопка';const s=node.props?.style||{};if(s.backgroundColor)b.style.background=s.backgroundColor;if(s.color)b.style.color=s.color;if(s.fontSize)b.style.fontSize=s.fontSize;if(s.borderRadius)b.style.borderRadius=s.borderRadius;b.contentEditable=true;b.addEventListener('blur',()=>{node.props.content=b.textContent;this.isDirty=true});body.appendChild(b)}
+else if(['card','container','section','grid','button-group'].includes(node.type)){(node.children||[]).forEach(c=>{if(this.nodes[c])body.appendChild(this.renderNode(this.nodes[c]))})
+if(node.type==='grid'){const p=node.props||{};if(p.mode==='flex')body.classList.add('grid-mode-flex');else{const cols=parseInt(p.columns)||3;body.style.gridTemplateColumns='repeat('+cols+',1fr)'}if(p.gap)body.style.gap=p.gap+'px'}}
+el.appendChild(body)
+hdr.querySelector('[data-action="delete"]')?.addEventListener('click',(e)=>{e.stopPropagation();this.execute(new DeleteCommand(node.uuid))})
+el.addEventListener('mousedown',(e)=>{if(e.target.closest('[data-action="delete"]'))return;e.stopPropagation();this.selectBlock(node.uuid)})
+return el},
+selectedUuid:null,
+selectBlock(u){document.querySelectorAll('.canvas-block.selected').forEach(e=>e.classList.remove('selected'));const e=document.querySelector('[data-uuid="'+u+'"]');if(e)e.classList.add('selected');this.selectedUuid=u;this.renderBlockSettings(u)},
+renderBlockSettings(u){const pnl=document.getElementById('blockSettings');const node=this.nodes[u];if(!node){pnl.innerHTML='<div style="color:#aaa;font-size:12px;padding:8px;">Выберите блок</div>';return}
+const p=node.props||{};let h='<div style="font-size:12px;color:#555;"><div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #eee;"><strong>'+node.type+'</strong>';if(node.meta?.label&&node.meta.label!==node.type)h+=' <span style="color:#aaa">'+node.meta.label+'</span>';if(p.htmlId)h+=' <span style="color:#4a7cff;font-size:10px;">#'+p.htmlId+'</span>';if(p.cssClass)h+=' <span style="color:#e67e22;font-size:10px;">.'+p.cssClass+'</span>';h+='</div>'
+if(node.type==='grid'){const m=p.mode||'grid',c=p.columns||3,g=p.gap||'16'
+h+='<div style="margin-top:6px;"><label style="font-size:11px;font-weight:600;color:#888;">РЕЖИМ</label><select id="g-m" style="width:100%;padding:4px;border:1px solid #ddd;border-radius:4px;font-size:12px;"><option value="grid"'+(m==='grid'?' selected':'')+'>Grid</option><option value="flex"'+(m==='flex'?' selected':'')+'>Flex</option></select></div>'
+h+='<div style="margin-top:6px;"><label style="font-size:11px;font-weight:600;color:#888;">КОЛОНКИ</label><input id="g-c" type="range" min="1" max="6" value="'+c+'" style="width:100%"><div style="text-align:center;font-size:13px;font-weight:600;">'+c+'</div></div>'
+h+='<div style="margin-top:6px;"><label style="font-size:11px;font-weight:600;color:#888;">ОТСТУП</label><input id="g-g" type="range" min="0" max="48" value="'+g+'" style="width:100%"><div style="text-align:center;font-size:13px;font-weight:600;">'+g+'px</div></div>'}
+h+='<div style="margin-top:10px;padding-top:8px;border-top:1px solid #eee;"><label style="font-size:11px;font-weight:600;color:#888;">PADDING</label><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;margin-bottom:6px;">';['Top','Right','Bottom','Left'].forEach(s=>{const k='padding'+s;h+='<div><input id="std-'+k+'" value="'+(p.spacing?.[k]||'')+'" placeholder="0" style="width:100%;padding:3px;border:1px solid #ddd;border-radius:3px;font-size:11px;text-align:center"><div style="font-size:9px;color:#999;text-align:center;">'+s+'</div></div>'});h+='</div>'
+h+='<label style="font-size:11px;font-weight:600;color:#888;">MARGIN</label><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;margin-bottom:8px;">';['Top','Right','Bottom','Left'].forEach(s=>{const k='margin'+s;h+='<div><input id="std-'+k+'" value="'+(p.spacing?.[k]||'')+'" placeholder="0" style="width:100%;padding:3px;border:1px solid #ddd;border-radius:3px;font-size:11px;text-align:center"><div style="font-size:9px;color:#999;text-align:center;">'+s+'</div></div>'});h+='</div>'
+h+='<label style="font-size:11px;font-weight:600;color:#888;">CSS КЛАСС</label><input id="std-cssClass" value="'+(p.cssClass||'')+'" placeholder="my-class" style="width:100%;padding:4px;border:1px solid #ddd;border-radius:4px;font-size:12px;margin-bottom:6px">'
+h+='<label style="font-size:11px;font-weight:600;color:#888;">HTML ID</label><input id="std-htmlId" value="'+(p.htmlId||'')+'" placeholder="my-id" style="width:100%;padding:4px;border:1px solid #ddd;border-radius:4px;font-size:12px;margin-bottom:6px"></div></div>'
+pnl.innerHTML=h
+if(node.type==='grid'){const me=document.getElementById('g-m'),ce=document.getElementById('g-c'),ge=document.getElementById('g-g');if(me)me.addEventListener('change',()=>this.updateGridProp(u,'mode',me.value));if(ce)ce.addEventListener('input',()=>{ce.nextElementSibling.textContent=ce.value;this.updateGridProp(u,'columns',ce.value)});if(ge)ge.addEventListener('input',()=>{ge.nextElementSibling.textContent=ge.value+'px';this.updateGridProp(u,'gap',ge.value)})}
+const sf=['paddingTop','paddingRight','paddingBottom','paddingLeft','marginTop','marginRight','marginBottom','marginLeft','cssClass','htmlId'];sf.forEach(f=>{const e=document.getElementById('std-'+f);if(!e)return;e.addEventListener('change',()=>{if(!node.props)node.props={};if(!node.props.spacing&&(f.startsWith('padding')||f.startsWith('margin')))node.props.spacing={};if(f==='cssClass'||f==='htmlId')node.props[f]=e.value;else node.props.spacing[f]=e.value;this.isDirty=true;this.render();this.selectBlock(u)})})},
+updateGridProp(u,k,v){const n=this.nodes[u];if(!n)return;if(!n.props)n.props={};if(k==='columns')v=parseInt(v);if(k==='gap')v=String(v);this.execute(new UpdateCommand(u,{[k]:v}));this.selectBlock(u)},
+bindEvents(){const f=document.getElementById('canvasFrame')
+document.querySelectorAll('.palette-item[draggable]').forEach(i=>{i.addEventListener('dragstart',(e)=>{e.dataTransfer.setData('text/plain','create:'+i.dataset.type);e.dataTransfer.effectAllowed='copy';editor._dragData='create:'+i.dataset.type})})
+f.addEventListener('dragstart',(e)=>{const h=e.target.closest('.block-header');if(!h)return;const b=h.closest('.canvas-block');if(!b)return;const u=b.dataset.uuid;if(!u||!this.nodes[u])return;e.dataTransfer.setData('text/plain','move:'+u);e.dataTransfer.effectAllowed='move';editor._dragData='move:'+u;editor._dragEl=b;b.classList.add('drag-origin')})
+f.addEventListener('dragover',(e)=>{e.preventDefault();e.dataTransfer.dropEffect=editor._dragData?.startsWith('create:')?'copy':'move';this.handleDragOver(e)})
+f.addEventListener('drop',(e)=>{e.preventDefault();this.handleDrop(e)})
+f.addEventListener('dragend',()=>{this.clearHover();editor._dragData=null;if(editor._dragEl){editor._dragEl.classList.remove('drag-origin');editor._dragEl=null}})
+document.addEventListener('keydown',(e)=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();e.shiftKey?this.redo():this.undo()}if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();this.save()}})},
+handleDragOver(e){const b=e.target.closest('.canvas-block');this.clearHover();const d=editor._dragData||'';if(!d||!b)return;const u=b.dataset.uuid;const node=this.nodes[u];if(!node)return;const r=b.getBoundingClientRect();const y=e.clientY-r.top;const h=r.height;const th=Math.min(h*.25,30);const[act,val]=d.split(':');const src=act==='move'&&val?this.nodes[val]:null;const isSec=(act==='move'&&src?.type==='section')||(act==='create'&&val==='section');let pos;if(isSec)pos=y<h/2?'before':'after';else if(y<th)pos='before';else if(y>h-th)pos='after';else if(this.containerTypes.includes(node.type))pos='inside';else pos=y<h/2?'before':'after'
+this._hoverTarget={uuid:u,position:pos};const v=this.canDrop(d,node,pos);b.classList.add(pos==='inside'?(v?'drag-inside':'drag-invalid'):pos==='before'?(v?'drag-before':'drag-invalid'):(v?'drag-after':'drag-invalid'))},
+canDrop(d,t,p){if(!d||!t)return false;const[a,v]=d.split(':');if(a==='create'){if(v==='section')return p!=='inside';if(p==='inside')return this.containerTypes.includes(t.type);return t.parent!==null}
+if(a==='move'){if(v===t.uuid)return false;const s=this.nodes[v];if(!s)return false;if(this.isDescendant(t.uuid,v))return false;if(s.type==='section')return p!=='inside';if(p==='inside')return this.containerTypes.includes(t.type);return true}return false},
+isDescendant(a,c){const n=this.nodes[c];if(!n)return false;if(n.parent===a)return true;if(n.parent)return this.isDescendant(a,n.parent);return false},
+handleDrop(e){const d=editor._dragData||e.dataTransfer.getData('text/plain')||'';if(!d)return;const[a,v]=d.split(':')
+if(!this._hoverTarget){if(a==='create')this.execute(new InsertCommand(v,null,-1));this.clearHover();return}
+const tu=this._hoverTarget.uuid,pos=this._hoverTarget.position,tn=this.nodes[tu];if(!tn||!this.canDrop(d,tn,pos)){this.clearHover();return}
+if(a==='create'){if(pos==='inside')this.execute(new InsertCommand(v,tu,-1));else{const pid=tn.parent;if(pid&&this.nodes[pid]){const idx=this.nodes[pid].children.indexOf(tu);this.execute(new InsertCommand(v,pid,pos==='before'?idx:idx+1))}else this.execute(new InsertCommand(v,null,-1))}}
+else if(a==='move'){const su=v;if(su===tu){this.clearHover();return}
+if(pos==='inside'){if(this.containerTypes.includes(tn.type))this.execute(new MoveCommand(su,tu,-1))}else{const pid=tn.parent;if(!pid){const r=Object.keys(this.nodes).filter(i=>this.nodes[i]&&!this.nodes[i].parent);const si=r.indexOf(su),ti=r.indexOf(tu);if(si===-1||ti===-1){this.clearHover();return}r.splice(si,1);const nti=r.indexOf(tu);if(nti===-1){this.clearHover();return}r.splice(pos==='before'?nti:nti+1,0,su);this.execute(new ReorderCommand(r))}else if(this.nodes[pid]){const idx=this.nodes[pid].children.indexOf(tu);this.execute(new MoveCommand(su,pid,pos==='before'?idx:idx+1))}}}
+this.clearHover()},
+clearHover(){document.querySelectorAll('.canvas-block.drag-before,.canvas-block.drag-after,.canvas-block.drag-inside,.canvas-block.drag-invalid').forEach(e=>e.classList.remove('drag-before','drag-after','drag-inside','drag-invalid'));this._hoverTarget=null}}
+document.addEventListener('DOMContentLoaded',()=>editor.init())
+</script>
+</body>
+</html>

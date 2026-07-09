@@ -1,0 +1,230 @@
+{
+    "id": "home",
+    "title": "Home",
+    "slug": "home",
+    "seo": {
+        "title": "Теннисный клуб «Эйс»",
+        "description": "Лучший теннисный клуб в городе"
+    },
+    "globalStyles": [],
+    "nodes": [
+        {
+            "uuid": "section_hero",
+            "type": "section",
+            "parent": null,
+            "children": ["container_hero"],
+            "props": {
+                "spacing": { "paddingTop": "120", "paddingRight": "20", "paddingBottom": "120", "paddingLeft": "20" },
+                "background": { "type": "color", "color": "#1a1a2e" }
+            },
+            "meta": { "label": "Hero Section" }
+        },
+        {
+            "uuid": "container_hero",
+            "type": "container",
+            "parent": "section_hero",
+            "children": ["heading_hero", "text_hero", "button_hero"],
+            "props": {
+                "style": { "maxWidth": "800px" },
+                "spacing": { "marginLeft": "auto", "marginRight": "auto", "paddingTop": "0", "paddingBottom": "0" }
+            },
+            "meta": { "label": "Hero Container" }
+        },
+        {
+            "uuid": "heading_hero",
+            "type": "heading",
+            "parent": "container_hero",
+            "children": [],
+            "props": {
+                "content": "Теннисный клуб «Эйс»",
+                "style": { "fontSize": "48px", "fontWeight": "700", "color": "#ffffff", "textAlign": "center" }
+            },
+            "meta": { "label": "Заголовок" }
+        },
+        {
+            "uuid": "text_hero",
+            "type": "text",
+            "parent": "container_hero",
+            "children": [],
+            "props": {
+                "content": "<p style='font-size:18px;color:#a0a0c0;text-align:center;'>Профессиональные корты, опытные тренеры, дружеская атмосфера</p>"
+            },
+            "meta": { "label": "Текст" }
+        },
+        {
+            "uuid": "button_hero",
+            "type": "button",
+            "parent": "container_hero",
+            "children": [],
+            "props": {
+                "content": "Записаться на пробное занятие",
+                "style": { "backgroundColor": "#e94560", "color": "#ffffff", "fontSize": "16px", "borderRadius": "8px", "paddingTop": "14", "paddingBottom": "14", "paddingLeft": "32", "paddingRight": "32" },
+                "link": { "type": "url", "url": "#", "target": "_self" }
+            },
+            "meta": { "label": "Кнопка" }
+        },
+        {
+            "uuid": "section_features",
+            "type": "section",
+            "parent": null,
+            "children": ["container_features"],
+            "props": {
+                "spacing": { "paddingTop": "80", "paddingRight": "20", "paddingBottom": "80", "paddingLeft": "20" },
+                "background": { "type": "color", "color": "#f8f9fa" }
+            },
+            "meta": { "label": "Features Section" }
+        },
+        {
+            "uuid": "container_features",
+            "type": "container",
+            "parent": "section_features",
+            "children": ["heading_features", "card_feature1", "card_feature2", "card_feature3"],
+            "props": {
+                "style": { "maxWidth": "1170px" },
+                "spacing": { "marginLeft": "auto", "marginRight": "auto", "paddingTop": "0", "paddingBottom": "0" }
+            },
+            "meta": { "label": "Features Container" }
+        },
+        {
+            "uuid": "heading_features",
+            "type": "heading",
+            "parent": "container_features",
+            "children": [],
+            "props": {
+                "content": "Почему выбирают нас",
+                "style": { "fontSize": "32px", "fontWeight": "700", "color": "#1a1a2e", "textAlign": "center" }
+            },
+            "meta": { "label": "Заголовок" }
+        },
+        {
+            "uuid": "card_feature1",
+            "type": "card",
+            "parent": "container_features",
+            "children": ["heading_card1", "text_card1"],
+            "props": {
+                "style": { "backgroundColor": "#ffffff", "borderRadius": "12px", "paddingTop": "24", "paddingRight": "24", "paddingBottom": "24", "paddingLeft": "24" },
+                "size": { "width": "30%" }
+            },
+            "meta": { "label": "Карточка 1" }
+        },
+        {
+            "uuid": "heading_card1",
+            "type": "heading",
+            "parent": "card_feature1",
+            "children": [],
+            "props": {
+                "content": "🎾 Профессиональные корты",
+                "style": { "fontSize": "20px", "fontWeight": "700", "color": "#1a1a2e" }
+            },
+            "meta": { "label": "Заголовок карточки" }
+        },
+        {
+            "uuid": "text_card1",
+            "type": "text",
+            "parent": "card_feature1",
+            "children": [],
+            "props": {
+                "content": "<p>4 крытых и 2 открытых корта с покрытием последнего поколения. Освещение мирового уровня.</p>"
+            },
+            "meta": { "label": "Текст карточки" }
+        },
+        {
+            "uuid": "card_feature2",
+            "type": "card",
+            "parent": "container_features",
+            "children": ["heading_card2", "text_card2"],
+            "props": {
+                "style": { "backgroundColor": "#ffffff", "borderRadius": "12px", "paddingTop": "24", "paddingRight": "24", "paddingBottom": "24", "paddingLeft": "24" },
+                "size": { "width": "30%" }
+            },
+            "meta": { "label": "Карточка 2" }
+        },
+        {
+            "uuid": "heading_card2",
+            "type": "heading",
+            "parent": "card_feature2",
+            "children": [],
+            "props": {
+                "content": "👨‍🏫 Опытные тренеры",
+                "style": { "fontSize": "20px", "fontWeight": "700", "color": "#1a1a2e" }
+            },
+            "meta": { "label": "Заголовок карточки" }
+        },
+        {
+            "uuid": "text_card2",
+            "type": "text",
+            "parent": "card_feature2",
+            "children": [],
+            "props": {
+                "content": "<p>Тренеры с международными сертификатами. Индивидуальные и групповые занятия для любого уровня.</p>"
+            },
+            "meta": { "label": "Текст карточки" }
+        },
+        {
+            "uuid": "card_feature3",
+            "type": "card",
+            "parent": "container_features",
+            "children": ["heading_card3", "text_card3"],
+            "props": {
+                "style": { "backgroundColor": "#ffffff", "borderRadius": "12px", "paddingTop": "24", "paddingRight": "24", "paddingBottom": "24", "paddingLeft": "24" },
+                "size": { "width": "30%" }
+            },
+            "meta": { "label": "Карточка 3" }
+        },
+        {
+            "uuid": "heading_card3",
+            "type": "heading",
+            "parent": "card_feature3",
+            "children": [],
+            "props": {
+                "content": "🏆 Дружеская атмосфера",
+                "style": { "fontSize": "20px", "fontWeight": "700", "color": "#1a1a2e" }
+            },
+            "meta": { "label": "Заголовок карточки" }
+        },
+        {
+            "uuid": "text_card3",
+            "type": "text",
+            "parent": "card_feature3",
+            "children": [],
+            "props": {
+                "content": "<p>Турниры, вечеринки и мероприятия для членов клуба. Стань частью теннисного сообщества!</p>"
+            },
+            "meta": { "label": "Текст карточки" }
+        },
+        {
+            "uuid": "section_footer",
+            "type": "section",
+            "parent": null,
+            "children": ["container_footer"],
+            "props": {
+                "spacing": { "paddingTop": "40", "paddingRight": "20", "paddingBottom": "40", "paddingLeft": "20" },
+                "background": { "type": "color", "color": "#1a1a2e" }
+            },
+            "meta": { "label": "Footer Section" }
+        },
+        {
+            "uuid": "container_footer",
+            "type": "container",
+            "parent": "section_footer",
+            "children": ["text_footer"],
+            "props": {
+                "style": { "maxWidth": "1170px" },
+                "spacing": { "marginLeft": "auto", "marginRight": "auto", "paddingTop": "0", "paddingBottom": "0" }
+            },
+            "meta": { "label": "Footer Container" }
+        },
+        {
+            "uuid": "text_footer",
+            "type": "text",
+            "parent": "container_footer",
+            "children": [],
+            "props": {
+                "content": "<p style='text-align:center;color:#666680;font-size:14px;'>© 2026 Теннисный клуб «Эйс». Все права защищены.</p>"
+            },
+            "meta": { "label": "Текст футера" }
+        }
+    ],
+    "_updated": 1783522191,
+    "_schema": "0.1"
+}
