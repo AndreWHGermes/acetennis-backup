@@ -202,6 +202,8 @@ If 3+ directories are empty, suggest Scout start populating them. Check if Scout
 | **ss/netstat not installed** | Use `/proc/net/tcp` with Python instead: read hex port from column 2, check state `0A` (LISTEN). See port-checking snippet in Step 3b. |
 | **state.db shows $0 cost for all models** | deepseek-v4-flash sessions have real token counts but `estimated_cost_usd` = $0. Only v4-pro gets cost populated. Use manual estimation (see "Cost estimation when no data exists") or add a ПРОБЛЕМЫ entry noting cost tracking is not configured. |
 | **Session search returns only cron sessions, misses user sessions** | Cron sessions have date in title (`Jul 03`). User sessions often have generic titles. Also search by `.usage.json` `last_used_at` field (see Step 4) and query state.db directly by timestamp range. |
+| **"Script not found" error shows wrong path** | The cron job error says `/opt/data/scripts/daily-report.sh` not found, but the script lives at `~/.hermes/scripts/daily-report.sh`. The `~/.hermes/` path resolves to `~/.hermes/` even when the cron job's CWD is different. Always try `~/.hermes/scripts/daily-report.sh` FIRST despite the error path. |
+| **daily-report.sh returns stub data but HEALTH JSON is valid** | Even when the script outputs "No cost data available yet", it still produces valid `---HEALTH---` JSON. Parse that before falling back to state.db queries — don't discard the entire script output. |
 
 ## Report Template (exact)
 

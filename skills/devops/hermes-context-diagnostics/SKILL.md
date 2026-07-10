@@ -260,6 +260,8 @@ conn.close()
 - Reduce `threshold` in compression config (default: 0.50 → 0.30 compresses less aggressively)
 - Increase `protect_last_n` (default: 20 ---> keep more recent messages intact)
 
+**Detailed verification:** See `references/context-compression-verification.md` for the full diagnostic procedure — covers the difference between built-in `compression:` and external `auxiliary: compression:` systems, token-saving proxy detection, and how to verify each is actually working.
+
 ### Step 7: Check for provider authentication failure causing session reset
 
 Sometimes the problem isn't the model *itself* but the **API provider rejecting the request**, which forces the gateway to kill the session and start fresh on a fallback model.

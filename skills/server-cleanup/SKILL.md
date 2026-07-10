@@ -5,9 +5,9 @@ description: Clean up /tmp, package caches, language build caches (pip/uv/npm), 
 tags: [cleanup, maintenance, cron, disk-space, system]
 trigger: user mentions server cleanup, disk space running low, cron job failed with "script not found", or you notice stale cache files during other work
 linked_files:
-  - scripts/cleanup.sh: Runnable shell script for automated cleanup (recommended for cron jobs)
   - references/container-env.md: Container-specific quirks (no journalctl, minimal apt, etc.)
   - references/host-cleanup-example.md: Real-world 14GB host cleanup transcript — Docker, state.db, old kernels, pre-migration backup
+  - references/git-bloat-state-db.md: Git bloat from daily state.db commits — why GC doesn't help, history rewrite, .gitignore strategy
 ---
 
 # Server Cleanup / System Maintenance
@@ -360,10 +360,14 @@ git -C /opt/data rev-list --objects --all 2>/dev/null | \
 
 **Cleanup options (in order of aggression):**
 
-**A) Git GC (gentle, ~100-200 MB reclaimed):**
+**A) Git GC (gentle, may not reclaim space from large committed files):**
 ```bash
+# ⚠️ On a 500+ MB .git repo, this can take 2-5 minutes.
+# Use terminal(timeout=300) explicitly to avoid timeout.
 git -C /opt/data gc --aggressive --prune=now
 ```
+
+> **⚠️ When GC won't help:** If the bloat comes from large committed files (state.db snapshots at 193 MB each), `gc --aggressive` consolidates loose objects but does **not** remove the committed data. A 689 MB .git inspected after GC was still 694 MB (slightly grew from temp files). See `references/git-bloat-state-db.md` for analysis and more aggressive options (history rewrite, switching backup strategy).
 
 **B) Rewrite history to keep only last N days (destructive, irreversible):**
 ```bash

@@ -145,7 +145,16 @@ Cross-reference every upstream IP:port in the proxy config against actual runnin
 - Mark upstreams that point to containers on the wrong port
 - Mark upstreams to ports that no container exposes
 
-**Step 3.5: Detect port conflicts**
+**Step 3.5: Check compression/bandwidth optimisation** (when the user asks about traffic savings)
+Check nginx gzip/Brotli settings — this is a common silent bandwidth drain:
+```bash
+grep -r -i 'gzip\|brotli' /etc/nginx/ 2>/dev/null | head -30
+nginx -V 2>&1 | grep -i brotli
+```
+
+**Key finding:** if `gzip_types` is commented out, only `text/html` is compressed — CSS, JS, JSON, SVG pass uncompressed. See `references/nginx-compression-tuning.md` for diagnosis, recommended config, and apply steps.
+
+**Step 3.6: Detect port conflicts**
 Check if proxy-claimed ports (80/443) are shared with another proxy or Docker ingress:
 ```bash
 ss -tlnp | grep -E ':80 |:443 |:8000 '

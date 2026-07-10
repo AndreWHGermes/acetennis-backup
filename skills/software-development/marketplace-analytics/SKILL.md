@@ -1,7 +1,7 @@
 ---
 name: marketplace-analytics
 description: Evaluate, compare, and select marketplace analytics tools for Russian e-commerce (Ozon, Wildberries). Covers commercial services benchmarking, open-source alternatives evaluation, self-hosted architecture design, and multi-account supply chain integration.
-version: 1.0.0
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 platforms: [linux]
@@ -24,12 +24,14 @@ Research, compare, and build analytics systems for sellers on Russian marketplac
 
 ## Commercial Services Map
 
-| Сервис | Цена | Тип | WB | Ozon | Мультиаккаунт | Склад | Поставки |
-|--------|------|-----|----|------|---------------|-------|----------|
-| **SelSup** | 1 800–13 500 ₽/мес | Полный цикл | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **MPStats** | от 6 495 ₽/мес | Аналитика | ✅ | ✅ | ✅ | ❌ | ❌ |
-| **SellerFox** | Бесплатно | Внешняя аналитика | ✅ | ✅ | ❌ | ❌ | ❌ |
-| **Shopstat** | Бесплатно | Внешняя+внутренняя | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Сервис | Цена | Тип | WB | Ozon | API | Мультиаккаунт | Примечание |
+|--------|------|-----|----|------|:---:|---------------|------------|
+| **SelSup** | 1 800–13 500 ₽/мес | Полный цикл | ✅ | ✅ | ✅ | ✅ | Также склад и поставки |
+| **MPStats** | от 6 495 ₽/мес | Аналитика | ✅ | ✅ | ✅ | ✅ | 15 инструментов, лучшая аналитика |
+| **LikeStats** | от 1 990 ₽/мес | Внешняя аналитика | ✅ | ❌ | ⚠️ | ❌ | Только WB. API — только в тарифах с внутренней аналитикой |
+| **SellerFox** | **Бесплатно** | **Внешняя аналитика** | ✅ | ✅ | ❌ | ❌ | CSV-экспорт, без API |
+| **Shopstat** | ❌ **Не работает (07.2026)** | — | — | — | — | — | Сайт выдаёт ошибку при попытке входа |
+| **Свой сборщик (WB Search API)** | Бесплатно | Внешняя (базовая) | ✅ | ❌ | ✅ (свой) | ✅ | Цены, рейтинг, продавцы. Без продаж/остатков |
 
 ### SelSup — Планка качества (эталон для самодельной системы)
 
@@ -51,6 +53,24 @@ Research, compare, and build analytics systems for sellers on Russian marketplac
 - BormoStats + Sentry WMS ≈ 85% SelSup (но нужно соединять)
 
 **MPStats** — лучшая аналитика (15 инструментов), но нет склада и поставок. Дороже SelSup.
+
+### LikeStats (likestats.io) — анализ конкурентов
+
+| Параметр | Значение |
+|----------|----------|
+| Сайт | likestats.io |
+| Дашборд | sirena-ai.ru (Next.js, логин через Sirena AI) |
+| API base | api.likestats.io (Yii framework, возвращает `{"api": "v1"}`) |
+| API auth | Bearer JWT (ES256, payload: uid, oid, sid, iid) |
+| Цена | от 1 990 ₽/мес, есть бесплатный доступ/демо |
+| WB | ✅ |
+| Ozon | ❌ (только Wildberries и Avito) |
+| API | ⚠️ Только в тарифах с внутренней аналитикой. Внешняя полная — без API |
+| Доступность | ✅ Сервис работает |
+
+**⚠️ Критическое: API доступен не во всех тарифах.** На странице тарифов "Количество API: 1" указано только для "Внутренняя+внешняя" и "Внутренняя полная". Тариф "Внешняя полная" (внешняя аналитика конкурентов) **не упоминает API**. Перед рекомендацией всегда проверяй: есть ли в конкретном тарифе API, или это только веб-доступ.
+
+**Вердикт:** подходит, если нужна только WB и нужен API (тариф с внутренней аналитикой). Для Ozon — не вариант. Для теста без API — SellerFox бесплатно даёт те же данные.
 
 ## Open-Source Alternatives
 
@@ -84,6 +104,7 @@ When the user asks "сравни сервисы" or "посмотри что е�
 1. **Исследовать каждый сервис:**
    - Открыть сайт, изучить тарифы
    - Проверить страницу функционала (features)
+   - **Проверить, что сервис работает** — не выводит ошибку при входе/регистрации (Shopstat: ошибка, Moneyplace: SSL)
    - Записать: какие разделы/дашборды, KPI, работа с поставками/складом, мультиаккаунтность
    - Проверить доступность API
 
@@ -106,8 +127,32 @@ When the user asks "сравни сервисы" or "посмотри что е�
 4. **Рекомендация:**
    - Если нужна готовая система «под ключ» → SelSup
    - Если нужна бесплатная self-hosted → BormoStats + доработка склада
-   - Если нужна только аналитика → MPStats (платный) или Shopstat (бесплатный)
+   - Если нужна только внешняя аналитика (конкуренты) → **SellerFox** (бесплатно, веб) или **MPStats** (платный, API)
+   - Если нужна только WB и бюджет ограничен → **LikeStats** (бесплатный доступ, есть API в некоторых тарифах)
    - Если нужна аналитика + склад + поставки + своё → BormoStats + Sentry WMS
+
+### ⚠️ Бюджетный/тестовый сценарий — не продавай платное
+
+Когда пользователь говорит: *"это тест, может не получится", "дешевле", "просто попробовать"* — **сразу предлагай нулевые варианты, не продавай платные сервисы**.
+
+| Бюджет | Что предложить | Данные |
+|--------|---------------|--------|
+| **0 ₽** | Свой сборщик через WB Search API | Цены, рейтинг, продавцы (без продаж) |
+| **0 ₽** | SellerFox (только веб, без API) | Продажи, остатки, цены конкурентов |
+| **1 990+ ₽** | LikeStats (WB, есть API в некоторых тарифах) | Продажи, остатки, цены, динамика |
+| **6 495+ ₽** | MPStats (WB+Ozon, есть API) | Полный набор |
+
+Правило: если пользователь явно говорит про тест/бюджет — **начни с бесплатных вариантов**. Платные сервисы упоминай как «если бесплатного не хватит, дальше можно перейти на…».
+
+### 🔍 Проверка доступности API перед рекомендацией
+
+Перед тем как рекомендовать сервис для автоматического сбора данных:
+
+1. **Проверь, жив ли сервис** — зайди на сайт, попробуй войти/зарегистрироваться
+2. **Определи API base URL** — часто отличается от основного сайта (`api.*`, `cabinet.*`)
+3. **Проверь, что конкретный тариф включает API** — не все тарифы его дают
+4. **Протестируй API** — отправь тестовый запрос с ключом. Если все endpoints 404 — API может быть задокументирован только внутри дашборда
+5. **Запроси документацию у пользователя** — если сам не нашёл, спроси скриншоты из раздела API в личном кабинете
 
 ## Multi-Account Architecture
 
@@ -347,7 +392,25 @@ mrt_wms_stock_current  → MRT: текущие остатки с разбивк�
 | 9 | Ozon/WB sync (sync service + Celery tasks) | phases 6-7 | 2h |
 | 10 | Stock MRT + dashboard | phases 5-9 | 1h |
 
-### Pitfalls (from actual implementation study)
+### 🔑 Сводка по API внешних сервисов (проверено 09.07.2026)
+
+| Сервис | URL API | Тип | Доступность | Token type |
+|--------|--------|-----|:-----------:|------------|
+| **MPStats** | mpstats.ru (REST + OpenAPI) | Коммерческий | ✅ Работает | API key |
+| **LikeStats** | api.likestats.io (Yii) | Коммерческий | ⚠️ Только на тарифах с API (не «Внешняя полная») | JWT Bearer |
+| **SellerFox** | sellerden.ru/sellerfox/api | Бесплатный | ❌ 403 Forbidden — только из браузера | Session cookie / OAuth2 (Chrome extension only) |
+| **Shopstat** | shopstat.ru | Бесплатный | ❌ Не работает (июль 2026) | — |
+
+**Важно:** SellerFox и LikeStats («Внешняя полная») не имеют рабочего server-to-server API. Для автоматической интеграции через Hermes нужны либо MPStats (платный), либо доступ к данным через веб-интерфейс (ручной экспорт CSV/парсинг).
+
+Подробнее:
+- `references/wb-competitor-api-research.md` — все открытые API WB, какие работают/блокируются, модель оценки продаж
+- `references/sellerfox-api-research.md` — SellerFox: sirena-ai.ru, OAuth2 для Chrome, 403 с сервера
+- `references/likestats-api-research.md` — LikeStats: Yii API, JWT, тарифы без API
+
+## Pitfalls
+
+## Pitfalls (from actual implementation study)
 
 - **BormoStats backend `.env` rejects placeholder values** — all `***` must be replaced with real passwords/keys on startup
 - **Proxy (nginx) container won't start without TLS certs** — need `bash scripts/run_local.sh` or manual `openssl` cert generation before `docker compose up`
@@ -638,14 +701,82 @@ Body: {
 
 ---
 
+## 🔑 Сводка по API внешних сервисов (проверено 09.07.2026)
+
+| Сервис | URL API | Тип | Доступность | Token type |
+|--------|--------|-----|:-----------:|------------|
+| **MPStats** | mpstats.ru (REST + OpenAPI) | Коммерческий | ✅ Работает | API key |
+| **LikeStats** | api.likestats.io (Yii) | Коммерческий | ⚠️ Только на тарифах с API (не «Внешняя полная») | JWT Bearer |
+| **SellerFox** | sellerden.ru/sellerfox/api | Бесплатный | ❌ 403 Forbidden — только из браузера | Session cookie / OAuth2 (Chrome extension only) |
+| **Shopstat** | shopstat.ru | Бесплатный | ❌ Не работает (июль 2026) | — |
+
+**Важно:** SellerFox и LikeStats («Внешняя полная») не имеют рабочего server-to-server API. Для автоматической интеграции через Hermes нужны либо MPStats (платный), либо доступ к данным через веб-интерфейс (ручной экспорт CSV/парсинг).
+
+Подробнее:
+- `references/wb-competitor-api-research.md` — все открытые API WB, какие работают/блокируются, модель оценки продаж
+- `references/sellerfox-api-research.md` — SellerFox: sirena-ai.ru, OAuth2 для Chrome, 403 с сервера
+- `references/likestats-api-research.md` — LikeStats: Yii API, JWT, тарифы без API
+
+## Pitfalls
+
 ## Pitfalls
 
 - **Ни один open-source проект (кроме BormoStats) не приближается к уровню коммерческих сервисов** — все имеют 0-2 звезды и являются pet-проектами
-- **Учёт собственного склада отсутствует во всех коммерческих сервисах** — это главная ниша для кастомной разработки
+- **Shopstat (shopstat.ru) не работает (июль 2026)** — не предлагать пользователю для подключения
+- **LikeStats (likestats.io) — WB-only.** Не предлагать как решение для Ozon-аналитики. Также: API доступен не во всех тарифах — перед рекомендацией проверять
+- **Свой сборщик через WB Search API — только для теста.** Не выдавать за полноценную замену MPStats, т.к. нет продаж, остатков, выручки конкурентов
+- **Всегда проверяй, работает ли сервис** — Shopstat падает с ошибкой, Moneyplace с SSL-ошибкой. Не верь, что сайт работает, пока не откроешь его сам
 - **BormoStats новый (0 звёзд)** — кодовая база большая (128+ коммитов), но сообщества ещё нет. Риск bus factor.
 - **OzonAPI (a-ulianov) поддерживает мультиаккаунтность** — это ключевая фича для Андрея (2 Ozon + 2 WB)
 - **Sentry WMS имеет Connector Framework** — через него можно подключать Ozon/WB без переписывания WMS
 - **SelSup дороже MPStats за базовый функционал** (2 700 vs 6 495 ₽/мес) но даёт склад и поставки в одном
+
+## 📊 БЕСПЛАТНЫЙ СБОР ДАННЫХ О КОНКУРЕНТАХ (через открытые API)
+
+Когда пользователь спрашивает «как получить данные о конкурентах бесплатно» или «как работают платные сервисы»:
+
+### Как получают данные платные сервисы
+
+У платных сервисов **нет секретного доступа**. Для чужих товаров они используют:
+
+1. **WB Search API (search.wb.ru)** — публичный, без токена. Даёт цены, продавцов, рейтинг, количество отзывов. Rate limit ~10-15/мин.
+2. **WB Card API (card.wb.ru)** — остатки по складам. Требует **резиденциальный IP** (на датацентровых IP — 404/403).
+3. **Оценка продаж по отзывам** — `Продажи/мес ≈ (отзывы × коэффициент) / возраст_товара`. Коэффициент для FMCG: 1:10..1:25.
+4. **Парсинг страниц** — через headless browser + прокси.
+5. **Расширение Chrome** — работает с IP самого пользователя (домашний), где card.wb.ru не заблокирован.
+
+**Ключевой вывод:** платные сервисы **оценивают** продажи конкурентов, а не получают точные цифры. Свою оценку можно сделать бесплатно с той же погрешностью (~30-50%).
+
+### Что можно собрать бесплатно (с сервера Timeweb)
+
+| Данные | Метод | Доступно |
+|--------|-------|:--------:|
+| Цены конкурентов | search.wb.ru | ✅ |
+| Продавцы/бренды | search.wb.ru | ✅ |
+| Отзывы (количество) | search.wb.ru | ✅ |
+| Рейтинг | search.wb.ru | ✅ |
+| Категория | search.wb.ru | ✅ |
+| **Оценка продаж** | review-to-sale модель | ✅ (своя) |
+| Остатки на складах | card.wb.ru | ❌ (нужны прокси) |
+| Текст отзывов | feedbacks.wb.ru | ❌ (нужны прокси) |
+
+### Параметры Search API
+
+```bash
+curl -s "https://search.wb.ru/exactmatch/ru/male/v5/search?\
+query=%D1%81%D0%B0%D0%BB%D1%84%D0%B5%D1%82%D0%BA%D0%B8&\
+dest=-1257786&\
+sort=popular&\
+limit=100&\
+resultset=catalog" \
+  -H "User-Agent: Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36"
+```
+
+Ответ включает: `id`, `name`, `brand`, `supplier`, `supplierId`, `feedbacks`, `reviewRating`, `totalQuantity`, `sizes[].price.product` (в копейках), `subjectId`.
+
+Полный документ: `references/wb-competitor-api-research.md` — 856 строк, все эндпоинты, скрипты, модели оценки.
+
+---
 
 ## 📐 API Research Protocol — NO GUESSING
 
@@ -693,7 +824,10 @@ See `references/wb-api-integration.md` for complete endpoint docs, request/respo
 
 ## References
 
-- references/wb-api-integration.md — WB API endpoints, auth, request/response formats, rate limits, and pitfalls (для быстрой интеграции без перечитывания WB docs)
+- `references/wb-competitor-api-research.md` — Исследование открытых API WB для сбора данных о конкурентах (09.07.2026). Статус, rate limits, примеры запросов, модель оценки продаж по отзывам
+- `references/sellerfox-api-research.md` — Исследование API SellerFox (09.07.2026): sirena-ai.ru, OAuth2, 403 Forbidden
+- `references/likestats-api-notes.md` — Технические заметки по API LikeStats (09.07.2026): JWT, тарифы, попытка интеграции
+- `references/wb-api-integration.md` — WB API endpoints, auth, request/response formats, rate limits, and pitfalls (для быстрой интеграции без перечитывания WB docs)
 - references/commercial-services-comparison.md — Полная карта фич коммерческих сервисов (MPStats, SellerFox, Shopstat, SelSup)
 - references/bormostats-analysis.md — Детальный анализ BormoStats (технологии, возможности, ограничения + actual codebase architecture)
 - references/open-source-landscape.md — Обзор open-source экосистемы для РФ маркетплейсов
@@ -705,3 +839,4 @@ See `references/wb-api-integration.md` for complete endpoint docs, request/respo
 - references/bormostats-proxy-setup.md — Настройка nginx proxy для BormoStats: basic auth, фронтенд, порт, healthcheck, read_only container, известные проблемы и решения
 - `references/bormostats-data-operations.md` — **Runbook**: ручной запуск сбора, верификация данных в ClickHouse, диагностика проблем (очереди, Ozon Ads 404, WB ads отсутствует), типовые SQL-запросы для проверки
 - `references/bormostats-deployment-structure.md` — Инфраструктура: Docker host, пути к файлам, деплой фронтенда, фикс парсеров, отправка Celery задач вручную, BormoStats deployment structure
+- `references/likestats-api-research.md` — LikeStats API: URL, Yii framework, JWT структура, проверка доступности API по тарифам, выводы

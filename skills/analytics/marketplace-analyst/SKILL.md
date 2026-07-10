@@ -767,6 +767,19 @@ ssh -i ~/.ssh/id_ed25519 root@172.17.0.1 \
 - `compensation` — компенсации (обычно +)
 - `other` — прочее (эквайринг и т.д.)
 
+**Key Ozon finance_ops types observed (2026-07):**
+| Operation (type field) | Назначение | Типичная сумма |
+|------------------------|-----------|:--------------:|
+| `OperationAgentDeliveredToCustomer` | Выручка за доставленные заказы | +23 000 ~ +30 000 ₽/день |
+| `OperationMarketplaceCostPerClick` | **Реклама Ozon** (CPC) | **−5 300 ₽/день** стабильно |
+| `OperationMarketplaceServiceStorage` | Хранение на складах Ozon | −215 ~ −234 ₽/день |
+| `MarketplaceServiceItemCrossdocking` | Кросс-докинг | −800 ~ −6 300 ₽/день |
+| `MarketplaceRedistributionOfAcquiringOperation` | Эквайринг | −460 ~ −830 ₽/день |
+| `OperationItemReturn` | Возвраты | −1 000 ₽/день |
+| `InsuranceServiceSellerItem` | Страховка | −105 ₽/день |
+
+> **Важно:** Реклама Ozon уже собирается через finance_ops (CostPerClick) — ~5 300 ₽/день. Отдельный Ozon Performance API (OAuth2, асинхронный) пока не интегрирован, поэтому нет разбивки по кампаниям и ROAS.
+
 #### raw_ozon_ads_daily — реклама Ozon (пока нет данных)
 | Колонка | Тип | Описание |
 |---------|-----|----------|
@@ -1331,6 +1344,82 @@ re.search(r'WB_STATISTICS_API_KEY=*** env)  # SyntaxError!
 - ❌ Оптимизировать карточки до верификации данных
 - ❌ Менять что-то на WB без письменного подтверждения
 - ❌ Предлагать «сделать всё и сразу» — только поэтапно
+
+## 🔍 Диагностика пайплайна данных (Data Pipeline Diagnostics)
+
+При формировании ежедневного отчёта всегда выполняй диагностику перед анализом, чтобы отличить реальные бизнес-события от ошибок сбора.
+
+### 1. Ozon ETL: проверка на остановку
+Ozon ETL может молча остановиться. Отличай «Monday lag» от полной остановки:
+
+**Monday lag** (известная проблема): данные за понедельник могут показывать аномально низкие цифры (18 шт вместо ~150/день), но во вторник догоняют.
+
+**Полная остановка ETL** (обнаружена 2026-07-09): данные отсутствуют за 2+ дня подряд. Проверка:
+```sql
+-- 1. Последние постинги Ozon
+SELECT account_id, max(created_at) as last_posting, count() as total
+FROM raw_ozon_postings GROUP BY account_id;
+
+-- 2. Статусы постингов (awaiting_packaging = 0 при остановке)
+SELECT account_id, countIf(status='delivered') as delivered,
+       countIf(status='awaiting_packaging') as awaiting
+FROM raw_ozon_postings WHERE toDate(created_at) >= today() - 3
+GROUP BY account_id;
+
+-- 3. Стоки Ozon устарели?
+SELECT account_id, max(snapshot_ts) as last_stock_snapshot
+FROM raw_ozon_stocks GROUP BY account_id;
+
+-- 4. Статус ETL задач
+SELECT task_name, max(started_at) as last_run, status
+FROM mp_analytics.sys_task_runs
+WHERE toDate(started_at) >= today() - 3
+GROUP BY task_name ORDER BY last_run DESC;
+```
+
+**Если данных Ozon нет 2+ дня:**
+- Проверь, работает ли Docker-контейнер `bormostats-worker-1` на хосте
+- Проверь логи: `docker logs bormostats-worker-1 --tail 50`
+- Ozon API возвращает 401 (токен протух) или 429 (rate limit)?
+- В отчёте укажи: **⚠️ Данные Ozon устарели на N дней — ETL остановлен**
+
+**Проверено 2026-07-09:** Ozon ETL остановился 06.07 в 06:40 UTC. Последние stocks — 06.07. Данные отсутствуют за 3 дня (07.07-09.07). Причина: требуется диагностика worker-контейнера.
+
+### 2. WB: верификация коррекции quantity
+Проверь, что quantity-fix cron работает корректно:
+```sql
+-- Сравни raw_wb_sales (quantity из paymentSaleAmount) и stg_sales
+SELECT toDate(event_ts) as d, account_id, count() as rows,
+       sum(quantity) as qty, round(sum(price_rub), 0) as price
+FROM raw_wb_sales WHERE toDate(event_ts) >= today()-2 AND is_return = 0
+GROUP BY d, account_id ORDER BY d;
+```
+Если raw_wb_sales показывает quantity=1 для всех записей — quantity-fix cron не запущен.
+
+### 3. Проверка на стокаут (stockout verification)
+Резкое падение продаж (80%+) часто вызвано стокаутом, а не падением спроса.
+
+**Процедура:**
+```sql
+-- Шаг 1: динамика продаж по товарам за 7 дней
+SELECT day, product_id, sum(qty) as items, round(sum(revenue), 0) as revenue
+FROM mrt_sales_daily WHERE day >= today()-7 AND account_id = 'wb_aimo' AND qty > 0
+GROUP BY day, product_id ORDER BY product_id, day;
+
+-- Шаг 2: текущие остатки
+SELECT account_id, nm_id, max(amount) as stock
+FROM raw_wb_stocks WHERE amount > 0 AND account_id = 'wb_aimo'
+GROUP BY account_id, nm_id ORDER BY stock DESC;
+```
+
+**Интерпретация:**
+| Признак | Диагноз |
+|---------|---------|
+| Продажи упали 80%+ И остаток < 50 И avg_sales > 100/день | 🔴 **Стокаут** — срочная отгрузка |
+| Продажи упали 80%+ И остаток > 500 | 🟡 **Падение спроса** или ошибка сбора |
+| Продажи упали 80%+ И Ozon данных нет 2+ дня | 🔴 **Остановка ETL** |
+
+**Проверено 2026-07-09:** Падение WB продаж 08.07 (374→74 шт) подтверждено стокаутом. Остатки nm_id 299238616 = 42 шт, nm_id 288504056 = 25 шт при продажах ~175 и ~116 шт/день.
 
 ## ⚠️ Известные ошибки в данных (исправлены)
 

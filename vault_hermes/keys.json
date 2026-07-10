@@ -2,7 +2,7 @@
   "_vault": {
     "version": "1.0",
     "created": "2026-06-06T20:18:44.357615+00:00",
-    "updated": "2026-07-06T07:18:56.019625+00:00",
+    "updated": "2026-07-09T11:04:20.823653+00:00",
     "note": "Сейф — единое хранилище секретов. Никогда не читать напрямую агентам."
   },
   "_audit": [],
@@ -494,6 +494,39 @@
         "created_by": "hermes-agent",
         "created_at": "2026-07-06T07:18:56.019625+00:00",
         "updated_at": "2026-07-06T07:18:56.019625+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "likestats_api": {
+      "value": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYwMzAydjEiLCJ0eXAiOiJKV1QifQ.eyJhY2MiOjEsImVudCI6MSwiZXhwIjoxNzk5MzU0MjQ0LCJpZCI6IjAxOWY0NjA2LTQ3YjktNzNhZi05NTE5LTkxNmJiZGNlNzZiYyIsImlpZCI6MzMxMDY1OTQsIm9pZCI6NDMwMDA2MywicyI6MTU2MTQsInNpZCI6IjQ4MTBiNDBjLWEzMmEtNDFjYy1iZGFiLTk5ZWUxZWUzOGNkMyIsInQiOmZhbHNlLCJ1aWQiOjMzMTA2NTk0fQ.uwto1O9ab-sERVTgvEKF2QaZc-vSg8Dgqi0Fb6jltMzlXsIXr6GE0hlrXSkajkMtwSWUSdB5DOjzVEnmyAC36g",
+      "meta": {
+        "description": "LikeStats API — аналитика конкурентов Wildberries (Михаил/Эйс)",
+        "type": "api_key",
+        "provider": "likestats",
+        "projects": [
+          "tennis-school",
+          "marketplace-analytics"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-09T09:28:04.703242+00:00",
+        "updated_at": "2026-07-09T09:28:04.703242+00:00"
+      },
+      "status": "active",
+      "owner": "andrey"
+    },
+    "sellerfox_api": {
+      "value": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYwMzAydjEiLCJ0eXAiOiJKV1QifQ.eyJhY2MiOjEsImVudCI6MSwiZXhwIjoxNzk5MzU0MjQ0LCJpZCI6IjAxOWY0NjA2LTQ3YjktNzNhZi05NTE5LTkxNmJiZGNlNzZiYyIsImlpZCI6MzMxMDY1OTQsIm9pZCI6NDMwMDA2MywicyI6MTU2MTQsInNpZCI6IjQ4MTBiNDBjLWEzMmEtNDFjYy1iZGFiLTk5ZWUxZWUzOGNkMyIsInQiOmZhbHNlLCJ1aWQiOjMzMTA2NTk0fQ.uwto1O9ab-sERVTgvEKF2QaZc-vSg8Dgqi0Fb6jltMzlXsIXr6GE0hlrXSkajkMtwSWUSdB5DOjzVEnmyAC36g",
+      "meta": {
+        "description": "SellerFox (sirena-ai.ru) — бесплатная аналитика конкурентов WB/Ozon. Ключ от Михаила/Эйс. Только веб-доступ, без API.",
+        "type": "api_key",
+        "provider": "sellerfox",
+        "projects": [
+          "tennis-school"
+        ],
+        "created_by": "hermes-agent",
+        "created_at": "2026-07-09T11:04:20.823653+00:00",
+        "updated_at": "2026-07-09T11:04:20.823653+00:00"
       },
       "status": "active",
       "owner": "andrey"

@@ -123,10 +123,22 @@ c.execute("""
 
 ### Topic grouping by session title (for report categorization)
 
-Group sessions by theme, handling both named sessions AND untitled subagent sessions (which have NULL title). The key insight: subagents run within minutes of their parent session. Use a time-window to classify them by proximity to known parent sessions.
+Group sessions by theme, handling both named sessions AND untitled subagent sessions.
+
+**Approach**: Two-pass classification.
+1. **First pass** — match by known full/partial title patterns (`big_sessions` dict). Catches sessions with recognizable names regardless of keyword gaps.
+2. **Second pass** — keyword matching on lowercase title with Unicode normalization (see note below).
+3. **Fallback** — `Прочее`.
+
+**⚠️ Unicode pitfall**: Session titles may contain visually-identical Cyrillic and Latin characters
+(e.g. Cyrillic `о` U+043E vs Latin `o` U+006F, Cyrillic `е` U+0435 vs Latin `e` U+0065 in
+"Воркер FitClub Server Watcher"). Python `str.lower()` does NOT normalize these — keyword
+`'fitclub'` will NOT match a title with mixed-script characters. Always add both the keyword AND
+a `big_sessions` entry for known problematic titles. Use `unicodedata.normalize('NFKC', t)` for
+aggressive normalization when keywords keep failing.
 
 ```python
-import sqlite3, datetime
+import sqlite3, datetime, unicodedata
 from collections import defaultdict
 
 db = '/opt/data/state.db'
@@ -138,7 +150,7 @@ conn = sqlite3.connect(db)
 rows = conn.execute("""
     SELECT id, title, source, model,
            input_tokens, output_tokens, cache_read_tokens, cache_write_tokens,
-           tool_call_count, api_call_count,
+           reasoning_tokens, tool_call_count, api_call_count,
            estimated_cost_usd, started_at
     FROM sessions
     WHERE started_at >= ? AND started_at < ?
@@ -146,68 +158,92 @@ rows = conn.execute("""
 """, (yesterday_start.timestamp(), today_start.timestamp())).fetchall()
 conn.close()
 
-def classify(row):
-    sid, title, source, model, inp, out, cr, cw, tcc, apic, cost, started = row
-    t = (title or '').lower()
-    ts = datetime.datetime.fromtimestamp(started, tz=datetime.timezone.utc)
-    h = ts.hour
-    m = ts.minute
+# ── First pass: known title patterns ──────────────────────────────────
+BIG_SESSIONS = {
+    # (partial title keyword, topic)
+    'Воркер FitClub':       'Бронирование (FitClub CRM)',
+    'FitClub Server Watcher':'Бронирование (FitClub CRM)',
+    'Проверка отгрузок':    'Маркетплейсы',
+    'marketplace-analyst':  'Маркетплейсы',
+    'Собственная система':  'Веб-разработка',
+    'Мастер Ключей':        'Системное обслуживание',
+    'Хранитель':            'Системное обслуживание',
+    'Ежедневная уборка':    'Системное обслуживание',
+    'memory-hygiene':       'Системное обслуживание',
+    'Скаут':                'Системное обслуживание',
+    'Ежедневный отчёт':     'Системное обслуживание',
+    'Проверка и очистка':   'Системное обслуживание',
+    'FitClub Server':       'Бронирование (FitClub CRM)',
+}
 
-    # Named sessions — keyword match takes priority
-    if any(k in t for k in ['теннис', 'школ', 'ace', 'cms', 'grapes',
-                            'проверк присутств', 'редактор', 'сохран',
-                            'gutenberg', 'wordpress', 'сайт', 'страниц']):
-        return 'Веб-разработка'
-    if any(k in t for k in ['bormo', 'ozon', 'wildberries', 'маркетплейс',
-                            'marketplace', 'analyst', 'продаж', 'магазин',
-                            'business_machine', 'категорий', 'цен', 'аналитик']):
-        return 'Маркетплейсы'
-    if any(k in t for k in ['тело', 'баланс', 'booking', 'документац']):
-        return 'Бронирование'
-    if any(k in t for k in ['договор', 'шаблон', 'оффер', 'предложен']):
-        return 'Коммерческие предложения'
-    if any(k in t for k in ['memory-hygiene', 'ключей', 'мастер ключ',
-                            'master', 'keeper', 'хранитель', 'бэкап', 'backup',
-                            'уборк', 'cleanup', 'wiki', 'yonote', 'скаут',
-                            'scout', 'мониторинг', 'отчёт', 'daily', 'guard']):
-        return 'Системное обслуживание'
+def classify(title, source, started_at):
+    """Two-pass: BIG_SESSIONS → keyword → Прочее."""
+    t_raw = title or ''
+    t = t_raw.lower()
 
-    # Subagent time-window grouping — infer topic from temporal proximity
-    # to a known parent session. Tune hour/minute ranges per observed patterns.
-    # Example patterns from one day (adjust for your own):
-    #   11:02 "договор" → subagents at 11:07-11:09
-    #   12:11 "категории" → subagents at 13:31-13:41
-    #   14:23 "теннис" → subagents at 14:31
-    #   16:32-16:56 "теннис редактор" → heavy work
-    #   19:55 "Тело в балансе" → subagents at 20:03
-    #   23:00 "Wiki Yonote" → subagents at 23:38-23:46
-    if (h == 11 and m <= 10) or (h == 10):
-        return 'Коммерческие предложения'
-    if (h == 12) or (h == 13):
+    # 1st pass: BIG_SESSIONS dict (case-insensitive)
+    for kw, topic in BIG_SESSIONS.items():
+        if kw.lower() in t:
+            return topic
+
+    # 2nd pass: keyword matching (with NFKC normalization for mixed-script)
+    t_norm = unicodedata.normalize('NFKC', t)
+
+    if any(k in t or k in t_norm for k in [
+        'теннис', 'школ', 'ace', 'cms', 'grapesjs', 'grapes',
+        'редактор', 'сохран', 'gutenberg', 'wordpress',
+        'сайт', 'страниц', 'визуальн', 'editor', 'builder',
+        'elementor', 'page-builder', 'custom-visual',
+    ]):
+        return 'Веб-разработка'
+
+    if any(k in t or k in t_norm for k in [
+        'bormo', 'ozon', 'wildberries', 'маркетплейс',
+        'marketplace', 'analyst', 'продаж', 'магазин',
+        'business_machine', 'категорий', 'цен', 'аналитик',
+        'отгрузк', 'заказ', 'склад', 'остатк',
+    ]):
         return 'Маркетплейсы'
-    if (h == 14) or (h == 15):
-        return 'Веб-разработка'
-    if (h == 16) or (h == 17):
-        return 'Веб-разработка'
-    if (h == 19) or (h == 20):
-        return 'Бронирование'
-    if h == 23:
+
+    if any(k in t or k in t_norm for k in [
+        'fitclub', 'воркер', 'тело', 'баланс', 'booking',
+        'crm', 'документац', 'сервер watcher', 'watcher',
+    ]):
+        return 'Бронирование (FitClub CRM)'
+
+    if any(k in t or k in t_norm for k in [
+        'договор', 'шаблон', 'оффер', 'предложен',
+        'commercial', 'proposal', 'кп', 'спецификаци',
+    ]):
+        return 'Коммерческие предложения'
+
+    if any(k in t or k in t_norm for k in [
+        'memory-hygiene', 'ключей', 'мастер ключ', 'мастер-ключ',
+        'master', 'keeper', 'хранитель', 'бэкап', 'backup',
+        'уборк', 'cleanup', 'wiki', 'yonote', 'скаут',
+        'scout', 'мониторинг', 'отчёт', 'daily', 'guard',
+        'fixic', 'сервер', 'диагност', 'health', 'watcher',
+    ]):
         return 'Системное обслуживание'
 
     return 'Прочее'
 
-# Aggregate
+# ── Aggregate ──────────────────────────────────────────────────────────
 topics = defaultdict(lambda: {'cost': 0.0, 'tokens': 0, 'api_calls': 0,
-                              'tool_calls': 0, 'models': set(), 'count': 0})
+                               'tool_calls': 0, 'models': set(), 'count': 0})
+model_tokens = defaultdict(int)
+model_api = defaultdict(int)
 total_tokens = 0
 total_cost = 0.0
 total_api = 0
+total_cache = 0
 
 for r in rows:
-    _, _, _, model, inp, out, cr, cw, tcc, apic, cost, _ = r
-    tok = (inp or 0) + (out or 0) + (cr or 0) + (cw or 0)
+    sid, title, source, model, inp, out, cr, cw, rt, tcc, apic, cost, started = r
+    tok = (inp or 0) + (out or 0) + (cr or 0) + (cw or 0) + (rt or 0)
+    total_cache += (cr or 0) + (cw or 0)
     cost_val = cost or 0.0
-    topic = classify(r)
+    topic = classify(title, source, started)
 
     topics[topic]['cost'] += cost_val
     topics[topic]['tokens'] += tok
@@ -216,31 +252,42 @@ for r in rows:
     topics[topic]['models'].add(model)
     topics[topic]['count'] += 1
 
+    model_tokens[model] += tok
+    model_api[model] += (apic or 0)
     total_tokens += tok
     total_cost += cost_val
     total_api += (apic or 0)
 
-# Output for report section
+# ── Print report breakdown ─────────────────────────────────────────────
 for topic, data in sorted(topics.items(), key=lambda x: -x[1]['tokens']):
     pct = (data['tokens'] / total_tokens * 100) if total_tokens > 0 else 0
     emoji = '🔴' if pct > 40 else ('🟡' if pct > 10 else ('🔵' if pct > 1 else '⚪'))
-    cost_rub = data['cost'] * 76.1258
-    models_str = ', '.join(sorted(data['models']))
+    cost_rub = data['cost'] * 76.40  # will need live rate
+    models_str = ', '.join(sorted(set(m.split('-')[-1] for m in data['models'])))
     print(f"{emoji} {topic} — {cost_rub:.0f}₽ ({pct:.0f}%)")
     print(f"  {data['count']} сессий · {data['api_calls']} API · {data['tokens']:,} токенов")
     print(f"  Модели: {models_str}")
 
-# Model breakdown
+# ── Model breakdown ────────────────────────────────────────────────────
 print(f"\n=== MODEL BREAKDOWN ===")
-model_tokens = defaultdict(int)
-for r in rows:
-    _, _, _, model, inp, out, cr, cw, _, _, _, _ = r
-    tok = (inp or 0) + (out or 0) + (cr or 0) + (cw or 0)
-    model_tokens[model] += tok
 for m, tok in sorted(model_tokens.items(), key=lambda x: -x[1]):
-    mname = m.split('-')[-1]
     pct = tok / total_tokens * 100 if total_tokens > 0 else 0
-    print(f"{mname}: {tok:,} токенов ({pct:.0f}%)")
+    mname = m.split('-')[-1]
+    print(f"{mname}: {tok:,} токенов ({pct:.0f}%), {model_api.get(m,0)} API")
+
+# ── Totals ─────────────────────────────────────────────────────────────
+print(f"\n=== TOTALS ===")
+print(f"Сессий: {len(rows)}")
+print(f"API вызовов: {total_api}")
+print(f"Токенов: {total_tokens:,}")
+print(f"Затраты: ${total_cost:.4f} (только Pro)")
+print(f"Кэш-токены: {total_cache:,} ({total_cache/total_tokens*100:.0f}%)")
+
+# ── Estimated Flash cost ───────────────────────────────────────────────
+flash_in = sum((r[4] or 0) for r in rows if 'flash' in r[3])
+flash_out = sum((r[5] or 0) for r in rows if 'flash' in r[3])
+flash_est = flash_in * 0.15/1e6 + flash_out * 0.60/1e6
+print(f"Flash (оценка): ${flash_est:.4f} ({flash_in:,} in + {flash_out:,} out)")
 ```
 
 ## Known Limitations
@@ -249,5 +296,6 @@ for m, tok in sorted(model_tokens.items(), key=lambda x: -x[1]):
 - Only sessions that completed get cost entries; interrupted/crashed sessions may be missing
 - Cache tokens are counted but may not be costed the same across all providers
 - Title keyword classification is heuristic — review names before presenting; adjust keywords if new project names appear
-- Time-window grouping for subagents is an approximation. If a subagent runs far from its parent (>2h gap), it may misclassify. Adjust hour windows when project patterns shift
+- **Unicode mixed-script titles**: session titles may contain Cyrillic-looking Latin characters (e.g. 'о' U+043E vs 'o' U+006F). The NFKC normalization in the classify function handles most cases, but visually-confusable characters may still cause misclassification. The `BIG_SESSIONS` dict (first pass) is the most reliable — add new recognizable titles there rather than relying on keyword matching alone.
 - Only `api_call_count` is reliable for "N вызовов" in reports; `tool_call_count` includes internal function invocations and inflates the count
+- **Subagent session grouping**: time-window approaches are fragile and day-specific. The two-pass (BIG_SESSIONS → keyword) approach avoids time-window grouping entirely. If subagent sessions without titles remain unclassified, accept `Прочее` rather than inventing time-based heuristics.
