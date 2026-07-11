@@ -382,6 +382,172 @@ Key: `data-splide` (no value) is fine as a marker — Splide reads it only for c
 4. ✅ `.splide__list` exists inside `.splide__track`?
 5. ✅ Plugin file permissions are `644` owned by `www-data`?
 
+## 📄 Creating Gutenberg-valid page content via PHP
+
+When you need to create a new page (not edit existing) with Gutenberg blocks programmatically, you can generate the serialized block markup in PHP and insert it via `wp_insert_post()`.
+
+### Serialized block format
+
+Gutenberg stores blocks as HTML comments with JSON attributes. **Critical syntax rule — the space before `-->` is MANDATORY:**
+
+```php
+// ✅ VALID — space before -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Title</h3>
+<!-- /wp:heading -->
+
+// ❌ INVALID — no space, Gutenberg parser produces freeform/unknown blocks
+<!-- wp:heading {"level":3}-->
+<h3 class="wp-block-heading">Title</h3>
+<!-- /wp:heading -->
+```
+
+The pattern `}-->` is rejected by `parse_blocks()` everywhere. Always: `} -->`.
+
+### ⚠️ core/group is a STATIC block — requires HTML wrapper
+
+**This is the #1 gotcha.** Unlike dynamic blocks (`save: () => null`), `core/group` has a `save()` function that outputs its wrapper div. The block comment markers MUST wrap the actual HTML, not just inner block comments:
+
+```php
+// ✅ CORRECT — includes <div class="wp-block-group"> wrapper (NO is-layout-grid — that class is added dynamically by WP during render)
+// NO wp-block-group__inner-container — that wrapper was removed in WP 6.3+
+$content = '<!-- wp:group {"className":"gbm-slider-3","layout":{"type":"grid","columnCount":3}} -->
+<div class="wp-block-group gbm-slider-3">
+  <!-- wp:heading {"level":3} -->
+  <h3 class="wp-block-heading">Title</h3>
+  <!-- /wp:heading -->
+  <!-- wp:paragraph -->
+  <p>Content</p>
+  <!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->';
+
+// ❌ WRONG — no HTML wrapper, blocks will be parsed as freeform/unknown
+$content = '<!-- wp:group {"layout":{"type":"grid"}} -->
+<!-- wp:heading ... --><h3>Title</h3><!-- /wp:heading -->
+<!-- /wp:group -->';
+```
+
+Without the HTML wrapper, WordPress's `parse_blocks()` treats the content as freeform HTML — the `className`, `layout`, and other attributes from the block comment are ignored, and CSS classes like `gbm-slider-3`, `is-layout-grid`, and `card` never make it to the frontend.
+
+### CSS class application for group wrappers
+### CSS class application pattern for groups
+
+The `className` attribute in the block JSON maps to the element's CSS class. **Never** include `style.spacing.padding` as inline styles in the saved HTML — WordPress adds them at render time:
+```php
+// group_block() helper pattern
+function group_block($attrs, $inner_blocks) {
+    $json = ' ' . json_encode($attrs, JSON_UNESCAPED_UNICODE);
+    $classes = 'wp-block-group';
+    if (!empty($attrs['className'])) $classes .= ' ' . $attrs['className'];
+    if (!empty($attrs['layout']['type']) && $attrs['layout']['type'] === 'grid')
+        $classes .= ' is-layout-grid';
+
+    return "<!-- wp:group{$json} -->\n"
+         . '<div class="' . $classes . '">' . "\n"
+         . '<div class="wp-block-group__inner-container">' . "\n"
+         . $inner_blocks
+         . "</div>\n</div>\n"
+         . "<!-- /wp:group -->\n\n";
+}
+```
+
+### Gutenberg block validation: top 3 gotchas
+
+These cause **"This block contains unexpected or invalid content"** in the editor:
+
+1. **Missing `-->` space** — `<!-- wp:block {...}-->` is INVALID; must be `<!-- wp:block {...} -->`. This is the #1 cause of invalid blocks when creating content programmatically.
+2. **Missing required CSS classes** — Headings MUST have `class="wp-block-heading"`. Lists MUST have `class="wp-block-list"`. These classes are part of each block save() output — without them the editor shows a validation warning.
+3. **Wrong wrapper HTML** — Static blocks (group, columns, buttons, cover, etc.) need EXACTLY the HTML wrapper their save() returns. Do NOT add a `<div class="wp-block-group__inner-container">` wrapper on WP 6.3+ where none is expected.
+
+4. **🚨 Inline `style` in saved HTML causes validation errors** — `style.spacing.padding` is RENDER-TIME only in WP 6.1+, added by PHP `render_block()`. The `save()` function does NOT include inline styles. If you add `style="padding-top:60px;padding-bottom:60px"` to a group wrapper in post_content, the save() produces `<div class="wp-block-group" alignfull>` without the style attr → mismatch → invalid block. **Fix:** only put `className` and `align` in the wrapper HTML. Padding is applied by WordPress automatically.
+
+### Standard blocks reference
+
+| Block | Void? | Wrapper needed? | Required HTML classes |
+|-------|-------|-----------------|----------------------|
+| `core/heading` | No | No — self-contained `<hN>` tag | `wp-block-heading` (always required!) |
+| `core/paragraph` | No | No — self-contained `<p>` tag | none required |
+| `core/list` | No | No — self-contained `<ul>/<ol>` | `wp-block-list` (always required!) |
+| `core/group` | No | **YES** — needs `<div class="wp-block-group">` | `wp-block-group` + any className attrs |
+| `core/columns` | No | **YES** — needs `<div class="wp-block-columns">` | `wp-block-columns` |
+| `core/column` | No | **YES** — needs `<div class="wp-block-column">` | `wp-block-column` |
+| `core/buttons` | No | **YES** — needs `<div class="wp-block-buttons">` | `wp-block-buttons` |
+| `core/button` | No | Needs `<div class="wp-block-button"><a class="wp-block-button__link">` | `wp-block-button`, `wp-block-button__link` |
+| `core/cover` | No | Needs `<div class="wp-block-cover">` with children | `wp-block-cover` |
+| `core/quote` | No | Needs `<blockquote class="wp-block-quote">` | `wp-block-quote` |
+| `core/details` | No | Needs `<details class="wp-block-details"><summary>` | `wp-block-details` |
+| `core/image` | No | Needs `<figure class="wp-block-image"><img>` | `wp-block-image` |
+| `core/separator` | Yes | Self-closing | `wp-block-separator` |
+
+### Attributes format
+
+Always use `json_encode()` with `JSON_UNESCAPED_UNICODE` for attribute values:
+```php
+// ✅ Correct
+$json = ' ' . json_encode(['className' => 'card', 'level' => 3], JSON_UNESCAPED_UNICODE);
+
+// Result: {"className":"card","level":3}
+```
+
+### Block helpers pattern (production-ready)
+
+```php
+function _esc($s) { return htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8'); }
+
+function h($text, $level = 2, $className = '') {
+    $attrs = [];
+    if ($level !== 2) $attrs['level'] = $level;
+    if ($className) $attrs['className'] = $className;
+    $json = $attrs ? ' ' . json_encode($attrs, JSON_UNESCAPED_UNICODE) : '';
+    $cls = $className ? ' class="' . $className . '"' : '';
+    $t = _esc($text);
+    return "<!-- wp:heading{$json} -->\n<h{$level}{$cls}>{$t}</h{$level}>\n<!-- /wp:heading -->\n\n";
+}
+
+function p($text, $className = '') {
+    $attrs = $className ? ['className' => $className] : [];
+    $json = $attrs ? ' ' . json_encode($attrs, JSON_UNESCAPED_UNICODE) : '';
+    $cls = $className ? ' class="' . $className . '"' : '';
+    $t = _esc($text);
+    return "<!-- wp:paragraph{$json} -->\n<p{$cls}>{$t}</p>\n<!-- /wp:paragraph -->\n\n";
+}
+```
+
+### 🚨 Pitfall: function name conflicts with WordPress
+
+WordPress defines many global functions. These WILL conflict:
+- `_e()` — WordPress translation function (in `wp-includes/l10n.php`). Use `_esc()` or `_h()` instead.
+- `esc_html()` — WordPress formatting function (in `wp-includes/formatting.php`). Use `_esc()` or `esc_attr()`.
+
+### Creating the page — do NOT use wp_slash()
+
+```php
+require_once '/var/www/html/wp-load.php';
+
+// Do NOT use wp_slash() here — wp_insert_post() handles slashing internally.
+// Double-slashing (wp_slash on already-slashed data) breaks block comment parsing
+// and causes Gutenberg to show "This block contains unexpected or invalid content".
+$post_id = wp_insert_post([
+    'post_title'   => 'Page Title',
+    'post_name'    => 'page-slug',
+    'post_content' => $content,
+    'post_status'  => 'publish',
+    'post_type'    => 'page',
+    'post_author'  => 1,
+]);
+```
+
+### Freeform blocks from parse_blocks() are NORMAL
+
+`parse_blocks()` always returns freeform (blockName=null) blocks for whitespace/newlines BETWEEN block comment markers. An empty freeform with `contentLen=0` is normal and does NOT cause Gutenberg validation errors. For comparison, the existing front page on this project has 32 freeform out of 65 total blocks (~50%). Do NOT try to eliminate them — trimming trailing whitespace just changes the count but standard whitespace between sections will always produce some freeform entries.
+
+### Safety: NEW page vs EXISTING page
+
+- ✅ **Creating a NEW page** via `wp_insert_post()` is safe — no existing content can be lost
+- ❌ **Editing existing content** via `wp_update_post()` is dangerous — see CRITICAL warning below about full-content replacement
+- Always backup DB before any page creation: run PHP backup script inside container before creating
+
 ## 🧪 Testing blocks
 
 ### Via PHP CLI

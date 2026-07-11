@@ -2,349 +2,397 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Тело в балансе — Вход</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+    <title>Тело в балансе</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="login-page">
+<body>
 
-    <!-- Background image with blur -->
-    <div class="login-page__bg"></div>
+<!-- ============ MOBILE MENU TOGGLE ============ -->
+<button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">☰</button>
 
-    <!-- Login card -->
-    <div class="login-card">
+<!-- ============ MAIN LAYOUT ============ -->
+<div class="main-layout">
 
-        <!-- Logo -->
-        <div class="login-card__logo">
-            <h1>Тело в балансе</h1>
+    <!-- === SIDEBAR MENU === -->
+    <aside class="side-menu" id="sideMenu">
+        <div class="side-menu-header">
+            <div class="side-menu-logo">Тело в балансе</div>
+            <div class="side-menu-subtitle">Система бронирования</div>
         </div>
-        <div class="login-card__subtitle">CRM — бронирование</div>
 
-        <!-- ============ LOGIN FORM ============ -->
-        <div id="login-section">
-            <form id="login-form" autocomplete="on">
-                <div class="form-group">
-                    <label class="form-label" for="phone">Телефон</label>
-                    <input
-                        class="form-input"
-                        type="tel"
-                        id="phone"
-                        name="phone"
-                        placeholder="+7 (___) ___-__-__"
-                        inputmode="numeric"
-                        autocomplete="tel"
-                        required
-                    >
-                </div>
+        <div class="side-menu-user" style="padding:0 12px 12px;border-bottom:1px solid var(--border);margin-bottom:8px;">
+            <div style="font-size:14px;font-weight:600;" id="userNameDisplay">—</div>
+            <div style="font-size:12px;color:var(--text-secondary);" id="userRoleDisplay">клиент</div>
+        </div>
 
-                <div class="form-group">
-                    <label class="form-label" for="password">Пароль</label>
-                    <div style="position:relative;">
-                    <input
-                        class="form-input"
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Введите пароль"
-                        autocomplete="current-password"
-                        required
-                        style="padding-right:44px;"
-                    >
-                    <button type="button" id="togglePassword" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:#9CA3AF;font-size:18px;line-height:1;" onclick="togglePwdVisibility('password', this)" tabindex="-1">👁</button>
-                    </div>
-                </div>
+        <div class="menu-category">Запись</div>
+        <ul class="menu-list">
+            <li onclick="openPanel('calendar')">
+                <span class="menu-icon">📅</span>
+                <span>Календарь</span>
+                <span class="menu-arrow">→</span>
+            </li>
+        </ul>
 
-                <button type="submit" class="btn btn--primary btn--block" id="login-btn">
-                    Войти
+        <div class="menu-category">Моё</div>
+        <ul class="menu-list">
+            <li onclick="window.location.href='/booking/client/bookings.html'">
+                <span class="menu-icon">📋</span>
+                <span>Мои занятия</span>
+                <span class="menu-arrow">→</span>
+            </li>
+            <li onclick="window.location.href='/booking/client/abonement.html'">
+                <span class="menu-icon">💪</span>
+                <span>Абонемент</span>
+                <span class="menu-arrow">→</span>
+            </li>
+        </ul>
+
+        <div class="menu-category">Инфо</div>
+        <ul class="menu-list">
+            <li onclick="openPanel('contacts')">
+                <span class="menu-icon">📞</span>
+                <span>Контакты</span>
+                <span class="menu-arrow">→</span>
+            </li>
+            <li onclick="openBottomSheet('contacts-sheet')">
+                <span class="menu-icon">ℹ️</span>
+                <span>О клубе</span>
+                <span class="menu-arrow">→</span>
+            </li>
+        </ul>
+
+        <div class="side-menu-footer">
+            <button class="menu-logout" onclick="logout()">
+                <span>🚪</span>
+                <span>Выйти</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- === MAIN CONTENT === -->
+    <main class="main-content-area">
+        <div class="welcome-block">
+            <div class="welcome-title" id="heroTitle">Добро пожаловать!</div>
+            <div class="welcome-subtitle" id="heroSubtitle">Выберите действие, чтобы начать</div>
+
+            <div class="quick-actions">
+                <button class="quick-action-btn" onclick="openPanel('calendar')">
+                    <span class="quick-action-icon calendar">📅</span>
+                    <span class="quick-action-label">
+                        Календарь
+                        <span class="quick-action-desc">Выбрать дату и время для записи</span>
+                    </span>
+                    <span style="color:var(--text-secondary);">→</span>
                 </button>
-            </form>
-        </div>
 
-        <!-- ============ CHANGE PASSWORD ============ -->
-        <div id="change-password-section">
-            <div class="login-card__logo" style="margin-bottom:16px;">
-                <h1 style="font-size:22px;">Смена пароля</h1>
-            </div>
-            <div class="login-card__subtitle" style="margin-bottom:24px;">
-                Необходимо сменить временный пароль
-            </div>
-            <form id="change-password-form">
-                <div class="form-group">
-                    <label class="form-label" for="new-password">Новый пароль</label>
-                    <div style="position:relative;">
-                    <input
-                        class="form-input"
-                        type="password"
-                        id="new-password"
-                        name="new-password"
-                        placeholder="Придумайте новый пароль"
-                        autocomplete="new-password"
-                        required
-                        style="padding-right:44px;"
-                    >
-                    <button type="button" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:#9CA3AF;font-size:18px;line-height:1;" onclick="togglePwdVisibility('new-password', this)" tabindex="-1">👁</button>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="new-password-confirm">Подтвердите пароль</label>
-                    <div style="position:relative;">
-                    <input
-                        class="form-input"
-                        type="password"
-                        id="new-password-confirm"
-                        name="new-password-confirm"
-                        placeholder="Повторите новый пароль"
-                        autocomplete="new-password"
-                        required
-                        style="padding-right:44px;"
-                    >
-                    <button type="button" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:#9CA3AF;font-size:18px;line-height:1;" onclick="togglePwdVisibility('new-password-confirm', this)" tabindex="-1">🙈</button>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn--primary btn--block" id="change-password-btn">
-                    Сохранить пароль
+                <button class="quick-action-btn" onclick="window.location.href='/booking/client/bookings.html'">
+                    <span class="quick-action-icon profile">📋</span>
+                    <span class="quick-action-label">
+                        Мои занятия
+                        <span class="quick-action-desc">Просмотр и перенос записей</span>
+                    </span>
+                    <span style="color:var(--text-secondary);">→</span>
                 </button>
-            </form>
-        </div>
 
-        <!-- Footer -->
-        <div class="login-card__footer" style="visibility:hidden;">
+                <button class="quick-action-btn" onclick="openBottomSheet('contacts-sheet')">
+                    <span class="quick-action-icon contacts">📞</span>
+                    <span class="quick-action-label">
+                        Контакты
+                        <span class="quick-action-desc">Телефон, адрес, как добраться</span>
+                    </span>
+                    <span style="color:var(--text-secondary);">→</span>
+                </button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ============ OVERLAY (for right panel) ============ -->
+<div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+
+<!-- ============ RIGHT PANEL — Calendar ============ -->
+<div class="panel-slide" id="panelCalendar">
+    <div class="panel-header">
+        <button class="panel-back" onclick="closePanel()">
+            <span>←</span>
+            <span>Назад</span>
+        </button>
+        <span class="panel-title">📅 Календарь</span>
+        <button class="panel-close" onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-body">
+        <div id="calendarPanelContent">
+            <p style="color:var(--text-secondary);margin-bottom:16px;">Выберите дату для записи</p>
+
+            <!-- Month selector -->
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                <button class="btn btn--outline" onclick="calendarPrevMonth()" style="padding:6px 12px;">←</button>
+                <span style="font-weight:600;font-size:16px;" id="calendarMonthLabel">Март 2026</span>
+                <button class="btn btn--outline" onclick="calendarNextMonth()" style="padding:6px 12px;">→</button>
+            </div>
+
+            <!-- Grid -->
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">
+                <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            </div>
+            <div id="calendarGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">
+                <!-- Calendar cells go here -->
+            </div>
         </div>
     </div>
+</div>
 
-    <!-- Toast container -->
-    <div id="toast-container" class="toast-container"></div>
+<!-- ============ BOTTOM SHEET BACKDROP ============ -->
+<div class="bottom-sheet-backdrop" id="bottomSheetBackdrop" onclick="closeBottomSheet()"></div>
 
-    <!-- Scripts -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="app.js"></script>
-    <script>
-    /* Fade in after icons render */
-    document.body.style.opacity = '0';
-    lucide.createIcons();
-    document.body.style.transition = 'opacity 0.2s ease';
-    document.body.style.opacity = '1';
-    </script>
-    <script>
-    /* ============================================================
-       Тело в балансе — Login
-       Единая форма: телефон + пароль
-       ============================================================ */
+<!-- ============ BOTTOM SHEET — Contacts ============ -->
+<div class="bottom-sheet" id="contactsSheet">
+    <div class="bottom-sheet-handle"></div>
+    <div class="bottom-sheet-header">
+        <span class="bottom-sheet-title">📞 Контакты</span>
+        <button class="panel-close" onclick="closeBottomSheet()">✕</button>
+    </div>
+    <div class="bottom-sheet-body">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;align-items:center;gap:12px;padding:16px;background:var(--bg);border-radius:12px;">
+                <span style="font-size:24px;">📱</span>
+                <div>
+                    <div style="font-size:14px;font-weight:600;">Телефон</div>
+                    <a href="tel:+78121234567" style="font-size:16px;color:var(--primary);text-decoration:none;">+7 (812) 123-45-67</a>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:16px;background:var(--bg);border-radius:12px;">
+                <span style="font-size:24px;">📍</span>
+                <div>
+                    <div style="font-size:14px;font-weight:600;">Адрес</div>
+                    <div style="font-size:14px;color:var(--text-secondary);">Санкт-Петербург, ул. Типанова, д. 25, к. 1</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:16px;background:var(--bg);border-radius:12px;">
+                <span style="font-size:24px;">🕐</span>
+                <div>
+                    <div style="font-size:14px;font-weight:600;">Часы работы</div>
+                    <div style="font-size:14px;color:var(--text-secondary);">Пн–Пт: 08:00 – 22:00<br>Сб–Вс: 09:00 – 21:00</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:16px;background:var(--bg);border-radius:12px;">
+                <span style="font-size:24px;">🌐</span>
+                <div>
+                    <div style="font-size:14px;font-weight:600;">Сайт</div>
+                    <div style="font-size:14px;color:var(--text-secondary);">bodybalance.space</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-    // ─── Password visibility toggle (global, called from onclick) ───
-    function togglePwdVisibility(inputId, btn) {
-        const input = document.getElementById(inputId);
-        if (!input) return;
-        if (input.type === 'password') {
-            input.type = 'text';
-            btn.textContent = '🙈';
-        } else {
-            input.type = 'password';
-            btn.textContent = '👁';
-        }
+<!-- ============ SCRIPTS ============ -->
+<script src="app.js"></script>
+<script>
+/* ============================================================
+   Тело в балансе — Main Page
+   Fedora-style drawer UI with right panel + bottom sheet
+   ============================================================ */
+
+(function() {
+    'use strict';
+
+    // ─── Auth guard ──────────────────────────────────
+    if (!isLoggedIn()) {
+        window.location.href = '/booking/login.html';
+        return;
     }
 
-    (function () {
-        'use strict';
+    // ─── User info ──────────────────────────────────
+    const userName = localStorage.getItem(LS_NAME) || 'Пользователь';
+    const role = localStorage.getItem(LS_ROLE);
+    const roleLabel = role === 'admin' ? 'администратор'
+        : role === 'client' ? 'клиент'
+        : role === 'director' ? 'директор' : '—';
 
-        const DOM = {
-            loginSection:          document.getElementById('login-section'),
-            loginForm:             document.getElementById('login-form'),
-            phoneInput:            document.getElementById('phone'),
-            passwordInput:         document.getElementById('password'),
-            loginBtn:              document.getElementById('login-btn'),
+    document.getElementById('userNameDisplay').textContent = userName;
+    document.getElementById('userRoleDisplay').textContent = roleLabel;
+    document.getElementById('heroTitle').textContent = 'Привет, ' + userName + '!';
+    if (role === 'admin' || role === 'director') {
+        document.getElementById('heroSubtitle').textContent = 'Управляйте расписанием и клиентами';
+    }
 
-            changePasswordSection: document.getElementById('change-password-section'),
-            changePasswordForm:    document.getElementById('change-password-form'),
-            newPasswordInput:      document.getElementById('new-password'),
-            newPasswordConfirm:    document.getElementById('new-password-confirm'),
-            changePasswordBtn:     document.getElementById('change-password-btn'),
-        };
+    // ─── Calendar state ────────────────────────────
+    const now = new Date();
+    let calYear = now.getFullYear();
+    let calMonth = now.getMonth();
 
-        // Store phone between steps (first-setup → change-password)
-        let pendingPhone = '';
-        // Did we come here via first-run (7777)?
-        let isFirstRun = false;
+    const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь',
+                        'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 
-        // ─── Phone mask (+7) ───
-        function applyPhoneMask(value) {
-            let digits = value.replace(/\D/g, '');
-            if (digits.length === 0) return '';
-            if (digits.startsWith('7')) { /* ok */ }
-            else if (digits.startsWith('8')) {
-                digits = '7' + digits.substring(1);
-            } else if (digits.length > 0 && digits[0] !== '7') {
-                digits = '7' + digits;
-            }
-            let formatted = '+7';
-            if (digits.length > 1) {
-                formatted += ' (' + digits.substring(1, Math.min(4, digits.length));
-            }
-            if (digits.length > 4) {
-                formatted += ') ' + digits.substring(4, Math.min(7, digits.length));
-            }
-            if (digits.length > 7) {
-                formatted += '-' + digits.substring(7, Math.min(9, digits.length));
-            }
-            if (digits.length > 9) {
-                formatted += '-' + digits.substring(9, Math.min(11, digits.length));
-            }
-            return formatted;
+    function renderCalendar() {
+        document.getElementById('calendarMonthLabel').textContent =
+            monthNames[calMonth] + ' ' + calYear;
+
+        const firstDay = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const today = new Date();
+
+        let html = '';
+        // offset: Mon=1, Sun=0 → adjust
+        let offset = firstDay === 0 ? 6 : firstDay - 1;
+        for (let i = 0; i < offset; i++) {
+            html += '<div></div>';
         }
-
-        DOM.phoneInput.addEventListener('input', function () {
-            const cursor = this.selectionStart;
-            const prevLen = this.value.length;
-            this.value = applyPhoneMask(this.value);
-            const newLen = this.value.length;
-            const diff = newLen - prevLen;
-            this.setSelectionRange(cursor + diff, cursor + diff);
-        });
-
-        // ─── Password visibility toggle (moved to global above) ───
-
-        // ─── Initial check ───
-        async function init() {
-            if (isLoggedIn()) {
-                const role = localStorage.getItem(LS_ROLE);
-                if (role !== 'admin' && role !== 'director' && role !== 'client') {
-                    // Token exists but role missing/corrupt — clear stale session
-                    localStorage.removeItem(LS_TOKEN);
-                    localStorage.removeItem(LS_PHONE);
-                    localStorage.removeItem(LS_ROLE);
-                    localStorage.removeItem(LS_USER);
-                    localStorage.removeItem(LS_NAME);
-                    return; // stay on login page
-                }
-                redirectToCabinet();
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dateStr = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+            const classes = [];
+            if (calYear === today.getFullYear() && calMonth === today.getMonth() && d === today.getDate()) {
+                classes.push('today');
             }
+            html += '<div class="cal-day' + (classes.length ? ' ' + classes.join(' ') : '') + '"'
+                 + ' style="text-align:center;padding:8px 2px;border-radius:8px;cursor:pointer;font-size:14px;transition:all 0.15s;"'
+                 + ' onclick="selectCalendarDate(\'' + dateStr + '\')"'
+                 + ' onmouseenter="this.style.background=\'var(--primary-light)\'"'
+                 + ' onmouseleave="this.style.background=\'\'"'
+                 + '>' + d + '</div>';
         }
+        document.getElementById('calendarGrid').innerHTML = html;
+    }
 
-        // ─── Login submit ───
-        DOM.loginForm.addEventListener('submit', async function (e) {
-            e.preventDefault();
-
-            let phone = DOM.phoneInput.value.trim().replace(/\D/g, '');
-            const password = DOM.passwordInput.value;
-
-            // Normalize: phone mask always adds +7, strip the leading 7/8
-            if (phone.startsWith('7') || phone.startsWith('8')) {
-                phone = phone.substring(1);
-            }
-
-            if (!phone || !password) {
-                showToast('Заполните все поля', 'error');
-                return;
-            }
-
-            DOM.loginBtn.disabled = true;
-            DOM.loginBtn.textContent = 'Вход...';
-
-            try {
-                const res = await apiPost('/auth/login', {
-                    phone: phone,
-                    password: password,
-                });
-
-                // Save auth data
-                localStorage.setItem(LS_TOKEN, res.token || '');
-                localStorage.setItem(LS_PHONE, phone);
-                localStorage.setItem(LS_ROLE, res.role || '');
-                localStorage.setItem(LS_USER, JSON.stringify(res.user || {}));
-                localStorage.setItem(LS_NAME, res.user?.name || res.name || '');
-                localStorage.setItem(LS_OWNER, res.is_owner === true ? 'true' : 'false');
-
-                // If first-run: must change password
-                if (res.must_change_password === true) {
-                    pendingPhone = phone;
-                    isFirstRun = true;
-                    showToast('Первый запуск! Установите свой пароль директора', 'warning');
-                    DOM.loginSection.style.display = 'none';
-                    DOM.changePasswordSection.classList.add('visible');
-                    DOM.changePasswordBtn.disabled = false;
-                    DOM.changePasswordBtn.textContent = 'Сохранить пароль';
-                    return;
-                }
-
-                // If new client (last 2 digits, not in DB)
-                if (res.is_new === true) {
-                    showToast(res.message || 'Вы новый клиент!', 'success');
-                    localStorage.setItem(LS_NAME, res.user?.name || 'Новый клиент');
-                    setTimeout(redirectToCabinet, 1500);
-                    return;
-                }
-
-                showToast('Вход выполнен', 'success');
-                setTimeout(redirectToCabinet, 500);
-
-            } catch (err) {
-                const msg = err.message || '';
-                // Handle must_change_password from error message too
-                if (msg.includes('must_change_password') || msg.includes('first setup') || msg.includes('FIRST_RUN')) {
-                    pendingPhone = phone;
-                    isFirstRun = true;
-                    showToast('Первый запуск! Установите свой пароль', 'warning');
-                    DOM.loginSection.style.display = 'none';
-                    DOM.changePasswordSection.classList.add('visible');
-                    DOM.changePasswordBtn.disabled = false;
-                    DOM.changePasswordBtn.textContent = 'Сохранить пароль';
-                } else {
-                    showToast(msg || 'Ошибка входа', 'error');
-                }
-                DOM.loginBtn.disabled = false;
-                DOM.loginBtn.textContent = 'Войти';
-            }
+    // Calendar nav (global, called from onclick)
+    window.calendarPrevMonth = function() {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        renderCalendar();
+    };
+    window.calendarNextMonth = function() {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        renderCalendar();
+    };
+    window.selectCalendarDate = function(dateStr) {
+        // Highlight selected
+        document.querySelectorAll('.cal-day').forEach(function(el) {
+            el.style.background = '';
+            el.style.color = '';
+            el.style.fontWeight = '';
         });
+        event.target.style.background = 'var(--primary)';
+        event.target.style.color = '#fff';
+        event.target.style.fontWeight = '600';
+        // TODO: load slots for this date
+        showToast('Выбрана дата: ' + dateStr, 'success');
+    };
 
-        // ─── Change password ───
-        DOM.changePasswordForm.addEventListener('submit', async function (e) {
-            e.preventDefault();
+    renderCalendar();
 
-            const newPass = DOM.newPasswordInput.value;
-            const confirmPass = DOM.newPasswordConfirm.value;
+})();
 
-            if (!newPass || !confirmPass) {
-                showToast('Заполните оба поля', 'error');
-                return;
-            }
-            if (newPass !== confirmPass) {
-                showToast('Пароли не совпадают', 'error');
-                return;
-            }
-            if (newPass.length < 4) {
-                showToast('Пароль должен быть не менее 4 символов', 'error');
-                return;
-            }
+// ─── Panel controls (global) ─────────────────────
 
-            DOM.changePasswordBtn.disabled = true;
-            DOM.changePasswordBtn.textContent = 'Сохранение...';
+function openPanel(name) {
+    var panel = document.getElementById('panel' + name.charAt(0).toUpperCase() + name.slice(1));
+    var overlay = document.getElementById('panelOverlay');
+    if (panel && overlay) {
+        overlay.classList.add('open');
+        panel.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+}
 
-            try {
-                // Token was saved in localStorage from the first-setup login response
-                const token = localStorage.getItem(LS_TOKEN);
-                const res = await apiPost('/auth/change-password', {
-                    old_password: '7777',
-                    new_password: newPass,
-                });
+function closePanel() {
+    var panels = document.querySelectorAll('.panel-slide.open');
+    panels.forEach(function(p) { p.classList.remove('open'); });
+    var overlay = document.getElementById('panelOverlay');
+    if (overlay) overlay.classList.remove('open');
+    document.body.style.overflow = '';
+}
 
-                // Re-save role (might have changed from the response if server sends it)
-                if (res.role) {
-                    localStorage.setItem(LS_ROLE, res.role);
-                }
+// ─── Bottom Sheet controls (global) ──────────────
 
-                showToast('Пароль изменён!', 'success');
-                setTimeout(redirectToCabinet, 500);
-            } catch (err) {
-                showToast(err.message || 'Ошибка при смене пароля', 'error');
-                DOM.changePasswordBtn.disabled = false;
-                DOM.changePasswordBtn.textContent = 'Сохранить пароль';
-            }
-        });
+function openBottomSheet(name) {
+    var sheet = document.getElementById(name);
+    var backdrop = document.getElementById('bottomSheetBackdrop');
+    if (sheet && backdrop) {
+        backdrop.classList.add('open');
+        sheet.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+}
 
-        // ─── Init ───
-        init();
+function closeBottomSheet() {
+    var sheets = document.querySelectorAll('.bottom-sheet.open');
+    sheets.forEach(function(s) { s.classList.remove('open'); });
+    var backdrop = document.getElementById('bottomSheetBackdrop');
+    if (backdrop) backdrop.classList.remove('open');
+    document.body.style.overflow = '';
+}
 
-    })();
-    </script>
+// ─── Mobile menu toggle ─────────────────────────
+
+function toggleMobileMenu() {
+    document.getElementById('sideMenu').classList.toggle('open');
+}
+
+// ─── Touch swipe: right panel ──────────────────
+
+document.querySelectorAll('.panel-slide').forEach(function(el) {
+    var sx = 0, curX = 0, dr = false;
+    el.addEventListener('touchstart', function(e) {
+        sx = e.touches[0].clientX;
+        curX = 0; dr = false;
+    }, { passive: true });
+    el.addEventListener('touchmove', function(e) {
+        var dx = e.touches[0].clientX - sx;
+        if (dx > 10 && Math.abs(dx) > Math.abs(e.touches[0].clientY - sx) + 5) {
+            dr = true;
+            curX = dx;
+            el.style.transform = 'translateX(' + dx + 'px)';
+            el.classList.add('dragging');
+            var overlay = document.getElementById('panelOverlay');
+            if (overlay) overlay.style.opacity = '0.6 + (1 - Math.min(1, dx / 300)) * 0.4';
+        }
+    }, { passive: true });
+    el.addEventListener('touchend', function() {
+        if (dr && curX > 80) {
+            closePanel();
+        }
+        el.style.transform = '';
+        el.classList.remove('dragging');
+        var overlay = document.getElementById('panelOverlay');
+        if (overlay) overlay.style.opacity = '';
+        dr = false;
+    }, { passive: true });
+});
+
+// ─── Touch swipe: bottom sheet ─────────────────
+
+document.querySelectorAll('.bottom-sheet').forEach(function(el) {
+    var sy = 0, dy = 0, sw = false;
+    el.addEventListener('touchstart', function(e) {
+        sy = e.touches[0].clientY;
+        dy = 0; sw = false;
+    }, { passive: true });
+    el.addEventListener('touchmove', function(e) {
+        dy = e.touches[0].clientY - sy;
+        if (dy > 0 && el.scrollTop <= 0) {
+            sw = true;
+            el.classList.add('dragging');
+            el.style.transform = 'translateY(' + dy + 'px)';
+            var backdrop = document.getElementById('bottomSheetBackdrop');
+            if (backdrop) backdrop.style.opacity = '0.6 + (1 - Math.min(1, dy / 300)) * 0.4';
+        }
+    }, { passive: true });
+    el.addEventListener('touchend', function() {
+        if (sw && dy > 80) {
+            closeBottomSheet();
+        }
+        el.style.transform = '';
+        el.classList.remove('dragging');
+        var backdrop = document.getElementById('bottomSheetBackdrop');
+        if (backdrop) backdrop.style.opacity = '';
+        sw = false;
+    }, { passive: true });
+});
+
+</script>
 </body>
 </html>

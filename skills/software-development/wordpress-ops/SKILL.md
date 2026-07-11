@@ -15,8 +15,8 @@ platforms: [linux]
 
 | Инструмент | Статус | Способ вызова |
 |---|---|---|
-| **WP-CLI** | ✅ Работает | `docker exec wp-demo wp --allow-root <command>` |
-| **PHP** | ✅ Работает | `docker exec wp-demo php -r "..."` или `docker exec -i wp-demo php < script.php` |
+| **WP-CLI** | ❌ **НЕ установлен** в контейнере wp-demo | `docker exec wp-demo php -r "require 'wp-load.php'; ..."` вместо wp |
+| **PHP** | ✅ Работает | `docker exec wp-demo php -r "..."` или pipe через SSH: `cat script.php \| ssh -i ~/.ssh/id_ed25519 root@91.132.57.16 "docker exec -i wp-demo php"` |
 | **MySQL CLI** | ❌ Нет | Использовать PHP + `$wpdb` |
 | **Админка (браузер)** | ❌ Нестабильно | Headless Chromium виснет на Gutenberg. НЕ ИСПОЛЬЗОВАТЬ |
 | **REST API** | ❌ Медленно | Требует авторизацию + cookies — лишние шаги |
@@ -138,26 +138,22 @@ If `wp db reset` returns `Error: Failed to get current SQL modes. Reason: /usr/b
 
 ## 🏆 Оптимальный путь (3 шага, ~4 tool calls):
 
-**Шаг 1 — SSH на хост (root@91.132.57.16 пароль @ceTenn1s):**
+**Шаг 1 — SSH на хост (ключ `~/.ssh/id_ed25519`):**
 ```bash
-cat > /tmp/askpass.sh << 'SCRIPT'
-#!/bin/sh
-echo "@ceTenn1s"
-SCRIPT
-chmod +x /tmp/askpass.sh
-export SSH_ASKPASS=/tmp/askpass.sh
-export SSH_ASKPASS_REQUIRE=force
-export DISPLAY=dummy:0
+# Проверка соединения
+ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 root@91.132.57.16 "echo OK"
 ```
 
-**Шаг 2 — Получить данные через WP-CLI (самый быстрый):**
+**⚠️ Hermes блокирует `setsid`.** Команды с `setsid ssh ...` триггерят защиту фоновых процессов и падают. Используй обычный `ssh -i ~/.ssh/id_ed25519`.
+
+**Шаг 2 — Получить данные через PHP (wp-cli не установлен):**
 ```bash
 # Чтение контента страницы
-setsid ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -o PreferredAuthentications=password root@91.132.57.16 \
-  'docker exec wp-demo wp --allow-root post get 159 --field=post_content'
+ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 root@91.132.57.16 \
+  'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; echo get_post(5)->post_content;"'
 ```
 
-**Шаг 3 — Редактирование через PHP (надёжнее чем WP-CLI для сложных замен):**
+**Шаг 3 — Редактирование через PHP (pipe напрямую):**
 
 **Метод A (рекомендуемый — pipe напрямую):**
 ```bash
@@ -189,27 +185,29 @@ setsid ssh ... root@91.132.57.16 \
 | Искать данные БД вручную через SSH | `docker exec wp-demo wp --allow-root db query "..."` |
 | Проходить по страницам админки | Работать напрямую с post_content через WP-CLI |
 
-### Шпаргалка WP-CLI для wp-demo:
+### Шпаргалка (PHP вместо WP-CLI):
 
 ```bash
-# Получить контент
-docker exec wp-demo wp --allow-root post get {ID} --field=post_content
+# Получить контент страницы (wp post get ID --field=post_content)
+ssh ... 'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; echo get_post(5)->post_content;"'
 
 # Обновить контент
-docker exec wp-demo wp --allow-root post update {ID} --post_content="$(cat /tmp/content.txt)"
+ssh ... 'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; \$c = file_get_contents(\"/tmp/content.txt\"); wp_update_post([\"ID\" => 5, \"post_content\" => wp_slash(\$c)]);"'
 
 # Список страниц
-docker exec wp-demo wp --allow-root post list --post_type=page --field=ID,post_title --format=csv
+ssh ... 'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; \$pages = get_posts([\"post_type\" => \"page\", \"numberposts\" => -1]); foreach(\$pages as \$p) echo \"\$p->ID | \$p->post_title | \$p->post_name\\n\";"'
 
 # Список revisions
-docker exec wp-demo wp --allow-root post list --post_type=revision --post_parent={ID}
+ssh ... 'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; global \$wpdb; \$revs = \$wpdb->get_results(\"SELECT ID, post_date, LENGTH(post_content) as sz FROM wp_posts WHERE post_type=\\\"revision\\\" AND post_parent=5 ORDER BY ID DESC LIMIT 10\"); foreach(\$revs as \$r) echo \"\$r->ID | \$r->post_date | \$r->sz bytes\\n\";"'
 
 # SQL запрос
-docker exec wp-demo wp --allow-root db query "SELECT ..."
+ssh ... 'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; global \$wpdb; \$r = \$wpdb->get_results(\"SELECT ...\");"'
 
 # Список плагинов
-docker exec wp-demo wp --allow-root plugin list
+ssh ... 'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; echo implode(\"\\n\", get_option(\"active_plugins\"));"'
 ```
+
+**Примечание:** замени `...` на `-o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 root@91.132.57.16`
 
 ### Лимиты:
 - **tool calls per task**: 50 (дефолт). Большие скрипты укладываются в **3-5 вызовов**.

@@ -11,7 +11,7 @@ Build a complete booking + CRM web app for a sports club. Covers the full pipeli
 
 ## Trigger
 
-User says: «сделай систему бронирования как у X», «нужен личный кабинет с абонементами», «сделай CRM для клуба», «перебери систему под новый функционал», предоставляет полный ТЗ с ролями и экранами (см. «ASCII wireframe protocol» ниже).
+User says: «сделай систему бронирования как у X», «нужен личный кабинет с абонементами», «сделай CRM для клуба», «перебери систему под новый функционал», **«как у Фёдора»** / **«в стиле Fedora»** (referring to the slide-panel UI from the tennis school site at port 8093), предоставляет полный ТЗ с ролями и экранами (см. «ASCII wireframe protocol» ниже).
 
 ## Step 0 — Spec-first workflow (REQUIRED — this user)
 
@@ -105,10 +105,11 @@ Not all Sport Priority features are needed for a single-club single-service setu
 ├── server.py              # FastAPI + SQLite + JWT auth (v3: password + roles)
 ├── settings.json          # club settings (equipment, hours, passes, closed days)
 ├── booking.db             # SQLite DB (auto-created)
-└── tele-v-balance/
-    ├── style.css          # Sport Priority design system (Comfortaa, purple/red)
+├── tele-v-balance/
+    ├── style.css          # Design system CSS
     ├── app.js             # Shared JS helpers (API, auth, routing)
-    ├── index.html         # Login page (phone + password, first-run setup)
+    ├── login.html         # Login page (phone + password, first-run setup)
+    ├── index.html         # Post-login main page (client UI with slide panels, or auth guard → redirects to login.html if no token)
     ├── client/
     │   ├── dashboard.html # Calendar month view with color-coded days
     │   ├── bookings.html  # My bookings table with cancel
@@ -150,7 +151,7 @@ JWT secret from config. Static files mounted from `tele-v-balance/` dir.
 
 ## Step 5 — Design System Options
 
-Two supported design systems. Choose based on user's reference:
+Three supported design systems. Choose based on user's reference:
 
 ### Option A: Sport Priority style (legacy)
 ```css
@@ -221,6 +222,144 @@ Use Inter from Google Fonts. White bg, dark header, orange accent. Desktop-first
   </div>
 </header>
 ```
+
+### Option C: Fedora-style slide panels (preferred for client-facing UIs)
+
+When the user says **«как у Фёдора»** / **«как на сайте школы тенниса Эйс»** / points to `http://...:8093/start/` — use this approach:
+
+**Core concept:** Single page with left sidebar menu. Content areas open as **slide-over panels** that overlap the page (no full-page navigation). Two panel types:
+
+| Panel type | Direction | Size | Behaviour |
+|-----------|-----------|------|-----------|
+| **Right panel** (calendar, booking) | Slides from right | 85% width (desktop), 100% (mobile) | Visible layering: the edge of the underlying page stays visible. Swipe left to dismiss. |
+| **Bottom sheet** (contacts, info) | Slides from bottom | Full width, max 70% height (desktop), 85% (mobile) | Drag handle at top. Swipe down to dismiss. |
+
+**CSS implementation** — right slide panel:
+```css
+.panel-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,0.3);
+    opacity: 0; visibility: hidden; transition: all 0.3s;
+}
+.panel-overlay.open { opacity: 1; visibility: visible; }
+
+.panel-slide {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 85%; max-width: 520px;
+    z-index: 1001;
+    background: var(--card-bg);
+    box-shadow: -4px 0 24px rgba(0,0,0,0.1);
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.32,0.72,0,1);
+    will-change: transform;
+    display: flex; flex-direction: column;
+}
+.panel-slide.open { transform: translateX(0); }
+.panel-slide.dragging { transition: none; }
+```
+
+**CSS implementation** — bottom sheet:
+```css
+.bottom-sheet-backdrop { /* same as .panel-overlay */ z-index: 1100; }
+
+.bottom-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    z-index: 1101;
+    background: var(--card-bg);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.1);
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.32,0.72,0,1);
+    will-change: transform;
+    max-height: 70vh;
+    display: flex; flex-direction: column;
+}
+.bottom-sheet.open { transform: translateY(0); }
+.bottom-sheet.dragging { transition: none; }
+
+.bottom-sheet-handle {
+    width: 40px; height: 4px; border-radius: 2px;
+    background: #D1D5DB; margin: 10px auto 4px; flex-shrink: 0;
+}
+```
+
+**JS — open/close controls (globals, called from onclick):**
+```javascript
+function openPanel(name) {
+    document.getElementById('panelOverlay').classList.add('open');
+    document.getElementById('panel' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closePanel() {
+    document.querySelectorAll('.panel-slide.open').forEach(function(p) { p.classList.remove('open'); });
+    document.getElementById('panelOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+}
+function openBottomSheet(id) {
+    document.getElementById('bottomSheetBackdrop').classList.add('open');
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closeBottomSheet() {
+    document.querySelectorAll('.bottom-sheet.open').forEach(function(s) { s.classList.remove('open'); });
+    document.getElementById('bottomSheetBackdrop').classList.remove('open');
+    document.body.style.overflow = '';
+}
+```
+
+**JS — touch swipe for right panel:**
+```javascript
+document.querySelectorAll('.panel-slide').forEach(function(el) {
+    var sx = 0, curX = 0, dr = false;
+    el.addEventListener('touchstart', function(e) { sx = e.touches[0].clientX; curX = 0; dr = false; }, { passive: true });
+    el.addEventListener('touchmove', function(e) {
+        var dx = e.touches[0].clientX - sx;
+        if (dx > 10 && Math.abs(dx) > Math.abs(e.touches[0].clientY - sx) + 5) {
+            dr = true; curX = dx;
+            el.style.transform = 'translateX(' + dx + 'px)';
+            el.classList.add('dragging');
+            var overlay = document.getElementById('panelOverlay');
+            if (overlay) overlay.style.opacity = '0.6 + (1 - Math.min(1, dx / 300)) * 0.4';
+        }
+    }, { passive: true });
+    el.addEventListener('touchend', function() {
+        if (dr && curX > 80) { closePanel(); }
+        el.style.transform = ''; el.classList.remove('dragging');
+        var overlay = document.getElementById('panelOverlay');
+        if (overlay) overlay.style.opacity = '';
+        dr = false;
+    }, { passive: true });
+});
+```
+
+**JS — touch swipe for bottom sheet:**
+```javascript
+document.querySelectorAll('.bottom-sheet').forEach(function(el) {
+    var sy = 0, dy = 0, sw = false;
+    el.addEventListener('touchstart', function(e) { sy = e.touches[0].clientY; dy = 0; sw = false; }, { passive: true });
+    el.addEventListener('touchmove', function(e) {
+        dy = e.touches[0].clientY - sy;
+        if (dy > 0 && el.scrollTop <= 0) {
+            sw = true; el.classList.add('dragging');
+            el.style.transform = 'translateY(' + dy + 'px)';
+            var backdrop = document.getElementById('bottomSheetBackdrop');
+            if (backdrop) backdrop.style.opacity = '0.6 + (1 - Math.min(1, dy / 300)) * 0.4';
+        }
+    }, { passive: true });
+    el.addEventListener('touchend', function() {
+        if (sw && dy > 80) { closeBottomSheet(); }
+        el.style.transform = ''; el.classList.remove('dragging');
+        var backdrop = document.getElementById('bottomSheetBackdrop');
+        if (backdrop) backdrop.style.opacity = '';
+        sw = false;
+    }, { passive: true });
+});
+```
+
+**Desktop layout:** 280px left sidebar with menu list + main content area on the right. The right panel overlaps the main content area at 85% width.
+**Mobile layout:** Sidebar becomes a slide-out drawer (hamburger button), panels go full-width.
+
+**Reference:** `references/fedora-slide-panels.md` — full HTML structure and live example analysis.
 
 ## Step 6 — Key pages
 

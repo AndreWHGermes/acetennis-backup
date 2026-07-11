@@ -85,7 +85,7 @@ function redirectToCabinet() {
     if (role === 'admin' || role === 'director') {
         window.location.href = '/booking/admin/dashboard.html';
     } else if (role === 'client') {
-        window.location.href = '/booking/client/dashboard.html';
+        window.location.href = '/booking/';  // ← new main page
     } else {
         // Token exists but no role — stale token, clear it
         localStorage.removeItem(LS_TOKEN);

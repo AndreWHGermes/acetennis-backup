@@ -120,31 +120,13 @@ If push fails with `Permission denied (publickey)` — the SSH key needs to be a
 
 ### 5. Verification
 
-After all backups complete, verify integrity before reporting success:
+Run the reusable verification script — it checks all backup artifacts (SQLite integrity, PG dump content, Git commit, GitHub SSH) and produces a clear OK/FAIL/WARN verdict:
 
-```python
-import sqlite3, os, tarfile, subprocess
-
-# Verify SQLite backup
-backup_db = '<path to state.db backup>'
-conn = sqlite3.connect(backup_db)
-tables = conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
-sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
-conn.close()
-print(f'SQLite OK: {tables} tables, {sessions} sessions, {os.path.getsize(backup_db)/(1024*1024):.1f} MB')
-
-# Verify tarball
-tarball = '<path to configs tarball>'
-with tarfile.open(tarball, 'r:gz') as tf:
-    count = len(tf.getnames())
-print(f'Tarball OK: {count} entries, {os.path.getsize(tarball)/(1024*1024):.1f} MB')
-
-# Verify git commit exists
-r = subprocess.run(['git', 'log', '--oneline', '-1'], capture_output=True, text=True, cwd='/opt/data')
-print(f'Git: {r.stdout.strip()}')
+```bash
+python3 /opt/data/skills/devops/hermes-backup/scripts/verify-daily-backup.py
 ```
 
-Write this as `/opt/data/tmp/hermes-verify-backups.py`, run it, then delete it. A verified backup can be trusted; an unverified one is a liability.
+The script auto-discovers the latest backup files in `/opt/data/backups/` by timestamp prefix — no need to pass paths. Exit code 0 = all hard checks pass (warnings like empty PG DB or GitHub auth failure are soft). A verified backup can be trusted; an unverified one is a liability.
 
 ### 6. .gitignore essentials
 

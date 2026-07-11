@@ -300,3 +300,17 @@
 **Источник:** https://github.com/freestylefly/wesight
 **Суть:** TypeScript (755⭐, MIT, Electron). Десктоп-воркспейс с one-click настройкой Claude Code, Codex, OpenClaw, Hermes Agent. Кастомный LLM model routing. Electron-based.
 **Применимость к БМ:** Ещё один desktop-клиент для Hermes (после cc-switch, AionUi, hermes-desktop) — но с фокусом на workspace-организацию и model routing. Может дополнить multi-agent взаимодействие.
+
+## [2026-07-10] — GitHub (Personal Desktop AI Agent)
+
+**Что:** openocta — Open-source personal desktop AI agent ("work buddy")
+**Источник:** https://github.com/openocta/openocta
+**Суть:** TypeScript/Go (2976⭐, Apache-2.0). Персональный десктопный AI-агент с Go runtime для автоматизации офисных/IT/маркетинговых workflow. Поддерживает Hermes Agent (есть топик hermes). Topics: ai, ai-agent, ai-assistants, hermes, office-automation. Обновлён 10 июля 2026.
+**Применимость к БМ:** Ещё один desktop-клиент для Hermes, но с уникальным фокусом на «work buddy» — не просто обёртка для CLI, а самостоятельный агент с Go runtime для автоматизации офисных процессов. Может быть полезен для организации рабочего пространства BM (см. server-dashboard, multi-agent-router).
+
+## [2026-07-10] — GitHub (AI Coworker / YC S24)
+
+**Что:** Rowboat — Open-source AI coworker with memory
+**Источник:** https://github.com/rowboatlabs/rowboat
+**Суть:** TypeScript (15 978⭐, Apache-2.0). YC S24. Open-source AI coworker (попарный программист/ассистент) с персистентной памятью. Topics: agents, agents-sdk, ai, ai-agents, claude-code. Обновлён 10 июля 2026. 66pts на HN.
+**Применимость к БМ:** «AI coworker» — новая категория в экосистеме (не просто кодинг-агент, а ассистент, который работает «рядом»). Персистентная память — конкурирует с claude-mem и Memori. 16k⭐ + YC = серьёзный проект. Может быть альтернативой/дополнением к существующей системе делегирования.
