@@ -214,6 +214,7 @@ def classify(title, source, started_at):
     if any(k in t or k in t_norm for k in [
         'договор', 'шаблон', 'оффер', 'предложен',
         'commercial', 'proposal', 'кп', 'спецификаци',
+        'gbm', 'увеличени', 'позици',  # "Увеличение каждой позиции на 30%", "Работа с шаблоном gbm"
     ]):
         return 'Коммерческие предложения'
 
@@ -223,6 +224,7 @@ def classify(title, source, started_at):
         'уборк', 'cleanup', 'wiki', 'yonote', 'скаут',
         'scout', 'мониторинг', 'отчёт', 'daily', 'guard',
         'fixic', 'сервер', 'диагност', 'health', 'watcher',
+        'ponytail',  # "Создан скилл Ponytail"
     ]):
         return 'Системное обслуживание'
 

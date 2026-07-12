@@ -38,31 +38,44 @@ ssh -i ~/.ssh/id_ed25519 root@91.132.57.16 \
 
 **Ключ SSH:** `~/.ssh/id_ed25519` на хосте Hermes.
 
-### ⚠️ wp-cli НЕ установлен в контейнере wp-demo
+### ⚠️ wp-cli доступен в wp-demo (с --allow-root)
 
-Команды `wp post get`, `wp post update`, `wp theme list` **не работают**. Использовать PHP напрямую:
+Команды `wp post get`, `wp post update` работают с флагом `--allow-root`:
 
 ```bash
-# PHP вместо wp-cli — получаем контент страницы
+# wp-cli — сброс пароля
+docker exec wp-demo wp --allow-root user update 1 --user_pass=newpass
+
+# wp-cli — список пользователей
+docker exec wp-demo wp --allow-root user list
+
+# wp-cli — создание страницы (через stdin/pipe, см. ниже)
+```
+
+**Для получения post_content** — проще через PHP напрямую (не нужно экранировать JSON в shell):
+
+```bash
 ssh -i ~/.ssh/id_ed25519 root@91.132.57.16 \
   "docker exec wp-demo php -r '
     require \"/var/www/html/wp-load.php\";
-    \$p = get_post(5);
-    echo \$p->post_content;
+    echo get_post(5)->post_content;
   '"
 ```
 
-Для многострочных скриптов — писать PHP-файл через pipe, затем выполнять:
+### 🔥 Простейший паттерн — pipe PHP скрипта напрямую в docker exec
+
+**Не нужно двухшаговой записи файла.** Pipe содержимого скрипта сразу на stdin `docker exec -i`:
 
 ```bash
-# 1. Записать PHP-файл в контейнер
-cat /tmp/script.php | ssh -i ~/.ssh/id_ed25519 root@91.132.57.16 \
-  "docker exec -i wp-demo sh -c 'cat > /tmp/script.php'"
-
-# 2. Выполнить
-ssh -i ~/.ssh/id_ed25519 root@91.132.57.16 \
-  "docker exec wp-demo php /tmp/script.php"
+# Pipe напрямую — скрипт выполняется без записи на диск контейнера
+cat /opt/data/script.php | ssh -i ~/.ssh/id_ed25519 root@172.17.0.1 \
+  "docker exec -i wp-demo php"
 ```
+
+Этот паттерн:
+- Не требует `/tmp` на хосте или в контейнере
+- Работает для `wp_insert_post()`, `wp_update_post()`, любой PHP-логики
+- Избегает shell-экранирования кавычек и JSON
 
 ### 🔴 ЖЁСТКИЙ ЗАПРЕТ
 
@@ -186,10 +199,22 @@ ssh host "wp post get {ID} --field=post_content > /tmp/page_{ID}_backup.txt"
 
 **Для Cover блоков, слайдеров и layout:** через админку → Gutenberg. Если не получается через браузер — пропустить, попросить Фёдора сделать руками.
 
-**⚠️ Headless browser + Gutenberg несовместимы.** Gutenberg редактор — тяжелое SPA, headless Chromium (browser_navigate/browser_click) стабильно виснет при попытке его загрузить (timeout 30+ секунд). Редактирование контента через браузер Hermes НЕ РАБОТАЕТ. Альтернативы:
-- **Делегировать программисту** через `delegate_task` — программист-субагент может работать через SSH + PHP внутри контейнера
-- Только если программист не справился или задача срочная — попросить Фёдора сделать руками (дать логин/пароль)
-- Только если Фёдор НАСТАИВАЕТ — использовать PHP с обязательным бэкапом (Шаг 2) и минимальными str_replace (не parse_blocks)
+**Headless browser + Gutenberg — РАБОТАЕТ (проверено).** Gutenberg редактор успешно загружается через headless Chromium. Редактирование контента возможно через `wp.data` API в консоли браузера — это **единственный надёжный способ** избежать invalid-блоков. Workflow:
+
+1. Залогиниться в админке через `browser_navigate` + `browser_type`
+2. Открыть страницу в редакторе: `/wp-admin/post.php?post=ID&action=edit`
+3. Использовать `browser_console` для вызова `wp.data` API:
+   - `wp.data.select('core/block-editor').getBlocks()` — проверить валидность
+   - `wp.blocks.createBlock(...)` — создать блоки
+   - `wp.data.dispatch('core/block-editor').insertBlock(...)` — вставить
+   - `wp.data.dispatch('core/block-editor').removeBlock(...)` — удалить
+   - `wp.data.dispatch('core/editor').savePost()` — сохранить
+
+**Когда использовать этот подход:** исправление невалидных блоков, создание новой структуры, миграция контента. НЕ использовать для массового создания страниц (10+) — для этого PHP `wp_insert_post`.
+
+**Когда не работает (fallback):**
+- Если требуется загрузка медиафайлов — через UI редактора
+- Если `wp.data` API не даёт нужного результата — попросить Фёдора сделать руками
 
 ### Шаг 5 — Проверка
 После каждого единичного изменения:
@@ -244,7 +269,7 @@ cp /path/to/file.bak.* /path/to/file
 | Изменение layout блоков | constrained→flex может сломать отступы | Только через редактор |
 | Cover блок с overlayColor без dimRatio | Чёрный оверлей | dimRatio=20 для полупрозрачности |
 | Ревизии WP хранят только ~5 последних | Старые ревизии теряются | Свой бэкап перед редактированием |
-| **wp-cli не установлен в контейнере wp-demo** | `wp post get`, `wp post update` падают с ошибкой | Использовать `php -r 'require "wp-load.php"; ...'` вместо wp-cli |
+| **wp-cli работает с флагом `--allow-root`** | `wp ...` падает с ошибкой про root | Добавить `--allow-root`: `docker exec wp-demo wp --allow-root user list` |
 | **Docker socket не подключён к Hermes** | `docker exec` локально не работает | Все команды через `ssh -i ~/.ssh/id_ed25519 root@91.132.57.16 "docker exec wp-demo ..."` |
 
 ## 📦 Что должно быть на сервере

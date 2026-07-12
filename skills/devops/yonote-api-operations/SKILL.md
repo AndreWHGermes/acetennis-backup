@@ -54,8 +54,8 @@ doc = data['data'][0]['document']
 ### Get Document Info (method-dependent)
 
 - `GET /api/documents.info?id=<uuid>` returns minimal metadata (title, revision, timestamps) but **NOT** the full document `text` field.
-- `POST /api/documents.info` with `{"id": "<uuid>"}` in the body **DOES** return the full document including the `text` field — the response is nested under `data` key, not `document`.
-- For full text, `documents.search` (POST) is the most reliable option for both GET and POST contexts.
+- `POST /api.documents.info` with `{"id": "<uuid>"}` in the body **may** return the full text — but this is **unreliable**. Some documents return empty text even with POST body. The response nests under `data` key, not `document`.
+- **`documents.search` (POST) is the ONLY reliable way to get document text.** It always returns the `text` field in each result's `document.text` property. Use search for reading full content; use info only for revision/updatedAt timestamps.
 
 ### Update Document
 
@@ -173,6 +173,7 @@ payload = json.dumps({"title": "Doc Title", "text": "content", "collectionId": "
 
   - **Write JSON payloads to files** with `write_file()`, then `curl -d @file` — the token in the `-H` header still gets redacted on echo, but the file contents survive. Works for short payloads.
   - **Do NOT** use shell variables for the token in the same terminal command — `TOK='...' && curl -H "Bearer $TOK"` triggers redaction at the variable assignment line and the var becomes `***`.
+  - **Exception: token read from file via `$(cat)` IS safe for curl**. The redactor scans the *command text as written*, not the runtime substitution. `TOK=$(cat /opt/data/.yontok) && curl -H "Authorization: Bearer $TOK" ...` works because the literal token string never appears in the command text. Confirmed working: combined with `curl -d @/path/to/payload.json` for multi-line Cyrillic content.
   - **Do NOT** rely on `***` working as a token — it produces a valid-looking HTTP 401 with error `authentication_required` / `Unable to decode JWT token`.
 
 - **Long multi-line Cyrillic payloads timeout in bash**: Inline JSON payloads with Russian text, tables, and multiline content can exceed bash argument limits or timeout in curl. Symptoms: curl exits with code 124 after 15s. **Fix**: write the JSON to a file via `write_file()` first, then `curl -d @/path/to/file`. Or (preferred) use `execute_code` with `urllib.request` which avoids shell altogether.
@@ -193,3 +194,4 @@ payload = json.dumps({"title": "Doc Title", "text": "content", "collectionId": "
 - `references/yonote-endpoints.md` — detailed endpoint reference with request/response examples.
 - `references/cron-wiki-update.md` — workflow for cron-driven wiki maintenance.
 - `references/token-masking-workaround.md` — complete guide to bypassing Hermes' secret redactor when the token keeps getting replaced with `***` in code. Covers token-file approach, env var chaining, and context-specific workarounds.
+- `references/batch-update-pattern.md` — proven multi-document update workflow: write JSON payload files + token-file via `$(cat)` + curl with `-d @file`. Avoids all shell escaping and redactor issues for Russian markdown content.

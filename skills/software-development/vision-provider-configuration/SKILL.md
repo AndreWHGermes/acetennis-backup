@@ -320,32 +320,48 @@ auxiliary:
 
 Но: **free tier даёт всего 20 запросов/день на ВЕСЬ проект Google Cloud**, не на модель. Когда `gemini-2.5-flash` даёт 429 — обычно и `gemini-2.5-flash-lite` тоже скоро 429. Все модели Gemini под одним проектом бьются в общий лимит.
 
-### Gemini Native API Proxy (когда OpenAI endpoint падает)
+### Gemini Vision Proxy (рабочая схема, Hermes → прокси → Gemini native API)
 
-**Проблема:** OpenAI-совместимый эндпоинт Gemini (`/v1beta/openai/chat/completions`) часто возвращает 503 (overloaded) или не поддерживает `image_url` формат для некоторых моделей. Нативный API (`/v1beta/models/{model}:generateContent`) работает стабильнее.
+**Проблема:** Google Cloud API ключи (префикс `AQ.Ab8`) не работают с `Authorization: *** Bearer-токеном, который использует OpenAI-совместимый эндпоинт Gemini. Они работают только с `?key=` query parameter через native API.
 
-**Решение:** Локальный прокси-сервер (`gemini-vision-proxy.py`) — принимает OpenAI-формат запросов, конвертирует в Gemini native API, возвращает ответ в OpenAI-формате.
+**Решение:** Локальный прокси-сервер (`gemini-vision-proxy.py`) — единственная рабочая схема для AQ.Ab8 ключей. Принимает OpenAI-формат запросов от Hermes, конвертирует в Gemini native API (`?key=`), возвращает ответ.
 
 ```yaml
-# config.yaml — vision через локальный прокси
+# config.yaml — ОБЯЗАТЕЛЬНО править /opt/data/config.yaml, а не ~/.hermes/config.yaml
 auxiliary:
   vision:
-    provider: openai
-    model: gemini-2.5-flash-lite      # или gemini-2.5-flash
-    base_url: http://127.0.0.1:8643   # локальный прокси
-    api_key: ''                        # ключ читается прокси из .env
+    provider: openai                    # → "custom" после alias expansion
+    model: gemini-2.5-flash-lite         # лёгкая модель, fallback на flash
+    base_url: http://127.0.0.1:8643     # локальный прокси
+    api_key: ""                          # пустой — ключ читается прокси из .env
+    timeout: 120
 ```
 
-**Плюсы прокси:**
-- Работает когда OpenAI-эндпоинт Gemini недоступен (503)
-- Пробует несколько моделей (lite → flash) с ретраем при 503
-- Не требует API key в конфиге (читает из .env)
+**Запуск прокси:**
+```bash
+# 1. Запустить (вручную после перезагрузки контейнера)
+bash /opt/data/home/.hermes/scripts/start-vision-proxy.sh
 
-**Минусы:**
-- Лишний процесс (нужен supervisor/systemd чтобы не умирал)
-- Не решает проблему квоты (20 запросов/день на проект)
+# 2. Проверить
+curl -s -X POST http://127.0.0.1:8643/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model":"gemini-2.5-flash-lite","messages":[{"role":"user","content":"hi"}],"max_tokens":20}'
 
-**Подробнее:** `scripts/gemini-vision-proxy.py` — исполняемый скрипт прокси. `references/gemini-native-proxy.md` — документация, установка, запуск, автозапуск.
+# 3. Перезапустить gateway
+kill -9 $(ps aux | grep "gateway run" | grep -v grep | awk '{print $2}' | tail -1)
+```
+
+**Автоматический надзор:** cron-задача `vision-proxy-watchdog` каждые 5 мин. Если прокси упал — перезапускает.
+
+**Счётчик лимита (30 запросов/день Gemini free):**
+```bash
+python3 /opt/data/home/.hermes/scripts/vision-counter.py check   # остаток
+python3 /opt/data/home/.hermes/scripts/vision-counter.py use     # +1 запрос
+```
+
+**Критично для AQ.Ab8 ключей:** через OpenAI-совместимый эндпоинт напрямую НЕ РАБОТАЕТ. Только через прокси → native API. Если есть AIza ключ (из aistudio.google.com/apikey) — можно напрямую.
+
+**Прокси:** `/opt/data/tools/gemini-vision-proxy.py`, автозапуск через cron watchdog. Подробнее: `references/gemini-native-proxy.md`.
 
 ## Отслеживание остатка квоты (usage tracker)
 
@@ -362,7 +378,21 @@ python3 /opt/data/scripts/vision-counter.py check   # просто показа�
 > 📎 Общий протокол выбора модели между всеми провайдерами (когда DeepSeek, когда TokenDance, когда Claude): skill `model-selector` (в devops/).
 > 📎 Безопасное хранение ключей: skill `master-keys` → раздел "ПРОТОКОЛ РАБОТЫ С КЛЮЧАМИ".
 
-## Рекомендуемая архитектура: Cold-Spare
+## Протокол использования (поведение агента)
+
+**Главное правило:** НИКОГДА не отправлять картинку на анализ без контекста.
+
+1. Пользователь прислал скриншот → спросить: *«Что именно ищем/анализируем на этом изображении?»*
+2. Только после ответа → `vision_analyze(image_url, question)` где question содержит цель и контекст.
+3. Голую картинку без вопроса — не гонять.
+4. Исключение: пользователь сам написал что нужно («посмотри что там написано», «найди ошибку на скриншоте») — можно сразу.
+
+**Лимит:** 30 запросов/день Gemini free. Перед каждым вызовом проверять остаток. При 0 — сообщить пользователю.
+
+**Формат вызова:**
+```python
+vision_analyze(image_url="...", question="На этом скриншоте договора, проверь пункт 2.1.2 - правильно ли указаны сроки?")
+```
 
 На серверах без GPU используй Gemini 2.5 Flash как основной провайдер, а Ollama держи как «холодный резерв» — движок без моделей. Модели скачиваются только когда Gemini недоступен (квота 429).
 

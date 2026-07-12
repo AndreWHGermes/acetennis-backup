@@ -1,0 +1,1 @@
+/opt/data/skills/software-development/vision-provider-configuration/scripts/vision-counter.py

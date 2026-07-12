@@ -9,11 +9,9 @@ model:
 
 auxiliary:
   vision:
-    # custom provider with explicit base_url pointing to Gemini's
-    # OpenAI-compatible endpoint
-    provider: custom
-    model: models/gemini-2.5-flash
-    # Прямой OpenAI-совместимый эндпоинт Gemini — НЕ через OpenRouter
-    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
-    api_key: "${GOOGLE_API_KEY}"
-    timeout: 120
+    # Gemini через локальный прокси (конвертирует OpenAI → Gemini native API)
+    # Прокси читает GOOGLE_API_KEY из .env, не требует ключа в конфиге
+    provider: openai
+    model: gemini-2.5-flash-lite
+    base_url: http://127.0.0.1:8643
+    api_key: ""

@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
-set -euo pipefail
+# NB: Intentionally NOT using set -e — every command is guarded with || true
+# where failure is acceptable. set -e with pipefail causes silent exits on
+# pipeline edge cases (empty globs, grep no-match, ls on missing patterns).
+set -u
+shopt -s nullglob  # empty globs expand to nothing, not literal patterns
 
 # server-cleanup — automated cleanup for Linux servers (bare-metal & container)
 # Usage: ./cleanup.sh

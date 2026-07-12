@@ -562,6 +562,8 @@ python3 /opt/data/skills/analytics/marketplace-analyst/scripts/cron_ch_query.py 
 ```
 Скрипт сам читает CH_PASSWORD внутри SSH-сессии (grep + cut), избегая проблем с экранированием.
 
+**⚠️ Питфолл:** Скрипт АВТОМАТИЧЕСКИ добавляет `FORMAT PrettyCompact` в конец SQL (строка `repr(sql + " FORMAT PrettyCompact")`). **Не передавай FORMAT в SQL** — иначе будет `FORMAT ... FORMAT PrettyCompact` → SYNTAX_ERROR. Если нужен другой формат вывода — править скрипт.
+
 
 См. `references/wb-api-bormostats-mapping.md` — полный маппинг API endpoint'ов на ClickHouse таблицы и выявленные пробелы (2026-07-08).
 

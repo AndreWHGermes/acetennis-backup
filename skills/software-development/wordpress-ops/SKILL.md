@@ -252,6 +252,7 @@ Also use when:
 - **Renaming a WP theme** (gblocks → gbm-template) — see `references/theme-rename-class-migration.md`
 - **Migrating GBM block mode classes** (mobile-stack-2 → gbm-grid-2-mob) — see `references/theme-rename-class-migration.md`
 - **Deploying themes/plugins via Docker** when container has no `unzip` — see `references/theme-rename-class-migration.md` §3
+- **Debugging "Invalid block" / "Восстановить контент" warnings** — see `references/block-validity-test-page.md` for the test page recipe (grid+cards with diverse inner blocks)
 
 ## 🚨 Rule 15: Disaster Recovery — when a Hermes session broke the site
 

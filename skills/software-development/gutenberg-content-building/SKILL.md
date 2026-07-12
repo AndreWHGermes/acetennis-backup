@@ -759,6 +759,196 @@ docker exec wp-demo sh -c "wc -c /tmp/page111_bak.txt"
 | Пользователь говорит «это старая страница, мы работаем с другой» | Создана новая страница, старый URL неактуален | Запросить список всех страниц: `docker exec wp-demo php -r "require_once '/var/www/html/wp-load.php'; \$pages = get_posts(['post_type'=>'page','post_status'=>'publish','numberposts'=>-1]); foreach(\$pages as \$p) echo \$p->ID.'|'.\$p->post_title.'|'.\$p->post_name.\"\\n\";"` — показать пользователю для выбора. Не угадывать. |
 | Пропали кнопки Next/Prev | CSS скрыл `.swiper-button-next/prev` или в JS не создались | Проверить addSliderUI и CSS |
 
+## 🧩 core/accordion — правильная HTML-структура
+
+Аккордеон состоит из вложенных блоков: `accordion` → `accordion-item` → (`accordion-heading` + `accordion-panel`).
+
+**Правильная структура каждого блока:**
+
+### core/accordion (контейнер)
+```html
+<!-- wp:accordion {"autoclose":true} -->
+<div class="wp-block-accordion">
+  <!-- accordion-item блоки здесь -->
+</div>
+<!-- /wp:accordion -->
+```
+
+### core/accordion-item
+```html
+<!-- wp:accordion-item -->
+<div class="wp-block-accordion-item">
+  <!-- accordion-heading + accordion-panel -->
+</div>
+<!-- /wp:accordion-item -->
+```
+
+### 🚨 `data-wp-interactive` — обязателен на ВСЕХ 4 блоках аккордеона
+
+Все 4 блока аккордеона (`core/accordion`, `core/accordion-item`, `core/accordion-heading`, `core/accordion-panel`) имеют `supports.interactivity: true` в `block.json`. Это значит, что `useBlockProps.save()` добавляет `data-wp-interactive="core/{block-name}"` в HTML-обёртку каждого блока. **Без этого атрибута блок будет invalid.**
+
+```html
+<div class="wp-block-accordion" data-wp-interactive="core/accordion">
+  <div class="wp-block-accordion-item" data-wp-interactive="core/accordion-item">
+```
+
+### core/accordion-heading — КРИТИЧНО: HTML должен совпадать с save()
+```html
+<!-- wp:accordion-heading {"title":"Текст вопроса","level":3} -->
+<div class="wp-block-accordion-heading"><button aria-expanded="false" class="wp-block-accordion-heading__toggle" id="accordion-1"><span class="wp-block-accordion-heading__toggle-title">Текст вопроса</span></button></div>
+<!-- /wp:accordion-heading -->
+```
+
+**🔥 Критично:** HTML-обёртка ДОЛЖНА быть именно такой:
+- `<div class="wp-block-accordion-heading">` (НЕ `<h3 class="...">`)
+- Внутри: `<button aria-expanded="false" class="wp-block-accordion-heading__toggle" id="accordion-N">`
+- Внутри кнопки: `<span class="wp-block-accordion-heading__toggle-title">Текст</span>`
+
+Зарегистрированный блок `core/accordion-heading` сохраняет HTML именно в таком формате. Gutenberg ищет текст по селектору `.wp-block-accordion-heading__toggle-title` — если его нет, блок помечается как invalid.
+
+**Ошибка (невалидно):**
+```html
+<h3 class="wp-block-accordion-heading">Текст вопроса</h3>
+```
+→ Gutenberg не может найти `.__toggle-title`, блок invalid.
+
+**Исправление через PHP (11+ элементов):**
+```php
+$counter = 0;
+$content = preg_replace_callback(
+    '/<!-- wp:accordion-heading \{.*?"title":"([^"]+).*?level":(\d+).*?\} -->\s*<h(\d) class="wp-block-accordion-heading">([^<]+)<\/h\d>\s*<!-- \/wp:accordion-heading -->/s',
+    function($m) use (&$counter) {
+        $counter++;
+        return '<!-- wp:accordion-heading {"title":"' . $m[1] . '","level":' . $m[2] . '} -->' . "\n" .
+               '<div class="wp-block-accordion-heading"><button aria-expanded="false" class="wp-block-accordion-heading__toggle" id="accordion-' . $counter . '"><span class="wp-block-accordion-heading__toggle-title">' . $m[4] . '</span></button></div>' . "\n" .
+               '<!-- /wp:accordion-heading -->';
+    },
+    $content
+);
+```
+
+### core/accordion-panel
+```html
+<!-- wp:accordion-panel -->
+<div class="wp-block-accordion-panel">
+  <!-- вложенные блоки (обычно paragraph) -->
+</div>
+<!-- /wp:accordion-panel -->
+```
+
+### 🚨 Pitfall: аккордеон сгенерированный не через Gutenberg
+
+Весь аккордеон может быть создан через PHP-скрипт или скопирован со старого сайта. В этом случае HTML-обёртки почти наверняка не совпадают с save()-функциями зарегистрированных блоков.
+
+**Признак:** в редакторе все accordion-heading блоки показывают «Этот блок содержит неожиданный или невалидный контент».
+
+**Решение:** заменить `<h3 class="wp-block-accordion-heading">...` на правильную структуру с `button` + `span.__toggle-title` через PHP `preg_replace_callback` (см. выше).
+
+## 🔥 Cover block: dimRatio и has-background-dim-X
+
+**Проблема:** Cover блок помечается как invalid, если CSS-класс `has-background-dim-X` не соответствует значению атрибута `dimRatio`.
+
+**Механизм проверки Gutenberg:**
+1. Атрибут `dimRatio` хранится в JSON комментария блока (default: 100)
+2. HTML-класс `has-background-dim-10` парсится как `dimRatio: 10`
+3. Если значение в комментарии (или дефолтное 100) не совпадает с классом — блок invalid
+
+**Пример невалидного блока:**
+```html
+<!-- wp:cover {"overlayColor":"brand-darker","isUserOverlayColor":true} -->
+<div class="wp-block-cover"><span ... class="has-background-dim-10 has-background-dim"></span>...
+<!-- /wp:cover -->
+```
+→ `dimRatio` в комментарии не указан (default: 100), но HTML имеет `dim-10` → mismatch.
+
+**Два способа исправить:**
+
+| Вариант | Изменение |
+|---------|-----------|
+| 1. Добавить `dimRatio` в комментарий | `<!-- wp:cover {"dimRatio":10,"overlayColor":"brand-darker",...} -->` |
+| 2. Сменить класс на `has-background-dim-100` | `class="has-background-dim-100 has-background-dim"` |
+
+Вариант 1 предпочтительнее, если реально нужна полупрозрачность. Вариант 2 — если `dim-10` был случайным (скопирован с другого блока).
+
+**Проверка:** все cover'ы с `dim-10` должны иметь `"dimRatio":10` в комментарии, с `dim-100` — не обязательно (дефолт).
+
+### 🚨 Pitfall: `isUserOverlayColor` должен быть явно указан
+
+Для core/cover блоков с кастомным `overlayColor` атрибут `isUserOverlayColor: true` должен быть явно в JSON комментария:
+
+```html
+<!-- wp:cover {"overlayColor":"brand-darker","isUserOverlayColor":true,"dimRatio":10,"layout":{"type":"constrained"}} -->
+```
+
+Без `isUserOverlayColor` Gutenberg может не распознать цвет как пользовательский и пометить блок invalid.
+
+### 🚨 Pitfall: `layout` в атрибутах cover
+
+`layout: {"type":"constrained"}` — обязательный атрибут для cover секций. Без него cover может вести себя неправильно на десктопе (растягивается на всю ширину без ограничения контента).
+
+## 🔍 Диагностика invalid блоков
+
+Когда пользователь сообщает о невалидных блоках в редакторе:
+
+### 1. PHP-проверка — parse_blocks()
+```php
+$blocks = parse_blocks(get_post(ID)->post_content);
+foreach ($blocks as $i => $b) {
+    if ($b['blockName'] === null) {
+        echo "Block #$i: RAW (unparsed)\n";
+    }
+}
+```
+Все блоки с `blockName === null` — нераспознанные.
+
+### 2. Проверка вложенных блоков
+```php
+foreach ($blocks as $i => $b) {
+    if (!empty($b['innerBlocks'])) {
+        foreach ($b['innerBlocks'] as $j => $ib) {
+            if ($ib['blockName'] === null) {
+                echo "Inner #$i.$j: RAW in " . $b['blockName'] . "\n";
+            }
+        }
+    }
+}
+```
+
+### 3. Проверка закрытия блоков
+```bash
+docker exec wp-demo php -r '
+require "/var/www/html/wp-load.php";
+$c = get_post(ID)->post_content;
+preg_match_all("/<!-- wp:([^\s\/]+)/", $c, $o);
+preg_match_all("/<!-- \/wp:([^\s\/]+)/", $c, $cl);
+foreach (array_count_values($o[1]) as $type => $count) {
+    $close = isset($cl[1]) ? (array_count_values($cl[1])[$type] ?? 0) : 0;
+    if ($count !== $close) echo "MISMATCH: $type opens=$count closes=$close\n";
+}
+'
+```
+
+### 4. Проверка HTML-обёртки (главная причина invalid)
+Сравни innerHTML блока с тем, что производит `save()` зарегистрированного блока. Простейший способ — вставить свежий блок через редактор, сохранить страницу, прочитать innerHTML через parse_blocks(), сравнить с проблемным.
+
+**🔥 Важно: parse_blocks() НЕ показывает клиентскую валидацию.** `parse_blocks()` на сервере парсит HTML-комментарии и возвращает структуру блоков. Он НЕ запускает JS-функцию `save()`. Блок может:
+- ✅ Корректно парситься на сервере (blockName !== null)
+- ❌ Показываться как invalid в редакторе (HTML не совпадает с `save()`)
+
+Для dynamic блоков (render_callback) `save()` обычно возвращает минимальный wrapper без layout-классов, которые добавляются render_callback-ом. При создании контента через `wp_insert_post()` используй такой же минимальный wrapper.
+
+### 5. Сравнение с эталоном (самый надёжный метод)
+Создай тестовую страницу с одним экземпляром проблемного блока через `wp_insert_post()`, прочитай сохранённый `post_content` — это эталонный формат. Сравни с проблемным контентом. Если форматы идентичны, а редактор всё равно показывает invalid — это баг Gutenberg или плагина/темы.
+
+**Типичные причины invalid блоков (по опыту):**
+| Блок | Ошибка | Исправление |
+|------|--------|-------------|
+| `core/accordion-heading` | `<h3>` вместо `<div><button><span>` | См. раздел Аккордеон |
+| `core/cover` | `dim-10` без `dimRatio:10` | Добавить `dimRatio` или сменить класс |
+| `core/cover` | Пропущен `has-background-dim` класс | Добавить класс |
+| `core/group` с grid | Неправильный layout JSON | Проверить `"type":"grid"` |
+| Любой блок | Лишние/пропущенные CSS-классы в HTML | Сверять с save() |
+
 ## 🚨 Аварийное восстановление
 
 Если страница сломалась:

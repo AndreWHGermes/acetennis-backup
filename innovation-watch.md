@@ -314,3 +314,17 @@
 **Источник:** https://github.com/rowboatlabs/rowboat
 **Суть:** TypeScript (15 978⭐, Apache-2.0). YC S24. Open-source AI coworker (попарный программист/ассистент) с персистентной памятью. Topics: agents, agents-sdk, ai, ai-agents, claude-code. Обновлён 10 июля 2026. 66pts на HN.
 **Применимость к БМ:** «AI coworker» — новая категория в экосистеме (не просто кодинг-агент, а ассистент, который работает «рядом»). Персистентная память — конкурирует с claude-mem и Memori. 16k⭐ + YC = серьёзный проект. Может быть альтернативой/дополнением к существующей системе делегирования.
+
+## [2026-07-11] — GitHub (Agent Frameworks)
+
+**Что:** OpenAgentsControl — Plan-first agent framework with approval-based execution
+**Источник:** https://github.com/darrenhinde/OpenAgentsControl
+**Суть:** TypeScript (4533⭐, MIT). План-ориентированные dev-воркфлоу с approval-based выполнением. Multi-language: TS, Python, Go, Rust. Автотесты, code review, валидация встроены. 362 forks. Обновлён 11 июля 2026. Топики: ai-agents, automation, code-generation, developer-tools.
+**Применимость к БМ:** Отличается от существующих agent-фреймворков BM (multi-agent-system) подходом plan-first + approval. Это может дать BM workflow с верификацией шагов перед выполнением. Multi-language — совместим со стеком BM.
+
+## [2026-07-11] — GitHub (Agent Framework / OS)
+
+**Что:** second-brain — Agentic framework that acts as an operating system
+**Источник:** https://github.com/henrydaum/second-brain
+**Суть:** Python (576⭐, MIT). Использует локальную файловую систему как базу для интеллекта, workflow-автоматизацию и LLM для выполнения задач через мультимодальные каналы. Топики: agentic-ai, workflow-automation, rag, orchestrator, multimodal. Обновлён 10 июля 2026.
+**Применимость к БМ:** Концепция «агент как ОС» пересекается с LifeOS-архитектурой BM. Python + MIT — легко адаптировать. Меньше звёзд, но свежая идея.

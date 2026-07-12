@@ -281,6 +281,7 @@ Headers: Authorization: Bearer <TOKEN>, Content-Type: application/json
 
 - **grep -c с || echo 0 в bash**: `grep -cF '§' file || echo 0` при 0 совпадений выводит "0" через stdout (exit 1) И `|| echo 0` добавляет вторую строку "0" — переменная получает "0\n0", что ломает `[ "$var" -eq 0 ]`. Исправить: `grep -cF '§' file 2>/dev/null; true` и читать последнюю строку, или использовать `if grep -qF '§' file; then n=1; else n=0; fi`.
 - **execute_code + read_file**: внутри `execute_code()` read_file возвращает словарь с ключом 'content' (как в терминале), а не голую строку. Для проверки проще terminal() с bash-однострочниками.
+- **Эмодзи VS16 (вариационный селектор)**: некоторые эмодзи имеют два представления — с U+FE0F (вариационный селектор, VS16) и без. Например, `⚙️` (2 code points: U+2699 + U+FE0F) vs `⚙` (1 code point: U+2699). В USER.md/MEMORY.md эмодзи хранятся **без** VS16. Если verification-скрипт проверяет `if block in headers`, а `block` содержит `⚙️` (с VS16) — сравнение провалится, т.к. `line[0]` даёт только U+2699. **Фикс**: в verification-скрипте использовать эмодзи без VS16: `{'👤', '💬', '📝', '⚙', '🎨'}` — не `'⚙️'`. Или проверять по первому байту/кодовой точке (`line[0]`, не `line[:2]`).
 - **write_file в /tmp**: write_file tool блокирует запись в `/tmp` (protected path). **Важно:** система проверки теперь ТРЕБУЕТ, чтобы ad-hoc verification скрипты были созданы через Python `tempfile.NamedTemporaryFile` под `/tmp` с префиксом `hermes-verify-`. Использовать `execute_code()`:
 
   ```python

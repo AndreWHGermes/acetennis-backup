@@ -452,7 +452,7 @@ function group_block($attrs, $inner_blocks) {
 }
 ```
 
-### Gutenberg block validation: top 3 gotchas
+### Gutenberg block validation: top 3 gotchas (+ debug methodology)
 
 These cause **"This block contains unexpected or invalid content"** in the editor:
 
@@ -462,10 +462,154 @@ These cause **"This block contains unexpected or invalid content"** in the edito
 
 4. **🚨 Inline `style` in saved HTML causes validation errors** — `style.spacing.padding` is RENDER-TIME only in WP 6.1+, added by PHP `render_block()`. The `save()` function does NOT include inline styles. If you add `style="padding-top:60px;padding-bottom:60px"` to a group wrapper in post_content, the save() produces `<div class="wp-block-group" alignfull>` without the style attr → mismatch → invalid block. **Fix:** only put `className` and `align` in the wrapper HTML. Padding is applied by WordPress automatically.
 
+### 🔍 Debugging "invalid block" errors
+
+When the editor shows "This block contains unexpected or invalid content" — use this systematic approach:
+
+**1. Check if the block is registered**
+```php
+$registry = WP_Block_Type_Registry::get_instance();
+$type = $registry->get_registered('core/accordion-heading');
+echo $type ? 'registered' : 'NOT FOUND';
+```
+
+**2. Check if it's STATIC (needs save() match) or DYNAMIC (has render_callback)**
+```php
+echo $type->render_callback ? 'dynamic (render)' : 'STATIC (save)';
+```
+- **Static blocks** (no `render_callback`) — the stored HTML must EXACTLY match what JS `save()` produces.
+- **Dynamic blocks** (`render_callback` exists) — `render_callback` renders the frontend output. BUT Gutenberg's client-side validator STILL compares stored HTML against JS `save()` output. If `save()` returns a wrapper div (not `null`), the stored HTML must match it.
+
+**⚠️ Dynamic blocks with `supports.interactivity: true` — key distinction:**
+The `render_callback` (PHP) adds Interactivity API attributes (`data-wp-interactive`, `data-wp-context`). The JS `save()` function does NOT include these. So the stored HTML should NOT have them either. Example from `wp-includes/blocks/accordion.php`:
+```php
+function render_block_core_accordion($attributes, $content) {
+    if (!$content) return $content;
+    $p = new WP_HTML_Tag_Processor($content);
+    if ($p->next_tag(array('class_name' => 'wp-block-accordion'))) {
+        $p->set_attribute('data-wp-interactive', 'core/accordion');
+        $p->set_attribute('data-wp-context', '{ "autoclose": ' . $autoclose . ' }');
+        $content = $p->get_updated_html();
+    }
+    return $content;
+}
+```
+✅ **Saved HTML**: `<div class="wp-block-accordion">` (clean, no data attrs)
+✅ **Rendered frontend**: `<div data-wp-interactive="core/accordion" data-wp-context="..." class="wp-block-accordion">` (attrs added by render_callback)
+
+**3. For STATIC blocks — check what save() expects**
+Look at the `title` attribute's `selector` field — the CSS selector Gutenberg uses to extract content from the HTML:
+```php
+print_r($type->attributes);
+```
+**4. Cover block dimRatio mismatch — most common gotcha for WP 7.x**
+Cover blocks have `dimRatio: {"type":"number","default":100}` in attributes. The stored HTML must have `has-background-dim-{dimRatio}` class that MATCHES the `dimRatio` attribute in the block comment:
+```php
+// ✅ VALID — HTML class matches attribute
+<!-- wp:cover {"dimRatio":10,"overlayColor":"brand-darker",...} -->
+<div class="wp-block-cover"><span class="... has-background-dim-10 ..."></span>...
+// ❌ INVALID — dimRatio=10 in comment but class says dim-100 (default)
+<!-- wp:cover {"overlayColor":"brand-darker",...} -->  <!-- dimRatio not set → default 100 -->
+<div class="wp-block-cover"><span class="... has-background-dim-10 ..."></span>...
+```
+**Fix:** always set `dimRatio` explicitly when using non-default dim:
+```php
+$attrs['dimRatio'] = 10; // matching has-background-dim-10
+```
+
+Also: `isUserOverlayColor` should be explicitly `true` in block comment attrs for cover blocks using theme overlay colors.
+
+**5. The most common static block gotcha: WRONG save() HTML wrapper**
+Each static block has a specific HTML structure. Common mismatches:
+
+| Block | save() expects (simplified) | Common wrong pattern |
+|-------|----------------------------|---------------------|
+| `core/accordion-heading` | `<div class="..."><button class="...__toggle" ...><span class="...__toggle-title">Text</span></button></div>` | `<h3 class="wp-block-accordion-heading">Text</h3>` |
+| `core/group` | `<div class="wp-block-group">` (no inner-container in WP 6.3+) | Missing wrapper or extra inner-container |
+| `core/cover` | `<div class="wp-block-cover"><span class="...__background..."></span><div class="...__inner-container"></div></div>` | Malformed span/div nesting |
+
+**6. Server-side check — parse_blocks()**
+```bash
+docker exec wp-demo php -r '
+require "/var/www/html/wp-load.php";
+$blocks = parse_blocks(get_post(60)->post_content);
+foreach ($blocks as $i => $b) {
+    $name = $b["blockName"] ?? "RAW";
+    echo "#$i: $name\n";
+}
+'
+```
+Entries with `blockName=null` between named blocks are just whitespace/newlines — they are NORMAL and do NOT cause validation errors.
+
+**7. Render fresh block → compare innerHTML with stored**
+Create a minimal block and parse it to see what save() produces:
+```php
+$sample = '<!-- wp:accordion-heading {"title":"Test","level":3} -->
+<div class="wp-block-accordion-heading"><button aria-expanded="false" class="wp-block-accordion-heading__toggle" id="accordion-1"><span class="wp-block-accordion-heading__toggle-title">Test</span></button></div>
+<!-- /wp:accordion-heading -->';
+$parsed = parse_blocks($sample);
+echo json_encode($parsed[0]['innerHTML']);
+```
+Compare this innerHTML with what's stored in post_content. They must match character-for-character for static blocks.
+
+**8. Fresh insert test — create a test page, read back what WP stored**
+```php
+$id = wp_insert_post(wp_slash([
+    "post_title" => "TEST",
+    "post_content" => $block_content,
+    "post_status" => "publish",
+    "post_type" => "page",
+]));
+$saved = get_post($id)->post_content;
+// Compare with what you inserted — any differences?
+echo $saved;
+wp_delete_post($id, true); // clean up
+```
+
+**⚠️ For dynamic blocks with `render_callback`, find and read the PHP render file** — it shows exactly what HTML the render function expects in `$content`. Example from `wp-includes/blocks/accordion.php`:
+```php
+function render_block_core_accordion($attributes, $content) {
+    if (!$content) return $content; // empty content → empty output
+    $p = new WP_HTML_Tag_Processor($content);
+    if ($p->next_tag(array('class_name' => 'wp-block-accordion'))) {
+        $p->set_attribute('data-wp-interactive', 'core/accordion');
+        $p->set_attribute('data-wp-context', '...');
+        $content = $p->get_updated_html();
+    }
+    return $content;
+}
+```
+This tells you: (a) the wrapper `<div class="wp-block-accordion">` MUST be in saved content, (b) `data-wp-interactive` is added by render, NOT save — don't put it in stored HTML, (c) empty content → frontend broken.
+
+**10. Interactive dynamic blocks (`supports.interactivity: true`) — hardest to debug**
+`core/accordion` and similar use the Interactivity API. The JS `save()` matches a basic wrapper `<div class="wp-block-accordion">`. The `render_callback` adds Interactivity attrs at render time. Gutenberg validation still compares against `save()`. If the editor still shows invalid despite matching `save()` format, the issue is often:
+- Version mismatch between block.json and saved attributes (check `iconPosition`, `showIcon`, `headingLevel` defaults)
+- `autoclose` boolean requiring explicit `"autoclose":true` in comment attrs
+- Browser cache — force reload editor (Ctrl+F5)
+
+### 9. Full rebuild as last resort
+When multiple blocks have cascading validation issues and in-place fixes compound problems:
+- Extract ALL content from post_content
+- Rewrite each block with the correct save() HTML
+- Replace the entire post_content via `wp_update_post()` with `wp_slash()`
+- Verify with `parse_blocks()` and in the editor
+
+### Cover block dimRatio quick-reference
+
+| HTML class | Attribute needed | Visual effect |
+|-----------|-----------------|---------------|
+| `has-background-dim-100` | None (default 100) | Fully dark overlay |
+| `has-background-dim-10` | `"dimRatio":10` | 10% overlay (subtle) |
+
+**Rule:** if the HTML has `has-background-dim-N` where N != 100, the block comment MUST have `"dimRatio":N`. Otherwise Gutenberg sees dim-10 in HTML but default dimRatio=100 from the comment → mismatch → invalid.
+
 ### Standard blocks reference
 
-| Block | Void? | Wrapper needed? | Required HTML classes |
-|-------|-------|-----------------|----------------------|
+| `core/accordion` | No | Needs `<div class="wp-block-accordion">` | `wp-block-accordion` |
+| | | ⚠️ DYNAMIC block with `supports.interactivity: true`. `save()` returns wrapper div. `render_callback` (in `wp-includes/blocks/accordion.php`) adds `data-wp-interactive` + `data-wp-context` at render time. Saved content must NOT have these data attrs. | |
+| `core/accordion-item` | No | Needs `<div class="wp-block-accordion-item">` | `wp-block-accordion-item` |
+| `core/accordion-heading` | No | **CRITICAL**: `<div class="wp-block-..."><button class="...__toggle" aria-expanded="false" id="accordion-N"><span class="...__toggle-title">Title</span></button></div>` | `wp-block-accordion-heading`, `wp-block-accordion-heading__toggle`, `wp-block-accordion-heading__toggle-title` |
+| `core/accordion-panel` | No | Needs `<div class="wp-block-accordion-panel">` | `wp-block-accordion-panel` |
 | `core/heading` | No | No — self-contained `<hN>` tag | `wp-block-heading` (always required!) |
 | `core/paragraph` | No | No — self-contained `<p>` tag | none required |
 | `core/list` | No | No — self-contained `<ul>/<ol>` | `wp-block-list` (always required!) |

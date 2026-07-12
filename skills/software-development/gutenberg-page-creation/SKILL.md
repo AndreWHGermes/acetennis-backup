@@ -150,23 +150,98 @@ wp_insert_post(['post_content' => $content]);
 
 1. **Background span обязателен** при `overlayColor`. Спан вставляется сразу после `<div class="wp-block-cover">`, перед `wp-block-cover__inner-container`.
 2. **Атрибуты:** `overlayColor` (slug цвета), `isUserOverlayColor: true` (обязательно), `layout.type: "constrained"`.
-3. **dimRatio** — если `overlayColor` есть, а `url` нет — дефолт 100 (полное затемнение). Если не указать, Gutenberg сам подставит 100.
+3. **dimRatio** — если `overlayColor` есть, а `url` нет — дефолт 100 (полное затемнение). Если не указать в JSON, Gutenberg использует 100.
 4. **Dim class:** `has-background-dim-{N}` где N = `round(dimRatio / 10)`. Порядок: `has-background-dim-5` ПЕРЕД `has-background-dim`. Пример: dimRatio=50 → `<span ... class="... has-background-dim-5 has-background-dim">`.
 5. **url** (фоновая картинка) — опционально. Если есть url + dimRatio + overlayColor — спан тоже обязателен.
 6. **Без overlayColor** (чистый фон через CSS/url) — спан НЕ нужен.
+
+### dimRatio mismatch — главная причина невалидности cover-блоков
+
+**Симптом:** Cover-блок показывает "Этот блок содержит неожиданное или недействительное содержимое. Нажмите для восстановления." Нажатие "Исправить" восстанавливает блок.
+
+**Причина:** Gutenberg сравнивает атрибут `dimRatio` из block-комментария с CSS-классом в HTML (`has-background-dim-{N}`). Если атрибут не указан в JSON, используется **дефолт 100**. А в HTML указан `has-background-dim-10` — mismatch.
+
+Атрибуты без `source` в `block.json` (как `dimRatio`) хранятся только в JSON-комментарии. Но они дублируются в CSS-классах HTML — и должны совпадать с тем, что написано в комментарии.
+
+**Диагностика:**
+```php
+$c = get_post(ID)->post_content;
+preg_match_all('/<!-- wp:cover ({.*?}) -->/s', $c, $m);
+foreach ($m[1] as $i => $attrs_json) {
+    $a = json_decode($attrs_json, true);
+    $pos = strpos($c, $m[0][$i]);
+    preg_match('/has-background-dim-(\d+)/', substr($c, $pos, 300), $dm);
+    $html_dim = $dm[1] ?? '?';
+    $attr_dim = $a['dimRatio'] ?? '(default 100)';
+    echo "Cover $i: attr dimRatio=$attr_dim HTML dim=$html_dim " . (($attr_dim == $html_dim || ($attr_dim === '(default 100)' && $html_dim == 100)) ? 'OK' : 'MISMATCH') . "\n";
+}
+```
+
+**Фиксы:**
+
+*Если dimRatio в атрибутах не указан (используется дефолт 100), а в HTML has-background-dim-10:*
+```php
+$attrs['dimRatio'] = 10; // ДОЛЖЕН совпадать с has-background-dim-{N}
+```
+
+*Если dimRatio уже указан в атрибутах (например, 10), но HTML has-background-dim-100:*
+```php
+$c = str_replace('has-background-dim-100', 'has-background-dim-10', $c);
+// и наоборот
+```
+
+**Правило:** Если cover-блок использует `overlayColor` (не `url`), всегда явно указывай `dimRatio` в JSON:
+```json
+<!-- wp:cover {"overlayColor":"brand-darker","dimRatio":10,"isUserOverlayColor":true,"layout":{"type":"constrained"}} -->
+```
+
+Для однородности проставлять `dimRatio` на всех cover-блоках страницы — и на тех, где dim=100 (`"dimRatio":100`), и на тех, где dim=10 (`"dimRatio":10`). Это исключает неявную зависимость от дефолтного значения.
 
 ### 📂 Accordion (FAQ, раскрывающиеся списки)
 
 Использовать нативные блоки WP 7.0.1, **не `core/details`** (details — для тултипов/подсказок).
 
-Структура:
+#### 🚨 `supports.interactivity: true` — ALL accordion blocks need `data-wp-interactive`
+
+**Все 4 блока** (`core/accordion`, `core/accordion-item`, `core/accordion-heading`, `core/accordion-panel`) имеют `supports.interactivity: true` в `block.json`.
+
+Это значит, что `useBlockProps.save()` **добавляет** `data-wp-interactive="{block-name}"` в HTML-обёртку каждого блока.
+
+**Если `data-wp-interactive` отсутствует в сохранённом HTML — Gutenberg показывает блок как невалидный.**
+
+> **Важно:** `data-wp-interactive` добавляется `save()` — это **не** атрибут render_callback. Он должен быть в saved post_content. При создании через `createBlock()` он добавляется автоматически.
+
+#### 🚨 Критически: accordion-heading — СТАТИЧЕСКИЙ блок (валидируется)
+
+`core/accordion-heading` имеет `render_callback: no` — блок НЕ динамический. Gutenberg сравнивает HTML между `<!-- wp:accordion-heading -->` и `<!-- /wp:accordion-heading -->` с тем, что возвращает `save()` функция. Несовпадение → **"This block contains unexpected or invalid content"**.
+
+**save() функция `core/accordion-heading` ожидает:**
+```html
+<div class="wp-block-accordion-heading">
+  <button aria-expanded="false" class="wp-block-accordion-heading__toggle" id="accordion-N">
+    <span class="wp-block-accordion-heading__toggle-title">Вопрос</span>
+  </button>
+</div>
+```
+
+Атрибут `title` (rich-text) читается из `.wp-block-accordion-heading__toggle-title`. 
+Атрибут `level` определяет уровень, но тег заголовка в save() не используется — обёртка через `<button>` + `<span>`.
+
+**❌ НЕВАЛИДНО (вызывает "исправить блок"):**
+```html
+<!-- wp:accordion-heading {"title":"Вопрос","level":3} -->
+<h3 class="wp-block-accordion-heading">Вопрос</h3>
+<!-- /wp:accordion-heading -->
+```
+
+**✅ ВАЛИДНАЯ СТРУКТУРА:**
 ```html
 <!-- wp:accordion {"autoclose":true} -->
 <div class="wp-block-accordion">
   <!-- wp:accordion-item -->
   <div class="wp-block-accordion-item">
     <!-- wp:accordion-heading {"title":"Вопрос","level":3} -->
-    <h3 class="wp-block-accordion-heading">Вопрос</h3>
+    <div class="wp-block-accordion-heading"><button aria-expanded="false" class="wp-block-accordion-heading__toggle" id="accordion-1"><span class="wp-block-accordion-heading__toggle-title">Вопрос</span></button></div>
     <!-- /wp:accordion-heading -->
     <!-- wp:accordion-panel -->
     <div class="wp-block-accordion-panel"><!-- wp:paragraph -->
@@ -179,7 +254,7 @@ wp_insert_post(['post_content' => $content]);
 <!-- /wp:accordion -->
 ```
 
-Accordion-heading: атрибуты `title` (текст), `level` (h2-h6), `showIcon`.
+Accordion-heading: атрибуты `title` (текст в __toggle-title), `level` (h2-h6, определяет aria-level), `showIcon`.
 
 ## 🧰 Функции-помощники (шаблон)
 
@@ -253,6 +328,11 @@ function cv($inner, $overlay = 'brand-darker', $dim = 100, $url = '') {
 
 ## 🔍 Проверка перед публикацией
 
+### Reference: известный рабочий шаблон
+
+Готовая разметка `cover → group(grid) → card` с 3 типами карточек — в `references/cover-grid-cards-example.md`. 
+Post ID 68 на wp-demo — живой пример, протестированный в Gutenberg-редакторе без невалидных блоков.
+
 ### Parse → serialize round-trip
 
 Если контент меняется при parse→serialize, блоки нестабильны:
@@ -287,9 +367,44 @@ Freeform-блоки с contentLen=0 (пустые строки между бло
 5. Проверить пробел перед `-->` в комментариях
 6. **innerContent vs innerHTML:** `serialize_blocks()` использует `innerContent` для реконструкции HTML, не `innerHTML`. При модификации через `parse_blocks()` → `serialize_blocks()` нужно менять `innerContent`, а не `innerHTML`.
 7. **Parse → serialize round-trip:** если `serialize_blocks(parse_blocks($content))` совпадает с `$content` — блоки стабильны. Но round-trip **не гарантирует** валидность в редакторе — save() может ожидать другую структуру HTML при тех же атрибутах.
-8. **Autosave revision trap:** редактор может показывать autosave-ревизию, а не опубликованный пост. Если правки не помогают — проверить и удалить ревизии.\n\nПодробнее о cover span: `references/cover-span-debug.md`.
+8. **Autosave revision trap:** редактор может показывать autosave-ревизию, а не опубликованный пост. Если правки не помогают — проверить и удалить ревизии.
+9. **`supports.interactivity: true` → `data-wp-interactive`:** если блок в `block.json` имеет `"interactivity": true`, `useBlockProps.save()` добавляет `data-wp-interactive="core/{block-name}"` к HTML-обёртке. Проверить наличие этого атрибута в saved HTML.
 
-## 🚨 Pitfall: REST API 401 на создание постов
+Подробнее о cover span: `references/cover-span-debug.md`.
+
+### 🚨 Альтернативный подход: editor JS API (`wp.data`) вместо PHP
+
+PHP-генерация (`wp_insert_post` + HTML-комментарии) — **хрупкий** подход. Даже с идеальной HTML-разметкой блок может оказаться invalid, потому что Gutenberg-парсер строже `parse_blocks()` на сервере.
+
+**Единственный надёжный способ** — создавать блоки через `wp.blocks.createBlock()` + `wp.data.dispatch('core/block-editor').insertBlock()` в браузере.
+
+Проверенная схема (25 блоков, 0 invalid): Cover (solid color) → heading + Group(layout.grid columnCount=3) → 3× BM Card + отдельный Group → heading + Accordion → 2× AccordionItem(AccordionHeading + AccordionPanel).
+
+Созданная этим методом страница (post 92) прошла: сохранение → публикация → перезагрузка → 0 invalid.
+
+**Когда использовать каждый подход:**
+- Новая страница, есть доступ к редактору → `wp.data` в консоли браузера
+- Массовое создание страниц (10+) → PHP `wp_insert_post` (но с проверкой)
+- Редактирование существующей страницы → только через редактор / `wp.data`
+- Миграция контента со старого сайта → PHP-скрипт + проверка round-trip
+
+### 🔥 `core/grid` как зарегистрированный блок НЕ СУЩЕСТВУЕТ
+
+В Gutenberg нет зарегистрированного блока `core/grid`. Сетка (grid) достигается через `core/group` с атрибутом `layout.type = 'grid'`. В редакторе такой Group блок отображается как "Block: Grid" (UI-метка), но в данных — это `core/group`. Попытка создать `core/grid` через `createBlock()` приведёт к `core/missing`.
+
+### 🔥 `gbm-template/card` — кастомный блок-карточка
+
+Кастомный блок `gbm-template/card` — контейнер для вложенных блоков (paragraph, heading, list, quote, image). Атрибуты: `variant` (string), `bgImageId`, `bgImageUrl`, `bgImageOverlay`, `bgImageOverlayColor`, `bgImageOverlayOpacity`.
+
+### 🔥 `accordion-heading` — атрибут `title` (НЕ `content`)
+
+`core/accordion-heading` использует атрибут `title` (rich-text), а НЕ `content`. Ошибка: `createBlock('core/accordion-heading', { content: 'Вопрос' })` — атрибута 'content' нет, title останется пустым. Правильно: `createBlock('core/accordion-heading', { title: 'Вопрос' })`.
+
+### 🚨 Pitfall: `replaceBlock()` не сохраняет изменения
+
+Использование `replaceBlock()` после того, как пост уже сохранён, может привести к потере контента при перезагрузке. Вместо этого создавай весь блок-дерево ДО первого save. Для изменения существующего блока используй `updateBlockAttributes()`.
+
+### 🚨 Pitfall: REST API 401 на создание постов
 
 **Симптом:** `curl` POST на `/wp-json/wp/v2/pages` с валидным Application Password возвращает `401: "Sorry, you are not allowed to create posts as this user."`
 
@@ -316,7 +431,16 @@ if (is_wp_error($post_id)) {
 }
 ```
 
-**Деплой скрипта:**
+**Деплой скрипта (два способа):**
+
+**Вариант A — pipe напрямую (проще, без диска):**
+```bash
+cat /opt/data/script.php | ssh -i ~/.ssh/id_ed25519 root@172.17.0.1 \
+  "docker exec -i wp-demo php"
+```
+`docker exec -i` передаёт stdin в PHP-процесс. Не требует `/tmp` на контейнере. **Рекомендуется.**
+
+**Вариант B — два шага через файл:**
 ```bash
 cat /opt/data/script.php | ssh -i ~/.ssh/id_ed25519 root@91.132.57.16 \
   "docker exec -i wp-demo sh -c 'cat > /tmp/script.php'"

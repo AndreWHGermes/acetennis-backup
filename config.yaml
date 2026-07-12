@@ -150,10 +150,11 @@ bedrock:
     trace: disabled
 auxiliary:
   vision:
-    provider: auto
-    model: claude-haiku-4-5-20251001
-    base_url: https://token.eastai.com/v1
-    api_key: sk-4tkg3r3wuqvNMhCts5tqOck2IvsW81jUKEl5GltZpQjKNgpa
+    # Gemini через локальный прокси (конвертирует OpenAI → Gemini native API)
+    provider: openai
+    model: gemini-2.5-flash-lite
+    base_url: http://127.0.0.1:8643
+    api_key: ""
     timeout: 120
     extra_body: {}
     download_timeout: 30
