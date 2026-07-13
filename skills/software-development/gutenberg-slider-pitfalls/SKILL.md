@@ -188,7 +188,41 @@ grep -nP '\.\w+-\w+' js/*.js | grep -v 'dataset\.\|classList\.\|\.custom-\|swipe
 diff <(grep -n '\.gblocks\w*' backup.js) <(grep -n '\.gbm-\w*' new.js)
 ```
 
-### 20. WordPress inline block-supports перебивают кастомные CSS
+### 20. Вынос стилей слайдера в отдельный CSS-файл — воркфлоу через SSH + SCP + docker cp
+
+Когда слайдер-стили разрастаются в `gutenberg-styles.css`, их следует вынести в отдельный `css/slider.css`:
+**Workflow через SSH + Docker:**
+
+```bash
+# 1. Создать файл локально
+cat > /tmp/slider.css << 'EOF'
+/* Slider styles */
+...
+EOF
+
+# 2. SCP на хост (работает и прямой IP, и Docker gateway)
+scp -i ~/.ssh/id_ed25519 /tmp/slider.css root@91.132.57.16:/tmp/
+# Альтернатива через Docker gateway: scp -i ~/.ssh/id_rsa ... root@172.17.0.1:/tmp/
+ssh root@91.132.57.16 'docker cp /tmp/slider.css wp-demo:/var/www/html/wp-content/themes/gbm-template/css/slider.css'
+
+# 3. Удалить старые стили из gutenberg-styles.css
+ssh root@91.132.57.16 'docker exec wp-demo bash -c "cd /var/www/html/wp-content/themes/gbm-template/css && sed -i \\\"476,483d;244,252d;254,370d\\\" gutenberg-styles.css\"'
+
+# 4. Подключить в functions.php после gbm-template-swiper
+# Лучше: скопировать файл наружу, отредактировать, скопировать обратно
+ssh root@91.132.57.16 'docker cp wp-demo:/var/www/html/wp-content/themes/gbm-template/functions.php /tmp/'
+scp -i ~/.ssh/id_ed25519 root@91.132.57.16:/tmp/functions.php /tmp/
+# Отредактировать /tmp/functions.php локально
+scp -i ~/.ssh/id_ed25519 /tmp/functions.php root@91.132.57.16:/tmp/
+ssh root@91.132.57.16 'docker cp /tmp/functions.php wp-demo:/var/www/html/wp-content/themes/gbm-template/functions.php'
+```
+
+**Питфолл:** `sed` внутри `docker exec` с double-escaped `$` приводит к поломке PHP. Для `functions.php` (содержит `$`-переменные) — **всегда** копировать наружу, редактировать локально, копировать обратно. Не использовать `sed -i` на PHP-файлах через docker exec.
+
+**Dependencies при подключении:** `slider.css` должен зависеть от `gbm-template-swiper` (Swiper bundle CSS), чтобы каскад работал:
+```php
+wp_enqueue_style('gbm-template-slider', $theme_uri . '/css/slider.css', array('gbm-template-swiper'), $theme_css_ver);
+```
 
 **Симптом:** CSS-правило `.wp-block-gallery { gap: 20px; }` не работает, а в браузере gap = `0.5em` (~8px). Или другое свойство не переопределяется.
 
@@ -227,6 +261,30 @@ for (var i = 0; i < styleSheets.length; i++) {
 ```
 
 **Где проявляется:** Любые блоки с layout-настройками — gallery, columns, group с пользовательскими классами. WordPress автоматически генерирует `.wp-block-{name}-{hash}` правила для gap, width, grid-column и т.д.
+
+### 22. Подключение slider.css в functions.php — НЕ использовать sed на PHP-файлах с `$`
+
+**Проблема:** `sed -i` внутри `docker exec` с double-escaped `$` для PHP-переменных всегда ломается — табуляция пропадает, кавычки теряются, `$` не подставляется (получается `twp_enqueue_style( gbm-template-slider,  . /css/slider.css, array( gbm-template-swiper ),  );` вместо правильной строки).
+
+**✅ Правильный воркфлоу — копировать наружу, редактировать локально, копировать обратно:**
+
+```bash
+# 1. Copy from container → host (через SSH)
+ssh root@91.132.57.16 'docker cp wp-demo:/var/www/html/wp-content/themes/gbm-template/functions.php /tmp/'
+scp -o StrictHostKeyChecking=accept-new -i ~/.ssh/id_ed25519 root@91.132.57.16:/tmp/functions.php /tmp/
+
+# 2. Edit locally (sed на локальной файловой системе — без docker exec)
+sed -i '791s/.*/\twp_enqueue_style( ... )/' /tmp/functions.php
+
+# 3. Copy back to host → container
+scp -o StrictHostKeyChecking=accept-new -i ~/.ssh/id_ed25519 /tmp/functions.php root@91.132.57.16:/tmp/
+ssh root@91.132.57.16 'docker cp /tmp/functions.php wp-demo:/var/www/html/wp-content/themes/gbm-template/functions.php'
+
+# 4. Verify
+ssh root@91.132.57.16 'docker exec wp-demo grep "slider" /var/www/html/wp-content/themes/gbm-template/functions.php'
+```
+
+**PHP-файлы с `$theme_uri`, `$swiper_css_ver` и т.д. НЕЛЬЗЯ редактировать через `sed` внутри `docker exec` — копировать наружу, править локально, копировать обратно.**
 
 ### 21. Gallery gap + caption — стилизация вложенных блоков
 
@@ -500,6 +558,19 @@ WordPress добавит `.is-layout-grid` + `grid-template-columns: repeat(4, 1
 
 При `window.innerWidth >= 782` frontend.js пропускает gbm-slider-mob целиком — `.swiper-wrapper` и `.swiper-slide` НЕ СУЩЕСТВУЮТ в DOM.  
 Детальный разбор: `references/swiper-mob-desktop-grid-debug.md`
+
+---
+
+### 23. `bento-grid-mobile` — не путать направление
+
+Класс `.bento-grid-mobile` **сохраняет десктопные колонки на мобильном**, а не наоборот.
+Добавляется в CSS-классы группы. Механизм: `:not(.bento-grid-mobile)` на дефолтном мобильном
+правиле — группа с этим классом не схлопывается в 1 колонку.
+
+**Не повторять ошибку:** первая реализация форсировала 1 колонку на десктопе,
+но имя класса подразумевает защиту от mobile-схлопывания (grid behaves like on desktop).
+
+Подробнее: `gbm-css-conventions` → references/bento-grid-mobile-class.md
 
 ---
 

@@ -262,11 +262,47 @@ createBlock('core/cover', {
 
 Главный тренд 2025-2026.
 
+**Типовая структура bento секции на gbm-template:**
+
+Каждая bento-секция состоит из двух grid-групп, расположенных последовательно внутри Cover блока:
+
+```
+Cover
+  └─ Heading 2 + Paragraph
+  └─ Grid 1 — БЕЗ landing-grid-scroll (2 большие карточки, не скроллятся)
+  |    ├─ gbm-template/card (большая, 2 колонки)
+  |    └─ gbm-template/card (большая, 2 колонки, с overlay + background-image)
+  └─ Grid 2 — С landing-grid-scroll (7 карточек, скролл-слайдер на мобильном)
+       ├─ gbm-template/card (1 большая, 2 колонки)
+       ├─ gbm-template/card × 6 (компактные, 1 колонка)
+```
+
+**Grid 1** (без скролла, остаётся статичным на мобильном):
+```html
+<div class="wp-block-group is-layout-grid ...">
+  <div class="wp-block-gbm-template-card ...">...</div>
+  <div class="wp-block-gbm-template-card ...">...</div>
+</div>
+```
+
+**Grid 2** (с `landing-grid-scroll` — скролл-слайдер на мобильном):
+```html
+<div class="wp-block-group is-layout-grid ... landing-grid-scroll">
+  <div class="wp-block-gbm-template-card ...">...</div>
+  <!-- еще 6 карточек -->
+</div>
+```
+
+**С `bento-grid-mobile`** — сетка НЕ схлопывается в 1 колонку на мобильном:
+```html
+<div class="wp-block-group is-layout-grid ... landing-grid-scroll scroll-row bento-grid-mobile">
+```
+
 **Правила для bento grid:**
 - Каждый вариант hero на странице-демо должен быть внутри **Cover-блока** (даже bento grid) — для единообразия отображения на полную ширину
 - Если несколько grid-рядов идут друг за другом — между ними нужен **`margin-top`**, иначе карточки прижаты вплотную
 - Использовать `style.spacing.margin.top = '40px'` (или валидное CSS-значение) на втором/третьем ряду
-- ClassName: `card` — тема gbm-template поддерживает стилизацию кард (тень, скругления, padding)
+- Все карточки должны использовать кастомный блок **`gbm-template/card`** (не `core/group` с `className: 'card'`) — это специально созданный блок для gbm-template
 
 **Bento Grid под cover — валидная структура:**
 ```js
@@ -280,7 +316,7 @@ createBlock('core/cover', {
     createBlock('core/paragraph', { content: 'Ассиметричная сетка' }),
     // Row 1: 2-col grid — большая слева + стопка справа
     createBlock('core/group', { layout: { type: 'grid', columnCount: 2 } }, [
-      createBlock('core/group', { className: 'card' }, [/* big card content */]),
+      createBlock('gbm-template/card', { style: { layout: { columnSpan: 2, rowSpan: 3 } } }, [/* big card content */]),
       createBlock('core/group', { layout: { type: 'grid', columnCount: 1 } }, [
         /* 3 small cards stacked */
       ])
@@ -309,8 +345,8 @@ const row2 = createBlock('core/group', { layout: { type: 'grid', columnCount: 4 
 ```js
 // Row 1: 2-col grid — большая + стопка малых справа
 const rightStack = createBlock('core/group', { layout: { type: 'grid', columnCount: 1 } }, [
-  createBlock('core/group', { className: 'card' }, [/* ... */]),
-  createBlock('core/group', { className: 'card' }, [/* ... */])
+  createBlock('gbm-template/card', {}, [/* ... */]),
+  createBlock('gbm-template/card', {}, [/* ... */])
 ]);
 const row1 = createBlock('core/group', { layout: { type: 'grid', columnCount: 2 } }, [bigCard, rightStack]);
 
@@ -319,6 +355,69 @@ const row2 = createBlock('core/group', { layout: { type: 'grid', columnCount: 3 
 ```
 
 **Работает в теме gbm-template:** `core/group` с `layout.type='grid'` (5 grid-групп на post 60).
+
+### Миграция Group → gbm-template/card через Code Editor
+
+Когда на странице уже есть карточки как `core/group` с `className: 'card'`, а их нужно заменить на кастомный блок `gbm-template/card`.
+
+**Workflow через Code Editor (рекомендуется):**
+
+1. Открыть страницу в редакторе Gutenberg
+2. Options (⋯) → Code Editor
+3. В текстовом поле видна сериализованная разметка блоков в HTML-комментариях
+
+**Что нужно заменить:**
+
+Каждая карточка выглядит так:
+```html
+<!-- wp:group {"className":"card","style":{"layout":{"columnSpan":2,"rowSpan":3}}} -->
+<div class="wp-block-group card"><!-- wp:heading -->
+<h2 class="wp-block-heading">Заголовок</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Текст</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+```
+
+Превращается в:
+```html
+<!-- wp:gbm-template/card {"style":{"layout":{"columnSpan":2,"rowSpan":3}}} -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Заголовок</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Текст</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+```
+
+**Изменения:**
+1. `<!-- wp:group {..."className":"card",...} -->` → `<!-- wp:gbm-template/card {...без className} -->`
+2. `<div class="wp-block-group card">` → удалить (блок сам рендерит обёртку)
+3. `</div>` (перед `<!-- /wp:group -->`) → удалить
+4. `<!-- /wp:group -->` → `<!-- /wp:gbm-template/card -->`
+5. Внутренние блоки (heading, paragraph) — без изменений
+6. `className` убрать из атрибутов JSON
+
+**Программная замена через консоль браузера (для 20+ блоков):**
+
+```js
+// ⛔ textarea + input НЕ РАБОТАЕТ — Gutenberg не триггерится
+// Правильный способ: wp.data.dispatch('core/editor').editPost({ content: transformed })
+// Подробнее в references/group-to-card-migration.md
+```
+
+**Важно:** Всегда делать backup перед заменой. После вставки — нажать Save (или Ctrl+S). Проверить, что изменилось количество ревизий.
+
+**Проверка после замены:**
+```js
+// В консоли браузера (не в Code Editor)
+document.querySelectorAll('[class*="gbm-template-card"]').length
+// должно быть > 0
+```
 
 ### Grid vs Group в редакторе — важное различие
 
@@ -353,6 +452,28 @@ createBlock('core/group', { layout: { type: 'grid', columnCount: 1 } }, [/* head
 | Accordion heading с `content` вместо `title` | Заголовок не сохраняется | Использовать `title` |
 | Отсутствие `data-wp-interactive` у interactive-блоков | Блок invalid | Должен быть в save() через useBlockProps |
 | `dimRatio: 0` для градиентного Cover в теме gbm-template | Градиент невидим (`opacity: 0` на фоновом спане) | Использовать `dimRatio: 100` вместо 0 |
+| Core-стиль `[data-align=full] .wp-block-group > .wp-block { padding-left: 0; padding-right: 0; }` (WP, ≥600px, `classic.min.css`) | Обнуляет padding у вложенных блоков внутри full-width групп в редакторе | **На фронте не проявляется** — это editor-only CSS. Для редактора: добавить в `editor.css` плагина: `[data-align="full"] .wp-block-group > .wp-block.wp-block-gbm-template-card { padding-left: var(--content-card-padding) !important; }` — **не использовать `inherit`**, он наследует 0 от родителя (см. `references/core-padding-override.md`) |
+| Путаница editor-CSS с фронтендом — файлы `wp-includes/css/dist/edit-post/` грузятся ТОЛЬКО в админке | Пользователь думает, что фронтенд сломан, хотя на готовой странице всё нормально | Проверять на готовой странице (Ctrl+Shift+R, инкогнито), а не в редакторе. Editor CSS не влияет на фронт. |
+
+## Editor CSS vs Frontend CSS — важное различие
+
+WordPress грузит **два набора CSS**: editor styles (для админки) и frontend styles (для сайта).
+
+### Что в editor CSS (admin only)
+- `wp-includes/css/dist/edit-post/classic.min.css` — стили редактора для классического layout
+- Селектор `[data-align=full] .wp-block-group > .wp-block { padding: 0 }` там может выглядеть страшно, но это только внутри редактора
+- Эти стили **не экспортируются** на фронтенд
+
+### Как проверить, editor или frontend
+1. Посмотреть URL файла: `/wp-includes/` → core WordPress, `/wp-content/themes/` → тема
+2. Открыть DevTools → Computed → найти правило → посмотреть Sources (путь к файлу)
+3. Если путь начинается с `wp-includes/css/dist/edit-post/` — это editor-only
+
+### Правило проверки CSS-изменений
+1. ✏️ Изменил `style.css` темы
+2. 🔄 Открыть фронтенд (URL страницы), нажать Ctrl+Shift+R (жёсткое обновление)
+3. 👀 DevTools → посмотреть, применилось ли правило
+4. ❌ **НЕ проверять в редакторе** — там свой CSS, изменения могут выглядеть иначе
 | Создание блока на новой странице и путаница с post ID | Переход по неверному URL (post=93 вместо post=99) | После `editPost({title})` проверить `select('core/editor').getCurrentPostId()` |
 | Cover без `align: 'full'` на теме gbm-template | Не на всю ширину экрана | Всегда ставить `align: 'full'` на hero cover |
 | `core/columns` без `align: 'full'` | Колонки сужаются до контейнера темы | Добавлять `align: 'full'` на columns для полной ширины |
@@ -374,8 +495,6 @@ WordPress на сервере 91.132.57.16 работает в Docker-конте
 
 ## Технические особенности темы gbm-template
 
-## Технические особенности темы gbm-template
-
 Тема `gbm-template` (Бизнес-Машина CMS) имеет собственный CSS в `gutenberg-styles.css`, но НЕ включает полный `wp-block-library/style.css`. Это значит:
 
 - **Cover-блоки работают**, но их CSS (position, flexbox) берётся из темы
@@ -391,3 +510,39 @@ WordPress на сервере 91.132.57.16 работает в Docker-конте
 - `blocks/faq.css` — FAQ/accordion
 - `blocks/media-text.css` — Media & Text
 - `content-components.css` — общие компоненты
+
+### Cover block: overflow:visible для alignwide/alignfull
+
+WordPress core устанавливает `overflow: clip` на `.wp-block-cover`. Это **обрезает фоновый цвет/градиент** cover-блока на wide/full — фон «обрывается» на границе контейнера темы.
+
+**Решение — в style.css темы:**
+
+```css
+.wp-block-cover.alignwide,
+.wp-block-cover.alignfull {
+    overflow: visible;
+    width: 100vw;
+}
+```
+
+**Три режима cover-блока:**
+
+| Режим | Фон | Контент внутри (`__inner-container`) |
+|-------|-----|--------------------------------------|
+| None (без align) | Ограничен контейнером темы | Стандартный (контейнер ~1180px) |
+| Wide (`alignwide`) | 100vw | `max-width: 1180px` (опционально) |
+| Full (`alignfull`) | 100vw | Без ограничения (или `max-width: 1920px`) |
+
+⚠️ `overflow: visible` — критичен. Без него обрезается фон cover на wide/full.
+
+### Cover alignfull: боковые отступы inner-container
+
+У `.wp-block-cover.alignwide .wp-block-cover__inner-container` есть `padding: 0 var(--site-shell-pad)`, но у `.wp-block-cover.alignfull .wp-block-cover__inner-container` его **нет** — контент прижат к краям.
+
+**Фикс в style.css:**
+```css
+.wp-block-cover.alignfull .wp-block-cover__inner-container {
+    max-width: 1920px;
+    padding: 0 var(--site-shell-pad);
+}
+```

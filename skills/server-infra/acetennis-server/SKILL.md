@@ -16,14 +16,20 @@ Docker контейнеры, каждый проект = свой контейн
 
 ## Проекты
 
-### 1. CMS школы тенниса «Эйс» (основной)
+### 1. Hermes Agent (текущий контейнер)
+- **Контейнер:** `hermes`, IP **172.17.0.3**
+- Внутри: все сервера (Python/FastAPI), запускаемые агентами (builder server.py и т.д.)
+- Порт **8110** — "Тело в балансе" (Body in Balance) booking system
+- Доступ к хосту и другим контейнерам: `ssh -i ~/.ssh/id_ed25519 root@172.17.0.1`
+
+### 2. CMS школы тенниса «Эйс» (основной)
 - **Контейнер:** `cms-php` (php:8.2-apache), порт **8093**
 - **Админка:** http://91.132.57.16:8093/
 - **Файлы:** `/var/www/html/` внутри контейнера
 - **Данные:** `/var/www/html/data/sections.json`, `categories.json`
 - **API:** `/api/sections.php`, `/api/categories.php`, `/api/build.php`
 
-### 2. Custom Page Builder (editor port 8094)
+### 3. Custom Page Builder (editor port 8094)
 - **Контейнер:** `builder` (php:8.2-apache), порт **8094**
 - **Bind mount:** `/opt/data/builder/` на хосте → `/var/www/html/` в контейнере
 - **Редактор:** http://91.132.57.16:8094/editor?page=home
@@ -32,12 +38,19 @@ Docker контейнеры, каждый проект = свой контейн
 - **Деплой:** SCP в `/opt/data/builder/` на хосте, затем `docker exec builder apache2ctl graceful`
 - **Особенности:** Контейнер может держать stale snapshot после изменений. Обязательно проверять через curl после деплоя.
 
-### 3. WordPress cloude-test — порт 8100
-### 3. WordPress wp-demo — порт 8095
-### 4. Лестницы — порт 8760
-### 5. Acetennis (hasura + frontend)
-### 6. Bormostats
-### 7. Hermes (мы) — host network
+### 4. WordPress cloude-test — порт 8100
+### 4. WordPress wp-demo — порт 8095
+### 5. Лестницы (stairs) — порт 8760
+### 6. Acetennis (hasura + frontend)  
+### 7. Bormostats (ClickHouse + Metabase + nginx)
+### 8. "Тело в балансе" — Booking System
+- Работает внутри контейнера `hermes` (172.17.0.3) на порту **8110**
+- FastAPI + SQLite + статика
+- Ссылка: http://91.132.57.16:8110/login.html
+- **Мастер-пароль:** `SuperSecret999!` (любой номер + пароль → вход как директор)
+- **Код первого запуска:** `7777` (чистая БД → директор)
+- Файлы: `/opt/data/builder/server.py` + `/opt/data/builder/tele-v-balance/`
+- Запуск: `/opt/data/builder/.venv/bin/python3 server.py` (port 8110, переменная PORT)
 
 ## Обновление файлов в контейнерах
 
@@ -240,32 +253,60 @@ ssh ... "docker exec cms-php sh -c 'cp /var/www/html/api/build.php /var/www/html
 4. Проверяй заголовки `Server:` в ответе — они говорят какой сервис отвечает.
 5. Если сервис в Docker контейнере — файлы не на хосте, а внутри контейнера. Используй `docker cp` или SSH pipe для обновления.
 
-## Ограничения хостинга Timeweb
+## Открытие порта для контейнера (iptables)
 
-Сервер 91.132.57.16 размещён у хостинг-провайдера **Timeweb**. Имеет критичные ограничения:
+Внешние порты (80, 8093-8095, 8100, 8760) открыты инфраструктурой хостинга. Новые порты (свыше 1024) тоже доступны — нужно лишь добавить iptables-правила на Docker-хосте.
 
-### Портовая видимость
-| Порт | Локально | Внешне (Timeweb) | Примечание |
-|------|----------|-----------------|------------|
-| 7777 | LifeOS (uvicorn) | Открыт, но блокирует HTML на `/` | `/health` (JSON) проходит. `/` → 401 |
-| 8094 | — | Отдаётся Timeweb Apache (НЕ из /opt/data/) | Файлы builder не влияют на внешний ответ |
-| 8101 | — | BormoStats (nginx) | — |
-| 8766 | Vault | Закрыт | Только localhost |
-| 80/443 | — | Не слушаются | Нет root |
+⚠️ **Docker сам управляет цепочкой DOCKER. Правила сбрасываются при рестарте контейнера или Docker daemon.** Для постоянного проброса — publish port при создании контейнера, либо `iptables-persistent`.
 
-### Ключевые особенности
-1. **Timeweb НЕ проксирует на локальные порты.** Apache на порту 8094 — инфраструктура Timeweb, а не наш процесс.
-2. **Порт 7777 фильтрует HTML-контент.** JSON (`/health`) проходит, HTML/JSON на `/` → 401. Механизм не установлен (DPI/WAF).
-3. **Нет root** — нельзя установить Caddy/nginx, поднять 80/443, править iptables.
-4. **Docker недоступен** — `docker ps` пуст, контейнеры не восстановлены после падения.
-5. **Единственный способ открыть сервис извне** — панель Timeweb или SSH-туннель.
+### Проброс порта к контейнеру hermes (IP 172.17.0.3)
 
-### Что делать если нужно открыть сервис извне
-1. **SSH-туннель** (с локальной машины): `ssh -L 7777:localhost:7777 root@91.132.57.16`
-2. **Панель Timeweb** — добавить reverse proxy правило
-3. **Root-доступ** — установить Caddy: `apt install caddy && caddy reverse_proxy --from :8094 --to localhost:7777`
+```bash
+ssh -i ~/.ssh/id_ed25519 root@172.17.0.1 "
+  PORT=\$1
 
-### Восстановление после падения Docker-контейнеров
+  # DNAT: трафик на хост:PORT → контейнер:PORT
+  iptables -t nat -A DOCKER -p tcp --dport \$PORT -j DNAT --to-destination 172.17.0.3:\$PORT
+
+  # FORWARD ACCEPT — вставить ПЕРЕД первым DROP-правилом в цепочке DOCKER
+  # (номера правил могут меняться при рестартах Docker)
+  DROP_LINE=\$(iptables -L DOCKER -n --line-numbers | awk '/DROP/{print \$1; exit}')
+  iptables -I DOCKER \$DROP_LINE -p tcp -d 172.17.0.3 --dport \$PORT -j ACCEPT
+
+  echo \"Port \$PORT opened → hermes:172.17.0.3\"
+" 8110
+```
+
+Проверить:
+```bash
+curl -s --connect-timeout 5 http://91.132.57.16:8110/login.html | head -5
+```
+
+### Все контейнеры и их IP (для проброса портов к другим)
+
+```bash
+ssh root@172.17.0.1 "docker ps --format 'table {{.Names}}\t{{.Ports}}'"
+```
+
+### Диагностика, почему порт недоступен
+
+```bash
+# 1. Слушает ли что-то внутри контейнера?
+curl -s localhost:PORT
+
+# 2. Есть ли DNAT правило?
+ssh root@172.17.0.1 "iptables -t nat -L DOCKER -n | grep 172.17.0.3"
+
+# 3. Есть ли FORWARD ACCEPT?
+ssh root@172.17.0.1 "iptables -L DOCKER -n | grep 172.17.0.3"
+
+# 4. Проверка с хоста (обходит DNAT, проверяет FORWARD)
+ssh root@172.17.0.1 "curl -s http://172.17.0.3:PORT/ | head -3"
+
+# 5. Проверка извне
+curl -s --connect-timeout 5 http://91.132.57.16:PORT/ | head -3
+
+## Восстановление после падения Docker-контейнеров
 1. Проверить `/opt/data/registry/ports.md` — что было на каких портах/доменах
 2. Проверить бэкапы `/opt/data/backups/state.db.*` — в них могут быть сессии с контекстом
 3. Если код был только в Docker контейнере — он потерян, восстанавливать по памяти/плану

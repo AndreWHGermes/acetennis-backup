@@ -1,0 +1,267 @@
+<!-- wp:cover {"customOverlayColor":"#f0f4f8","isUserOverlayColor":true,"minHeightUnit":"vh","contentPosition":"center center","isDark":false,"align":"full"} -->
+<div class="wp-block-cover alignfull is-light"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim" style="background-color:#f0f4f8"></span><div class="wp-block-cover__inner-container"><!-- wp:heading -->
+<h2 class="wp-block-heading">Bento Grid</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ассиметричная сетка — главный тренд 2025-2026.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"layout":{"type":"grid"}} -->
+<div class="wp-block-group"><!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 2, "rowSpan": 1}}} -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Большая карточка</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Занимает 2 колонки. Идеально для главного сообщения.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style":{"layout":{"rowSpan":1}}} -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Большая карточка</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Занимает 2 колонки. Идеально для главного сообщения.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"layout":{"type":"grid","columnCount":3}} -->
+<div class="wp-block-group"><!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 2, "rowSpan": 3}}} -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Большая карточка</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Занимает 2 колонки. Идеально для главного сообщения.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 4}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Компактный блок.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 4}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ещё один блок.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 3}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Дополнительный контент.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 6}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка A</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Визуальный элемент.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 4}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка C</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Отзыв или цитата.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 3}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка B</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Статистика или цифра.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"customOverlayColor":"#f0f4f8","isUserOverlayColor":true,"minHeightUnit":"vh","isDark":false} -->
+<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim" style="background-color:#f0f4f8"></span><div class="wp-block-cover__inner-container"><!-- wp:heading -->
+<h2 class="wp-block-heading">Bento Grid</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ассиметричная сетка — главный тренд 2025-2026.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"layout":{"type":"grid","columnCount":3}} -->
+<div class="wp-block-group"><!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 2, "rowSpan": 3}}} -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Большая карточка</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Занимает 2 колонки. Идеально для главного сообщения.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 4}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Компактный блок.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 4}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ещё один блок.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 3}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Дополнительный контент.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 6}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка A</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Визуальный элемент.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 4}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка C</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Отзыв или цитата.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 3}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка B</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Статистика или цифра.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:cover {"customOverlayColor":"#f0f4f8","isUserOverlayColor":true,"minHeightUnit":"vh","isDark":false,"align":"wide"} -->
+<div class="wp-block-cover alignwide is-light"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim" style="background-color:#f0f4f8"></span><div class="wp-block-cover__inner-container"><!-- wp:heading -->
+<h2 class="wp-block-heading">Bento Grid</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ассиметричная сетка — главный тренд 2025-2026.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"layout":{"type":"grid","columnCount":3}} -->
+<div class="wp-block-group"><!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 2, "rowSpan": 3}}} -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Большая карточка</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Занимает 2 колонки. Идеально для главного сообщения.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 4}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Компактный блок.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 4}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ещё один блок.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 3}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Дополнительный контент.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 6}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка A</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Визуальный элемент.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 4}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка C</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Отзыв или цитата.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card -->
+
+<!-- wp:gbm-template/card {"style": {"layout": {"columnSpan": 1, "rowSpan": 3}}} -->
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Карточка B</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Статистика или цифра.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:gbm-template/card --></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->

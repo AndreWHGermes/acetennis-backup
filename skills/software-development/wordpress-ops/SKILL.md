@@ -15,7 +15,7 @@ platforms: [linux]
 
 | Инструмент | Статус | Способ вызова |
 |---|---|---|
-| **WP-CLI** | ❌ **НЕ установлен** в контейнере wp-demo | `docker exec wp-demo php -r "require 'wp-load.php'; ..."` вместо wp |
+| **WP-CLI** | ✅ **Установлен** в контейнере wp-demo (с версии 2.0+) | `docker exec wp-demo wp <command> --allow-root` |
 | **PHP** | ✅ Работает | `docker exec wp-demo php -r "..."` или pipe через SSH: `cat script.php \| ssh -i ~/.ssh/id_ed25519 root@91.132.57.16 "docker exec -i wp-demo php"` |
 | **MySQL CLI** | ❌ Нет | Использовать PHP + `$wpdb` |
 | **Админка (браузер)** | ❌ Нестабильно | Headless Chromium виснет на Gutenberg. НЕ ИСПОЛЬЗОВАТЬ |
@@ -32,7 +32,23 @@ platforms: [linux]
 | **Шаблон PHP** (`templates/create-gutenberg-page.php`) | без лимита | ✅ Готовый скрипт для pipe |
 | **Бэкап → Modify → Restore** | полный цикл | ✅ Проверено (MD5 сошёлся) |
 
-### 🚨 Питфолл: создание страниц с большим (>5KB) Gutenberg контентом
+**🚨 Питфолл: `$(cat)` расширяется на внешнем SSH-хосте, не в Docker-контейнере**
+
+При вызове `ssh host 'docker exec ... --post_content="$(cat /tmp/file)"'`, `$(cat /tmp/file)` интерпретируется bash на SSH-хосте, а не внутри Docker. Если файл есть на хосте, но НЕ внутри контейнера — `cat` вернёт пустую строку, и пост будет создан без контента.
+
+**Правильный паттерн — pipe через stdin с `$(cat)` внутри docker exec:**
+
+```bash
+# Файл на локальной машине → pipe через SSH → Docker stdin → WP-CLI читает из $(cat)
+cat /tmp/page-content.txt | ssh host 'docker exec -i wp-demo wp post create \
+  --post_type=page \
+  --post_title="Название" \
+  --post_status=publish \
+  --post_content="$(cat)" \
+  --allow-root'
+```
+
+Разница: `$(cat)` без аргумента читает из stdin, который приходит из pipe через SSH от локального файла. Файл не нужно копировать на хост или в контейнер.
 
 `docker exec wp-demo wp post create --post_content="$(cat file)"` **ненадёжен** для Gutenberg-контента из-за специальных символов:
 - `<!--` / `-->` интерпретируются как shell-комментарии
@@ -180,31 +196,48 @@ setsid ssh ... root@91.132.57.16 \
 
 | ❌ Ошибка | ✅ Правильно |
 |---|---|
-| Логиниться в админку через браузер | Использовать WP-CLI или PHP |
-| Получать токены/куки для REST API | `docker exec wp-demo php -r "require_once 'wp-load.php'; ..."` |
+| Логиниться в админку через браузер | Использовать WP-CLI |
+| Получать токены/куки для REST API | `docker exec wp-demo wp --allow-root ...` |
 | Искать данные БД вручную через SSH | `docker exec wp-demo wp --allow-root db query "..."` |
-| Проходить по страницам админки | Работать напрямую с post_content через WP-CLI |
+| Проходить по страницам админки | Работать через WP-CLI (`wp post list`, `wp menu ...`, `wp post get ... --field=post_content`) |
+| Редактировать файлы темы через Theme Editor (браузер) | SSH + `docker exec` + `cat` pipe — см. ниже |
 
-### Шпаргалка (PHP вместо WP-CLI):
+### Шпаргалка (WP-CLI, проверено на wp-demo):
 
 ```bash
-# Получить контент страницы (wp post get ID --field=post_content)
-ssh ... 'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; echo get_post(5)->post_content;"'
-
-# Обновить контент
-ssh ... 'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; \$c = file_get_contents(\"/tmp/content.txt\"); wp_update_post([\"ID\" => 5, \"post_content\" => wp_slash(\$c)]);"'
-
 # Список страниц
-ssh ... 'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; \$pages = get_posts([\"post_type\" => \"page\", \"numberposts\" => -1]); foreach(\$pages as \$p) echo \"\$p->ID | \$p->post_title | \$p->post_name\\n\";"'
+docker exec wp-demo wp post list --post_type=page --fields=ID,post_title,post_status --orderby=post_title --order=asc --allow-root
+
+# Меню — список
+docker exec wp-demo wp menu list --allow-root --format=json
+
+# Меню — добавить все опубликованные страницы
+for ID in $(wp post list --post_type=page --post_status=publish --format=ids --allow-root); do
+    wp menu item add-post <MENU_ID> $ID --allow-root
+done
+
+# Меню — привязать к расположению
+docker exec wp-demo wp menu location assign <MENU_ID> menu-1 --allow-root
+
+# Меню — очистить все пункты
+for MID in $(wp menu item list <MENU_ID> --allow-root --format=ids); do
+    wp menu item delete $MID --allow-root
+done
+
+# Получить контент страницы
+docker exec wp-demo wp post get <ID> --field=post_content --allow-root
+
+# Обновить контент из файла
+docker exec wp-demo wp post update <ID> --post_content="$(cat /tmp/content.html)" --allow-root
 
 # Список revisions
-ssh ... 'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; global \$wpdb; \$revs = \$wpdb->get_results(\"SELECT ID, post_date, LENGTH(post_content) as sz FROM wp_posts WHERE post_type=\\\"revision\\\" AND post_parent=5 ORDER BY ID DESC LIMIT 10\"); foreach(\$revs as \$r) echo \"\$r->ID | \$r->post_date | \$r->sz bytes\\n\";"'
+docker exec wp-demo wp post list --post_type=revision --post_parent=<ID> --format=table --fields=ID,post_date --allow-root
 
 # SQL запрос
-ssh ... 'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; global \$wpdb; \$r = \$wpdb->get_results(\"SELECT ...\");"'
+docker exec wp-demo wp db query "SELECT ID, post_title FROM wp_posts WHERE post_type='page'" --allow-root
 
 # Список плагинов
-ssh ... 'docker exec wp-demo php -r "require \"/var/www/html/wp-load.php\"; echo implode(\"\\n\", get_option(\"active_plugins\"));"'
+docker exec wp-demo wp plugin list --allow-root
 ```
 
 **Примечание:** замени `...` на `-o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 root@91.132.57.16`
@@ -253,6 +286,9 @@ Also use when:
 - **Migrating GBM block mode classes** (mobile-stack-2 → gbm-grid-2-mob) — see `references/theme-rename-class-migration.md`
 - **Deploying themes/plugins via Docker** when container has no `unzip` — see `references/theme-rename-class-migration.md` §3
 - **Debugging "Invalid block" / "Восстановить контент" warnings** — see `references/block-validity-test-page.md` for the test page recipe (grid+cards with diverse inner blocks)
+- **Сброс пароля через curl** (когда SSH/Docker/wp-cli недоступны) — см. `references/wp-password-reset-via-curl.md`
+- **Редактирование файлов темы через Theme Editor (curl)** (когда нет доступа к SSH/Docker) — см. `references/theme-editor-via-curl.md`
+- **Full-width блоки не работают** (`align="full"` игнорируется) → добавить `add_theme_support('align-wide')` в functions.php + CSS `.alignfull`/`.alignwide` — см. `references/alignfull-wide-support.md` (редактирование файлов через Theme Editor — см. `references/theme-editor-via-curl.md`)
 
 ## 🚨 Rule 15: Disaster Recovery — when a Hermes session broke the site
 
@@ -619,19 +655,26 @@ var MOBILE_BREAKPOINT = 781;  // WordPress tablet breakpoint
 
 **Symptom:** Swiper prev/next buttons are visibly too large — the arrow icon exceeds the button container.
 
-**Root cause:** Swiper renders arrow icons via `::after` pseudo-element with `font-size: var(--swiper-navigation-size)` (default **44px**). If the theme defines smaller buttons (e.g. 38×38px), the 44px icon still overflows outside them.
+**Root cause:** Swiper renders arrow icons via `::after` pseudo-element with `font-size: var(--swiper-navigation-size)` (default **44px**). If the theme defines smaller buttons, the 44px icon overflows outside them.
 
-**Fix — override `font-size` on `::after` to match button size:**
+**Fix — override both button size and `::after` `font-size`:**
 
 ```css
-.gblocks-swiper-nav .swiper-button-prev::after,
-.gblocks-swiper-nav .swiper-button-next::after {
-  font-size: 20px;
-  line-height: 1;
+.gbm-template-swiper-nav .swiper-button-prev,
+.gbm-template-swiper-nav .swiper-button-next {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+}
+
+.gbm-template-swiper-nav .swiper-button-prev::after,
+.gbm-template-swiper-nav .swiper-button-next::after {
+  font-size: 14px;
 }
 ```
 
-Set font-size to roughly half the button dimension (20px for a 38px button).
+Current preference (Фёдор, July 2026): **28×28px** buttons with `font-size: 14px` on the icon. Set font-size to exactly half the button dimension.
 
 ### 8. Gutenberg comment blocks
 

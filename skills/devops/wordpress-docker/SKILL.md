@@ -665,9 +665,22 @@ docker exec wp-demo wp --allow-root eval "
 "
 ```
 
-## 🔐 SSH Method: Password-based (current default)
+## 🔐 SSH Access
 
-The SSH key-based method (via `~/.ssh/config` or `ssh -i ~/.ssh/id_ed25519`) is **broken/unreliable** for this host. The **working method** is password-based via SSH_ASKPASS:
+The primary SSH method is **key-based** (works reliably):
+
+```bash
+ssh -o StrictHostKeyChecking=accept-new -i ~/.ssh/id_ed25519 root@91.132.57.16 '<command>'
+```
+
+Or with SCP:
+```bash
+scp -o StrictHostKeyChecking=accept-new -i ~/.ssh/id_ed25519 /local/file root@91.132.57.16:/tmp/
+```
+
+### Fallback: Password-based (SSH_ASKPASS)
+
+If key auth fails, use password-based:
 
 ```bash
 export SSH_ASKPASS=/tmp/askpass_forge.sh
@@ -684,8 +697,6 @@ The askpass script (`/tmp/askpass_forge.sh`) contains:
 #!/bin/sh
 echo "@ceTenn1s"
 ```
-
-**IMPORTANT:** All commands in this skill assume this SSH setup. Wherever `ssh host` appears, use the full SSH_ASKPASS invocation above.
 
 ## References
 

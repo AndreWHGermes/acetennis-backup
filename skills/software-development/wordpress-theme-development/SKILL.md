@@ -283,6 +283,74 @@ body.menu-open {
 | **Dark** | `customOverlayColor="#0f172a" dimRatio="100" align="full"` | Dark section with white text (`textColor="base"`) |
 | **Image + blue overlay** | `url="..." dimRatio="60" customOverlayColor="#1e3a5f" align="full"` | Full-bleed background image with dark blue overlay |
 
+### Three cover alignment modes (None / Wide / Full)
+
+**User preference (Фёдор):** Cover blocks on landing pages must support three distinct alignment modes:
+
+| Mode | Block (bg) | Inner content | Gutenberg setting | CSS applied |
+|------|------------|---------------|-------------------|-------------|
+| **None** | inside `.entry-content` container | inside `.entry-content` container | `""` (no align) or `"center"` | **NO special CSS** — natural flow within `.entry-content` |
+| **Wide** | full viewport (100vw) | constrained to `--site-shell-max` (1180px) | `"wide"` | bg breaks out (+negative margins), inner-container constrained |
+| **Full** | full viewport (100vw) | full viewport (100vw) | `"full"` | bg breaks out, inner-container unrestricted (`max-width: none`) |
+
+### 🚨 PITFALL: WP core `overflow: clip` clips cover background on full/wide
+
+WordPress core CSS sets `overflow: clip` on `.wp-block-cover`. When wide/full mode uses negative margins to break out of the parent container, the absolutely-positioned background elements (`.wp-block-cover__background`, `.has-background-dim`) get clipped.
+
+**Symptom:** Cover background color/gradient cuts off at the parent container boundary. User says "фон обрывается".
+
+**Fix:** Add `overflow: visible` to `.wp-block-cover.alignwide` and `.wp-block-cover.alignfull`.
+
+**CRITICAL — None mode:** Do NOT set `max-width` or margin on `.wp-block-cover:not(.alignfull):not(.alignwide)`. None must have NO custom CSS — just inherit `.entry-content` width naturally. Setting `max-width: 720px` on None shrinks it when the user wants natural container width (Фёдор explicitly rejected narrowing None).
+
+**Required CSS (place in an ENQUEUED CSS file — style.css is safe):**
+
+```css
+/* Prerequisite: constrain entry-content on landing pages */
+.landing-page .entry-content {
+    max-width: var(--site-shell-max);
+    margin: 0 auto;
+    padding: 0 var(--site-shell-pad);
+}
+
+/* Mode 2: Wide — bg full-width, content in container */
+.wp-block-cover.alignwide {
+    width: 100vw;
+    max-width: 1920px;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    overflow: visible;              /* override WP core overflow:clip that clips background */
+}
+.wp-block-cover.alignwide .wp-block-cover__inner-container {
+    max-width: var(--site-shell-max);
+    margin: 0 auto;
+    padding: 0 var(--site-shell-pad);
+}
+
+/* Mode 3: Full — everything full-width (capped at 1920px) */
+.wp-block-cover.alignfull {
+    width: 100vw;
+    max-width: 1920px;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    overflow: visible;              /* override WP core overflow:clip that clips background */
+}
+.wp-block-cover.alignfull .wp-block-cover__inner-container {
+    max-width: none;
+    padding: 0;
+}
+
+/* @media (max-width: 1920px): .alignwide/.alignfull naturally fill viewport (100vw < 1920px) */
+/* @media (min-width: 1921px): both cap at 1920px + negative-margin centering keeps bg full-width */
+```
+
+**Critical preconditions:**
+1. Theme must have `add_theme_support('align-wide')` in `functions.php`
+2. `.entry-content` wrapper (from `the_content()`) must have a defined `max-width` — otherwise all modes appear full-width
+3. The variables `--site-shell-max`, `--site-shell-pad`, `--entry-default-max` must be defined in `:root`
+4. `.entry-content` parent must NOT have `overflow: hidden` (prevents negative-margin breakout)
+5. **The CSS file being edited must be ENQUEUED** via `wp_enqueue_style()` in `functions.php`. Editing `css/content.css` through the theme editor is useless if it's loaded via @import in `style.css` — @import is just documentation, not the actual loading mechanism
+
 ### CSS — Cover full-width but WITH internal padding
 
 ```css
@@ -329,6 +397,50 @@ This formula:
 - Takes the element out of its parent's padding
 - Centers it relative to the viewport
 - Spans the full viewport width
+
+### 🚨 PITFALL: Editing WP theme CSS via admin — @import != enqueue
+
+When editing theme CSS through `Внешний вид → Редактор тем`, the file browser shows ALL theme files including `css/content.css`. But **the file being visible in the editor does NOT mean it's loaded on the page**.
+
+The `@import url("css/content.css")` in `style.css` is for **organization only** — WordPress themes load CSS via individual `wp_enqueue_style()` calls in `functions.php`. In gbm-template, files like `css/gutenberg-styles.css` and `css/layout.css` are enqueued directly, while `css/content.css` via @import is **not loaded**.
+
+**Diagnosis — check which CSS files are actually loaded:**
+```javascript
+// In browser console:
+Array.from(document.querySelectorAll('link[rel=stylesheet]')).map(l=>l.href)
+```
+
+**Fix:** Always edit a file that IS enqueued — check `functions.php` for `wp_enqueue_style()` calls first. Common loaded files: `style.css`, `css/gutenberg-styles.css`, `css/layout.css`, individual `css/blocks/*.css` files.
+
+**Nonce for theme editor curl:** The theme editor uses `<input type="hidden" id="nonce" name="nonce" value="..." />` (NOT `_wpnonce` like other WP admin pages). Extract it with:
+```bash
+grep -oP 'name="nonce" value="\K[^"]+' /path/to/saved-page.html
+```
+
+### 🚨 PITFALL: Browser cache — CSS edit doesn't appear on frontend
+
+After editing `style.css` via the theme editor, the browser still shows the OLD styles. The file on the server has the new CSS, but `style.css?ver=1.0.0` (with the enqueued version from `_S_VERSION` in `functions.php`) is cached.
+
+**Root cause:** The WordPress enqueue version (`_S_VERSION = '1.0.0'` in `functions.php`) hasn't changed, so the browser loads the cached file even though the server file has new content.
+
+**Fix options:**
+1. **Hard refresh** — `Ctrl+Shift+R` / `Cmd+Shift+R` forces browser to bypass cache
+2. **Bump `_S_VERSION`** — change to `'1.0.1'` in `functions.php` to change the `?ver=` param
+3. **Changing `Version:` in style.css header** — does NOT affect the enqueued version. The version comes ONLY from `_S_VERSION` in `functions.php` (or the `$ver` parameter passed to `wp_enqueue_style()`)
+4. **Additional CSS via customizer** — saved in DB, not cached as aggressively
+
+**Verification:**
+```javascript
+// Check what version the browser loaded
+Array.from(document.querySelectorAll('link[rel=stylesheet]'))
+  .filter(l => l.href.includes('style.css'))
+  .map(l => l.href)
+// Should show updated ?ver= param
+
+// Check if server file has the new CSS (ignoring cache)
+fetch('/wp-content/themes/gbm-template/style.css?bust='+Date.now())
+  .then(r=>r.text()).then(t=>t.includes('alignwide'))
+```
 
 #### 🚨 PITFALL: `.entry-content` horizontal padding breaks `alignfull`
 
@@ -1557,3 +1669,6 @@ console.log('Offsets:', 'before=' + sw.params.slidesOffsetBefore, 'after=' + sw.
 - `wordpress-gutenberg-blocks` — Custom block development (block.json, render.php, JS)
 - `gutenberg-block-development` — GBM block modes, Swiper integration
 - `design-quality-system` — Design standards, Golden Library reference
+
+### Reference: Cover alignment modes
+See `references/cover-alignment-css.md` for the complete CSS setup for None/Wide/Full cover alignment, including the `overflow: visible` fix for background clipping and `max-width: 1920px` cap.

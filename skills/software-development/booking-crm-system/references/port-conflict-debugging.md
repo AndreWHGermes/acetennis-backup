@@ -41,7 +41,16 @@ for family, name in [(socket.AF_INET6, 'IPv6'), (socket.AF_INET, 'IPv4')]:
         print(f'{name}: {e}')
 ```
 
-### 4. Last resort — kill everything
+### 4. Quick kill — `fuser` (preferred, one-liner)
+
+```bash
+fuser -k 8110/tcp   # kills any process holding the port
+fuser 8110/tcp      # verify — returns nothing if port is free
+```
+
+This is simpler and more reliable than iterating /proc manually. `fuser` kills ALL processes using the port, including orphaned children.
+
+### 5. Fallback — kill everything manually
 
 ```python
 import os, signal
@@ -54,7 +63,20 @@ for pid_dir in os.listdir('/proc'):
     except: pass
 ```
 
-### 5. If still blocked — use SO_REUSEADDR + SO_REUSEPORT
+### 6. Restart race condition trap
+
+When the background process notification fires saying "exited (exit code 3, EADDRINUSE)" and you kill + restart, the notification is from the OLD process that failed. The NEW process may still be starting. Workflow:
+
+```bash
+fuser -k 8110/tcp          # kill old holder
+sleep 1                    # wait for kernel to release
+fuser 8110/tcp || echo ok  # verify free
+# then restart server
+```
+
+If skipping the verification (`fuser 8110/tcp || echo ok`), the new server may hit the same EADDRINUSE error again because the old pid's TIME_WAIT state hasn't cleared on all interfaces.
+
+### 7. If still blocked
 
 Or use a DIFFERENT port temporarily:
 

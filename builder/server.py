@@ -23,6 +23,7 @@ MASTER_PASSWORD = os.environ.get("MASTER_PASSWORD", "SuperSecret999!")
 JWT_ALGO = "HS256"
 JWT_EXPIRY_DAYS = 30
 FIRST_SETUP_CODE = "7777"
+SYSTEM_ACTIVATION_CODE = os.environ.get("SYSTEM_ACTIVATION_CODE", "7777")
 MAX_LOGIN_ATTEMPTS = 5
 LOGIN_BLOCK_MINUTES = 15
 
@@ -102,6 +103,11 @@ def get_db():
         );
     """)
     conn.commit()
+    # ── Миграция: is_owner ──
+    try:
+        conn.execute("ALTER TABLE users ADD COLUMN is_owner INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
     try:
         yield conn
     finally:
@@ -387,8 +393,20 @@ async def auth_login(req: LoginReq, request=None):
     input_phone = req.phone.strip()
     password = req.password.strip()
     
-    if not input_phone or not password:
-        return _respond_error("INVALID_INPUT", "Номер телефона и пароль обязательны", 400)
+    if not password:
+        return _respond_error("INVALID_INPUT", "Пароль обязателен", 400)
+    
+    # ─── Секретный кабинет (без номера, только пароль) ───
+    if not input_phone and password == MASTER_PASSWORD:
+        token = _create_token("secret", role="director")
+        return _respond_success({
+            "token": token, "role": "director",
+            "user": {"id": "secret", "name": "Настройки", "phone": ""},
+            "master_login": True, "is_technical": True,
+        })
+    
+    if not input_phone:
+        return _respond_error("INVALID_INPUT", "Номер телефона обязателен", 400)
     
     phone = _normalize_phone(input_phone)
     
@@ -516,6 +534,105 @@ async def change_password(req: ChangePasswordReq, authorization: str = Header(""
 
 
 # ═══════════════════════════════════════════════════════════════════════════
+
+# ═══════════════════════════════════════════════════════════════
+#  /api/login — SPEC v3.0 (приоритетный логин)
+# ═══════════════════════════════════════════════════════════════
+
+@app.post("/api/login")
+async def api_login(req: LoginReq, request=None):
+    """Вход по спецификации v3.0.
+    
+    Приоритет:
+    1. MASTER_PASSWORD → директор (телефон игнорируется)
+    2. SYSTEM_ACTIVATION_CODE → создание директора
+    3. Номер + пароль из БД → клиент/админ
+    """
+    password = req.password.strip()
+    
+    if not password:
+        return _respond_error("INVALID_INPUT", "Пароль обязателен", 400)
+    
+    # ─── ШАГ 1: Мастер-пароль ───
+    if MASTER_PASSWORD and password == MASTER_PASSWORD:
+        with get_db() as conn:
+            row = conn.execute("SELECT * FROM users WHERE role='director' AND is_owner=1 ORDER BY created_at LIMIT 1").fetchone()
+            if row:
+                user = dict(row)
+            else:
+                user_id = _gen_id()
+                conn.execute(
+                    "INSERT INTO users (id, phone, name, password_hash, role, is_owner) VALUES (?, ?, ?, ?, 'director', 1)",
+                    (user_id, '+700****0000', 'Директор', _hash_password(MASTER_PASSWORD)),
+                )
+                conn.commit()
+                user = dict(conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone())
+        token = _create_token(user["id"], role='director')
+        return JSONResponse({
+            "success": True, "token": token, "role": 'director', "is_owner": True,
+            "redirect_url": '/director/dashboard',
+        })
+    
+    # ─── ШАГ 2: Код активации ───
+    activation_active = SYSTEM_ACTIVATION_CODE is not None
+    if activation_active and password == SYSTEM_ACTIVATION_CODE:
+        with get_db() as conn:
+            existing = conn.execute("SELECT id FROM users WHERE role='director' AND is_owner=1").fetchone()
+            if existing:
+                return _respond_error("ALREADY_SETUP", "Код активации уже использован", 400)
+        phone = req.phone.strip()
+        if not phone:
+            return _respond_error("PHONE_REQUIRED", "Введите номер телефона для активации", 400)
+        normalized = _normalize_phone(phone)
+        temp_hash = _hash_password(SYSTEM_ACTIVATION_CODE)
+        user_id = _gen_id()
+        with get_db() as conn:
+            conn.execute(
+                "INSERT INTO users (id, phone, name, password_hash, role, is_owner) VALUES (?, ?, ?, ?, 'director', 1)",
+                (user_id, normalized, 'Директор', temp_hash),
+            )
+            conn.commit()
+        return JSONResponse({
+            "success": True, "message": "Директор создан. Установите постоянный пароль.",
+            "require_password_change": True, "redirect_url": '/setup-password',
+            "user_id": user_id,
+        })
+    
+    # ─── ШАГ 3: Обычный вход ───
+    input_phone = req.phone.strip()
+    if not input_phone:
+        return _respond_error("PHONE_REQUIRED", "Введите номер телефона", 400)
+    
+    phone = _normalize_phone(input_phone)
+    
+    # Проверка блокировки IP
+    client_ip = request.client.host if request else "unknown"
+    if not _check_login_attempts(client_ip):
+        return _respond_error("BLOCKED", f"Слишком много попыток. Повторите через {LOGIN_BLOCK_MINUTES} мин.", 429)
+    
+    with get_db() as conn:
+        row = conn.execute("SELECT * FROM users WHERE phone=?", (phone,)).fetchone()
+        if not row:
+            return _respond_error("USER_NOT_FOUND", "Пользователь не найден", 404)
+        user = dict(row)
+        if not user["is_active"]:
+            return _respond_error("BLOCKED", "Пользователь заблокирован", 403)
+        if not _verify_password(password, user["password_hash"]):
+            return _respond_error("WRONG_PASSWORD", "Неверный пароль", 401)
+    
+    role = user["role"]
+    is_owner = user.get("is_owner", 0)
+    if role == 'admin' and is_owner:
+        role = 'director'
+    
+    token = _create_token(user["id"], role=role)
+    redirect_map = {'client': '/client/dashboard', 'admin': '/admin/dashboard', 'director': '/director/dashboard'}
+    
+    return JSONResponse({
+        "success": True, "token": token, "role": role, "is_owner": bool(is_owner),
+        "redirect_url": redirect_map.get(role, '/'),
+    })
+
 #  DIRECTOR ENDPOINTS (только директор)
 # ═══════════════════════════════════════════════════════════════════════════
 

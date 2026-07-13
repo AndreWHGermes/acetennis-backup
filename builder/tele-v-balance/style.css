@@ -1241,3 +1241,62 @@ tr:hover td {
     }
 }
 
+/* ═══════════════════════════════════════════════
+   LAYER SYSTEM — slide-up, swipe-close
+   ═══════════════════════════════════════════════ */
+.layer-overlay {
+    position: fixed; inset: 0; z-index: 900;
+    background: rgba(0,0,0,0.4);
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s;
+}
+.layer-overlay.active { opacity: 1; visibility: visible; }
+
+.layer-sheet {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    z-index: 901;
+    background: var(--bg, #F8F9FA);
+    border-radius: 20px 20px 0 0;
+    max-height: 92vh; overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+    box-shadow: 0 -4px 30px rgba(0,0,0,0.12);
+}
+.layer-overlay.active .layer-sheet { transform: translateY(0); }
+
+.layer-sheet-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px 12px; position: sticky; top: 0;
+    background: var(--bg, #F8F9FA); z-index: 2;
+    border-bottom: 1px solid var(--border, #E5E7EB);
+}
+.layer-sheet-header .back-btn {
+    font-size: 14px; color: var(--primary, #FF6B35);
+    cursor: pointer; background: none; border: none; font-weight: 600;
+    display: flex; align-items: center; gap: 4px;
+}
+.layer-sheet-header .close-btn {
+    font-size: 20px; color: var(--text-secondary, #6B7280);
+    cursor: pointer; background: none; border: none; line-height: 1; padding: 4px;
+}
+.layer-sheet-body { padding: 20px; min-height: 200px; }
+
+.layer-grip {
+    width: 36px; height: 4px; border-radius: 2px;
+    background: #D1D5DB; margin: 8px auto 0;
+    cursor: grab;
+}
+
+/* Button click animation */
+.btn:active, .btn-click:active {
+    transform: scale(0.96) !important;
+    transition: transform 0.08s;
+}
+.layer-sheet-header button:active { transform: scale(0.92); }
+
+/* Swipe close indicator */
+.layer-sheet .swipe-hint {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    z-index: 3;
+}
+

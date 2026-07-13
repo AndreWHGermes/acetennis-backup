@@ -104,6 +104,136 @@ WordPress генерирует **inline `<style>` блоки** для каждо
 - Если есть `!important` — подумать, можно ли заменить повышением specificity
 - Если базовое правило имеет `!important`, убедиться что все его override'ы тоже имеют `!important` — ИЛИ убрать `!important` с базы
 
+### 🔍 Питфолл: одинаковый селектор может жить в нескольких CSS-файлах
+
+**Проблема:** Правило `.landing-page .entry-content { padding: 0 var(--site-shell-pad); }` существовало одновременно в `style.css` (строка 194) и `css/content.css` (строка 187). Удаление из одного файла НЕ убирает отступ — второй файл продолжает применяться.
+
+**Когда так бывает:**
+- `style.css` — основной файл темы, в нём дублируются правила из подключаемых CSS
+- `css/content.css` — переопределение для content-секций, может повторять те же селекторы
+- `css/gutenberg-styles.css` — стили для блоков, тоже может пересекаться
+
+**Фикс — всегда проверять `grep` по ВСЕЙ теме перед выводом «готово»:**
+```bash
+# Перед тем как сказать что правило удалено — проверить ВСЕ css-файлы
+grep -rn "селектор" /var/www/html/wp-content/themes/gbm-template/css/
+grep -rn "селектор" /var/www/html/wp-content/themes/gbm-template/style.css
+```
+
+### 🧩 Gutenberg auto-generated grid (`core-block-supports-inline-css`)
+
+WordPress Gutenberg генерирует **inline `<style>` блок** в `<head>` с уникальными хэш-классами для каждого layout:
+
+```css
+.wp-container-core-group-is-layout-0fed8f92 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+```
+
+Этот `<style id="core-block-supports-inline-css">` живёт в самом HTML, не в файлах темы. Его **нельзя отредактировать** через CSS-файлы — только переопределить более специфичным селектором.
+
+**Как переопределить (тема vs Gutenberg):**
+
+```css
+/* Gutenberg auto-generates: .wp-container-... { grid-template-columns: repeat(3, 1fr) } (0,1,0) */
+/* Theme overrides with ID: */
+#primary .entry-content .is-layout-grid {
+    grid-template-columns: minmax(0, 1fr);  /* (0,1,2,0) — побеждает */
+}
+```
+
+**Класс `bento-grid-mobile` — сохраняет десктопную сетку на мобильном**
+
+Добавляется в Gutenberg в поле «Дополнительные CSS-классы» группы-сетки. На мобильном grid НЕ схлопывается в 1 колонку, а сохраняет десктопное количество колонок.
+
+**Механизм — `:not(.bento-grid-mobile)` на мобильном правиле:**
+
+В `@media (max-width: 767px)` все правила, которые схлопывают сетку в 1 колонку, используют `:not(.bento-grid-mobile)` — чтобы исключить группы с этим классом:
+
+```css
+@media (max-width: 767px) {
+    /* Все сетки → 1 колонка, КРОМЕ bento-grid-mobile */
+    #primary .entry-content .is-layout-grid:not(.bento-grid-mobile),
+    #primary .entry-content .wp-block-group.is-layout-grid:not(.bento-grid-mobile) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #primary .entry-content .landing-grid-scroll.is-layout-grid:not(.bento-grid-mobile) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* А классы mobile-stack-2 / gbm-grid-2-mob — выше специфичностью, переопределяют даже :not */
+    #primary .entry-content .landing-grid-scroll.is-layout-grid.mobile-stack-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+```
+
+**Результат:**
+| | Без класса | С `.bento-grid-mobile` |
+|---|---|---|
+| Десктоп | 3 колонки | 3 колонки |
+| Мобильный | 1 колонка (схлопнута) | **3 колонки** (десктопная) |
+
+**Важно:** Сам класс `.bento-grid-mobile` НЕ определяет `grid-template-columns` — он просто исключает элемент из мобильного схлопывания. Десктопные колонки задаются Gutenberg auto-generated `wp-container-*` классом.
+
+**CSS (плагин — `style.css` И `editor.css`):** Если класс живёт в кастомном плагине (bm-blocks), CSS-правило нужно добавить в ОБА файла:
+- `style.css` — для фронтенда
+- `editor.css` — для превью в редакторе Gutenberg
+
+Плагин подключает оба через `block.json`: `"style": "file:./style.css"`, `"editorStyle": "file:./editor.css"`.
+
+Класс переопределяет Gutenberg auto-generated `grid-template-columns` (специфичность 0,1,2,0 > 0,0,1,0).
+
+**Проверить текущие auto-generated стили:**
+```javascript
+document.getElementById('core-block-supports-inline-css').textContent
+```
+
+### Editor-only CSS (админка, не фронтенд)
+
+WordPress editor загружает отдельный набор стилей. **Правила, которые выглядят как баг на фронте, могут быть только в редакторе.**
+
+#### Ключевые отличия редактора
+
+1. **Editor CSS загружается в дополнительном порядке:**
+   ```
+   1. wp-includes/css/dist/edit-post/classic.min.css   ← core (паттерн classic)
+   2. ...другие core стили...
+   3. gutenberg-styles.css                                ← тема
+   4. gutenberg-editor.css                                ← тема, editor-only (загружается последним!)
+   ```
+
+2. **`classic.min.css`** — это файл ядра WordPress, а не темы. Он находится в `wp-includes/css/dist/edit-post/classic.min.css` и грузится **только в редакторе** (не на фронтенд).
+
+3. **Проблемное правило classic.min.css:**
+   ```css
+   @media (min-width: 600px) {
+       [data-align=full] .wp-block-group > .wp-block {
+           padding-left: 0;
+           padding-right: 0;
+       }
+   }
+   ```
+   Оно обнуляет паддинги у **любых** `.wp-block` внутри full-width групп в редакторе. Кастомные блоки (BM Card) тоже попадают под него, теряя свои отступы.
+
+4. **Где исправлять:** Все editor-only overrides — в **`gutenberg-editor.css`** (тема) или **`editor.css`** плагина кастомного блока (например, `bm-blocks/blocks/gbm-card/editor.css`). Эти файлы загружаются последними в редакторе, чтобы побеждать core-стили.\n\n   **Если Theme/Plugin Editor не может сохранить** (нет прав на запись через веб-интерфейс):\n   - Отредактировать через SSH/FTP\n   - Использовать WordPress Customizer → Additional CSS (но стили ниже по специфичности)
+
+#### Как переопределить core editor стиль
+
+```css\n/* В gutenberg-editor.css (тема) или editor.css (плагин блока) — побеждает classic.min.css */\n@media (min-width: 600px) {\n    [data-align="full"] .wp-block-group > .wp-block.wp-block-gbm-template-card {\n        padding-left: var(--content-card-padding) !important;\n        padding-right: var(--content-card-padding) !important;\n    }\n}\n```\n\n**🚨 `inherit` НЕ РАБОТАЕТ — используй CSS-переменную:**\n```css\npadding-left: inherit !important;  /* ❌ даёт 0px — наследует 0 от родителя */\npadding-left: var(--content-card-padding) !important;  /* ✅ берёт из CSS-переменной */\n```\n\n**Почему `inherit` не годится:** core-стиль `[data-align=full] .wp-block-group > .wp-block { padding-left: 0 }` обнуляет padding у родительской группы. `inherit` наследует это обнулённое значение — ничего не исправляет.\n\n**Почему нужен специфичный селектор по классу блока (`.wp-block-gbm-template-card`):**\n- Core использует универсальный селектор `.wp-block`, который ловит ВСЕ блоки\n- Если написать такой же универсальный override (`[data-align=full] .wp-block-group > .wp-block`), он будет той же специфичности и победит только если грузится ПОСЛЕ classic.min.css\n- Добавление класса кастомного блока гарантирует победу независимо от порядка загрузки
+
+**Если gutenberg-editor.css не редактируется через Theme Editor (нет прав на запись):**
+- Использовать WordPress Customizer → Additional CSS — но его стили ниже по специфичности (инлайн `<style>` в `<head>`)
+- Или `!important` напрямую в Additional CSS
+- Или редактировать через SSH/FTP
+
+#### Фронтенд vs редактор — как проверить
+
+```javascript\n// В консоли редактора — проверить паддинги BM Card\nconst f = document.querySelector('iframe');\nif (!f) { console.error('iframe не найден'); }\nconst doc = f.contentDocument;\nconst card = doc.querySelector('.wp-block-gbm-template-card');\nif (!card) { console.error('BM Card не найден'); }\ngetComputedStyle(card).paddingLeft;  // '0px' = core перебил, '24px' (или значение --content-card-padding) = OK\n\n// После сохранения editor.css может потребоваться сброс кэша:\nconst link = Array.from(doc.querySelectorAll('link[rel=\"stylesheet\"]'))\n  .find(l => l.href.includes('editor.css'));\nif (link) link.href = link.href.split('?')[0] + '?cb=' + Date.now();\n```
+
+На фронтенде эта проблема **не возникает** — classic.min.css не загружается на готовой странице.
+
 ### Порядок загрузки CSS
 
 Наши кастомные стили должны загружаться **после всех базовых/внешних** для правильного каскада.

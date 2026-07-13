@@ -39,6 +39,18 @@ The script outputs three sections:
 
 The `daily-report.sh` script may be a stub with "No cost data available yet". Real cost data exists in the Hermes `state.db` sessions table. Query it directly when the script returns nothing. See `references/cost-query-patterns.md` for ready-to-use aggregation queries.
 
+### 1c. Last resort: Parse agent.log directly
+
+**When BOTH `state.db` AND `session_search()` fail** (e.g. database disk image is malformed, FTS5 broken), parse `/opt/data/logs/agent.log` directly. The log records every API call with provider, model, token counts (in/out/cache), and session ID. This is your ultimate fallback — the log never has a corrupt DB problem.
+
+See `references/agent-log-parsing.md` for ready-to-use grep/awk patterns: session categorization, token aggregation by model, cost estimation, and cron job name discovery.
+
+Key patterns from agent.log:
+- `API call` lines contain `model=`, `in=`, `out=`, `cache=`, `latency=`
+- Session IDs: cron jobs → `cron_<hex>_<datestamp>`, user sessions → `<datestamp>_<hex>`
+- `Running job '...' (ID: <hex>)` reveals human-readable cron job names
+- `Turn ended` lines give `api_calls=N`, `tool_turns=N`, `response_len=N` per turn
+
 Key observations from the schema:
 - **`estimated_cost_usd`** — only populated for paid-tier models (deepseek-v4-pro); deepseek-v4-flash shows **$0.0000**
 - **`started_at`** — REAL (Unix timestamp), use `date(started_at, 'unixepoch')` for SQLite date filtering
@@ -207,9 +219,13 @@ If 3+ directories are empty, suggest Scout start populating them. Check if Scout
 
 ## Report Template (exact)
 
+User specifies format per-session. Default template below. When the user provides a custom template with explicit divider positions (`═══`), headers, or section ordering — use THAT, not the default.
+
 ```
-📋 **ОТЧЁТ — ДД Месяц**  
+📋 **ОТЧЁТ — ДД Месяц**
 Курс: $1 = XX₽
+
+═══
 
 ⚡️ **РАБОТА ЗА ДЕНЬ**
 
@@ -221,6 +237,8 @@ N вызовов · XM токенов · Модели
 _что делали — 1 строка курсивом_
 N вызовов · XM токенов · Модели
 
+═══
+
 💊 **ЗДОРОВЬЕ**
 ✅ Vault · ✅ Порты
 ⚠️ RAM: свободно XMB (Y%)
@@ -229,22 +247,22 @@ N вызовов · XM токенов · Модели
 📊 **ИТОГО:** N вызовов · XM токенов · X₽ ($Y)
 V4 Pro: X% · V4 Flash: Y% · Кэш: Z%
 
+═══
+
 💡 **ПРОБЛЕМЫ** (если есть — коротко словами)
 • Проблема — что происходит и как исправили/планируем
 ```
-
-Notice: no `═══` dividers between interior sections — only use them sparingly (e.g. between major blocks) or omit them. The template above is the tested format.
 
 ### Formatting Rules
 
 | Rule | Detail |
 |------|--------|
 | Format | Telegram Markdown: `**жирный**`, `_курсив_`, `` `моноширинный` `` |
-| Dividers | `═══` (three equals signs) — use between major blocks only, not every section |
+| Dividers | `═══` (three equals signs) — separate top header, work section, health section, and problems section |
 | Statuses | ✅ норма, ⚠️ внимание, ❌ проблема |
 | Cost emoji | 🔴 >40%, 🟡 10-40%, 🔵 1-10%, ⚪ <1% |
 | Per topic | Exactly ONE italic line per task — what was done |
-| "N вызовов" | Use `api_call_count` (LLM API requests), NOT `tool_call_count` (function calls) |
+| \"N вызовов\" | Use `api_call_count` (LLM API requests), NOT `tool_call_count` (function calls) |
 | Numbers | 141.1M, 3 600 (разряды через пробел) |
 | No problems | Omit the ПРОБЛЕМЫ section entirely |
 | Delivery | ONE message, self-contained, no extra commentary |
@@ -258,6 +276,7 @@ Notice: no `═══` dividers between interior sections — only use them spar
   3. `/opt/data/scripts/daily-report.sh` — alt workspace location
   Report which failed. Fall back to direct `state.db` queries (see references/cost-query-patterns.md) and skill `.usage.json` analysis (see Step 4).
 - **Script is a stub (hardcoded "No cost data available yet")**: This is expected — the daily-report.sh is a skeleton that only collects system health (`---HEALTH---` JSON). It does NOT produce real cost data. Always follow up with state.db queries + skill usage analysis + manual cost estimation.
+- **state.db corrupt AND session_search() fails** ("database disk image is malformed"): Fall back to agent.log parsing (see Step 1c + `references/agent-log-parsing.md`). This is the ultimate fallback — the log file is append-only and always readable. Use grep/awk to extract every API call, categorize by session prefix (cron_ vs user), and reconstruct the full picture of yesterday's activity.
 - **No cost data from any source**: Say "Нет данных о затратах" in the work section. Still deliver health metrics and activity summary.
 - **No sessions from yesterday**: Note "сессии не зафиксированы, статистика не накоплена".
 - **Script exits with error**: Still extract whatever health JSON was produced; report errors in ПРОБЛЕМЫ.

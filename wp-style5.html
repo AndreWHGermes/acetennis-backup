@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html class="wp-toolbar"
+	lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<title>Edit Themes &lsaquo; Бизнес-Машина CMS &#8212; WordPress</title>
+<script>
+addLoadEvent = function(func){if(typeof jQuery!=='undefined')jQuery(function(){func();});else if(typeof wpOnload!=='function'){wpOnload=func;}else{var oldonload=wpOnload;wpOnload=function(){oldonload();func();}}};
+var ajaxurl = '/wp-admin/admin-ajax.php',
+	pagenow = 'theme-editor',
+	typenow = '',
+	adminpage = 'theme-editor-php',
+	thousandsSeparator = ',',
+	decimalPoint = '.',
+	isRtl = 0;
+</script>
+<link rel='stylesheet' href='http://91.132.57.16:8095/wp-admin/load-styles.php?c=0&amp;dir=ltr&amp;load%5Bchunk_0%5D=dashicons,admin-bar,code-editor,common,forms,admin-menu,dashboard,list-tables,edit,revisions,media,themes,about,nav-menus,wp-poi&amp;load%5Bchunk_1%5D=nter,widgets,site-icon,l10n,wp-base-styles,buttons,wp-auth-check,wp-components,wp-commands&amp;ver=7.0.1' media='all' />
+<style>
+@media print { #wpadminbar { display:none; } }
+/*# sourceURL=css-inline-concat-dashicons%2Cadmin-bar%2Ccode-editor%2Ccommon%2Cforms%2Cadmin-menu%2Cdashboard%2Clist-tables%2Cedit%2Crevisions%2Cmedia%2Cthemes%2Cabout%2Cnav-menus%2Cwp-pointer%2Cwidgets%2Csite-icon%2Cl10n%2Cwp-base-styles%2Cbuttons%2Cwp-auth-check%2Cwp-components%2Cwp-commands */
+</style>
+<link rel='stylesheet' id='wp-codemirror-css' href='http://91.132.57.16:8095/wp-includes/js/codemirror/codemirror.min.css?ver=5.65.20' media='all' />
+<link rel='stylesheet' id='colors-css' href='http://91.132.57.16:8095/wp-admin/css/colors/modern/colors.min.css?ver=7.0.1' media='all' />
+<style id="wp-view-transitions-admin-inline-css">
+/*! This file is auto-generated */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}#adminmenu>.menu-top{view-transition-name:attr(id type(<custom-ident>),none)}}
+</style>
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+</style>
+
+<script>
+var userSettings = {"url":"/","uid":"1","time":"1783863017","secure":""};
+//# sourceURL=js-inline-concat-jquery-core%2Cjquery-migrate%2Cutils%2Cwp-codemirror%2Cunderscore
+</script>
+<script src='http://91.132.57.16:8095/wp-admin/load-scripts.php?c=0&amp;load%5Bchunk_0%5D=jquery-core,jquery-migrate,utils,wp-codemirror,underscore&amp;ver=7.0.1'></script>
+<script id="code-editor-js" src="http://91.132.57.16:8095/wp-admin/js/code-editor.min.js?ver=7.0.1"></script>
+<script id="code-editor-js-after">
+jQuery.extend( wp.codeEditor.defaultSettings, {"codemirror":{"indentUnit":4,"indentWithTabs":true,"inputStyle":"contenteditable","lineNumbers":true,"lineWrapping":true,"styleActiveLine":true,"continueComments":true,"extraKeys":{"Ctrl-Space":"autocomplete","Ctrl-/":"toggleComment","Cmd-/":"toggleComment","Alt-F":"findPersistent","Ctrl-F":"findPersistent","Cmd-F":"findPersistent"},"direction":"ltr","gutters":[],"mode":"text/css","lint":false,"autoCloseBrackets":true,"matchBrackets":true},"csslint":{"errors":true,"box-model":true,"display-property-grouping":true,"duplicate-properties":true,"known-properties":true,"outline-none":true},"jshint":{"esversion":11,"module":false,"espreeModuleUrl":"http://91.132.57.16:8095/wp-includes/js/codemirror/espree.min.js?ver=9.6.1","boss":true,"curly":true,"eqeqeq":true,"eqnull":true,"expr":true,"immed":true,"noarg":true,"nonbsp":true,"quotmark":"single","undef":true,"unused":true,"browser":true,"globals":{"_":false,"Backbone":false,"jQuery":false,"JSON":false,"wp":false,"export":false,"module":false,"require":false,"WorkerGlobalScope":false,"self":false,"OffscreenCanvas":false,"Promise":false}},"htmlhint":{"tagname-lowercase":true,"attr-lowercase":true,"attr-value-double-quotes":false,"doctype-first":false,"tag-pair":true,"spec-char-escape":true,"id-unique":true,"src-not-empty":true,"attr-no-duplication":true,"alt-require":true,"space-tab-mixed-disabled":"tab","attr-unsafe-chars":true}} );
+//# sourceURL=code-editor-js-after
+</script>
+<script>var _wpColorScheme = {"icons":{"base":"#f3f1f1","focus":"#fff","current":"#fff"}};</script>
+	<link id="wp-admin-canonical" rel="canonical" href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=style.css&#038;theme=gbm-template" />
+	<script>
+		if ( window.history.replaceState ) {
+			window.history.replaceState( null, null, document.getElementById( 'wp-admin-canonical' ).href + window.location.hash );
+		}
+	</script>
+	<meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body class="wp-admin wp-core-ui no-js theme-editor-php auto-fold admin-bar branch-7 version-7-0-1 admin-color-modern locale-en-us no-customize-support svg wp-theme-gbm-template">
+<script>
+	document.body.className = document.body.className.replace('no-js','js');
+</script>
+
+<script>
+		(function() {
+			var request, b = document.body, c = 'className', cs = 'customize-support', rcs = new RegExp('(^|\\s+)(no-)?'+cs+'(\\s+|$)');
+
+				request = true;
+	
+			b[c] = b[c].replace( rcs, ' ' );
+			// The customizer requires postMessage and CORS (if the site is cross domain).
+			b[c] += ( window.postMessage && request ? ' ' : ' no-' ) + cs;
+		}());
+	
+//# sourceURL=wp_customize_support_script
+</script>
+
+<div id="wpwrap">
+
+<div id="adminmenumain" role="navigation" aria-label="Main menu">
+<a href="#wpbody-content" class="screen-reader-shortcut">Skip to main content</a>
+<a href="#wp-toolbar" class="screen-reader-shortcut">Skip to toolbar</a>
+<div id="adminmenuback"></div>
+<div id="adminmenuwrap">
+<ul id="adminmenu">
+
+
+	<li class="wp-first-item wp-has-submenu wp-not-current-submenu menu-top menu-top-first menu-icon-dashboard menu-top-last" id="menu-dashboard">
+	<a href='index.php' class="wp-first-item wp-has-submenu wp-not-current-submenu menu-top menu-top-first menu-icon-dashboard menu-top-last" data-ariahaspopup><div class='wp-menu-image dashicons-before dashicons-dashboard' aria-hidden='true'><br /></div><div class='wp-menu-name'>Dashboard</div></a>
+	<ul class='wp-submenu wp-submenu-wrap'><li class='wp-submenu-head' aria-hidden='true'>Dashboard</li><li class="wp-first-item"><a href='index.php' class="wp-first-item">Home</a></li><li><a href='update-core.php'>Updates <span class="update-plugins count-2"><span class="update-count">2</span></span></a></li></ul></li>
+	<li class="wp-not-current-submenu wp-menu-separator" aria-hidden="true"><div class="separator"></div></li>
+	<li class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-post open-if-no-js menu-top-first" id="menu-posts">
+	<a href='edit.php' class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-post open-if-no-js menu-top-first" data-ariahaspopup><div class='wp-menu-image dashicons-before dashicons-admin-post' aria-hidden='true'><br /></div><div class='wp-menu-name'>Posts</div></a>
+	<ul class='wp-submenu wp-submenu-wrap'><li class='wp-submenu-head' aria-hidden='true'>Posts</li><li class="wp-first-item"><a href='edit.php' class="wp-first-item">All Posts</a></li><li><a href='post-new.php'>Add Post</a></li><li><a href='edit-tags.php?taxonomy=category'>Categories</a></li><li><a href='edit-tags.php?taxonomy=post_tag'>Tags</a></li></ul></li>
+	<li class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-media" id="menu-media">
+	<a href='upload.php' class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-media" data-ariahaspopup><div class='wp-menu-image dashicons-before dashicons-admin-media' aria-hidden='true'><br /></div><div class='wp-menu-name'>Media</div></a>
+	<ul class='wp-submenu wp-submenu-wrap'><li class='wp-submenu-head' aria-hidden='true'>Media</li><li class="wp-first-item"><a href='upload.php' class="wp-first-item">Library</a></li><li><a href='media-new.php'>Add Media File</a></li></ul></li>
+	<li class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-page" id="menu-pages">
+	<a href='edit.php?post_type=page' class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-page" data-ariahaspopup><div class='wp-menu-image dashicons-before dashicons-admin-page' aria-hidden='true'><br /></div><div class='wp-menu-name'>Pages</div></a>
+	<ul class='wp-submenu wp-submenu-wrap'><li class='wp-submenu-head' aria-hidden='true'>Pages</li><li class="wp-first-item"><a href='edit.php?post_type=page' class="wp-first-item">All Pages</a></li><li><a href='post-new.php?post_type=page'>Add Page</a></li></ul></li>
+	<li class="wp-not-current-submenu menu-top menu-icon-comments" id="menu-comments">
+	<a href='edit-comments.php' class="wp-not-current-submenu menu-top menu-icon-comments" ><div class='wp-menu-image dashicons-before dashicons-admin-comments' aria-hidden='true'><br /></div><div class='wp-menu-name'>Comments <span class="awaiting-mod count-0"><span class="pending-count" aria-hidden="true">0</span><span class="comments-in-moderation-text screen-reader-text">0 Comments in moderation</span></span></div></a></li>
+	<li class="wp-has-submenu wp-not-current-submenu menu-top toplevel_page_acetennis-internal-links" id="toplevel_page_acetennis-internal-links"><a href='admin.php?page=acetennis-internal-links' class="wp-has-submenu wp-not-current-submenu menu-top toplevel_page_acetennis-internal-links" data-ariahaspopup><div class='wp-menu-image dashicons-before dashicons-admin-links' aria-hidden='true'><br /></div><div class='wp-menu-name'>Internal Links</div></a>
+	<ul class='wp-submenu wp-submenu-wrap'><li class='wp-submenu-head' aria-hidden='true'>Internal Links</li><li class="wp-first-item"><a href='admin.php?page=acetennis-internal-links' class="wp-first-item">Links</a></li><li><a href='admin.php?page=acetennis-internal-links-add-new'>Add New</a></li><li><a href='admin.php?page=acetennis-internal-links-settings'>Settings</a></li></ul></li>
+	<li class="wp-not-current-submenu menu-top toplevel_page_gblocks-block-modes menu-top-last" id="toplevel_page_gblocks-block-modes">
+	<a href='admin.php?page=gblocks-block-modes' class="wp-not-current-submenu menu-top toplevel_page_gblocks-block-modes menu-top-last" ><div class='wp-menu-image dashicons-before dashicons-screenoptions' aria-hidden='true'><br /></div><div class='wp-menu-name'>Режимы блоков</div></a></li>
+	<li class="wp-not-current-submenu wp-menu-separator" aria-hidden="true"><div class="separator"></div></li>
+	<li class="wp-has-submenu wp-has-current-submenu wp-menu-open menu-top menu-icon-appearance menu-top-first" id="menu-appearance">
+	<a href='themes.php' class="wp-has-submenu wp-has-current-submenu wp-menu-open menu-top menu-icon-appearance menu-top-first" ><div class='wp-menu-image dashicons-before dashicons-admin-appearance' aria-hidden='true'><br /></div><div class='wp-menu-name'>Appearance</div></a>
+	<ul class='wp-submenu wp-submenu-wrap'><li class='wp-submenu-head' aria-hidden='true'>Appearance</li><li class="wp-first-item"><a href='themes.php' class="wp-first-item">Themes <span class="update-plugins count-2"><span class="theme-count">2</span></span></a></li><li><a href='site-editor.php?p=/pattern'>Patterns</a></li><li class="hide-if-no-customize"><a href='customize.php?return=%2Fwp-admin%2Ftheme-editor.php%3Ffile%3Dstyle.css%26theme%3Dgbm-template' class="hide-if-no-customize">Customize</a></li><li><a href='widgets.php'>Widgets</a></li><li><a href='font-library.php'>Fonts</a></li><li><a href='nav-menus.php'>Menus</a></li><li class="hide-if-no-customize"><a href='customize.php?return=%2Fwp-admin%2Ftheme-editor.php%3Ffile%3Dstyle.css%26theme%3Dgbm-template&#038;autofocus%5Bcontrol%5D=header_image' class="hide-if-no-customize">Header</a></li><li class="hide-if-no-customize"><a href='customize.php?return=%2Fwp-admin%2Ftheme-editor.php%3Ffile%3Dstyle.css%26theme%3Dgbm-template&#038;autofocus%5Bcontrol%5D=background_image' class="hide-if-no-customize">Background</a></li><li><a href='themes.php?page=custom-header'>Header</a></li><li><a href='themes.php?page=custom-background'>Background</a></li><li class="current"><a href='theme-editor.php' class="current" aria-current="page">Theme File Editor</a></li></ul></li>
+	<li class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-plugins" id="menu-plugins">
+	<a href='plugins.php' class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-plugins" data-ariahaspopup><div class='wp-menu-image dashicons-before dashicons-admin-plugins' aria-hidden='true'><br /></div><div class='wp-menu-name'>Plugins <span class="update-plugins count-0"><span class="plugin-count">0</span></span></div></a>
+	<ul class='wp-submenu wp-submenu-wrap'><li class='wp-submenu-head' aria-hidden='true'>Plugins <span class="update-plugins count-0"><span class="plugin-count">0</span></span></li><li class="wp-first-item"><a href='plugins.php' class="wp-first-item">Installed Plugins</a></li><li><a href='plugin-install.php'>Add Plugin</a></li><li><a href='plugin-editor.php'>Plugin File Editor</a></li></ul></li>
+	<li class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-users" id="menu-users">
+	<a href='users.php' class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-users" data-ariahaspopup><div class='wp-menu-image dashicons-before dashicons-admin-users' aria-hidden='true'><br /></div><div class='wp-menu-name'>Users</div></a>
+	<ul class='wp-submenu wp-submenu-wrap'><li class='wp-submenu-head' aria-hidden='true'>Users</li><li class="wp-first-item"><a href='users.php' class="wp-first-item">All Users</a></li><li><a href='user-new.php'>Add User</a></li><li><a href='profile.php'>Profile</a></li></ul></li>
+	<li class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-tools" id="menu-tools">
+	<a href='tools.php' class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-tools" data-ariahaspopup><div class='wp-menu-image dashicons-before dashicons-admin-tools' aria-hidden='true'><br /></div><div class='wp-menu-name'>Tools</div></a>
+	<ul class='wp-submenu wp-submenu-wrap'><li class='wp-submenu-head' aria-hidden='true'>Tools</li><li class="wp-first-item"><a href='tools.php' class="wp-first-item">Available Tools</a></li><li><a href='import.php'>Import</a></li><li><a href='export.php'>Export</a></li><li><a href='site-health.php'>Site Health <span class="menu-counter site-health-counter count-0"><span class="count">0</span></span></a></li><li><a href='export-personal-data.php'>Export Personal Data</a></li><li><a href='erase-personal-data.php'>Erase Personal Data</a></li></ul></li>
+	<li class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-settings menu-top-last" id="menu-settings">
+	<a href='options-general.php' class="wp-has-submenu wp-not-current-submenu menu-top menu-icon-settings menu-top-last" data-ariahaspopup><div class='wp-menu-image dashicons-before dashicons-admin-settings' aria-hidden='true'><br /></div><div class='wp-menu-name'>Settings</div></a>
+	<ul class='wp-submenu wp-submenu-wrap'><li class='wp-submenu-head' aria-hidden='true'>Settings</li><li class="wp-first-item"><a href='options-general.php' class="wp-first-item">General</a></li><li><a href='options-connectors.php'>Connectors</a></li><li><a href='options-writing.php'>Writing</a></li><li><a href='options-reading.php'>Reading</a></li><li><a href='options-discussion.php'>Discussion</a></li><li><a href='options-media.php'>Media</a></li><li><a href='options-permalink.php'>Permalinks</a></li><li><a href='options-privacy.php'>Privacy</a></li><li><a href='options-general.php?page=webp-upload-converter'>WebP Converter Codex</a></li></ul></li><li id="collapse-menu" class="hide-if-no-js"><button type="button" id="collapse-button" aria-label="Collapse Main Menu" aria-expanded="true"><span class="collapse-button-icon" aria-hidden="true"></span><span class="collapse-button-label">Collapse Menu</span></button></li></ul>
+</div>
+</div>
+<div id="wpcontent">
+
+		<div id="wpadminbar" class="nojq nojs">
+						<div class="quicklinks" id="wp-toolbar" role="navigation" aria-label="Toolbar">
+				<ul role='menu' id='wp-admin-bar-root-default' class="ab-top-menu"><li role='group' id='wp-admin-bar-menu-toggle'><a class='ab-item' role="menuitem" href='#'><span class="ab-icon" aria-hidden="true"></span><span class="screen-reader-text">Menu</span></a></li><li role='group' id='wp-admin-bar-wp-logo' class="menupop"><a class='ab-item' role="menuitem" aria-expanded="false" href='http://91.132.57.16:8095/wp-admin/about.php'><span class="ab-icon" aria-hidden="true"></span><span class="screen-reader-text">About WordPress</span></a><div class="ab-sub-wrapper"><ul role='menu' aria-label='About WordPress' id='wp-admin-bar-wp-logo-default' class="ab-submenu"><li role='group' id='wp-admin-bar-about'><a class='ab-item' role="menuitem" href='http://91.132.57.16:8095/wp-admin/about.php'>About WordPress</a></li><li role='group' id='wp-admin-bar-contribute'><a class='ab-item' role="menuitem" href='http://91.132.57.16:8095/wp-admin/contribute.php'>Get Involved</a></li></ul><ul role='menu' aria-label='About WordPress' id='wp-admin-bar-wp-logo-external' class="ab-sub-secondary ab-submenu"><li role='group' id='wp-admin-bar-wporg'><a class='ab-item' role="menuitem" href='https://wordpress.org/'>WordPress.org</a></li><li role='group' id='wp-admin-bar-documentation'><a class='ab-item' role="menuitem" href='https://wordpress.org/documentation/'>Documentation</a></li><li role='group' id='wp-admin-bar-learn'><a class='ab-item' role="menuitem" href='https://learn.wordpress.org/'>Learn WordPress</a></li><li role='group' id='wp-admin-bar-support-forums'><a class='ab-item' role="menuitem" href='https://wordpress.org/support/forums/'>Support</a></li><li role='group' id='wp-admin-bar-feedback'><a class='ab-item' role="menuitem" href='https://wordpress.org/support/forum/requests-and-feedback'>Feedback</a></li></ul></div></li><li role='group' id='wp-admin-bar-site-name' class="menupop"><a class='ab-item' role="menuitem" aria-expanded="false" href='http://91.132.57.16:8095/'>Бизнес-Машина CMS</a><div class="ab-sub-wrapper"><ul role='menu' aria-label='Бизнес-Машина CMS' id='wp-admin-bar-site-name-default' class="ab-submenu"><li role='group' id='wp-admin-bar-view-site'><a class='ab-item' role="menuitem" href='http://91.132.57.16:8095/'>Visit Site</a></li></ul></div></li><li role='group' id='wp-admin-bar-updates'><a class='ab-item' role="menuitem" href='http://91.132.57.16:8095/wp-admin/update-core.php'><span class="ab-icon" aria-hidden="true"></span><span class="ab-label" aria-hidden="true">2</span><span class="screen-reader-text updates-available-text">2 updates available</span></a></li><li role='group' id='wp-admin-bar-command-palette' class="hide-if-no-js"><a class='ab-item' role="menuitem" href='#' onclick='wp.data.dispatch( &quot;core/commands&quot; ).open(); return false;'><span class="ab-icon" aria-hidden="true"></span><span class="ab-label"><kbd>Ctrl+K</kbd><span class="screen-reader-text"> Open command palette</span></span></a><script>
+( 	( applePattern, appleOSLabel ) => {
+		if ( ! ( new RegExp( applePattern, 'i' ) ).test( navigator.userAgent ) ) {
+			return;
+		}
+		const kbd = document.querySelector( '#wp-admin-bar-command-palette .ab-label kbd' );
+		if ( kbd ) {
+			kbd.textContent = appleOSLabel;
+		}
+	} )( "Macintosh|Mac OS X|Mac_PowerPC", "\u2318K" );
+//# sourceURL=wp_admin_bar_command_palette_menu
+</script>
+</li><li role='group' id='wp-admin-bar-comments'><a class='ab-item' role="menuitem" href='http://91.132.57.16:8095/wp-admin/edit-comments.php'><span class="ab-icon" aria-hidden="true"></span><span class="ab-label awaiting-mod pending-count count-0" aria-hidden="true">0</span><span class="screen-reader-text comments-in-moderation-text">0 Comments in moderation</span></a></li><li role='group' id='wp-admin-bar-new-content' class="menupop"><a class='ab-item' role="menuitem" aria-expanded="false" href='http://91.132.57.16:8095/wp-admin/post-new.php'><span class="ab-icon" aria-hidden="true"></span><span class="ab-label">New</span></a><div class="ab-sub-wrapper"><ul role='menu' aria-label='New' id='wp-admin-bar-new-content-default' class="ab-submenu"><li role='group' id='wp-admin-bar-new-post'><a class='ab-item' role="menuitem" href='http://91.132.57.16:8095/wp-admin/post-new.php'>Post</a></li><li role='group' id='wp-admin-bar-new-media'><a class='ab-item' role="menuitem" href='http://91.132.57.16:8095/wp-admin/media-new.php'>Media</a></li><li role='group' id='wp-admin-bar-new-page'><a class='ab-item' role="menuitem" href='http://91.132.57.16:8095/wp-admin/post-new.php?post_type=page'>Page</a></li><li role='group' id='wp-admin-bar-new-user'><a class='ab-item' role="menuitem" href='http://91.132.57.16:8095/wp-admin/user-new.php'>User</a></li></ul></div></li></ul><ul role='menu' id='wp-admin-bar-top-secondary' class="ab-top-secondary ab-top-menu"><li role='group' id='wp-admin-bar-my-account' class="menupop with-avatar"><a class='ab-item' role="menuitem" aria-expanded="false" href='http://91.132.57.16:8095/wp-admin/profile.php'>Howdy, <span class="display-name">admin</span><img alt='' src='https://secure.gravatar.com/avatar/258d8dc916db8cea2cafb6c3cd0cb0246efe061421dbd83ec3a350428cabda4f?s=26&#038;d=mm&#038;r=g' srcset='https://secure.gravatar.com/avatar/258d8dc916db8cea2cafb6c3cd0cb0246efe061421dbd83ec3a350428cabda4f?s=52&#038;d=mm&#038;r=g 2x' class='avatar avatar-26 photo' height='26' width='26' loading='lazy' decoding='async'/></a><div class="ab-sub-wrapper"><ul role='menu' aria-label='Howdy, admin' id='wp-admin-bar-user-actions' class="ab-submenu"><li role='group' id='wp-admin-bar-user-info'><a class='ab-item' role="menuitem" href='http://91.132.57.16:8095/wp-admin/profile.php'><img alt='' src='https://secure.gravatar.com/avatar/258d8dc916db8cea2cafb6c3cd0cb0246efe061421dbd83ec3a350428cabda4f?s=64&#038;d=mm&#038;r=g' srcset='https://secure.gravatar.com/avatar/258d8dc916db8cea2cafb6c3cd0cb0246efe061421dbd83ec3a350428cabda4f?s=128&#038;d=mm&#038;r=g 2x' class='avatar avatar-64 photo' height='64' width='64' loading='lazy' decoding='async'/><span class='display-name'>admin</span><span class='display-name edit-profile'>Edit Profile</span></a></li><li role='group' id='wp-admin-bar-logout'><a class='ab-item' role="menuitem" href='http://91.132.57.16:8095/wp-login.php?action=logout&#038;_wpnonce=f6e39b26a4'>Log Out</a></li></ul></div></li></ul>			</div>
+		</div>
+
+		
+<div id="wpbody" role="main">
+
+<div id="wpbody-content">
+		<div id="screen-meta" class="metabox-prefs">
+
+			<div id="contextual-help-wrap" class="hidden" tabindex="-1" aria-label="Contextual Help Tab">
+				<div id="contextual-help-back"></div>
+				<div id="contextual-help-columns">
+					<div class="contextual-help-tabs">
+						<ul>
+						
+							<li id="tab-link-overview" class="active">
+								<a href="#tab-panel-overview" aria-controls="tab-panel-overview">
+									Overview								</a>
+							</li>
+													</ul>
+					</div>
+
+										<div class="contextual-help-sidebar">
+						<p><strong>For more information:</strong></p><p><a href="https://developer.wordpress.org/themes/">Documentation on Theme Development</a></p><p><a href="https://wordpress.org/documentation/article/appearance-theme-file-editor-screen/">Documentation on Editing Themes</a></p><p><a href="https://developer.wordpress.org/advanced-administration/wordpress/edit-files/">Documentation on Editing Files</a></p><p><a href="https://developer.wordpress.org/themes/basics/template-tags/">Documentation on Template Tags</a></p><p><a href="https://wordpress.org/support/forums/">Support forums</a></p>					</div>
+					
+					<div class="contextual-help-tabs-wrap">
+						
+							<div id="tab-panel-overview" class="help-tab-content active">
+								<p>You can use the theme file editor to edit the individual CSS and PHP files which make up your theme.</p><p>Begin by choosing a theme to edit from the dropdown menu and clicking the Select button. A list then appears of the theme&#8217;s template files. Clicking once on any file name causes the file to appear in the large Editor box.</p><p>For PHP files, you can use the documentation dropdown to select from functions recognized in that file. Look Up takes you to a web page with reference material about that particular function.</p><p id="editor-keyboard-trap-help-1">When using a keyboard to navigate:</p><ul><li id="editor-keyboard-trap-help-2">In the editing area, the Tab key enters a tab character.</li><li id="editor-keyboard-trap-help-3">To move away from this area, press the Esc key followed by the Tab key.</li><li id="editor-keyboard-trap-help-4">Screen reader users: when in forms mode, you may need to press the Esc key twice.</li></ul><p>After typing in your edits, click Update File.</p><p><strong>Advice:</strong> Think very carefully about your site crashing if you are live-editing the theme currently in use.</p><p>Upgrading to a newer version of the same theme will override changes made here. To avoid this, consider creating a <a href="https://developer.wordpress.org/themes/advanced-topics/child-themes/">child theme</a> instead.</p>							</div>
+												</div>
+				</div>
+			</div>
+				</div>
+				<div id="screen-meta-links">
+					<div id="contextual-help-link-wrap" class="hide-if-no-js screen-meta-toggle">
+			<button type="button" id="contextual-help-link" class="button button-compact show-settings" aria-controls="contextual-help-wrap" aria-expanded="false">Help</button>
+			</div>
+				</div>
+		<div class="wrap">
+<h1>Edit Themes</h1>
+
+<div id="message" class="notice notice-info"><p><p><strong>Did you know?</strong></p><p>There is no need to change your CSS here &mdash; you can edit and live preview CSS changes in the <a href="http://91.132.57.16:8095/wp-admin/customize.php?autofocus%5Bsection%5D=custom_css">built-in CSS editor</a>.</p></p></div>
+<div class="fileedit-sub">
+<div class="alignleft">
+<h2>
+	Editing <strong>gbm-template</strong> (active)</h2>
+ <span><strong>File: style.css</strong></span></div>
+<div class="alignright">
+	<form action="theme-editor.php" method="get">
+		<label for="theme" id="theme-plugin-editor-selector">Select theme to edit: </label>
+		<select name="theme" id="theme">
+		
+	<option value="bm-theme">BM Theme</option>
+	<option value="gblocks">gblocks</option>
+	<option value="gbm-template" selected="selected">gbm-template</option>
+	<option value="twentytwentyfive">Twenty Twenty-Five</option>
+	<option value="twentytwentyfour">Twenty Twenty-Four</option>
+	<option value="twentytwentythree">Twenty Twenty-Three</option>		</select>
+		<input type="submit" name="Submit" id="Submit" class="button" value="Select"  />	</form>
+</div>
+<br class="clear" />
+</div>
+
+
+<div id="templateside">
+	<h2 id="theme-files-label">Theme Files</h2>
+	<ul role="tree" aria-labelledby="theme-files-label">
+				<li role="treeitem" tabindex="-1" aria-expanded="true" aria-level="1" aria-posinset="1" aria-setsize="1">
+			<ul role="group">
+						<li role="none" class="current-file">
+			<a role="treeitem" tabindex="0"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=style.css&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="1"
+				aria-posinset="33">
+				<span class="notice notice-info">Stylesheet<br /><span class="nonessential">(style.css)</span></span>			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=functions.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="2"
+				aria-posinset="33">
+				Theme Functions<br /><span class="nonessential">(functions.php)</span>			</a>
+		</li>
+					<li role="treeitem" aria-expanded="true" tabindex="-1"
+				aria-level="2"
+				aria-setsize="33"
+				aria-posinset="3">
+				<span class="folder-label">css <span class="screen-reader-text">
+					folder				</span><span aria-hidden="true" class="icon"></span></span>
+				<ul role="group" class="tree-folder">			<li role="treeitem" aria-expanded="true" tabindex="-1"
+				aria-level="3"
+				aria-setsize="30"
+				aria-posinset="1">
+				<span class="folder-label">blocks <span class="screen-reader-text">
+					folder				</span><span aria-hidden="true" class="icon"></span></span>
+				<ul role="group" class="tree-folder">		<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fblocks%2Fdetails.css&#038;theme=gbm-template"
+				aria-level="4"
+				aria-setsize="1"
+				aria-posinset="9">
+				details.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fblocks%2Ffaq.css&#038;theme=gbm-template"
+				aria-level="4"
+				aria-setsize="2"
+				aria-posinset="9">
+				faq.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fblocks%2Fhero.css&#038;theme=gbm-template"
+				aria-level="4"
+				aria-setsize="3"
+				aria-posinset="9">
+				hero.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fblocks%2Fmedia-text.css&#038;theme=gbm-template"
+				aria-level="4"
+				aria-setsize="4"
+				aria-posinset="9">
+				media-text.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fblocks%2Freviews.css&#038;theme=gbm-template"
+				aria-level="4"
+				aria-setsize="5"
+				aria-posinset="9">
+				reviews.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fblocks%2Fservices.css&#038;theme=gbm-template"
+				aria-level="4"
+				aria-setsize="6"
+				aria-posinset="9">
+				services.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fblocks%2Fsteps-list.css&#038;theme=gbm-template"
+				aria-level="4"
+				aria-setsize="7"
+				aria-posinset="9">
+				steps-list.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fblocks%2Ftables.css&#038;theme=gbm-template"
+				aria-level="4"
+				aria-setsize="8"
+				aria-posinset="9">
+				tables.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fblocks%2Ftrust.css&#038;theme=gbm-template"
+				aria-level="4"
+				aria-setsize="9"
+				aria-posinset="9">
+				trust.css			</a>
+		</li>
+		</ul>
+			</li>
+					<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fblog-layout.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="2"
+				aria-posinset="30">
+				blog-layout.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fcallback-widget.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="3"
+				aria-posinset="30">
+				callback-widget.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fcf7-styles.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="4"
+				aria-posinset="30">
+				cf7-styles.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fcomments.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="5"
+				aria-posinset="30">
+				comments.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fcontent-components.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="6"
+				aria-posinset="30">
+				content-components.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fcontent.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="7"
+				aria-posinset="30">
+				content.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fcustomizer-controls.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="8"
+				aria-posinset="30">
+				customizer-controls.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fdesign-tokens.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="9"
+				aria-posinset="30">
+				design-tokens.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Ffooter.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="10"
+				aria-posinset="30">
+				footer.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fform-controls.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="11"
+				aria-posinset="30">
+				form-controls.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fforms.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="12"
+				aria-posinset="30">
+				forms.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fgallery-lightbox-overrides.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="13"
+				aria-posinset="30">
+				gallery-lightbox-overrides.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fgallery-lightbox.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="14"
+				aria-posinset="30">
+				gallery-lightbox.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fgutenberg-editor.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="15"
+				aria-posinset="30">
+				gutenberg-editor.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fgutenberg-styles.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="16"
+				aria-posinset="30">
+				gutenberg-styles.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fhero.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="17"
+				aria-posinset="30">
+				hero.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Flayout.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="18"
+				aria-posinset="30">
+				layout.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fmedia.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="19"
+				aria-posinset="30">
+				media.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fnavigation.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="20"
+				aria-posinset="30">
+				navigation.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Foff-canvas-menu.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="21"
+				aria-posinset="30">
+				off-canvas-menu.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fpage-layout.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="22"
+				aria-posinset="30">
+				page-layout.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fplugins.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="23"
+				aria-posinset="30">
+				plugins.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Freset.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="24"
+				aria-posinset="30">
+				reset.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Ftables.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="25"
+				aria-posinset="30">
+				tables.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Ftokens.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="26"
+				aria-posinset="30">
+				tokens.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Ftypography.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="27"
+				aria-posinset="30">
+				typography.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Futilities.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="28"
+				aria-posinset="30">
+				utilities.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fwidgets.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="29"
+				aria-posinset="30">
+				widgets.css			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=css%2Fwiki-layout.css&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="30"
+				aria-posinset="30">
+				wiki-layout.css			</a>
+		</li>
+		</ul>
+			</li>
+					<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=style-rtl.css&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="4"
+				aria-posinset="33">
+				style-rtl.css			</a>
+		</li>
+					<li role="treeitem" aria-expanded="true" tabindex="-1"
+				aria-level="2"
+				aria-setsize="33"
+				aria-posinset="5">
+				<span class="folder-label">js <span class="screen-reader-text">
+					folder				</span><span aria-hidden="true" class="icon"></span></span>
+				<ul role="group" class="tree-folder">		<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=js%2Fcallback-widget.js&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="1"
+				aria-posinset="6">
+				callback-widget.js			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=js%2Fcustomizer.js&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="2"
+				aria-posinset="6">
+				customizer.js			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=js%2Fgallery-lightbox.js&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="3"
+				aria-posinset="6">
+				gallery-lightbox.js			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=js%2Fgutenberg-scripts.js&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="4"
+				aria-posinset="6">
+				gutenberg-scripts.js			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=js%2Fnavigation.js&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="5"
+				aria-posinset="6">
+				navigation.js			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=js%2Foff-canvas-menu.js&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="6"
+				aria-posinset="6">
+				off-canvas-menu.js			</a>
+		</li>
+		</ul>
+			</li>
+					<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=composer.json&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="6"
+				aria-posinset="33">
+				composer.json			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=package.json&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="7"
+				aria-posinset="33">
+				package.json			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=PROJECT_MAP.md&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="8"
+				aria-posinset="33">
+				PROJECT_MAP.md			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=TEMPLATE_WORKFLOW.md&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="9"
+				aria-posinset="33">
+				TEMPLATE_WORKFLOW.md			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=template_map.md&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="10"
+				aria-posinset="33">
+				«Страница с сайдбаром»). Page Template<br /><span class="nonessential">(template_map.md)</span>			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=404.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="11"
+				aria-posinset="33">
+				404 Template<br /><span class="nonessential">(404.php)</span>			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=archive-wiki.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="12"
+				aria-posinset="33">
+				archive-wiki.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=archive.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="13"
+				aria-posinset="33">
+				Archives<br /><span class="nonessential">(archive.php)</span>			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=comments.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="14"
+				aria-posinset="33">
+				Comments<br /><span class="nonessential">(comments.php)</span>			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=footer.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="15"
+				aria-posinset="33">
+				Theme Footer<br /><span class="nonessential">(footer.php)</span>			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=header.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="16"
+				aria-posinset="33">
+				Theme Header<br /><span class="nonessential">(header.php)</span>			</a>
+		</li>
+					<li role="treeitem" aria-expanded="true" tabindex="-1"
+				aria-level="2"
+				aria-setsize="33"
+				aria-posinset="17">
+				<span class="folder-label">inc <span class="screen-reader-text">
+					folder				</span><span aria-hidden="true" class="icon"></span></span>
+				<ul role="group" class="tree-folder">		<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=inc%2Fcustom-header.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="1"
+				aria-posinset="8">
+				custom-header.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=inc%2Fcustomizer.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="2"
+				aria-posinset="8">
+				customizer.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=inc%2Fgutenberg.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="3"
+				aria-posinset="8">
+				gutenberg.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=inc%2Fjetpack.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="4"
+				aria-posinset="8">
+				jetpack.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=inc%2Fregister-blocks.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="5"
+				aria-posinset="8">
+				register-blocks.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=inc%2Fseo.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="6"
+				aria-posinset="8">
+				seo.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=inc%2Ftemplate-functions.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="7"
+				aria-posinset="8">
+				template-functions.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=inc%2Ftemplate-tags.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="8"
+				aria-posinset="8">
+				template-tags.php			</a>
+		</li>
+		</ul>
+			</li>
+					<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=index.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="18"
+				aria-posinset="33">
+				Main Index Template<br /><span class="nonessential">(index.php)</span>			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=page-landing.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="19"
+				aria-posinset="33">
+				Посадочная страница Page Template<br /><span class="nonessential">(page-landing.php)</span>			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=page-with-sidebar.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="20"
+				aria-posinset="33">
+				Страница с сайдбаром Page Template<br /><span class="nonessential">(page-with-sidebar.php)</span>			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=page.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="21"
+				aria-posinset="33">
+				Single Page<br /><span class="nonessential">(page.php)</span>			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=search.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="22"
+				aria-posinset="33">
+				Search Results<br /><span class="nonessential">(search.php)</span>			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=sidebar-blog.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="23"
+				aria-posinset="33">
+				sidebar-blog.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=sidebar-page.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="24"
+				aria-posinset="33">
+				sidebar-page.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=sidebar-wiki.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="25"
+				aria-posinset="33">
+				sidebar-wiki.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=sidebar.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="26"
+				aria-posinset="33">
+				Sidebar<br /><span class="nonessential">(sidebar.php)</span>			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=single-wiki.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="27"
+				aria-posinset="33">
+				single-wiki.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=single.php&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="28"
+				aria-posinset="33">
+				Single Post<br /><span class="nonessential">(single.php)</span>			</a>
+		</li>
+					<li role="treeitem" aria-expanded="true" tabindex="-1"
+				aria-level="2"
+				aria-setsize="33"
+				aria-posinset="29">
+				<span class="folder-label">template-parts <span class="screen-reader-text">
+					folder				</span><span aria-hidden="true" class="icon"></span></span>
+				<ul role="group" class="tree-folder">		<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=template-parts%2Fcontent-none.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="1"
+				aria-posinset="5">
+				content-none.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=template-parts%2Fcontent-page.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="2"
+				aria-posinset="5">
+				content-page.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=template-parts%2Fcontent-search.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="3"
+				aria-posinset="5">
+				content-search.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=template-parts%2Fcontent-wiki.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="4"
+				aria-posinset="5">
+				content-wiki.php			</a>
+		</li>
+				<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=template-parts%2Fcontent.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="5"
+				aria-posinset="5">
+				content.php			</a>
+		</li>
+		</ul>
+			</li>
+						<li role="treeitem" aria-expanded="true" tabindex="-1"
+				aria-level="2"
+				aria-setsize="33"
+				aria-posinset="30">
+				<span class="folder-label">widget <span class="screen-reader-text">
+					folder				</span><span aria-hidden="true" class="icon"></span></span>
+				<ul role="group" class="tree-folder">		<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=widget%2Fcallback-widget.php&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="1"
+				aria-posinset="1">
+				callback-widget.php			</a>
+		</li>
+		</ul>
+			</li>
+					<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=before_files.txt&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="31"
+				aria-posinset="33">
+				before_files.txt			</a>
+		</li>
+					<li role="treeitem" aria-expanded="true" tabindex="-1"
+				aria-level="2"
+				aria-setsize="33"
+				aria-posinset="32">
+				<span class="folder-label">languages <span class="screen-reader-text">
+					folder				</span><span aria-hidden="true" class="icon"></span></span>
+				<ul role="group" class="tree-folder">		<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=languages%2Freadme.txt&#038;theme=gbm-template"
+				aria-level="3"
+				aria-setsize="1"
+				aria-posinset="1">
+				readme.txt			</a>
+		</li>
+		</ul>
+			</li>
+					<li role="none" class="">
+			<a role="treeitem" tabindex="-1"
+				href="http://91.132.57.16:8095/wp-admin/theme-editor.php?file=readme.txt&#038;theme=gbm-template"
+				aria-level="2"
+				aria-setsize="33"
+				aria-posinset="33">
+				readme.txt			</a>
+		</li>
+					</ul>
+		</li>
+	</ul>
+</div>
+
+	<form name="template" id="template" action="theme-editor.php" method="post">
+		<input type="hidden" id="nonce" name="nonce" value="6021098e55" /><input type="hidden" name="_wp_http_referer" value="/wp-admin/theme-editor.php?file=style.css&#038;theme=gbm-template" />		<div>
+			<label for="newcontent" id="theme-plugin-editor-label">Selected file content:</label>
+			<textarea cols="70" rows="30" name="newcontent" id="newcontent" aria-describedby="editor-keyboard-trap-help-1 editor-keyboard-trap-help-2 editor-keyboard-trap-help-3 editor-keyboard-trap-help-4">/*!
+Theme Name: gbm-template
+Theme URI: https://gbm-template.com/
+Author: Underscores.me
+Author URI: http://underscores.me/
+Description: Gutenberg Business Machine — responsive WordPress theme for a tennis school with modern layouts, editorial sections and adaptive pages.
+Version: 1.0.1
+Tested up to: 5.4
+Requires PHP: 5.6
+License: GNU General Public License v2 or later
+License URI: LICENSE
+Text Domain: gbm-template
+Tags: custom-background, custom-logo, custom-menu, featured-images, threaded-comments, translation-ready
+
+This theme, like WordPress, is licensed under the GPL.
+Use it to make something cool, have fun, and share what you&#039;ve learned.
+
+gbm-template is based on Underscores https://underscores.me/, (C) 2012-2020 Automattic, Inc.
+Underscores is distributed under the terms of the GNU GPL v2 or later.
+
+Normalizing styles have been helped along thanks to the fine work of
+Nicolas Gallagher and Jonathan Neal https://necolas.github.io/normalize.css/
+*/
+
+/*--------------------------------------------------------------
+&gt;&gt;&gt; CSS MODULES:
+---------------------------------------------------------------
+  1. CSS Custom Properties (variables)
+  2. Typography
+  3. Tables
+  4. Forms
+  5. Comments
+  6. Widgets
+  7. Media (images, galleries, captions)
+  8. Navigation (header, menus, pagination)
+  9. Footer
+ 10. Hero (page headers, search/404)
+ 11. Content (posts, pages, entries)
+ 12. Layout (grid, sidebar, shell)
+ 13. Utilities (screen-reader, responsive, print)
+ 14. Plugins (Jetpack, CF7)
+---------------------------------------------------------------*/
+
+/*--------------------------------------------------------------
+# 1. CSS Custom Properties
+---------------------------------------------------------------*/
+
+:root {
+	/* Layout &amp; shell — no equivalent in tokens.css, keep these */
+	--line-thin: 1px;
+	--radius: 5px;
+	--radius-sm: 3px;
+	--header-font-family: &quot;Inter&quot;, sans-serif;
+	--content-text-font-family: &quot;Inter&quot;, sans-serif;
+	--h1-size: 2.5rem;
+	--h2-size: 2rem;
+	--h3-size: 1.5rem;
+	--h4-size: 1.25rem;
+	--flow-space-h: 1em;
+	--base-list-offset: 1.5em;
+	--link-underline-thickness: 1px;
+	--link-hover-underline-thickness: 2px;
+	--link-underline-offset: 2px;
+	--blockquote-padding: 1em 2em;
+	--site-header-min-height: 60px;
+	--site-header-pad: 0 var(--site-shell-pad);
+	--site-header-gap: 1em;
+	--site-header-z-index: 100;
+	--site-title-size: 1.25rem;
+	--site-description-margin: 2px 0 0;
+	--site-description-size: 0.8rem;
+	--custom-logo-max-height: 40px;
+	--nav-font-size: 0.9375rem;
+	--nav-link-padding: 0.5em 1em;
+	--dropdown-z-index: 99;
+	--dropdown-min-width: 200px;
+	--dropdown-padding: 0.3em 0;
+	--dropdown-item-padding: 0.4em 1.2em;
+	--menu-toggle-padding: 0.5em;
+	--off-canvas-z-index: 200;
+	--hero-padding: clamp(60px, 10vw, 140px) 0 clamp(40px, 6vw, 80px);
+	--hero-align: center;
+	--hero-title-margin: 0.5em;
+	--hero-desc-max-width: 600px;
+	--hero-desc-font-size: 1.0625rem;
+	--search-form-max-width: 500px;
+	--entry-title-size: clamp(1.3rem, 3vw, 1.75rem);
+	--entry-content-flow: 1em;
+	--entry-meta-gap: 0.25em 0.75em;
+	--entry-default-max: 720px;
+	--site-shell-max: 1180px;
+	--site-shell-pad: 20px;
+	--content-gap: 2em;
+	--content-main-pad-top: 2em;
+	--content-main-pad-bottom: 4em;
+	--sidebar-pad-top: 2em;
+	--sidebar-pad-bottom: 4em;
+	--content-area-pad-top: 2em;
+	--content-area-pad-bottom: 4em;
+	--archive-grid-gap: 2em;
+	--widget-margin: 4em;
+	--widget-item-gap: 0.3em;
+	--widget-title-size: 1.125rem;
+	--widget-title-margin: 0.5em;
+	--site-footer-bg: var(--bg-inverse);
+	--site-footer-color: var(--text-inverse);
+	--footer-grid-gap: 2em;
+	--footer-pad-top: 4em;
+	--footer-pad-bottom: 2em;
+	--footer-widgets-pad: 2em 20px;
+	--comments-padding: 2em 0;
+	--caption-margin: 0.3em 0 0;
+	--caption-font-size: 0.875rem;
+	--gallery-gap: 0.5em;
+	--img-radius: 0;
+	--content-list-indent: 1.5em;
+	--content-list-item-space: 0.3em;
+	--site-info-pad-top: 1em;
+	--site-info-pad-bottom: 1em;
+	--site-info-gap-row: 0.5em;
+	--site-info-gap-col: 1em;
+	--site-footer-list-gap: 0.3em;
+}
+
+/*--------------------------------------------------------------
+# 2. Typography
+---------------------------------------------------------------*/
+@import url(&quot;css/typography.css&quot;);
+
+/*--------------------------------------------------------------
+# 3. Tables
+---------------------------------------------------------------*/
+@import url(&quot;css/tables.css&quot;);
+
+/*--------------------------------------------------------------
+# 4. Forms
+---------------------------------------------------------------*/
+@import url(&quot;css/forms.css&quot;);
+
+/*--------------------------------------------------------------
+# 5. Comments
+---------------------------------------------------------------*/
+@import url(&quot;css/comments.css&quot;);
+
+/*--------------------------------------------------------------
+# 6. Widgets
+---------------------------------------------------------------*/
+@import url(&quot;css/widgets.css&quot;);
+
+/*--------------------------------------------------------------
+# 7. Media
+---------------------------------------------------------------*/
+@import url(&quot;css/media.css&quot;);
+
+/*--------------------------------------------------------------
+# 8. Navigation
+---------------------------------------------------------------*/
+@import url(&quot;css/navigation.css&quot;);
+
+/*--------------------------------------------------------------
+# 9. Footer
+---------------------------------------------------------------*/
+@import url(&quot;css/footer.css&quot;);
+
+/*--------------------------------------------------------------
+# 10. Hero
+---------------------------------------------------------------*/
+@import url(&quot;css/hero.css&quot;);
+
+/*--------------------------------------------------------------
+# 11. Content
+---------------------------------------------------------------*/
+@import url(&quot;css/content.css&quot;);
+
+/*--------------------------------------------------------------
+# 12. Layout
+---------------------------------------------------------------*/
+@import url(&quot;css/layout.css&quot;);
+
+/*--------------------------------------------------------------
+# 13. Utilities
+---------------------------------------------------------------*/
+@import url(&quot;css/utilities.css&quot;);
+
+/*--------------------------------------------------------------
+# 14. Plugins
+---------------------------------------------------------------*/
+@import url(&quot;css/plugins.css&quot;);
+
+/* Cover: 3 alignment modes */
+.landing-page .entry-content {
+	max-width: var(--site-shell-max);
+	margin: 0 auto;
+	padding: 0 var(--site-shell-pad);
+}
+
+.wp-block-cover.alignwide {
+	width: 100vw;
+	max-width: 100vw;
+	margin-left: calc(50% - 50vw);
+	margin-right: calc(50% - 50vw);
+}
+.wp-block-cover.alignwide .wp-block-cover__inner-container {
+	max-width: var(--site-shell-max);
+	margin: 0 auto;
+	padding: 0 var(--site-shell-pad);
+}
+.wp-block-cover.alignfull {
+	width: 100vw;
+	max-width: 100vw;
+	margin-left: calc(50% - 50vw);
+	margin-right: calc(50% - 50vw);
+}
+.wp-block-cover.alignfull .wp-block-cover__inner-container {
+	max-width: none;
+	padding: 0;
+}
+</textarea>
+			<input type="hidden" name="action" value="update" />
+			<input type="hidden" name="file" value="style.css" />
+			<input type="hidden" name="theme" value="gbm-template" />
+		</div>
+
+		
+		<div>
+			<div class="editor-notices">
+							</div>
+							<p class="submit">
+					<input type="submit" name="submit" id="submit" class="button button-primary" value="Update File"  />					<span class="spinner"></span>
+				</p>
+						</div>
+
+			<script type="text/html" id="tmpl-wp-file-editor-notice">
+		<div class="notice inline notice-{{ data.type || 'info' }} {{ data.alt ? 'notice-alt' : '' }} {{ data.dismissible ? 'is-dismissible' : '' }} {{ data.classes || '' }}">
+			<# if ( 'php_error' === data.code ) { #>
+				<p>
+					Your PHP code changes were not applied due to an error on line {{ data.line }} of file {{ data.file }}. Please fix and try saving again.				</p>
+				<pre>{{ data.message }}</pre>
+			<# } else if ( 'file_not_writable' === data.code ) { #>
+				<p>
+					You need to make this file writable before you can save your changes. See <a href="https://developer.wordpress.org/advanced-administration/server/file-permissions/">Changing File Permissions</a> for more information.				</p>
+			<# } else { #>
+				<p>{{ data.message || data.code }}</p>
+
+				<# if ( 'lint_errors' === data.code ) { #>
+					<p>
+						<# var elementId = 'el-' + String( Math.random() ); #>
+						<input id="{{ elementId }}"  type="checkbox">
+						<label for="{{ elementId }}">Update anyway, even though it might break your site?</label>
+					</p>
+				<# } #>
+			<# } #>
+			<# if ( data.dismissible ) { #>
+				<button type="button" class="notice-dismiss"><span class="screen-reader-text">
+					Dismiss				</span></button>
+			<# } #>
+		</div>
+	</script>
+		</form>
+	<br class="clear" />
+</div>
+
+<div class="clear"></div></div><!-- wpbody-content -->
+<div class="clear"></div></div><!-- wpbody -->
+<div class="clear"></div></div><!-- wpcontent -->
+
+<div id="wpfooter" role="contentinfo">
+		<p id="footer-left" class="alignleft">
+		<span id="footer-thankyou">Thank you for creating with <a href="https://wordpress.org/">WordPress</a>.</span>	</p>
+	<p id="footer-upgrade" class="alignright">
+		Version 7.0.1	</p>
+	<div class="clear"></div>
+</div>
+	<div id="wp-auth-check-wrap" class="hidden">
+	<div id="wp-auth-check-bg"></div>
+	<div id="wp-auth-check">
+	<button type="button" class="wp-auth-check-close button-link"><span class="screen-reader-text">
+		Close dialog	</span></button>
+			<div id="wp-auth-check-form" class="loading" data-src="http://91.132.57.16:8095/wp-login.php?interim-login=1&#038;wp_lang=en_US"></div>
+			<div class="wp-auth-fallback">
+		<p><b class="wp-auth-fallback-expired" tabindex="0">Session expired</b></p>
+		<p><a href="http://91.132.57.16:8095/wp-login.php" target="_blank">Please log in again.</a>
+		The login page will open in a new tab. After logging in you can close it and return to this page.</p>
+	</div>
+	</div>
+	</div>
+	<script src='http://91.132.57.16:8095/wp-admin/load-scripts.php?c=0&amp;load%5Bchunk_0%5D=hoverIntent,wp-dom-ready,wp-hooks&amp;ver=7.0.1'></script>
+<script id="wp-i18n-js" src="http://91.132.57.16:8095/wp-includes/js/dist/i18n.min.js?ver=781d11515ad3d91786ec"></script>
+<script id="wp-i18n-js-after">
+wp.i18n.setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } );
+//# sourceURL=wp-i18n-js-after
+</script>
+<script id="wp-a11y-js" src="http://91.132.57.16:8095/wp-includes/js/dist/a11y.min.js?ver=af934e5259bc51b8718e"></script>
+<script id="common-js-extra">
+var bulkActionObserverIds = {"bulk_action":"action","changeit":"new_role"};
+//# sourceURL=common-js-extra
+</script>
+<script id="common-js" src="http://91.132.57.16:8095/wp-admin/js/common.min.js?ver=7.0.1"></script>
+<script id="hoverintent-js-js" src="http://91.132.57.16:8095/wp-includes/js/hoverintent-js.min.js?ver=2.2.1"></script>
+<script id="admin-bar-js" src="http://91.132.57.16:8095/wp-includes/js/admin-bar.min.js?ver=7.0.1"></script>
+<script id="wp-util-js-extra">
+var _wpUtilSettings = {"ajax":{"url":"/wp-admin/admin-ajax.php"}};
+//# sourceURL=wp-util-js-extra
+</script>
+<script id="wp-util-js" src="http://91.132.57.16:8095/wp-includes/js/wp-util.min.js?ver=7.0.1"></script>
+<script id="wp-sanitize-js" src="http://91.132.57.16:8095/wp-includes/js/wp-sanitize.min.js?ver=7.0.1"></script>
+<script id="jquery-ui-core-js" src="http://91.132.57.16:8095/wp-includes/js/jquery/ui/core.min.js?ver=1.13.3"></script>
+<script id="wp-theme-plugin-editor-js" src="http://91.132.57.16:8095/wp-admin/js/theme-plugin-editor.min.js?ver=7.0.1"></script>
+<script id="wp-theme-plugin-editor-js-after">
+jQuery( function( $ ) { wp.themePluginEditor.init( $( "#template" ), {"codeEditor":{"codemirror":{"indentUnit":4,"indentWithTabs":true,"inputStyle":"contenteditable","lineNumbers":true,"lineWrapping":true,"styleActiveLine":true,"continueComments":true,"extraKeys":{"Ctrl-Space":"autocomplete","Ctrl-/":"toggleComment","Cmd-/":"toggleComment","Alt-F":"findPersistent","Ctrl-F":"findPersistent","Cmd-F":"findPersistent"},"direction":"ltr","gutters":[],"mode":"text/css","lint":false,"autoCloseBrackets":true,"matchBrackets":true},"csslint":{"errors":true,"box-model":true,"display-property-grouping":true,"duplicate-properties":true,"known-properties":true,"outline-none":true},"jshint":{"esversion":11,"module":false,"espreeModuleUrl":"http://91.132.57.16:8095/wp-includes/js/codemirror/espree.min.js?ver=9.6.1","boss":true,"curly":true,"eqeqeq":true,"eqnull":true,"expr":true,"immed":true,"noarg":true,"nonbsp":true,"quotmark":"single","undef":true,"unused":true,"browser":true,"globals":{"_":false,"Backbone":false,"jQuery":false,"JSON":false,"wp":false,"export":false,"module":false,"require":false,"WorkerGlobalScope":false,"self":false,"OffscreenCanvas":false,"Promise":false}},"htmlhint":{"tagname-lowercase":true,"attr-lowercase":true,"attr-value-double-quotes":false,"doctype-first":false,"tag-pair":true,"spec-char-escape":true,"id-unique":true,"src-not-empty":true,"attr-no-duplication":true,"alt-require":true,"space-tab-mixed-disabled":"tab","attr-unsafe-chars":true}}} ); } )
+wp.themePluginEditor.themeOrPlugin = "theme";
+//# sourceURL=wp-theme-plugin-editor-js-after
+</script>
+<script id="svg-painter-js" src="http://91.132.57.16:8095/wp-admin/js/svg-painter.js?ver=7.0.1"></script>
+<script id="heartbeat-js-extra">
+var heartbeatSettings = {"nonce":"dc90f37160"};
+//# sourceURL=heartbeat-js-extra
+</script>
+<script id="heartbeat-js" src="http://91.132.57.16:8095/wp-includes/js/heartbeat.min.js?ver=7.0.1"></script>
+<script id="wp-auth-check-js" src="http://91.132.57.16:8095/wp-includes/js/wp-auth-check.min.js?ver=7.0.1"></script>
+<script id="react-js" src="http://91.132.57.16:8095/wp-includes/js/dist/vendor/react.min.js?ver=18.3.1.1"></script>
+<script id="react-dom-js" src="http://91.132.57.16:8095/wp-includes/js/dist/vendor/react-dom.min.js?ver=18.3.1.1"></script>
+<script id="react-jsx-runtime-js" src="http://91.132.57.16:8095/wp-includes/js/dist/vendor/react-jsx-runtime.min.js?ver=18.3.1"></script>
+<script id="wp-deprecated-js" src="http://91.132.57.16:8095/wp-includes/js/dist/deprecated.min.js?ver=990e85f234fee8f7d446"></script>
+<script id="wp-dom-js" src="http://91.132.57.16:8095/wp-includes/js/dist/dom.min.js?ver=66a6cf58e0c4cd128af0"></script>
+<script id="wp-escape-html-js" src="http://91.132.57.16:8095/wp-includes/js/dist/escape-html.min.js?ver=3f093e5cca67aa0f8b56"></script>
+<script id="wp-element-js" src="http://91.132.57.16:8095/wp-includes/js/dist/element.min.js?ver=15ba804677f72a8db97b"></script>
+<script id="wp-is-shallow-equal-js" src="http://91.132.57.16:8095/wp-includes/js/dist/is-shallow-equal.min.js?ver=5d84b9f3cb50d2ce7d04"></script>
+<script id="wp-keycodes-js" src="http://91.132.57.16:8095/wp-includes/js/dist/keycodes.min.js?ver=aa1a141e3468afe7f852"></script>
+<script id="wp-priority-queue-js" src="http://91.132.57.16:8095/wp-includes/js/dist/priority-queue.min.js?ver=1f0e89e247bc0bd3f9b9"></script>
+<script id="wp-undo-manager-js" src="http://91.132.57.16:8095/wp-includes/js/dist/undo-manager.min.js?ver=27bb0ae036a2c9d4a1b5"></script>
+<script id="wp-compose-js" src="http://91.132.57.16:8095/wp-includes/js/dist/compose.min.js?ver=fbe37f6b46750554f947"></script>
+<script id="moment-js" src="http://91.132.57.16:8095/wp-includes/js/dist/vendor/moment.min.js?ver=2.30.1"></script>
+<script id="moment-js-after">
+moment.updateLocale( 'en_US', {"months":["January","February","March","April","May","June","July","August","September","October","November","December"],"monthsShort":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"weekdays":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"weekdaysShort":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],"week":{"dow":1},"longDateFormat":{"LT":"H:i","LTS":null,"L":null,"LL":"d.m.Y","LLL":"F j, Y g:i a","LLLL":null}} );
+//# sourceURL=moment-js-after
+</script>
+<script id="wp-date-js" src="http://91.132.57.16:8095/wp-includes/js/dist/date.min.js?ver=c9f8e7dd3232716f34e9"></script>
+<script id="wp-date-js-after">
+wp.date.setSettings( {"l10n":{"locale":"en_US","months":["January","February","March","April","May","June","July","August","September","October","November","December"],"monthsShort":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"weekdays":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"weekdaysShort":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],"meridiem":{"am":"am","pm":"pm","AM":"AM","PM":"PM"},"relative":{"future":"%s from now","past":"%s ago","s":"a second","ss":"%d seconds","m":"a minute","mm":"%d minutes","h":"an hour","hh":"%d hours","d":"a day","dd":"%d days","M":"a month","MM":"%d months","y":"a year","yy":"%d years"},"startOfWeek":1},"formats":{"time":"H:i","date":"d.m.Y","datetime":"F j, Y g:i a","datetimeAbbreviated":"M j, Y g:i a"},"timezone":{"offset":3,"offsetFormatted":"3","string":"","abbr":""}} );
+//# sourceURL=wp-date-js-after
+</script>
+<script id="wp-html-entities-js" src="http://91.132.57.16:8095/wp-includes/js/dist/html-entities.min.js?ver=8c6fa5b869dfeadc4af2"></script>
+<script id="wp-primitives-js" src="http://91.132.57.16:8095/wp-includes/js/dist/primitives.min.js?ver=a5c905ec27bcd76ef287"></script>
+<script id="wp-private-apis-js" src="http://91.132.57.16:8095/wp-includes/js/dist/private-apis.min.js?ver=835912f0086b9e59aed4"></script>
+<script id="wp-redux-routine-js" src="http://91.132.57.16:8095/wp-includes/js/dist/redux-routine.min.js?ver=64f9f5001aabc046c605"></script>
+<script id="wp-data-js" src="http://91.132.57.16:8095/wp-includes/js/dist/data.min.js?ver=1756b6a2676c1b3369ab"></script>
+<script id="wp-data-js-after">
+( function() {
+	var userId = 1;
+	var storageKey = "WP_DATA_USER_" + userId;
+	wp.data
+		.use( wp.data.plugins.persistence, { storageKey: storageKey } );
+} )();
+//# sourceURL=wp-data-js-after
+</script>
+<script id="wp-rich-text-js" src="http://91.132.57.16:8095/wp-includes/js/dist/rich-text.min.js?ver=16449e6108f48327f368"></script>
+<script id="wp-warning-js" src="http://91.132.57.16:8095/wp-includes/js/dist/warning.min.js?ver=36fdbdc984d93aee8a97"></script>
+<script id="wp-components-js" src="http://91.132.57.16:8095/wp-includes/js/dist/components.min.js?ver=5dedfe13f08880193a28"></script>
+<script id="wp-keyboard-shortcuts-js" src="http://91.132.57.16:8095/wp-includes/js/dist/keyboard-shortcuts.min.js?ver=2ed78d3b4c23f38804e0"></script>
+<script id="wp-commands-js" src="http://91.132.57.16:8095/wp-includes/js/dist/commands.min.js?ver=e3d8bba53f4ffea4fcd2"></script>
+<script id="wp-url-js" src="http://91.132.57.16:8095/wp-includes/js/dist/url.min.js?ver=bb0f766c3d2efe497871"></script>
+<script id="wp-api-fetch-js" src="http://91.132.57.16:8095/wp-includes/js/dist/api-fetch.min.js?ver=d7efe4dc1468d36c39b8"></script>
+<script id="wp-api-fetch-js-after">
+wp.apiFetch.use( wp.apiFetch.createRootURLMiddleware( "http://91.132.57.16:8095/wp-json/" ) );
+wp.apiFetch.nonceMiddleware = wp.apiFetch.createNonceMiddleware( "b56886e413" );
+wp.apiFetch.use( wp.apiFetch.nonceMiddleware );
+wp.apiFetch.use( wp.apiFetch.mediaUploadMiddleware );
+wp.apiFetch.nonceEndpoint = "http://91.132.57.16:8095/wp-admin/admin-ajax.php?action=rest-nonce";
+//# sourceURL=wp-api-fetch-js-after
+</script>
+<script id="wp-blob-js" src="http://91.132.57.16:8095/wp-includes/js/dist/blob.min.js?ver=198af75fe06d924090d8"></script>
+<script id="wp-block-serialization-default-parser-js" src="http://91.132.57.16:8095/wp-includes/js/dist/block-serialization-default-parser.min.js?ver=bff55bd3f1ce9df0c99c"></script>
+<script id="wp-autop-js" src="http://91.132.57.16:8095/wp-includes/js/dist/autop.min.js?ver=9d0d0901b46f0a9027c9"></script>
+<script id="wp-shortcode-js" src="http://91.132.57.16:8095/wp-includes/js/dist/shortcode.min.js?ver=11742fe18cc215d3d5ab"></script>
+<script id="wp-blocks-js" src="http://91.132.57.16:8095/wp-includes/js/dist/blocks.min.js?ver=ef38e42500165bfda301"></script>
+<script id="wp-notices-js" src="http://91.132.57.16:8095/wp-includes/js/dist/notices.min.js?ver=218d0173a31ae7269246"></script>
+<script id="wp-preferences-persistence-js" src="http://91.132.57.16:8095/wp-includes/js/dist/preferences-persistence.min.js?ver=e8033be98338d1861bca"></script>
+<script id="wp-preferences-js" src="http://91.132.57.16:8095/wp-includes/js/dist/preferences.min.js?ver=035813168e404aa30193"></script>
+<script id="wp-preferences-js-after">
+( function() {
+				var serverData = {"core":{"isComplementaryAreaVisible":true,"editorMode":"visual","fixedToolbar":false,"distractionFree":false,"focusMode":false},"core/edit-post":{"welcomeGuide":false},"_modified":"2026-07-12T13:00:38.789Z"};
+				var userId = "1";
+				var persistenceLayer = wp.preferencesPersistence.__unstableCreatePersistenceLayer( serverData, userId );
+				var preferencesStore = wp.preferences.store;
+				wp.data.dispatch( preferencesStore ).setPersistenceLayer( persistenceLayer );
+			} ) ();
+//# sourceURL=wp-preferences-js-after
+</script>
+<script id="wp-style-engine-js" src="http://91.132.57.16:8095/wp-includes/js/dist/style-engine.min.js?ver=faa37ce61b7ec8394b2a"></script>
+<script id="wp-theme-js" src="http://91.132.57.16:8095/wp-includes/js/dist/theme.min.js?ver=e22ce547a4420507b323"></script>
+<script id="wp-token-list-js" src="http://91.132.57.16:8095/wp-includes/js/dist/token-list.min.js?ver=16f0aebdd39d87c2a84b"></script>
+<script id="wp-upload-media-js" src="http://91.132.57.16:8095/wp-includes/js/dist/upload-media.min.js?ver=d359c2cccf866d7082d2"></script>
+<script id="wp-block-editor-js" src="http://91.132.57.16:8095/wp-includes/js/dist/block-editor.min.js?ver=f3d941bcb2e86c269881"></script>
+<script id="wp-core-data-js" src="http://91.132.57.16:8095/wp-includes/js/dist/core-data.min.js?ver=89931f90e4df5eb5f8a3"></script>
+<script id="wp-router-js" src="http://91.132.57.16:8095/wp-includes/js/dist/router.min.js?ver=0249e6724784b1c2583b"></script>
+<script id="wp-core-commands-js" src="http://91.132.57.16:8095/wp-includes/js/dist/core-commands.min.js?ver=b209152e7e51279d7c28"></script>
+<script id="wp-core-commands-js-after">
+wp.coreCommands.initializeCommandPalette( {"is_network_admin":false,"menu_commands":[{"label":"Dashboard","url":"index.php","name":"index.php"},{"label":"Dashboard \u003E Home","url":"index.php","name":"index.php-index.php"},{"label":"Dashboard \u003E Updates","url":"update-core.php","name":"index.php-update-core.php"},{"label":"Posts","url":"edit.php","name":"edit.php"},{"label":"Posts \u003E All Posts","url":"edit.php","name":"edit.php-edit.php"},{"label":"Posts \u003E Add Post","url":"post-new.php","name":"edit.php-post-new.php"},{"label":"Posts \u003E Categories","url":"edit-tags.php?taxonomy=category","name":"edit.php-edit-tags.php?taxonomy=category"},{"label":"Posts \u003E Tags","url":"edit-tags.php?taxonomy=post_tag","name":"edit.php-edit-tags.php?taxonomy=post_tag"},{"label":"Media","url":"upload.php","name":"upload.php"},{"label":"Media \u003E Library","url":"upload.php","name":"upload.php-upload.php"},{"label":"Media \u003E Add Media File","url":"media-new.php","name":"upload.php-media-new.php"},{"label":"Pages","url":"edit.php?post_type=page","name":"edit.php?post_type=page"},{"label":"Pages \u003E All Pages","url":"edit.php?post_type=page","name":"edit.php?post_type=page-edit.php?post_type=page"},{"label":"Pages \u003E Add Page","url":"post-new.php?post_type=page","name":"edit.php?post_type=page-post-new.php?post_type=page"},{"label":"Comments","url":"edit-comments.php","name":"edit-comments.php"},{"label":"Internal Links","url":"http://91.132.57.16:8095/wp-admin/admin.php?page=acetennis-internal-links","name":"acetennis-internal-links"},{"label":"Internal Links \u003E Links","url":"http://91.132.57.16:8095/wp-admin/admin.php?page=acetennis-internal-links","name":"acetennis-internal-links-acetennis-internal-links"},{"label":"Internal Links \u003E Add New","url":"http://91.132.57.16:8095/wp-admin/admin.php?page=acetennis-internal-links-add-new","name":"acetennis-internal-links-acetennis-internal-links-add-new"},{"label":"Internal Links \u003E Settings","url":"http://91.132.57.16:8095/wp-admin/admin.php?page=acetennis-internal-links-settings","name":"acetennis-internal-links-acetennis-internal-links-settings"},{"label":"\u0420\u0435\u0436\u0438\u043c\u044b \u0431\u043b\u043e\u043a\u043e\u0432","url":"http://91.132.57.16:8095/wp-admin/admin.php?page=gblocks-block-modes","name":"gblocks-block-modes"},{"label":"Appearance","url":"themes.php","name":"themes.php"},{"label":"Appearance \u003E Themes","url":"themes.php","name":"themes.php-themes.php"},{"label":"Appearance \u003E Patterns","url":"site-editor.php?p=/pattern","name":"themes.php-site-editor.php?p=/pattern"},{"label":"Appearance \u003E Customize","url":"customize.php?return=%2Fwp-admin%2Ftheme-editor.php%3Ffile%3Dstyle.css%26theme%3Dgbm-template","name":"themes.php-customize.php?return=%2Fwp-admin%2Ftheme-editor.php%3Ffile%3Dstyle.css%26theme%3Dgbm-template"},{"label":"Appearance \u003E Widgets","url":"widgets.php","name":"themes.php-widgets.php"},{"label":"Appearance \u003E Fonts","url":"font-library.php","name":"themes.php-font-library.php"},{"label":"Appearance \u003E Menus","url":"nav-menus.php","name":"themes.php-nav-menus.php"},{"label":"Appearance \u003E Header","url":"customize.php?return=%2Fwp-admin%2Ftheme-editor.php%3Ffile%3Dstyle.css%26theme%3Dgbm-template&#038;autofocus%5Bcontrol%5D=header_image","name":"themes.php-customize.php?return=%2Fwp-admin%2Ftheme-editor.php%3Ffile%3Dstyle.css%26theme%3Dgbm-template&#038;autofocus%5Bcontrol%5D=header_image"},{"label":"Appearance \u003E Background","url":"customize.php?return=%2Fwp-admin%2Ftheme-editor.php%3Ffile%3Dstyle.css%26theme%3Dgbm-template&#038;autofocus%5Bcontrol%5D=background_image","name":"themes.php-customize.php?return=%2Fwp-admin%2Ftheme-editor.php%3Ffile%3Dstyle.css%26theme%3Dgbm-template&#038;autofocus%5Bcontrol%5D=background_image"},{"label":"Appearance \u003E Header","url":"http://91.132.57.16:8095/wp-admin/themes.php?page=custom-header","name":"themes.php-custom-header"},{"label":"Appearance \u003E Background","url":"http://91.132.57.16:8095/wp-admin/themes.php?page=custom-background","name":"themes.php-custom-background"},{"label":"Appearance \u003E Theme File Editor","url":"theme-editor.php","name":"themes.php-theme-editor.php"},{"label":"Plugins","url":"plugins.php","name":"plugins.php"},{"label":"Plugins \u003E Installed Plugins","url":"plugins.php","name":"plugins.php-plugins.php"},{"label":"Plugins \u003E Add Plugin","url":"plugin-install.php","name":"plugins.php-plugin-install.php"},{"label":"Plugins \u003E Plugin File Editor","url":"plugin-editor.php","name":"plugins.php-plugin-editor.php"},{"label":"Users","url":"users.php","name":"users.php"},{"label":"Users \u003E All Users","url":"users.php","name":"users.php-users.php"},{"label":"Users \u003E Add User","url":"user-new.php","name":"users.php-user-new.php"},{"label":"Users \u003E Profile","url":"profile.php","name":"users.php-profile.php"},{"label":"Tools","url":"tools.php","name":"tools.php"},{"label":"Tools \u003E Available Tools","url":"tools.php","name":"tools.php-tools.php"},{"label":"Tools \u003E Import","url":"import.php","name":"tools.php-import.php"},{"label":"Tools \u003E Export","url":"export.php","name":"tools.php-export.php"},{"label":"Tools \u003E Site Health","url":"site-health.php","name":"tools.php-site-health.php"},{"label":"Tools \u003E Export Personal Data","url":"export-personal-data.php","name":"tools.php-export-personal-data.php"},{"label":"Tools \u003E Erase Personal Data","url":"erase-personal-data.php","name":"tools.php-erase-personal-data.php"},{"label":"Settings","url":"options-general.php","name":"options-general.php"},{"label":"Settings \u003E General","url":"options-general.php","name":"options-general.php-options-general.php"},{"label":"Settings \u003E Connectors","url":"options-connectors.php","name":"options-general.php-options-connectors.php"},{"label":"Settings \u003E Writing","url":"options-writing.php","name":"options-general.php-options-writing.php"},{"label":"Settings \u003E Reading","url":"options-reading.php","name":"options-general.php-options-reading.php"},{"label":"Settings \u003E Discussion","url":"options-discussion.php","name":"options-general.php-options-discussion.php"},{"label":"Settings \u003E Media","url":"options-media.php","name":"options-general.php-options-media.php"},{"label":"Settings \u003E Permalinks","url":"options-permalink.php","name":"options-general.php-options-permalink.php"},{"label":"Settings \u003E Privacy","url":"options-privacy.php","name":"options-general.php-options-privacy.php"},{"label":"Settings \u003E WebP Converter Codex","url":"http://91.132.57.16:8095/wp-admin/options-general.php?page=webp-upload-converter","name":"options-general.php-webp-upload-converter"}]} );
+//# sourceURL=wp-core-commands-js-after
+</script>
+<script id="wp-emoji-settings" type="application/json">
+{"baseUrl":"https://s.w.org/images/core/emoji/17.0.2/72x72/","ext":".png","svgUrl":"https://s.w.org/images/core/emoji/17.0.2/svg/","svgExt":".svg","source":{"concatemoji":"http://91.132.57.16:8095/wp-includes/js/wp-emoji-release.min.js?ver=7.0.1"}}
+</script>
+<script type="module">
+/*! This file is auto-generated */
+const a=JSON.parse(document.getElementById("wp-emoji-settings").textContent),o=(window._wpemojiSettings=a,"wpEmojiSettingsSupports"),s=["flag","emoji"];function i(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(o,JSON.stringify(t))}catch(e){}}function c(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const a=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===a[t])}function p(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,a){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!a(e,"\ud83e\u1fac8")}return!1}function f(e,t,n,a){let r;const o=(r="undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0}),s=(o.textBaseline="top",o.font="600 32px Arial",{});return e.forEach(e=>{s[e]=t(o,e,n,a)}),s}function r(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}a.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{let n=function(){try{var e=JSON.parse(sessionStorage.getItem(o));if("object"==typeof e&&"number"==typeof e.timestamp&&(new Date).valueOf()<e.timestamp+604800&&"object"==typeof e.supportTests)return e.supportTests}catch(e){}return null}();if(!n){if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&URL.createObjectURL&&"undefined"!=typeof Blob)try{var e="postMessage("+f.toString()+"("+[JSON.stringify(s),u.toString(),c.toString(),p.toString()].join(",")+"));",a=new Blob([e],{type:"text/javascript"});const r=new Worker(URL.createObjectURL(a),{name:"wpTestEmojiSupports"});return void(r.onmessage=e=>{i(n=e.data),r.terminate(),t(n)})}catch(e){}i(n=f(s,u,c,p))}t(n)}).then(e=>{for(const n in e)a.supports[n]=e[n],a.supports.everything=a.supports.everything&&a.supports[n],"flag"!==n&&(a.supports.everythingExceptFlag=a.supports.everythingExceptFlag&&a.supports[n]);var t;a.supports.everythingExceptFlag=a.supports.everythingExceptFlag&&!a.supports.flag,a.supports.everything||((t=a.source||{}).concatemoji?r(t.concatemoji):t.wpemoji&&t.twemoji&&(r(t.twemoji),r(t.wpemoji)))});
+//# sourceURL=http://91.132.57.16:8095/wp-includes/js/wp-emoji-loader.min.js
+</script>
+
+<div class="clear"></div></div><!-- wpwrap -->
+<script>if(typeof wpOnload==='function')wpOnload();</script>
+</body>
+</html>

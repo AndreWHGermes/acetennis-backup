@@ -759,6 +759,145 @@ docker exec wp-demo sh -c "wc -c /tmp/page111_bak.txt"
 | Пользователь говорит «это старая страница, мы работаем с другой» | Создана новая страница, старый URL неактуален | Запросить список всех страниц: `docker exec wp-demo php -r "require_once '/var/www/html/wp-load.php'; \$pages = get_posts(['post_type'=>'page','post_status'=>'publish','numberposts'=>-1]); foreach(\$pages as \$p) echo \$p->ID.'|'.\$p->post_title.'|'.\$p->post_name.\"\\n\";"` — показать пользователю для выбора. Не угадывать. |
 | Пропали кнопки Next/Prev | CSS скрыл `.swiper-button-next/prev` или в JS не создались | Проверить addSliderUI и CSS |
 
+## 🧱 Bento Grid — архитектура (Cover → Grid → gbm-template/card)
+
+Бенто-грид строится по схеме: **один Cover → два Group(grid) → карточки gbm-template/card**.
+
+### Полная структура (с Gutenberg-комментариями)
+
+```html
+<!-- wp:cover {"overlayColor":"accent","isUserOverlayColor":true,"isDark":false,"layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light">
+  <span aria-hidden="true" class="wp-block-cover__background has-accent-background-color has-background-dim-100 has-background-dim"></span>
+  <div class="wp-block-cover__inner-container">
+
+    <!-- Grid 1 — обычная сетка (без скролла) -->
+    <!-- wp:group {"style":{"spacing":{"padding":{"top":"30px","bottom":"30px"}}},"layout":{"type":"grid","columnCount":3}} -->
+    <div class="wp-block-group" style="padding-top:30px;padding-bottom:30px">
+
+      <!-- Карточка на 2 колонки -->
+      <!-- wp:gbm-template/card {"style":{"layout":{"columnSpan":2,"rowSpan":4}}} -->
+      <!-- wp:heading {"level":3} -->
+      <h3 class="wp-block-heading">Большая карточка</h3>
+      <!-- /wp:heading -->
+      <!-- wp:paragraph -->
+      <p>Описание</p>
+      <!-- /wp:paragraph -->
+      <!-- /wp:gbm-template/card -->
+
+      <!-- Карточка на 1 колонку -->
+      <!-- wp:gbm-template/card {"style":{"layout":{"columnSpan":1,"rowSpan":4}}} -->
+      <!-- wp:heading {"level":3} -->
+      <h3 class="wp-block-heading">Малая карточка</h3>
+      <!-- /wp:heading -->
+      <!-- wp:paragraph -->
+      <p>Описание</p>
+      <!-- /wp:paragraph -->
+      <!-- /wp:gbm-template/card -->
+
+    </div>
+    <!-- /wp:group -->
+
+    <!-- Grid 2 — слайдер на мобильном -->
+    <!-- wp:group {"className":"gbm-slider-mob","layout":{"type":"grid","columnCount":3},"acetMobileMode":"slider"} -->
+    <div class="wp-block-group gbm-slider-mob">
+
+      <!-- 6 карточек с разными columnSpan/rowSpan -->
+      <!-- wp:gbm-template/card {"style":{"layout":{"columnSpan":1,"rowSpan":4}}} -->
+      ...
+      <!-- /wp:gbm-template/card -->
+
+    </div>
+    <!-- /wp:group -->
+
+  </div>
+</div>
+<!-- /wp:cover -->
+```
+
+### Параметры gbm-template/card
+
+Атрибуты блока (в JSON `<!-- wp:gbm-template/card {...} -->`):
+
+| Атрибут | Описание | Пример |
+|---------|----------|--------|
+| `style.layout.columnSpan` | Сколько колонок грида занимает | `1`, `2` |
+| `style.layout.rowSpan` | Сколько рядов грида занимает | `1`, `3`, `4` |
+| `className` | CSS-классы | `has-background has-black-background-color` |
+| (inline style) | Фоновое изображение | `background-image: url(...)` |
+
+Дополнительно (карточка с оверлеем на фоновом изображении):
+```html
+<!-- wp:gbm-template/card {"style":{"layout":{"columnSpan":2,"rowSpan":4}}} -->
+<div class="wp-block-gbm-template-card has-background has-black-background-color wp-container-content-58b5c6c2"
+     style="background-image: url(...);background-size: cover;">
+  <div class="wp-block-gbm-template-card__overlay" style="background-color: #1e1515;opacity: 0.4;" aria-hidden="true"></div>
+  <div class="wp-block-gbm-template-card__inner">
+    ...
+  </div>
+</div>
+<!-- /wp:gbm-template/card -->
+```
+
+### Параметры Group второго грида (слайдер)
+
+```json
+{
+  "className": "gbm-slider-mob",
+  "layout": {
+    "type": "grid",
+    "columnCount": 3
+  },
+  "acetMobileMode": "slider"
+}
+```
+
+- `className: "gbm-slider-mob"` — активирует слайдер только на мобильном (CSS + JS)
+- `acetMobileMode: "slider"` — кастомный атрибут для редактора (режим слайдера)
+- layout grid с columnCount=3 — 3 колонки на десктопе
+
+### 🚨 Pitfall: не копировать через `content.rendered`
+
+При копировании структуры с одной страницы на другую через REST API:
+- ❌ `content.rendered` — теряет Gutenberg-комментарии → Classic Block
+- ✅ `content.raw` с `?context=edit` — сохраняет все комментарии → корректные блоки
+
+Подробнее: `wordpress-content-editing-methods` → `references/copy-page-structure-via-rest.md`
+
+### 🚨 Pitfall: когда копируешь структуру — НЕ изобретай
+
+**Главное правило:** существующая рабочая страница — это спецификация. Если пользователь говорит «повтори то, что уже есть», не меняй:
+- Количество групп/гридов внутри Cover
+- Классы (не заменяй `gbm-slider-mob` на `scroll-row bento-grid-mobile` — это разные механизмы)
+- Порядок карточек
+- Размеры карточек (columnSpan/rowSpan)
+
+Ошибка этого сеанса: на bento-grid-demo я заменил структуру — вместо одного Cover → Grid1 + Grid2 сделал два отдельных Cover, и вместо `gbm-slider-mob` использовал `scroll-row bento-grid-mobile`. Пользователь: «Создал не то. Нужно пытаться повторить то что уже есть».
+
+**Workflow:** получи `content.raw` с `context=edit` со страницы-образца → модифицируй ТОЛЬКО текст и (если явно попросили) классы → PUT в целевую страницу. Не перестраивай архитектуру.
+
+### 🚨 Pitfall: Grid 1 без `landing-grid-scroll` может не схлопнуться на мобильном
+
+CSS-правила мобильного схлопывания (в `gutenberg-styles.css`) используют селектор:
+
+```css
+#primary .entry-content .is-layout-grid:not(.bento-grid-mobile) {
+  grid-template-columns: minmax(0, 1fr);
+}
+```
+
+Селектор требует родительский элемент `#primary`. Если `<main>` не имеет `id="primary"` или вёрстка страницы иная — правило не срабатывает, и Grid 1 остаётся многоколоночным. На мобильном карточки не помещаются и обрезаются справа.
+
+**Решение:** добавь класс `landing-grid-scroll` на Grid 1. Он тоже участвует в мобильном схлопывании и не добавляет поведения скролла по умолчанию (только если нет класса `scroll-row`):
+
+```css
+#primary .entry-content .landing-grid-scroll.is-layout-grid:not(.bento-grid-mobile) {
+  grid-template-columns: minmax(0, 1fr);
+}
+```
+
+Без `landing-grid-scroll` Grid 1 полагается только на селектор `.is-layout-grid:not(.bento-grid-mobile)`, который может не сработать без `#primary`.
+
 ## 🧩 core/accordion — правильная HTML-структура
 
 Аккордеон состоит из вложенных блоков: `accordion` → `accordion-item` → (`accordion-heading` + `accordion-panel`).

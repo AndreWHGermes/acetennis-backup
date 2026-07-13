@@ -1,0 +1,210 @@
+/*--------------------------------------------------------------
+# Content — Posts, Pages, Entry Content, Sticky, Post Navigation
+---------------------------------------------------------------*/
+
+/* Entry / Post */
+.hentry {
+	margin: 0 0 var(--space-xl);
+}
+
+.entry-header {
+	margin-bottom: var(--space-md);
+}
+
+.entry-title {
+	margin: 0 0 var(--space-xs);
+	font-size: var(--entry-title-size, clamp(1.3rem, 3vw, 1.75rem));
+	word-break: break-word;
+}
+
+.entry-title a {
+	color: var(--text-primary);
+	text-decoration: none;
+}
+
+.entry-title a:hover {
+	color: var(--brand);
+}
+
+/* Entry meta */
+.entry-meta {
+	font-size: 0.875rem;
+	color: var(--text-secondary);
+	margin-bottom: var(--space-sm);
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--entry-meta-gap, 0.25em 0.75em);
+}
+
+.entry-meta a {
+	color: var(--text-secondary);
+	text-decoration: none;
+}
+
+.entry-meta a:hover {
+	color: var(--brand);
+}
+
+.entry-meta .posted-on,
+.entry-meta .byline,
+.entry-meta .cat-links,
+.entry-meta .tags-links,
+.entry-meta .comments-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3em;
+}
+
+.entry-meta .byline .author {
+	font-weight: 500;
+}
+
+/* Entry content */
+.entry-content {
+	margin: 0 0 var(--space-lg);
+}
+
+.entry-content p,
+.entry-content ul,
+.entry-content ol,
+.entry-content dl,
+.entry-content table,
+.entry-content blockquote,
+.entry-content pre,
+.entry-content address,
+.entry-content figure {
+	margin: 0 0 var(--entry-content-flow, var(--space-md));
+}
+
+.entry-content p:last-child {
+	margin-bottom: 0;
+}
+
+.entry-content .wp-block-gallery {
+	margin-bottom: var(--space-md);
+}
+
+/* Entry footer */
+.entry-footer {
+	margin: var(--space-lg) 0 0;
+	padding: var(--space-md) 0;
+	border-top: var(--line-thin) solid var(--border-muted);
+	font-size: 0.875rem;
+	color: var(--text-secondary);
+}
+
+.entry-footer a {
+	color: var(--text-secondary);
+	text-decoration: none;
+}
+
+.entry-footer a:hover {
+	color: var(--brand);
+}
+
+.entry-footer span {
+	margin-right: var(--space-md);
+}
+
+/* Sticky post */
+.sticky {
+	position: relative;
+}
+
+.sticky .entry-title::before {
+	content: "📌 ";
+}
+
+/* Excerpt */
+.entry-summary {
+	margin: var(--space-sm) 0 0;
+}
+
+.entry-summary p {
+	margin: 0 0 var(--space-sm);
+	color: var(--text-primary);
+}
+
+.more-link {
+	display: inline-block;
+	margin-top: var(--space-sm);
+	font-weight: 500;
+	color: var(--brand);
+}
+
+/* Updated */
+.updated:not(.published) {
+	display: none;
+}
+
+/* Page-specific */
+.page .entry-header {
+	margin-bottom: var(--space-lg);
+}
+
+.page-links {
+	margin: var(--space-lg) 0;
+	clear: both;
+}
+
+.page-links a,
+.page-links span {
+	display: inline-block;
+	min-width: 2.2em;
+	padding: 0.3em 0.5em;
+	border: var(--line-thin) solid var(--border-muted);
+	border-radius: var(--radius-sm, 3px);
+	text-align: center;
+	text-decoration: none;
+}
+
+.page-links a:hover {
+	border-color: var(--brand);
+	color: var(--brand);
+}
+
+.page-links span {
+	border-color: var(--brand);
+	background: var(--brand);
+	color: var(--white);
+}
+
+.page-links-title {
+	font-weight: 600;
+	border: none !important;
+	color: var(--text-primary) !important;
+}
+
+/* Default post template */
+.post-template-default .entry-content {
+	max-width: var(--entry-default-max, 720px);
+}
+
+/* Landing page: constrain content, but allow full/wide cover to break out */
+.landing-page .entry-content {
+	max-width: var(--site-shell-max);
+	margin: 0 auto;
+	padding: 0 var(--site-shell-pad);
+}
+.wp-block-cover:not(.alignfull):not(.alignwide) {
+	max-width: var(--entry-default-max);
+	margin-left: auto;
+	margin-right: auto;
+}
+.wp-block-cover.alignwide {
+	width: 100vw;
+	max-width: 100vw;
+	margin-left: calc(50% - 50vw);
+	margin-right: calc(50% - 50vw);
+}
+.wp-block-cover.alignwide .wp-block-cover__inner-container {
+	max-width: var(--site-shell-max);
+	margin: 0 auto;
+	padding: 0 var(--site-shell-pad);
+}
+.wp-block-cover.alignfull {
+	width: 100vw;
+	max-width: 100vw;
+	margin-left: calc(50% - 50vw);
+	margin-right: calc(50% - 50vw);
+}

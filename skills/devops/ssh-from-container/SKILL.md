@@ -1,6 +1,8 @@
 ---
 name: ssh-from-container
-description: "SSH-доступ к хосту acetennis.ru из Docker-контейнера Hermes через SSH_ASKPASS + setsid. Root-пароль @ceTenn1s, процедура подключения, типовые команды."
+description: "SSH-доступ к хосту acetennis.ru из Docker-контейнера Hermes через SSH_ASKPASS + setsid. Root-пароль @ceTenn1s, процедура подключения, типовые команды.
+
+**Дополнительный метод — прямой SSH с ключом:** `~/.ssh/id_ed25519` работает для прямого доступа к `root@91.132.57.16` (публичный IP сервера) без setsid/askpass. Используется для SCP и docker exec без Docker gateway."
 ---
 
 # SSH из контейнера на хост acetennis.ru

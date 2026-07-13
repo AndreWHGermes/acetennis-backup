@@ -531,10 +531,10 @@
       <span>Тело в балансе</span>
     </div>
     <nav class="header-nav">
-      <a href="dashboard.html" class="active">Календарь</a>
-      <a href="bookings.html">Мои тренировки</a>
-      <a href="teachers.html">Тренеры</a>
-      <a href="about.html">О клубе</a>
+      <a href="javascript:void(0)" onclick="openLayer('dashboard.html')" class="active">Календарь</a>
+      <a href="javascript:void(0)" onclick="openLayer('bookings.html')">Мои тренировки</a>
+      <a href="javascript:void(0)" onclick="openLayer('teachers.html')">Тренеры</a>
+      <a href="javascript:void(0)" onclick="openLayer('about.html')">О клубе</a>
     </nav>
     <div class="header-avatar" id="avatarBtn" title="Профиль">U</div>
   </header>
@@ -598,8 +598,8 @@
     (function() {
       const API_BASE = '/booking/api/v1';
 
-      // Access control
-      if (!isLoggedIn()) { window.location.href = '/booking/'; return; }
+      // Access control — skip if ?preview
+      if (!isLoggedIn() && !window.location.search.includes('preview')) { window.location.href = '/booking/'; return; }
       if (isAdmin() || isDirector()) { window.location.href = '/booking/admin/dashboard.html'; return; }
 
       // Avatar
@@ -942,5 +942,79 @@
       init();
     })();
   </script>
+<!-- ===== LAYER OVERLAY ===== -->
+<div class="layer-overlay" id="layerOverlay" ontouchstart="onTouchStart(event)" ontouchmove="onTouchMove(event)" ontouchend="onTouchEnd(event)">
+  <div class="layer-sheet" id="layerSheet">
+    <div class="swipe-hint"><div class="layer-grip"></div></div>
+    <div class="layer-sheet-header">
+      <button class="back-btn" id="layerBackBtn" style="display:none" onclick="layerBack()">← Назад</button>
+      <button class="close-btn" onclick="closeLayer()">✕</button>
+    </div>
+    <div class="layer-sheet-body" id="layerBody"></div>
+  </div>
+</div>
+
+<script>
+// ─── Layer system ───
+var layerHistory = [];
+var touchStartY = 0, touchCurrentY = 0, isDragging = false;
+
+function openLayer(page) {
+  var body = document.getElementById('layerBody');
+  var backBtn = document.getElementById('layerBackBtn');
+  layerHistory.push(page);
+  backBtn.style.display = layerHistory.length > 1 ? 'flex' : 'none';
+  body.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-secondary)">⏳ Загрузка...</div>';
+  document.getElementById('layerOverlay').classList.add('active');
+  fetch(page)
+    .then(function(r) { return r.text(); })
+    .then(function(html) {
+      var match = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+      var content = match ? match[1] : html;
+      // Strip the page header — keep only main content
+      content = content.replace(/<header[\s\S]*?<\/header>/i, '');
+      // Strip duplicated styles
+      content = content.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
+      body.innerHTML = content;
+    })
+    .catch(function() { body.innerHTML = '<div style="text-align:center;padding:40px;color:var(--danger)">Ошибка загрузки</div>'; });
+}
+
+function closeLayer() {
+  layerHistory = [];
+  document.getElementById('layerOverlay').classList.remove('active');
+}
+
+function layerBack() {
+  layerHistory.pop();
+  var prev = layerHistory[layerHistory.length - 1];
+  if (prev) openLayer(prev);
+  else closeLayer();
+}
+
+// Swipe to close
+function onTouchStart(e) { 
+  var sheet = document.getElementById('layerSheet');
+  var rect = sheet.getBoundingClientRect();
+  // Only start drag if touching near the top of the sheet
+  if (e.touches[0].clientY - rect.top < 60) {
+    touchStartY = e.touches[0].clientY;
+    isDragging = true;
+  }
+}
+function onTouchMove(e) {
+  if (!isDragging) return;
+  touchCurrentY = e.touches[0].clientY;
+  var dy = touchCurrentY - touchStartY;
+  if (dy > 0) document.getElementById('layerSheet').style.transform = 'translateY(' + dy + 'px)';
+}
+function onTouchEnd(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  var dy = touchCurrentY - touchStartY;
+  if (dy > 120) closeLayer();
+  document.getElementById('layerSheet').style.transform = '';
+}
+</script>
 </body>
 </html>

@@ -30,6 +30,34 @@ User says: «сделай систему бронирования как у X»,
 - Skip documentation ← user explicitly complained
 - Build a prototype without a written plan ← leads to «всё это очень тяжело для понимания»
 
+### Pitfall: spec document overrides code reading — always trust the spec
+
+**Scenario:** User pastes a complete tech spec document and says «разберись» / «сделай по спец-ции». The current code on the server partially matches the spec but has differences.
+
+**Correct behaviour:**
+1. **Read the spec first.** It is the source of truth, not whatever is currently running on the server.
+2. **Compare spec vs current code systematically** — document the gaps before touching anything.
+3. **Add the new endpoint/feature per spec** — do NOT modify existing endpoints to match unless explicitly told. Leave old endpoints intact for backward compatibility.
+4. **Do NOT answer questions from memory** ("the master password is X") when the spec document says something different — the spec supersedes.
+
+**Wrong behaviour (got corrected this session):**
+- Answering auth questions from stale memory of previous code
+- Assuming "the current code is close enough, I'll just adjust it a little"
+- Referencing old env values (SuperSecret999!) when the spec defines new ones (Sup3rS3cr3tP@ssw0rd!2026)
+
+### SQLite migration pattern
+
+When adding new columns to an existing SQLite schema, `ALTER TABLE ADD COLUMN` raises `OperationalError` if the column already exists. Safe pattern:
+
+```python
+try:
+    conn.execute("ALTER TABLE users ADD COLUMN is_owner INTEGER DEFAULT 0")
+except sqlite3.OperationalError:
+    pass  # column already exists
+```
+
+Place this right after the `CREATE TABLE IF NOT EXISTS` block inside `get_db()`, before the `yield`, so it runs on every server start. This avoids needing explicit migration tooling when evolving schemas by adding columns. Does NOT handle column removals or type changes — SQLite doesn't support those via ALTER.
+
 ### Brand discovery protocol (learned from 3 correction rounds)
 
 **When the user says "this is wrong" about the business name/type:**
@@ -222,6 +250,102 @@ Use Inter from Google Fonts. White bg, dark header, orange accent. Desktop-first
   </div>
 </header>
 ```
+
+### Option D: Bottom-sheet layer overlay (client-facing panels)
+
+When the user wants **slide-up layers with swipe-to-close** for sub-pages (Мои тренировки, Тренеры, О клубе) — a lighter alternative to full right panels:
+
+**Core concept:** Single page with header. Sub-page content opens as a **slide-up sheet** from the bottom. The sheet has:
+- White rounded top corners, full width, max 92vh height
+- Dark overlay behind
+- Grip handle at top (swipe hint)
+- ← Back and ✕ Close buttons in the header
+- Nested navigation (history stack: ← Back goes to previous within the sheet)
+- Fetches content via `fetch(pageUrl)` → strips `<header>` and `<style>` → injects into `.layer-sheet-body`
+
+**CSS:**
+```css
+.layer-overlay {
+    position: fixed; inset: 0; z-index: 900;
+    background: rgba(0,0,0,0.4);
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s;
+}
+.layer-overlay.active { opacity: 1; visibility: visible; }
+
+.layer-sheet {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    z-index: 901;
+    background: var(--bg, #F8F9FA);
+    border-radius: 20px 20px 0 0;
+    max-height: 92vh; overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+    box-shadow: 0 -4px 30px rgba(0,0,0,0.12);
+}
+.layer-overlay.active .layer-sheet { transform: translateY(0); }
+
+.layer-sheet-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px 12px; position: sticky; top: 0;
+    background: var(--bg, #F8F9FA); z-index: 2;
+    border-bottom: 1px solid var(--border, #E5E7EB);
+}
+.layer-sheet-body { padding: 20px; min-height: 200px; }
+.layer-grip { width: 36px; height: 4px; border-radius: 2px;
+    background: #D1D5DB; margin: 8px auto 0; cursor: grab; }
+```
+
+**JS (open/close + swipe + history):**
+```javascript
+var layerHistory = [];
+
+function openLayer(page) {
+  document.getElementById('layerOverlay').classList.add('active');
+  layerHistory.push(page);
+  // Show back button if history > 1
+  // Fetch page content, strip header+style, inject into layerBody
+  fetch(page)
+    .then(r => r.text())
+    .then(html => {
+      var content = (html.match(/<body[^>]*>([\s\S]*)<\/body>/i) || [])[1] || html;
+      content = content.replace(/<header[\s\S]*?<\/header>/i, '');
+      content = content.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
+      document.getElementById('layerBody').innerHTML = content;
+    });
+}
+
+function closeLayer() { layerHistory = []; document.getElementById('layerOverlay').classList.remove('active'); }
+function layerBack() {
+  layerHistory.pop(); var prev = layerHistory[layerHistory.length - 1];
+  if (prev) openLayer(prev); else closeLayer();
+}
+
+// Touch swipe to close (top 60px zone of sheet):
+function initSwipe() {
+  var startY = 0, currentY = 0, dragging = false;
+  var sheet = document.getElementById('layerSheet');
+  var overlay = document.getElementById('layerOverlay');
+  overlay.addEventListener('touchstart', function(e) {
+    if (e.target === overlay) return;
+    var rect = sheet.getBoundingClientRect();
+    if (e.touches[0].clientY - rect.top < 60) { startY = e.touches[0].clientY; dragging = true; }
+  }, { passive: true });
+  overlay.addEventListener('touchmove', function(e) {
+    if (!dragging) return;
+    currentY = e.touches[0].clientY;
+    var dy = currentY - startY;
+    if (dy > 0) sheet.style.transform = 'translateY(' + dy + 'px)';
+  }, { passive: true });
+  overlay.addEventListener('touchend', function() {
+    if (!dragging) return; dragging = false;
+    if (currentY - startY > 120) closeLayer();
+    sheet.style.transform = '';
+  }, { passive: true });
+}
+```
+
+**Use when:** the user says «сделай слои как у Фёдора» or wants sub-pages to open as overlays without full navigation.
 
 ### Option C: Fedora-style slide panels (preferred for client-facing UIs)
 
@@ -518,6 +642,7 @@ Phone-only auth (NO SMS codes, NO passwords). Admin enters via special code.
 - On each page load, check localStorage for token. If found, GET `/api/auth/verify` → pre-fill user data or redirect to login on 401
 - **Login page guard**: If token exists and valid → redirect to `/` immediately
 - **Profile page guard**: If no token or 401 → redirect to `/login.html`
+- **Preview bypass**: Add `?preview` to skip auth check for visual QA without a token: `if (!isLoggedIn() && !location.search.includes('preview')) redirect`. Keep production check intact — `?preview` is a dev/debug flag, never a default.
 - **Admin page guard**: If no token or not admin → redirect to `/login.html`
 - **Logout**: Clear localStorage and redirect to login
 
@@ -788,6 +913,7 @@ print(f"Mismatch!" if h != expected else f"Matches!")
 - **pip/uv install blocked**: Terminal tool may reject `pip install` as "long-running process". Run as background process (`background=true, notify_on_complete=true`) and wait for it.
 - **FastAPI static files**: Mount at `/` with `StaticFiles(directory="tele-v-balance/", html=True)`. Trailing slash matters. All HTML files use relative paths (e.g. `style.css`) — works because they're served from the same directory.
 - **Nginx on Timeweb**: Port 8110+ is blocked externally. Solution: SSH to host and add proxy location in `/etc/nginx/sites-enabled/default`. Container's `127.0.0.1` ≠ host's — use Docker bridge IP (`172.17.0.x`, get via `hostname -I`). Always verify with `nginx -t && nginx -s reload`.
+- **Container without published ports**: If the container has no `-p HOST_PORT:CONTAINER_PORT` mapping, the service is unreachable externally even though it works on `localhost`. Hotfix via iptables on Docker host (see `references/docker-port-expose-from-container.md`). Needs SSH root access to the host.
 - **XAPK ≠ APK**: XAPK is a ZIP containing APK + config splits + manifest.json. Extract with Python zipfile, find `com.*.app.apk`, then analyze that file.
 - **Minified JS**: Ionic/Angular bundle's main JS is minified (one file, ~3MB). Regex extraction works but misses context. Focus on: route paths (`path: "..."`), API URLs (search for `https://api.`), CSS variable patterns (`--color-*`), font names.
 - **«***» artifacts in subagent code**: Subagents write `str *** Header(None, alias="Authorization")`
@@ -1183,8 +1309,34 @@ CREATE TABLE password_logs (
 
 ### Login priority (by spec)
 1. Master password (`.env`) → returns `is_owner=true`, logs `login_success_master`
-2. Activation code (`7777`) → first-run only, creates director
-3. Normal login → bcrypt → SHA-256 fallback → auto-migrate
+2. **No phone + master password** → secret technical cabinet (`is_technical=true`, redirect to `/admin/technical.html`). This bypasses all normal auth checks — the password alone grants director-level access to technical settings.
+3. Activation code (`7777`) → first-run only, creates director
+4. Normal login → bcrypt → SHA-256 fallback → auto-migrate
+
+**Secret cabinet entry (July 2026 session pattern):**
+```python
+# In the POST /api/v1/auth/login endpoint, BEFORE the "phone required" check:
+if not input_phone and password == MASTER_PASSWORD:
+    token = _create_token("secret", role="director")
+    return _respond_success({
+        "token": token, "role": "director",
+        "user": {"id": "secret", "name": "Настройки", "phone": ""},
+        "master_login": True, "is_technical": True,
+    })
+```
+Frontend checks `data.is_technical` and redirects to `/admin/technical.html`. This allows the director to access settings by entering ONLY the master password (no phone field).
+
+### Spec-compliant `/api/login` endpoint
+
+When the user provides a full auth spec document, add a dedicated `/api/login` endpoint that follows the spec **exactly** (rather than modifying existing endpoints). Keep existing `/api/v1/auth/login` for backward compatibility.
+
+**Endpoint:** `POST /api/login`
+**Request:** `{"phone": "...", "password": "..."}`
+**Response:** `{"success": true, "token": "...", "role": "director|admin|client", "is_owner": true/false, "redirect_url": "...", "user": {...}}`
+
+**Login page:** Replace the complex 2-step flow (check user exists → register or login) with a simple 2-field form (phone optional, password required). Submit directly to `/api/login`.
+
+**Reference:** The spec document for «Тело в балансе» v3.0 auth module (July 2026 session) defined the exact 3-priority flow. See `references/bodybalance-tom-spec-reference.md` for the complete spec volume structure.
 
 ### Response format (v4)
 ```json
